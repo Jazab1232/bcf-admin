@@ -1,5 +1,6 @@
 'use client'
 import { useMemo } from "react";
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -7,6 +8,9 @@ import React from 'react'
 
 function NewPassword() {
     const [password, setPassword] = React.useState('')
+    const [errors, setErrors] = React.useState<{ password: boolean }>({
+        password: false,
+    })
     const checkStrength = (pass: string) => {
         const requirements = [
             /.{8,}/,
@@ -18,7 +22,6 @@ function NewPassword() {
         return requirements.filter((regex) => regex.test(pass)).length;
     };
 
-   
     const strengthScore = useMemo(() => checkStrength(password), [password]);
 
     const getSegmentColor = (index: number, score: number) => {
@@ -30,9 +33,23 @@ function NewPassword() {
     };
 
 
+    const handleSave = () => {
+
+        const newErrors = {
+            password: password.trim() === '' || password.length < 6,
+        };
+
+        setErrors(newErrors)
+
+        const hasError = Object.values(newErrors).some(Boolean)
+        if (hasError) return
+
+        // Proceed with login logic here (e.g., API call)
+    }
+
 
     return (
-        <div className='w-full flex justify-center items-start pt-[80px]'>
+        <div className='w-full flex justify-center items-start pt-[80px] px-[40px] md:px-0'>
             <div className='w-[400px] flex flex-col gap-[25px]'>
                 <Image
                     src="/tojuco.png"
@@ -41,19 +58,29 @@ function NewPassword() {
                     height={100}
                     className="mx-auto" />
                 <div className='flex flex-col gap-[10px]'>
-                    <label className='text-[14px] font-[500]' htmlFor="password">Enter New Password</label>
+                    <label className={`text-[14px] font-[500] ${errors.password ? 'text-red-500' : ''}`} htmlFor="password">Enter New Password</label>
                     <Input
                         id="password"
                         type="password"
-                        className='h-[42px] border-[2px] border-solid border-[#BBBBBB] rounded-[6px]'
+                        className={`h-[42px] border-[2px] border-solid rounded-[6px] focus:outline-none ${errors.password ? 'border-red-500' : 'border-[#BBBBBB]'
+                            }`}
                         placeholder="Enter your password..."
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (errors.password && e.target.value.trim() !== '') {
+                                setErrors(prev => ({ ...prev, password: false }));
+                            }
+                        }}
                         aria-label="Password"
                         aria-invalid={strengthScore < 5}
                         aria-describedby="password-strength"
                         required
                     />
+                    {errors.password && (
+                        <span className="text-red-500 text-sm mt-1">Password must be at least 6 characters long.</span>
+                    )}
+
                 </div>
                 <div className="flex h-1.5 w-full rounded-full overflow-hidden" role="progressbar"
                     aria-valuenow={strengthScore}
@@ -67,7 +94,7 @@ function NewPassword() {
                         />
                     ))}
                 </div>
-                <Link href={'/password-success'} className='flex justify-center items-center bg-[#4290E9] hover:bg-[#357AD1] rounded-[6px] h-[42px] font-[600] text-[20px] text-[white]'>Save</Link>
+                <Button onClick={handleSave} className='flex justify-center items-center bg-[#4290E9] hover:bg-[#357AD1] rounded-[6px] h-[42px] font-[600] text-[20px] text-[white]'>Save</Button>
                 <div className='flex justify-center'>
                     <Link href="/login-user" className='w-fit text-[#4290E9] border-b-[1px] leading-[18px] border-[#4290E9] text-[16px] font-[400] text-center'>Back to Login</Link>
                 </div>
