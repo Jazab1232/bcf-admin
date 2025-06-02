@@ -12,7 +12,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <AppSidebar variant="inset" />
 
                 {/* Main content */}
-                <div className="flex-1">
+                <div className="flex-1 overflow-x-hidden font-alexandria">
                     <SidebarInset />
                     {children}
                 </div>

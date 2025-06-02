@@ -49,10 +49,10 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
     const isAgent = type === "agent";
 
     return (
-        <Card style={{ minHeight: 'calc(100vh - 80px)' }} className="w-[405px] flex flex-col justify-between  font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-0 right-0 z-50 bg-[#EEEEEE]">
+        <Card style={{ minHeight: 'calc(100vh - 80px)' }} className="w-full sm:w-[405px]  flex flex-col justify-between  font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-[80px] right-0 z-50 bg-[#EEEEEE]">
             <CardContent className="flex flex-col gap-[12px] p-0">
                 <div className="flex justify-between items-center mb-2">
-                    <h2 className="text-[24px] font-[500] text-[#666666] leading-8">
+                    <h2 className="text-[24px] font-[400] text-[#666666] leading-8">
                         {isAgent ? "Agent Quick View" : "Listing Quick View"}
                     </h2>
                     <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
@@ -66,8 +66,8 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         <AvatarImage src="https://github.com/shadcn.png" />
                         <AvatarFallback>CN</AvatarFallback>
                     </Avatar>
-                    <div className="text-[#4290E9] font-[500] text-[24px]">{data.name}</div>
-                    <div className="text-[15px] font-[500] text-[#666666]">{data.company}</div>
+                    <div className="text-[#4290E9] font-[400] text-[24px]">{data.name}</div>
+                    <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
                 </div>
 
 
@@ -75,22 +75,22 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                 <div className="space-y-2 text-sm">
                     <div className="flex items-center space-x-2 ">
                         <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <p className="hover:underline text-[15px] font-[500] text-[#4290E9] leading-[32px]">{data.address}</p>
+                        <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.address}</p>
                     </div>
 
                     {isAgent ? (
                         <div className="grid grid-cols-1 gap-y-[12px]">
                             <div className="flex items-center space-x-2">
                                 <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <span className="text-[15px] font-[500] text-[#4290E9] leading-[32px]">{data.email}</span>
+                                <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.email}</span>
                             </div>
                             <div className="flex items-center space-x-2">
                                 <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <span className="text-[15px] font-[500] text-[#666666] leading-[32px]">{data.mobile}</span>
+                                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.mobile}</span>
                             </div>
                             <div className="flex items-center space-x-2">
                                 <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <span className="text-[15px] font-[500] text-[#666666] leading-[32px]">{data.office}</span>
+                                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.office}</span>
                             </div>
                             <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
                                 Notes (Hidden from Agent)

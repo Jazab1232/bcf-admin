@@ -1,5 +1,5 @@
 "use client";
-import React from 'react'
+import React, { useState } from 'react'
 import {
     Table,
     TableBody,
@@ -12,6 +12,8 @@ import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import DropdownActions from '@/components/DropdownActions'
 import QuickViewCard from '@/components/QuickViewCard';
+import ListingsTable from '@/components/ListingsTable';
+import ListingsFrom from '@/components/ListingsFrom';
 
 
 const listings = [
@@ -70,6 +72,7 @@ const listings = [
 const Page = () => {
     const [showCard, setShowCard] = React.useState(false);
     const [type, setType] = React.useState('');
+    const [showForm, setShowForm] = useState(false)
 
     const handleQuickView = () => {
         setShowCard(true);
@@ -89,106 +92,79 @@ const Page = () => {
         },
     ];
 
+    console.log('showform', showForm);
+
     return (
         <div>
-            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }}
-            >
+            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Listings (7)</p>
-                <Button className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Listing</Button>
+                <Button onClick={() => {
+                    console.log('Button Clicked');
+
+                    setShowForm(true)
+                }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Listing</Button>
             </div>
-            <div className="w-full relative">
-                <Table className='font-alexandria px-0 overflow-x-auto whitespace-nowrap'>
-                    <TableHeader >
-                        <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]'>
-                            <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Address</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Location</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Agent</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Added</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {listings.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5}>No listings available.</TableCell>
-                            </TableRow>
-                        ) : (
-                            listings.map((listing, i) => (
-                                <TableRow key={i}>
-                                    <TableCell
-                                        onClick={() => {
-                                            handleQuickView()
-                                            setType('listings')
+            {
+                showForm ?
+                    <>
+                        <ListingsFrom />
+                    </>
+                    :
+                    <>
+                        <div className="w-full">
+                            <ListingsTable
+                                data={listings}
+                                onQuickView={(selectedType) => {
+                                    setShowCard(true);
+                                    setType(selectedType);
+                                }}
+                            />
+                            {showCard &&
+                                (type === 'agent' ? (
+                                    <QuickViewCard
+                                        type="agent"
+                                        data={{
+                                            profileImage: "/kira.jpg",
+                                            name: "Kira Kiravarga",
+                                            company: "Kira Realtor Services",
+                                            address: "1254 Burrard Street",
+                                            email: "kirak@mail.com",
+                                            mobile: "604-778-1247",
+                                            office: "604-484-5585",
+                                            notes:
+                                                "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
+                                            activity: "No records"
                                         }}
-                                        className="text-[15px] font-[400] text-[#4290E9] pl-[20px]">{listing.address}</TableCell>
-                                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">{listing.location}</TableCell>
-                                    <TableCell
-                                        onClick={() => {
-                                            handleQuickView()
-                                            setType('agent')
+                                        onClose={() => setShowCard(false)}
+                                    />
+                                ) : (
+                                    <QuickViewCard
+                                        type="listing"
+                                        data={{
+                                            profileImage: "/kira.jpg",
+                                            name: "Kira Kiravarga",
+                                            company: "Kira Realtor Services",
+                                            address: "1254 Burrard Street",
+                                            price: 749650000,
+                                            bedrooms: 3,
+                                            bathrooms: 2.5,
+                                            sqft: 2.5,
+                                            year: 2020,
+                                            parking: '3',
+                                            propertyType: "Detached Home",
+                                            lotSize: '0',
+                                            status: "Just Listed",
+                                            stats: { photos: 0, tours: 0, visitors: 0, imageViews: 0 },
+                                            activity: "No records"
                                         }}
-                                        className="text-[15px] font-[400] text-[#4290E9]">{listing.agent}</TableCell>
-                                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">{listing.added}</TableCell>
-                                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
-                                        <Switch
-                                            checked={listing.status}
-
-                                            className={`${listing.status ? '!bg-[#6BAE41]' : '!bg-[#E06D5E]'} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
-                                        />
-                                        <DropdownActions options={options} />
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
-
-                    </TableBody>
-                </Table>
-
-                {showCard &&
-                    (type === 'agent' ? (
-                        <QuickViewCard
-                            type="agent"
-                            data={{
-                                profileImage: "/kira.jpg",
-                                name: "Kira Kiravarga",
-                                company: "Kira Realtor Services",
-                                address: "1254 Burrard Street",
-                                email: "kirak@mail.com",
-                                mobile: "604-778-1247",
-                                office: "604-484-5585",
-                                notes:
-                                    "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-                                activity: "No records"
-                            }}
-                            onClose={() => setShowCard(false)}
-                        />
-                    ) : (
-                        <QuickViewCard
-                            type="listing"
-                            data={{
-                                profileImage: "/kira.jpg",
-                                name: "Kira Kiravarga",
-                                company: "Kira Realtor Services",
-                                address: "1254 Burrard Street",
-                                price: 749650000,
-                                bedrooms: 3,
-                                bathrooms: 2.5,
-                                sqft: 2.5,
-                                year: 2020,
-                                parking: '3',
-                                propertyType: "Detached Home",
-                                lotSize: '0',
-                                status: "Just Listed",
-                                stats: { photos: 0, tours: 0, visitors: 0, imageViews: 0 },
-                                activity: "No records"
-                            }}
-                            onClose={() => setShowCard(false)}
-                        />
-                    ))
-                }
+                                        onClose={() => setShowCard(false)}
+                                    />
+                                ))
+                            }
 
 
-            </div>
+                        </div></>
+            }
         </div >
     )
 }
