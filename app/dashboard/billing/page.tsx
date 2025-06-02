@@ -8,10 +8,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
-import DropdownActions from '@/components/DropdownActions'
-import QuickViewCard from '@/components/QuickViewCard';
 
 
 const billings = [
@@ -82,26 +79,23 @@ const billings = [
 
 
 const Page = () => {
-    const [showCard, setShowCard] = React.useState(false);
-    const [type, setType] = React.useState('');
-
-    const handleQuickView = () => {
-        setShowCard(true);
-    };
-    const options = [
-        { label: "Edit", onClick: () => console.log("Edit clicked") },
-        {
-            label: "Quick View", onClick: () => {
-                handleQuickView()
-                setType("listing")
-            }
-        },
-        {
-            label: "Delete",
-            onClick: () => console.log("Deleted!"),
-            confirm: true,
-        },
-    ];
+    // const handleQuickView = () => {
+    //     setShowCard(true);
+    // };
+    // const options = [
+    //     { label: "Edit", onClick: () => console.log("Edit clicked") },
+    //     {
+    //         label: "Quick View", onClick: () => {
+    //             handleQuickView()
+    //             setType("listing")
+    //         }
+    //     },
+    //     {
+    //         label: "Delete",
+    //         onClick: () => console.log("Deleted!"),
+    //         confirm: true,
+    //     },
+    // ];
 
     return (
         <div>
@@ -149,50 +143,6 @@ const Page = () => {
 
                     </TableBody>
                 </Table>
-
-                {showCard &&
-                    (type === 'agent' ? (
-                        <QuickViewCard
-                            type="agent"
-                            data={{
-                                profileImage: "/kira.jpg",
-                                name: "Kira Kiravarga",
-                                company: "Kira Realtor Services",
-                                address: "1254 Burrard Street",
-                                email: "kirak@mail.com",
-                                mobile: "604-778-1247",
-                                office: "604-484-5585",
-                                notes:
-                                    "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-                                activity: "No records"
-                            }}
-                            onClose={() => setShowCard(false)}
-                        />
-                    ) : (
-                        <QuickViewCard
-                            type="listing"
-                            data={{
-                                profileImage: "/kira.jpg",
-                                name: "Kira Kiravarga",
-                                company: "Kira Realtor Services",
-                                address: "1254 Burrard Street",
-                                price: 749650000,
-                                bedrooms: 3,
-                                bathrooms: 2.5,
-                                sqft: 2.5,
-                                year: 2020,
-                                parking: '3',
-                                propertyType: "Detached Home",
-                                lotSize: '0',
-                                status: "Just Listed",
-                                stats: { photos: 0, tours: 0, visitors: 0, imageViews: 0 },
-                                activity: "No records"
-                            }}
-                            onClose={() => setShowCard(false)}
-                        />
-                    ))
-                }
-
 
             </div>
         </div >

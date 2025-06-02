@@ -1,16 +1,6 @@
 "use client";
 import React, { useState } from 'react'
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
-import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
-import DropdownActions from '@/components/DropdownActions'
 import QuickViewCard from '@/components/QuickViewCard';
 import ListingsTable from '@/components/ListingsTable';
 import ListingsFrom from '@/components/ListingsFrom';
@@ -74,23 +64,23 @@ const Page = () => {
     const [type, setType] = React.useState('');
     const [showForm, setShowForm] = useState(false)
 
-    const handleQuickView = () => {
-        setShowCard(true);
-    };
-    const options = [
-        { label: "Edit", onClick: () => console.log("Edit clicked") },
-        {
-            label: "Quick View", onClick: () => {
-                handleQuickView()
-                setType("listing")
-            }
-        },
-        {
-            label: "Delete",
-            onClick: () => console.log("Deleted!"),
-            confirm: true,
-        },
-    ];
+    // const handleQuickView = () => {
+    //     setShowCard(true);
+    // };
+    // const options = [
+    //     { label: "Edit", onClick: () => console.log("Edit clicked") },
+    //     {
+    //         label: "Quick View", onClick: () => {
+    //             handleQuickView()
+    //             setType("listing")
+    //         }
+    //     },
+    //     {
+    //         label: "Delete",
+    //         onClick: () => console.log("Deleted!"),
+    //         confirm: true,
+    //     },
+    // ];
 
     console.log('showform', showForm);
 
