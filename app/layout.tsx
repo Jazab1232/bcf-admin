@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Alexandria, Geist, Geist_Mono } from "next/font/google";
+import { Alexandria, Geist, Geist_Mono, Raleway } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,6 +15,10 @@ const alexandria = Alexandria({
   subsets: ['latin'],
   variable: '--font-alexandria',
 });
+const raleway = Raleway({
+  subsets: ['latin'],
+  variable: '--font-raleway',
+});
 export const metadata: Metadata = {
   title: "BC Floor",
   description: "BC Floor",
@@ -28,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${alexandria.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${alexandria.variable} ${raleway.variable} antialiased`}
       >
         {children}
       </body>

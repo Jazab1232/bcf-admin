@@ -1,5 +1,5 @@
 "use client";
-import React from 'react'
+import React, { useState } from 'react'
 import {
     Table,
     TableBody,
@@ -8,7 +8,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import BillingDialog from '@/components/BillingDialog';
 
 
 const billings = [
@@ -79,6 +80,16 @@ const billings = [
 
 
 const Page = () => {
+    const [confirmOpen, setConfirmOpen] = useState(false)
+      const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+      const [showAgain, setShowAgain] = useState(true)
+
+      const confirmAndExecute = () => {
+        pendingAction?.()
+        setPendingAction(null)
+    }
+    
+      
     // const handleQuickView = () => {
     //     setShowCard(true);
     // };
@@ -102,7 +113,16 @@ const Page = () => {
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }}
             >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Billing (5)</p>
-                <Button className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Listing</Button>
+                    <Select onValueChange={(value) => console.log(value)} >
+                        <SelectTrigger className="w-[174px]  h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] [&>svg]:text-[#4290E9] [&>svg]:opacity-100">
+                            <SelectValue placeholder="All Invoices" />
+                        </SelectTrigger>
+                        <SelectContent className='bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]'>
+                            <SelectItem value="allinvoices" className='p-0 px-[16px] mb-[9px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>All Invoices</SelectItem>
+                            <SelectItem value="Unpaid" className='p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Unpaid</SelectItem>
+                            <SelectItem value="townhouse" className='p-0 px-[16px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Draft</SelectItem>
+                        </SelectContent>
+                    </Select>
             </div>
             <div className="w-full relative">
                 <Table className='font-alexandria px-0 overflow-x-auto whitespace-nowrap'>
@@ -124,7 +144,7 @@ const Page = () => {
                             </TableRow>
                         ) : (
                             billings.map((billing, i) => (
-                                <TableRow key={i}>
+                                <TableRow key={i} onClick={()=>{setConfirmOpen(true)}}>
                                     <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{billing.id}</TableCell>
                                     <TableCell className="text-[15px] py-[19px] font-[400] text-[#4290E9]">{billing.createdby}</TableCell>
                                     <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D] ">{billing.ServicesOrdered}</TableCell>
@@ -145,6 +165,13 @@ const Page = () => {
                 </Table>
 
             </div>
+            <BillingDialog
+             open={confirmOpen}
+                setOpen={setConfirmOpen}
+                onConfirm={confirmAndExecute}
+                showAgain={showAgain}
+                toggleShowAgain={() => setShowAgain(!showAgain)}
+                />
         </div >
     )
 }

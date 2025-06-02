@@ -62,7 +62,8 @@ export default {
     			}
     		},
     		fontFamily: {
-    			alexandria: 'var(--font-alexandria)'
+    			alexandria: 'var(--font-alexandria)',
+				raleway: ['var(--font-raleway)', 'sans-serif'],
     		},
     		borderRadius: {
     			lg: 'var(--radius)',
