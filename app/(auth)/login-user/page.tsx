@@ -4,6 +4,9 @@ import { Input } from '@/components/ui/input'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import { login } from './login'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 
 function LoginUser() {
     const [email, setEmail] = React.useState('')
@@ -12,7 +15,11 @@ function LoginUser() {
         email: false,
         password: false,
     })
-    const handleLogin = () => {
+    const router = useRouter();
+
+    const handleLogin = async (e: React.FormEvent) => {
+
+        e.preventDefault();
         const isValidEmail = (email: string) =>
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
@@ -26,8 +33,21 @@ function LoginUser() {
         const hasError = Object.values(newErrors).some(Boolean)
         if (hasError) return
 
-        // Proceed with login logic here (e.g., API call)
-    }
+        try {
+            const response = await login({ email, password });
+
+            console.log('Login successful:', response);
+            toast.success('Login successfully')
+            router.push('dashboard')
+            localStorage.setItem('token', response.token);
+        } catch (error: unknown) { 
+        if (error instanceof Error) { 
+        console.error(error.message); 
+        } 
+        }
+    };
+
+
     return (
         <div className='w-full flex justify-center items-start pt-[80px] px-[40px] md:px-0'>
             <div className='w-[400px] flex flex-col gap-[25px]'>
@@ -78,7 +98,7 @@ function LoginUser() {
                     />
                 </div>
                 <Button
-                    onClick={handleLogin}
+                    onClick={(e) => handleLogin(e)}
                     className='flex justify-center items-center bg-[#fff] hover:bg-[#4290E9] hover:text-[#fff] border-[1px] border-[#4290E9] text-[#4290E9] rounded-[6px] h-[42px] font-[600] text-[20px]'>Login</Button>
                 <div className='flex justify-center'>
                     <Link href="/forget-password" className='w-fit text-[#4290E9] border-b-[1px] leading-[18px] border-[#4290E9] text-[16px] font-[400] text-center'>Forgot Password</Link>

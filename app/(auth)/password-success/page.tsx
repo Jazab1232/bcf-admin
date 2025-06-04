@@ -1,8 +1,21 @@
+'use client'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
-import React from 'react'
+import { useRouter } from 'next/navigation';
+import React, { useEffect } from 'react'
 
-function page() {
+function Page() {
+    
+        const router = useRouter();
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            router.push('/login');
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [router]);
+    
     return (
         <div className='px-[40px] md:px-0 w-full flex justify-center items-start pt-[80px]'>
             <div className='w-[410px] flex flex-col gap-[25px]'>
@@ -28,4 +41,4 @@ function page() {
     )
 }
 
-export default page
+export default Page
