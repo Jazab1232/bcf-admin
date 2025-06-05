@@ -17,6 +17,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation";
 import { Bell, Calendar, File, LogOut, PanelTop, Search, Settings, Sliders, UserCheck } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Admin, Listings, SubAccounts, Vendors } from "./Icons";
 // This is sample data.
 const data = {
   versions: ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"],
@@ -33,7 +34,7 @@ const data = {
         {
           title: "Listings",
           url: "/dashboard/listings",
-          icon: File,
+          icon: Listings,
         },
         {
           title: "Orders",
@@ -69,17 +70,17 @@ const data = {
         {
           title: "Sub Accounts",
           url: "/dashboard/sub-accounts",
-          icon: Calendar,
+          icon: SubAccounts,
         },
         {
           title: "Vendors",
           url: "/dashboard/vendors",
-          icon: Calendar,
+          icon: Vendors,
         },
         {
           title: "Admin",
           url: "/dashboard/admin",
-          icon: Calendar,
+          icon: Admin,
         },
       ],
     },
@@ -101,22 +102,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
 
   return (
-    <Sidebar {...props} className="w-[250px] p-0">
-      <SidebarHeader className="bg-[#4290E9]">
-        <div className="flex items-center justify-between p-4 gap-x-2.5">
+    <Sidebar {...props} className="p-0">
+      <SidebarHeader className="bg-[#4290E9] p-0 h-[80px]">
+        <div className="flex items-center p-4 gap-x-2.5">
           <Avatar className="h-8 w-8">
             <AvatarImage src="https://github.com/shadcn.png" />
             <AvatarFallback>CN</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
-            <p className="text-[14px] font-normal text-white">BC Floor Plans</p>
-            <p className="text-[14px] font-normal text-white">Media Company Owner</p>
-            <p className="text-[12px] font-normal text-white">Taylor Tayburn</p>
+          <div>
+            <p className="text-[14px] font-normal text-white font-alexandria leading-4">BC Floor Plans</p>
+            <p className="text-[14px] font-normal text-white font-alexandria leading-4">Media Company Owner</p>
+            <p className="text-[12px] font-normal text-white font-alexandria leading-4">Taylor Tayburn</p>
           </div>
         </div>
       </SidebarHeader>
       <SidebarContent className="bg-[#E4E4E4] pt-[60px] px-[25px]">
-        {/* We create a SidebarGroup for each parent. */}
         {data.navMain.map((item) => (
           <SidebarGroup key={item.title}>
             <SidebarGroupLabel className="font-extrabold text-[12px] text-[#BBBBBB]">{item.title}</SidebarGroupLabel>
@@ -131,12 +131,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         <SidebarMenuButton
                           asChild
                           isActive={isActive}
-                          className={`text-[16px] font-normal ${isActive ? "text-[#4290E9] !font-bold" : "text-[#7D7D7D]"}`}
+                          className={`text-[16px] font-normal ${isActive ? "text-[#4290E9] !font-bold  data-[active=true]:bg-transparent" : "text-[#7D7D7D] hover:text-[#7D7D7D]"}`}
                         >
                           <Link href={subItem.url} className={`text-[16px] flex items-center gap-2 font-normal ${isActive ? "!text-[#4290E9] !font-bold" : "text-[#7D7D7D]"}`}>
                             {subItem.icon && (
                               <subItem.icon
-                                className={`h-4 w-4 ${isActive ? "text-[#4290E9] " : "text-[#7D7D7D]"}`}
+                                className={`h-4 w-4 ${isActive ? "text-[#4290E9] bg-none" : "text-[#7D7D7D] "}`}
                               />
                             )}
                             {subItem.title}

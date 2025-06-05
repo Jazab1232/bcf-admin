@@ -1,19 +1,11 @@
 "use client";
-import React, { useState } from 'react'
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
+import React from 'react'
+import QuickViewCard from '@/components/QuickViewCard';
+import NotificationTable from '@/components/NotificationTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import BillingDialog from '@/components/BillingDialog';
-import DropdownActions from '@/components/DropdownActions';
 
 
-const billings = [
+const notifications = [
     {
         createdby: "Kira Kiravarga",
         Subject: "Standard Photos (20)",
@@ -60,88 +52,65 @@ const billings = [
 
 
 const Page = () => {
-    const [confirmOpen, setConfirmOpen] = useState(false)
-      const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
-      const [showAgain, setShowAgain] = useState(true)
+    const [showCard, setShowCard] = React.useState(false);
+    const [type, setType] = React.useState('');
+    // const [showForm, setShowForm] = useState(false)
 
-      const confirmAndExecute = () => {
-        pendingAction?.()
-        setPendingAction(null)
-    }
-    
-      
-    // const handleQuickView = () => {
-    //     setShowCard(true);
-    // };
-    const options = [
-        { label: "Edit", onClick: () => console.log("Edit clicked") },
-        // {
-        //     label: "Quick View", onClick: () => {
-        //         handleQuickView()
-        //         setType("listing")
-        //     }
-        // },
-        {
-            label: "Delete",
-            onClick: () => console.log("Deleted!"),
-            confirm: true,
-        },
-    ];
+
+    console.log('type', type);
+
     return (
         <div>
-            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }}
-            >
+            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Notifications</p>
-                    <Select onValueChange={(value) => console.log(value)} >
-                        <SelectTrigger className="w-[174px]  h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] [&>svg]:text-[#4290E9] [&>svg]:opacity-100">
-                            <SelectValue placeholder="All Invoices" />
-                        </SelectTrigger>
-                        <SelectContent className='bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]'>
-                            <SelectItem value="allinvoices" className='p-0 px-[16px] mb-[9px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>All Invoices</SelectItem>
-                            <SelectItem value="Unpaid" className='p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Unpaid</SelectItem>
-                            <SelectItem value="townhouse" className='p-0 px-[16px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Draft</SelectItem>
-                        </SelectContent>
-                    </Select>
+                <Select onValueChange={(value) => console.log(value)} >
+                    <SelectTrigger className="w-[283px]  h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] [&>svg]:text-[#4290E9] [&>svg]:opacity-100">
+                        <SelectValue placeholder="Show All" />
+                    </SelectTrigger>
+                    <SelectContent className='bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]'>
+                        <SelectItem value="allinvoices" className='p-0 px-[16px] mb-[9px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Show All</SelectItem>
+                        <SelectItem value="Unpaid" className='p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Unpaid</SelectItem>
+                        <SelectItem value="townhouse" className='p-0 px-[16px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer'>Draft</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
-            <div className="w-full relative">
-                <Table className='font-alexandria px-0 overflow-x-auto whitespace-nowrap'>
-                    <TableHeader >
-                        <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]'>
-                            <TableHead className="text-[14px] font-[700] text-[#666666]">Created By</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#666666]">Subject</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#666666]">Address</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#666666] ">Added</TableHead>
-                            <TableHead className="text-[14px] font-[700] text-[#666666]"></TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {billings.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5}>No billings available.</TableCell>
-                            </TableRow>
-                        ) : (
-                            billings.map((billing, i) => (
-                                <TableRow key={i} >
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#4290E9] cursor-pointer" onClick={()=>{setConfirmOpen(true)}}>{billing.createdby}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D] ">{billing.Subject}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{billing.Address}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{billing.added}</TableCell>
-                                    <TableCell className='text-center'><DropdownActions options={options} /></TableCell>
-                                </TableRow>
-                            ))
-                        )}
+            {
+                    <>
+                        <div className="w-full">
+                            <NotificationTable
+                                data={notifications}
+                                onQuickView={(selectedType) => {
+                                    setShowCard(true);
+                                    setType(selectedType);
+                                }}
+                            />
+                            {showCard && (
+                                <QuickViewCard
+                                    type="notification"
+                                    data={{
+                                        name: "Kira Kiravarga",
+                                        O_id: "#3332",
+                                        address: "1254 Burrard Street",
+                                        email: "philipp.p@bcfp.com",
+                                        mobile: "604-778-1247",
+                                        office: "n/a",
+                                        P_vendor: "Taylor Tayburn",
+                                        P_appointment_date: "05/20/2025",
+                                        P_appointment_time: "10:30 AM - 11:30 AM",
+                                        P_price: "$165.00",
+                                        H_vendor: "Mike M.",
+                                        H_appointment_date: "05/20/2025",
+                                        H_appointment_time: "10:30 AM - 11:30 AM",
+                                        H_price: "$165.00",
+                                        total:"$315.00"
+                                    }}
+                                    onClose={() => setShowCard(false)}
+                                />
+                            )}
 
-                    </TableBody>
-                </Table>
 
-            </div>
-            <BillingDialog
-             open={confirmOpen}
-                setOpen={setConfirmOpen}
-                onConfirm={confirmAndExecute}
-                showAgain={showAgain}
-                toggleShowAgain={() => setShowAgain(!showAgain)}
-                />
+                        </div></>
+            }
         </div >
     )
 }

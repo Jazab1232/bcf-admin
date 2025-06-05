@@ -23,7 +23,7 @@ type Listing = {
 type ListingsTableProps = {
   data: Listing[];
   onQuickView: (type: "agent" | "listing") => void;
-  onConfirmAction?: () => void;
+  onConfirmAction1?: () => void;
 };
 
 const ListingsTable: React.FC<ListingsTableProps> = ({
@@ -39,7 +39,7 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
     {
       label: "Delete",
       onClick: () => console.log("Deleted!"),
-      confirm: true,
+      confirm1: true,
     },
   ];
 
