@@ -1,65 +1,124 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
 import { Input } from './ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { Button } from './ui/button'
-//import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 import { Switch } from './ui/switch'
 import ToggleButtons from './ui/toogle'
 import { Label } from './ui/label'
+import { Create, GetPermissions, GetRole } from '@/app/dashboard/admin/admin'
+import { toast } from 'sonner'
 
 const AdminForm = () => {
-    const [notification, setNotifications] = useState(false)
-    const [viewAppointments, setViewAppointments] = useState(false)
-    const [bookAppointments, setBookAppointments] = useState(false)
-    const [editAppointments, setEditAppointments] = useState(false)
-    const [createOrders, setCreateOrders] = useState(false)
-    const [editOrders, setEditOrders] = useState(false)
-    const [accessBilling, setAccessBilling] = useState(false)
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [role, setRole] = useState("");
+    const [email, setEmail] = useState("");
+    const [secondaryEmail, setSecondaryEmail] = useState("");
+    const [notificationEmail, setNotificationEmail] = useState('');
+    const [emailType, setEmailType] = useState("both");
+    const [primaryPhone, setPrimaryPhone] = useState("");
+    const [secondaryPhone, setSecondaryPhone] = useState("");
+    const [companyName, setCompanyName] = useState("");
+    const [companyWebsite, setCompanyWebsite] = useState("");
+    const [address, setAddress] = useState("");
+    const [city, setCity] = useState("");
+    const [province, setProvince] = useState("");
+    const [country, setCountry] = useState("");
+    const [password, setPassword] = useState("");
+    const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
+
+
+
     const CompanyLogofileInputRef = useRef(null)
-    const [CompanyLogofileName, setCompanyLogoFileName] = useState('gray-photo-service-logo.png')
-    const [CompanyLogoUrl, setCompanyLogoUrl] = useState('/avatar-placeholder.jpg')
+    const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
+    const [CompanyLogoUrl, setCompanyLogoUrl] = useState('')
     const AvatarfileInputRef = useRef(null)
-    const [AvatarfileName, setAvatarFileName] = useState('gray-grayson.jpg')
-    const [avatarUrl, setAvatarUrl] = useState('/avatar-placeholder.jpg')
+    const [AvatarfileName, setAvatarFileName] = useState('')
+    const [avatarUrl, setAvatarUrl] = useState('')
     const CompanyBannerfileInputRef = useRef(null)
-    const [CompanyBannerfileName, setCompanyBannerFileName] = useState('gray-grayson.jpg')
-    const [CompanyBannerUrl, setCompanyBannerUrl] = useState('/avatar-placeholder.jpg')
+    const [CompanyBannerfileName, setCompanyBannerFileName] = useState('')
+    const [CompanyBannerUrl, setCompanyBannerUrl] = useState('')
+    type Role = { id: string; name: string };
+    const [roles, setRoles] = useState<Role[]>([])
+    type Permission = { id: string; name: string };
+    const [permissions, setPermissions] = useState<Permission[]>([])
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
+    const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
+
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
+        const file = e.target.files?.[0];
         if (file) {
-            setAvatarFileName(file.name)
-            setAvatarUrl(URL.createObjectURL(file))
+            console.log('file', file);
+            setAvatarFile(file);
+            setAvatarFileName(file.name);
+            setAvatarUrl(URL.createObjectURL(file));
         }
-    }
+    };
+
+    const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        console.log('file', file);
+        if (file) {
+            setCompanyLogoFile(file);
+            setCompanyLogoFileName(file.name);
+            setCompanyLogoUrl(URL.createObjectURL(file));
+        }
+    };
+
+    const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            console.log('file', file);
+            setCompanyBannerFile(file);
+            setCompanyBannerFileName(file.name);
+            setCompanyBannerUrl(URL.createObjectURL(file));
+        }
+    };
+
+
+    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         setAvatarFileName(file.name)
+    //         setAvatarUrl(URL.createObjectURL(file))
+    //     }
+    // }
+
+
+
 
     const triggerFileInput = () => {
         if (AvatarfileInputRef.current) {
             (AvatarfileInputRef.current as HTMLInputElement).click()
         }
     }
-    const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setCompanyLogoFileName(file.name)
-            setCompanyLogoUrl(URL.createObjectURL(file))
-        }
-    }
+    // const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         console.log('file', file);
+
+    //         setCompanyLogoFileName(file.name)
+    //         setCompanyLogoUrl(URL.createObjectURL(file))
+    //     }
+    // }
 
     const triggerFileInput1 = () => {
         if (CompanyLogofileInputRef.current) {
             (CompanyLogofileInputRef.current as HTMLInputElement).click()
         }
     }
-    const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setCompanyBannerFileName(file.name)
-            setCompanyBannerUrl(URL.createObjectURL(file))
-        }
-    }
+    // const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         setCompanyBannerFileName(file.name)
+    //         setCompanyBannerUrl(URL.createObjectURL(file))
+    //     }
+    // }
 
     const triggerFileInput2 = () => {
         if (CompanyBannerfileInputRef.current) {
@@ -67,18 +126,118 @@ const AdminForm = () => {
         }
     }
 
-    console.log('notifications', notification);
-    console.log('viewAppointments', viewAppointments);
-    console.log('bookAppointments', bookAppointments);
-    console.log('editAppointments', editAppointments);
-    console.log('createOrders', createOrders);
-    console.log('editOrders', editOrders);
-    console.log('accessBilling', accessBilling);
+    const togglePermission = (id: number, checked: boolean) => {
+        setSelectedPermissions((prev) =>
+            checked ? [...prev, id] : prev.filter((pid) => pid !== id)
+        );
+    };
+
+
+    // useEffect(() => {
+    //     const token = localStorage.getItem("token");
+
+    //     if (!token) {
+    //         console.log('Token not found.')
+    //         return;
+    //     }
+
+    //     GetRole(token)
+    //         .then(data => {
+    //             console.log('data');
+    //             setRoles(data.data)
+    //         })
+    //         .catch(err => console.log(err.message));
+    // }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            console.log('Token not found.');
+            return;
+        }
+
+        GetRole(token)
+            .then(data => {
+                console.log('Fetched roles:', data);
+                setRoles(data.data); // verify shape of data
+            })
+            .catch(err => console.log('GetRole error:', err));
+    }, []);
+
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            console.log('Token not found.')
+            return;
+        }
+
+        GetPermissions(token)
+            .then(data => setPermissions(Array.isArray(data.data) ? data.data : []))
+            .catch(err => console.log(err.message));
+    }, []);
+
+    console.log('roles', roles);
+    console.log('permissions', permissions);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        try {
+            const token = localStorage.getItem('token') || '';
+
+            const payload = {
+                first_name: firstName,
+                last_name: lastName,
+                email,
+                secondary_email: secondaryEmail,
+                primary_phone: primaryPhone,
+                secondary_phone: secondaryPhone,
+                company_name: companyName,
+                website: companyWebsite,
+                address,
+                city,
+                province,
+                country,
+               roles: [Number(role)], // ensure this is a number
+                permissions: selectedPermissions, // ensure this is number[]
+                ...(password
+                 ? {
+                 password,
+                 password_confirmation: password,
+              }
+              : {}),
+            };
+
+            const result = await Create(payload, token);
+
+            console.log('User created successfully:', result);
+            toast.success('User created successfully')
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error('User creation failed:', error.message);
+            } else {
+                console.error('User creation failed:', error);
+            }
+        }
+    };
+
+
+    console.log('selected role', role);
+    console.log('selected permissions', selectedPermissions);
+    console.log('companyBannerFile', companyBannerFile);
+    console.log('avatarFile', avatarFile);
+    console.log('companyLogoFile', companyLogoFile);
+    console.log(emailType);
+
+
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Admin Edit › Phillip Phillipson (BC Floor Plans)</p>
-                <Button className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+                <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
             </div>
             <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <ToggleButtons />
@@ -94,30 +253,57 @@ const AdminForm = () => {
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div>
                                                 <label htmlFor="">First Name</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input
+                                                    required
+                                                    value={firstName}
+                                                    onChange={(e) => setFirstName(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div>
                                                 <label htmlFor="">Last Name</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input
+                                                    value={lastName}
+                                                    onChange={(e) => setLastName(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Role</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Select
+                                                    value={String(role)}
+                                                    onValueChange={(val) => setRole(val)}
+                                                >
+                                                    <SelectTrigger className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'>
+                                                        <SelectValue placeholder="Select a role" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {roles?.map((role) => (
+                                                            <SelectItem key={role.id} value={String(role.id)}>
+                                                                {role.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={email}
+                                                    onChange={(e) => setEmail(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email Secondary</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={secondaryEmail}
+                                                    onChange={(e) => setSecondaryEmail(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='flex items-center gap-[10px]'>
-                                                <Input type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
+                                                <Input value={notificationEmail}
+                                                    onChange={(e) => setNotificationEmail(e.target.value)}
+                                                    type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
                                                 <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Notification Email</p>
                                             </div>
                                             <div className=''>
-                                                <Select onValueChange={(value) => console.log(value)} >
+                                                <Select onValueChange={setEmailType} >
                                                     <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
                                                         <SelectValue placeholder="Both" />
                                                     </SelectTrigger>
@@ -130,36 +316,52 @@ const AdminForm = () => {
                                             </div>
                                             <div>
                                                 <label htmlFor="">Primary Phone</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={primaryPhone}
+                                                    onChange={(e) => setPrimaryPhone(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div>
                                                 <label htmlFor="">Secondary Phone</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={secondaryPhone}
+                                                    onChange={(e) => setSecondaryPhone(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
 
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Company Name</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={companyName}
+                                                    onChange={(e) => setCompanyName(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Company Website</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={companyWebsite}
+                                                    onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Address</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={address}
+                                                    onChange={(e) => setAddress(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div>
                                                 <label htmlFor="">City</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={city}
+                                                    onChange={(e) => setCity(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div>
                                                 <label htmlFor="">Province</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={province}
+                                                    onChange={(e) => setProvince(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Country</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={country}
+                                                    onChange={(e) => setCountry(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2 h-[200px]'>
                                                 <iframe
@@ -175,7 +377,9 @@ const AdminForm = () => {
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Password</label>
-                                                <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                <Input value={password}
+                                                    onChange={(e) => setPassword(e.target.value)}
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>
                                         </div>
@@ -189,55 +393,16 @@ const AdminForm = () => {
                             <AccordionContent className="grid gap-4">
                                 <div className='w-full flex flex-col items-center'>
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className="flex items-center justify-between">
-                                            <p>Receive Notifications</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setNotifications(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>View Appointments</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setViewAppointments(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>Book Appointments</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setBookAppointments(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>Edit  Appointments</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setEditAppointments(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>Create Orders</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setCreateOrders(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>Edit Orders</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setEditOrders(true)}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <p>Access Billing</p>
-                                            <Switch
-                                                className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-                                                onChange={() => setAccessBilling(true)}
-                                            />
-                                        </div>
+                                        {permissions?.map((permission) => (
+                                            <div key={permission.id} className="flex items-center justify-between">
+                                                <p>{permission.name}</p>
+                                                <Switch
+                                                    checked={selectedPermissions.includes(Number(permission.id))}
+                                                    onCheckedChange={(checked) => togglePermission(Number(permission.id), checked)}
+                                                    className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
+                                                />
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             </AccordionContent>

@@ -39,10 +39,11 @@ function LoginUser() {
             console.log('Login successful:', response);
             toast.success('Login successfully')
             router.push('dashboard')
-            localStorage.setItem('token', response.token);
+            localStorage.setItem('token', response.data.token);
         } catch (error: unknown) { 
         if (error instanceof Error) { 
         console.error(error.message); 
+        toast.error(error.message)
         } 
         }
     };

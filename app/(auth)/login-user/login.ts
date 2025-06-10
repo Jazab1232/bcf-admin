@@ -6,7 +6,9 @@ type LoginPayload = {
 };
 
 type LoginResponse = {
-    token: string;
+    data: {
+        token: string;
+    }
     user: {
         id: string;
         name: string;
