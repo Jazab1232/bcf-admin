@@ -86,12 +86,12 @@ const serviceCategories = [
         { name: 'Video Tour', checked: true },
         { name: 'Video Tour w/ Drone', checked: false },
     ];
-    useEffect(() => {
-        const initialSelected = serviceCategories
-            .filter(category => category.checked)
-            .map(category => category.name);
-        setSelectedCategories(initialSelected);
-    }, []); // Empty dependency array ensures it runs only once
+    // useEffect(() => {
+    //     const initialSelected = serviceCategories
+    //         .filter(category => category.checked)
+    //         .map(category => category.name);
+    //     setSelectedCategories(initialSelected);
+    // }, []); // Empty dependency array ensures it runs only once
 
     // Effect to handle clicks outside the dropdown to close it
     useEffect(() => {
