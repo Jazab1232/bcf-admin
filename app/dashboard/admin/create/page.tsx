@@ -19,7 +19,7 @@ const AdminForm = () => {
     type CurrentUser = {
         first_name?: string;
         last_name?: string;
-        role_id?: string;
+        roles?: [{ id: number }];
         email?: string;
         secondary_email?: string;
         notification_email?: string;
@@ -88,7 +88,7 @@ const AdminForm = () => {
         if (currentUser) {
             setFirstName(currentUser.first_name || "");
             setLastName(currentUser.last_name || "");
-            setRole(currentUser.role_id || "");
+            setRole(currentUser.roles && currentUser.roles.length > 0 ? String(currentUser.roles[0].id) : "");
             setEmail(currentUser.email || "");
             setSecondaryEmail(currentUser.secondary_email || "");
             setNotificationEmail(currentUser.notification_email || "");

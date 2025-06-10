@@ -22,64 +22,79 @@ import {
 } from "@/components/ui/table";
 import { Switch } from "./ui/switch";
 import DropdownActions from "./DropdownActions";
+import { GetDiscount } from "@/app/dashboard/global-settings/global-settings";
 //import { useRouter } from "next/navigation";
 
 export type Discount = {
     id: number;
-    label: string;
+    name: string;
     description: string;
     quantity: number;
-    discount: number;
+    percentage: number;
     status: boolean;
 };
 
 
 
 export default function DiscountTable() {
+    // const data: Discount[] = [
+    //     {
+    //         id: 1,
+    //         label: "3+ Services",
+    //         description: "3 or more services = 5% discount",
+    //         quantity: 3,
+    //         discount: 5,
+    //         status: true,
+    //     },
+    //     {
+    //         id: 2,
+    //         label: "3+ Services",
+    //         description: "4 or more services = 8% discount",
+    //         quantity: 4,
+    //         discount: 8,
+    //         status: true,
+    //     },
+    //     {
+    //         id: 3,
+    //         label: "5+ Services",
+    //         description: "5 or more services = 10% discount",
+    //         quantity: 5,
+    //         discount: 10,
+    //         status: true,
+    //     },
+    //     {
+    //         id: 4,
+    //         label: "EASTER20",
+    //         description: "Special Easter discount of 20% if Code Key entered before April 20...",
+    //         quantity: 10,
+    //         discount: 20,
+    //         status: true,
+    //     },
+    //     {
+    //         id: 5,
+    //         label: "XMAS15",
+    //         description: "Christmas discount of 15% until new year!",
+    //         quantity: 5,
+    //         discount: 15,
+    //         status: true,
+    //     },
+    // ];
+
+    const [discounts, setDiscounts] = React.useState<Discount[]>();
+    React.useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log('Token not found.');
+            return;
+        }
+
+        GetDiscount(token)
+            .then(data => setDiscounts(Array.isArray(data.data) ? data.data : []))
+            .catch(err => console.log(err.message));
+    }, []);
     // const router = useRouter();
-    const data: Discount[] = [
-        {
-            id: 1,
-            label: "3+ Services",
-            description: "3 or more services = 5% discount",
-            quantity: 3,
-            discount: 5,
-            status: true,
-        },
-        {
-            id: 2,
-            label: "3+ Services",
-            description: "4 or more services = 8% discount",
-            quantity: 4,
-            discount: 8,
-            status: true,
-        },
-        {
-            id: 3,
-            label: "5+ Services",
-            description: "5 or more services = 10% discount",
-            quantity: 5,
-            discount: 10,
-            status: true,
-        },
-        {
-            id: 4,
-            label: "EASTER20",
-            description: "Special Easter discount of 20% if Code Key entered before April 20...",
-            quantity: 10,
-            discount: 20,
-            status: true,
-        },
-        {
-            id: 5,
-            label: "XMAS15",
-            description: "Christmas discount of 15% until new year!",
-            quantity: 5,
-            discount: 15,
-            status: true,
-        },
-    ];
-    const [discounts, setDiscounts] = React.useState<Discount[]>(data);
+    console.log("discount", discounts)
     const options = [
         {
             label: "Edit",
@@ -94,32 +109,49 @@ export default function DiscountTable() {
     const columns: ColumnDef<Discount>[] = [
 
         {
-            accessorKey: "label",
+            accessorKey: "name",
             header: "LABEL",
             cell: ({ row }) => (
-                <div className="text-[#666666] cursor-pointer">{row.getValue("label")}</div>
+                <div className="text-[#666666]">
+                    {row.getValue("name") || row.getValue("name") === 0
+                        ? row.getValue("name")
+                        : "n/a"}
+                </div>
             ),
         },
         {
             accessorKey: "description",
             header: "DESCRIPTION",
             cell: ({ row }) => (
-                <div className="text-[#666666]">{row.getValue("description")}</div>
+                <div className="text-[#666666]">
+                    {row.getValue("description") || row.getValue("description") === 0
+                        ? row.getValue("description")
+                        : "n/a"}
+                </div>
             ),
         },
         {
             accessorKey: "quantity",
             header: "QTY",
             cell: ({ row }) => (
-                <div className="text-[#666666]">{row.getValue("quantity")}</div>
+                <div className="text-[#666666]">
+                    {row.getValue("quantity") || row.getValue("quantity") === 0
+                        ? row.getValue("quantity")
+                        : "n/a"}
+                </div>
             ),
         },
         {
-            accessorKey: "discount",
+            accessorKey: "percentage",
             header: "DISCOUNT",
-            cell: ({ row }) => (
-                <div className="text-[#666666]">{row.getValue("discount")}%</div>
-            ),
+            cell: ({ row }) => {
+                const value = row.getValue("percentage");
+                const displayValue =
+                    value || value === 0
+                        ? `${Math.floor(Number(value))}%`
+                        : "n/a";
+                return <div className="text-[#666666]">{displayValue}</div>;
+            },
         },
         {
             accessorKey: "status",
@@ -133,7 +165,7 @@ export default function DiscountTable() {
                         checked={status}
                         onCheckedChange={(checked) => {
                             setDiscounts((prev) =>
-                                prev.map((discount) =>
+                                prev?.map((discount) =>
                                     discount.id === id ? { ...discount, status: checked } : discount
                                 )
                             );
@@ -162,7 +194,7 @@ export default function DiscountTable() {
         React.useState<VisibilityState>({});
     const [rowSelection, setRowSelection] = React.useState({});
     const table = useReactTable({
-        data: discounts,
+        data: discounts ?? [],
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,

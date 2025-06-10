@@ -16,6 +16,7 @@ import { Input } from "./ui/input"
 import { Button } from "./ui/button"
 import { Calendar } from "./ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
+import { GetServices } from "@/app/dashboard/global-settings/global-settings"
 
 type Props = {
     open: boolean
@@ -35,6 +36,8 @@ const AddDiscountDialog: React.FC<Props> = ({
     const [openDrowndown, setOpenDropdown] = useState(false);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    type ServiceCategory = { name: string; key: number };
+    const [serviceCategories, setServiceCategories] = React.useState<ServiceCategory[]>([]);
     const [date, setDate] = React.useState<Date | undefined>(
         parseDate(dateValue) || undefined
     )
@@ -59,33 +62,33 @@ const AddDiscountDialog: React.FC<Props> = ({
             year: "numeric",
         })
     }
-const serviceCategories = [
-        { name: 'Any Service', checked: true },
-        { name: '2D Floor Plans', checked: true },
-        { name: 'Book a Free Quote', checked: false },
-        { name: 'Cancellation Fee', checked: false },
-        { name: 'Cinematic 4K Video Tour', checked: false },
-        { name: 'Cinematic 4K Video Tour w/ Drone', checked: false },
-        { name: 'Consultation', checked: false },
-        { name: 'Discount', checked: false },
-        { name: 'Extra Service', checked: false },
-        { name: 'HDR Photos & Panos', checked: true },
-        { name: 'HDR Still Photos & Drone', checked: false },
-        { name: 'HDR Still Photos', checked: true },
-        { name: 'Matterport', checked: false },
-        { name: 'Photorealistic 3D Floor Plans', checked: false },
-        { name: 'Printing Fee', checked: false },
-        { name: 'Schedule Fee', checked: false },
-        { name: 'Staging', checked: false },
-        { name: 'Standard Photos & Panos', checked: true },
-        { name: 'Standard Still w/ Drone', checked: true },
-        { name: 'Standard Still Photos', checked: true },
-        { name: 'Twilight', checked: false },
-        { name: 'Twilight Footage', checked: false },
-        { name: 'Twilight w/ Drone Photos', checked: false },
-        { name: 'Video Tour', checked: true },
-        { name: 'Video Tour w/ Drone', checked: false },
-    ];
+    // const serviceCategories = [
+    //     { name: 'Any Service', checked: true },
+    //     { name: '2D Floor Plans', checked: true },
+    //     { name: 'Book a Free Quote', checked: false },
+    //     { name: 'Cancellation Fee', checked: false },
+    //     { name: 'Cinematic 4K Video Tour', checked: false },
+    //     { name: 'Cinematic 4K Video Tour w/ Drone', checked: false },
+    //     { name: 'Consultation', checked: false },
+    //     { name: 'Discount', checked: false },
+    //     { name: 'Extra Service', checked: false },
+    //     { name: 'HDR Photos & Panos', checked: true },
+    //     { name: 'HDR Still Photos & Drone', checked: false },
+    //     { name: 'HDR Still Photos', checked: true },
+    //     { name: 'Matterport', checked: false },
+    //     { name: 'Photorealistic 3D Floor Plans', checked: false },
+    //     { name: 'Printing Fee', checked: false },
+    //     { name: 'Schedule Fee', checked: false },
+    //     { name: 'Staging', checked: false },
+    //     { name: 'Standard Photos & Panos', checked: true },
+    //     { name: 'Standard Still w/ Drone', checked: true },
+    //     { name: 'Standard Still Photos', checked: true },
+    //     { name: 'Twilight', checked: false },
+    //     { name: 'Twilight Footage', checked: false },
+    //     { name: 'Twilight w/ Drone Photos', checked: false },
+    //     { name: 'Video Tour', checked: true },
+    //     { name: 'Video Tour w/ Drone', checked: false },
+    // ];
     // useEffect(() => {
     //     const initialSelected = serviceCategories
     //         .filter(category => category.checked)
@@ -94,6 +97,21 @@ const serviceCategories = [
     // }, []); // Empty dependency array ensures it runs only once
 
     // Effect to handle clicks outside the dropdown to close it
+
+    React.useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log('Token not found.');
+            return;
+        }
+
+        GetServices(token)
+            .then(data => setServiceCategories(Array.isArray(data.data) ? data.data : []))
+            .catch(err => console.log(err.message));
+    }, []);
+    // const router = useRouter();
+    console.log("services", serviceCategories)
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             // If the click is outside the dropdown and the dropdown is open, close it
@@ -126,6 +144,7 @@ const serviceCategories = [
             }
         });
     };
+    console.log("selected category", selectedCategories)
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[445px] h-[650px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
@@ -243,13 +262,13 @@ const serviceCategories = [
                                                 </div>
                                                 {openDrowndown && (
                                                     <div
-                                                        className="absolute z-10 mt-2 w-72 md:w-80 lg:w-[410px] bg-[#EEEEEE] text-[#666666] overflow-hidden"
+                                                        className="absolute shadow-lg border border-[#BBBBBB] z-10 mt-2 w-72 md:w-80 lg:w-[400px] bg-[#EEEEEE] text-[#666666] overflow-hidden"
                                                         role="menu"
                                                         aria-orientation="vertical"
                                                         onClick={(e) => e.stopPropagation}
                                                     >
                                                         <div className="py-2 max-h-96 overflow-y-auto">
-                                                            {serviceCategories.map((category) => (
+                                                            {serviceCategories?.map((category) => (
                                                                 <label
                                                                     key={category.name}
                                                                     className="flex items-center px-4 py-2 hover:bg-gray-300 cursor-pointer text-[16px] font-normal"
