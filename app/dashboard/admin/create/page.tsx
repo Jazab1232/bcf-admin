@@ -11,14 +11,11 @@ import ToggleButtons from '@/components/ui/toogle'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { Create, Edit, GetOne, GetPermissions, GetRole } from '../admin'
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
-interface AdminFormProps {
-    mode: string;
-    userId?: string;
-}
+ 
 
-const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
+const AdminForm = () => {
     type CurrentUser = {
         first_name?: string;
         last_name?: string;
@@ -84,6 +81,8 @@ const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
 
 
     const router = useRouter();
+    const params = useParams();
+    const userId = params?.id as string;
 
     useEffect(() => {
         if (currentUser) {
@@ -188,7 +187,7 @@ const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
         }
 
         GetRole(token)
-            .then(data => setRoles(Array.isArray(data.roles) ? data.roles : []))
+            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
 
@@ -201,7 +200,7 @@ const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
         }
 
         GetPermissions(token)
-            .then(data => setPermissions(Array.isArray(data.permissions) ? data.permissions : []))
+            .then(data => setPermissions(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
 
@@ -214,9 +213,9 @@ const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
         try {
             const token = localStorage.getItem('token') || '';
 
-            const isEdit = mode === 'edit' && userId;
+
             let formattedWebsite = companyWebsite?.trim();
-          
+
             if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
                 formattedWebsite = 'https://' + formattedWebsite;
             }
@@ -237,16 +236,16 @@ const AdminForm: React.FC<AdminFormProps> = ({ mode, userId }) => {
                 roles: [Number(role)], // ensure this is a number
                 permissions: selectedPermissions, // ensure this is number[]
                 ...(password
-                 ? {
-                 password,
-                 password_confirmation: password,
-              }
-              : {}),
+                    ? {
+                        password,
+                        password_confirmation: password,
+                    }
+                    : {}),
             };
 
 
             // If editing or if any files exist, use FormData
-            if (isEdit) {
+            if (userId) {
 
 
                 const result = await Edit(userId, payload, token);
