@@ -27,15 +27,16 @@ import DropdownActions from "./DropdownActions";
 import { useRouter } from "next/navigation";
 
 export type Admin = {
-  id: number;
-  uuid?: string;
-  full_name: string;
-  email: string;
-  created_at: string;
-  role: string | null;
-  access: string | null;
-  status?: boolean;
-  permissions?:number[]
+ id: number;
+ uuid?: string;
+ full_name: string;
+ email: string;
+ created_at: string;
+ role: string | null;
+ access: string | null;
+ status?: boolean;
+ permissions?: { id: number, name: string }[]
+ roles?: { id: number, name: string }[],
 };
 
 
@@ -96,37 +97,46 @@ export default function AdminTable({ showHeader, setShowHeader, onQuickView, adm
         <div className="text-[#4290E9] cursor-pointer">{row.getValue("first_name")}</div>
       ),
     },
+   {
+   accessorKey: "role",
+   header: "ROLE",
+   cell: ({ row }) => {
+    const roles = row.original.roles || [];
+    return ( // Add return statement here
+     <>
+      {roles.map(role => (
+       <div
+        key={role.id}
+        className="text-[#666666]"
+       >
+        {role.name}
+       </div>
+      ))}
+     </>
+    );
+   },
+  },
     {
-      accessorKey: "role",
-      header: "ROLE",
-      cell: ({ row }) => (
-        <div className="text-[#666666]">{row.getValue("role")}</div>
-      ),
-    },
-    {
-      header: "ACCESS",
-      cell: ({ row }) => {
-        const permissionIds: number[] = row.original.permissions ?? [];
-        const allPermissions = [
-          { id: 1, name: 'Create Orders' },
-          { id: 2, name: 'Edit Orders' },
-          { id: 3, name: 'Book Appointments' },
-          { id: 4, name: 'Edit Appointments' },
-          { id: 5, name: 'View Appointments' },
-          { id: 6, name: 'Receive Notifications' },
-          { id: 7, name: 'Access Billing' },
-        ];
+   header: "ACCESS",
+   cell: ({ row }) => {
+    const permissions = row.original.permissions || [];
 
-        const permissionNames = permissionIds?.length
-          ? permissionIds
-            .map(id => allPermissions.find(p => p.id === id)?.name)
-            .filter(Boolean)
-            .join(', ')
-          : 'Create User';
-
-        return <div className="text-[#666666]">{permissionNames}</div>;
+    return (
+     <div className="flex flex-wrap gap-1">
+      {
+       permissions.map(permission => (
+        <div
+         key={permission.id}
+         className="text-[#666666]"
+        >
+         {permission.name + ', '}
+        </div>
+       ))
       }
-    },
+     </div>
+    );
+   }
+  },
 
     {
       accessorKey: "created_at",
@@ -141,27 +151,29 @@ export default function AdminTable({ showHeader, setShowHeader, onQuickView, adm
       },
     },
     {
-      accessorKey: "email_verified_at",
-      header: "STATUS",
-      cell: ({ row }) => {
-        const isVerified = !!row.getValue("email_verified_at");
-        const id = row.original.id;
+   accessorKey: "status",
+   header: "STATUS",
+   cell: ({ row }) => {
+    const status = row.getValue("status"); // Get current status value
+    const id = row.original.id;
 
-        return (
-          <Switch
-            checked={isVerified}
-            onCheckedChange={(checked) => {
-              setAdmins((prev) =>
-                prev.map((admin) =>
-                  admin.id === id ? { ...admin, email_verified_at: checked ? new Date().toISOString() : null } : admin
-                )
-              );
-            }}
-            className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-          />
-        );
-      },
-    },
+    return (
+     <Switch
+      checked={!!status} 
+      onCheckedChange={(checked) => {
+       setAdmins((prev) =>
+        prev.map((admin) =>
+         admin.id === id
+          ? { ...admin, status: checked } // Just update the status field
+          : admin
+        )
+       );
+      }}
+      className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
+     />
+    );
+   },
+  },
     {
       id: "actions",
       enableHiding: false,
