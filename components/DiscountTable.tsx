@@ -23,6 +23,7 @@ import {
 import { Switch } from "./ui/switch";
 import DropdownActions from "./DropdownActions";
 import { GetDiscount } from "@/app/dashboard/global-settings/global-settings";
+import AddDiscountDialog from "./AddDiscountDialog";
 //import { useRouter } from "next/navigation";
 
 export type Discount = {
@@ -32,55 +33,20 @@ export type Discount = {
     quantity: number;
     percentage: number;
     status: boolean;
+    type: string;
+    uuid: string;
+    code_key: string;
 };
-
+interface SelectedDiscount {
+    uuid?: string;
+    type?: string;
+}
 
 
 export default function DiscountTable() {
-    // const data: Discount[] = [
-    //     {
-    //         id: 1,
-    //         label: "3+ Services",
-    //         description: "3 or more services = 5% discount",
-    //         quantity: 3,
-    //         discount: 5,
-    //         status: true,
-    //     },
-    //     {
-    //         id: 2,
-    //         label: "3+ Services",
-    //         description: "4 or more services = 8% discount",
-    //         quantity: 4,
-    //         discount: 8,
-    //         status: true,
-    //     },
-    //     {
-    //         id: 3,
-    //         label: "5+ Services",
-    //         description: "5 or more services = 10% discount",
-    //         quantity: 5,
-    //         discount: 10,
-    //         status: true,
-    //     },
-    //     {
-    //         id: 4,
-    //         label: "EASTER20",
-    //         description: "Special Easter discount of 20% if Code Key entered before April 20...",
-    //         quantity: 10,
-    //         discount: 20,
-    //         status: true,
-    //     },
-    //     {
-    //         id: 5,
-    //         label: "XMAS15",
-    //         description: "Christmas discount of 15% until new year!",
-    //         quantity: 5,
-    //         discount: 15,
-    //         status: true,
-    //     },
-    // ];
-
+    const [selectedDiscount, setSelectedDiscount] = React.useState<SelectedDiscount | null>(null);
     const [discounts, setDiscounts] = React.useState<Discount[]>();
+    const [openAddDiscountDialog, setOpenAddDiscountDialog] = React.useState(false);
     React.useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -95,10 +61,13 @@ export default function DiscountTable() {
     }, []);
     // const router = useRouter();
     console.log("discount", discounts)
-    const options = [
+    const options = (row: Discount) => [
         {
             label: "Edit",
-            onClick: () => console.log("edit"),
+            onClick: () => {
+                setSelectedDiscount({ uuid: row.uuid, type: row.type });
+                setOpenAddDiscountDialog(true);
+            },
         },
         {
             label: "Delete",
@@ -109,16 +78,20 @@ export default function DiscountTable() {
     const columns: ColumnDef<Discount>[] = [
 
         {
-            accessorKey: "name",
+            id: "label", // Custom ID (not accessorKey)
             header: "LABEL",
-            cell: ({ row }) => (
-                <div className="text-[#666666]">
-                    {row.getValue("name") || row.getValue("name") === 0
-                        ? row.getValue("name")
-                        : "n/a"}
-                </div>
-            ),
-        },
+            cell: ({ row }) => {
+                const original = row.original as { name?: string; code_key?: string };
+                const name = original.name;
+                const code_key = original.code_key;
+
+                const displayValue =
+                    name && name.trim() !== "" ? name : code_key || "n/a";
+
+                return <div className="text-[#666666]">{displayValue}</div>;
+            },
+        }
+        ,
         {
             accessorKey: "description",
             header: "DESCRIPTION",
@@ -148,7 +121,7 @@ export default function DiscountTable() {
                 const value = row.getValue("percentage");
                 const displayValue =
                     value || value === 0
-                        ? `${Math.floor(Number(value))}%`
+                        ? `${Number(value)}%`
                         : "n/a";
                 return <div className="text-[#666666]">{displayValue}</div>;
             },
@@ -178,10 +151,10 @@ export default function DiscountTable() {
         {
             id: "actions",
             enableHiding: false,
-            cell: () => {
+            cell: ({ row }) => {
 
                 return (
-                    <DropdownActions options={options} />
+                    <DropdownActions options={options(row.original)} />
                 );
             },
         },
@@ -211,9 +184,16 @@ export default function DiscountTable() {
             rowSelection,
         },
     });
+    console.log(discounts);
     return (
         <div className="w-full">
             <div className="rounded-none border">
+                <AddDiscountDialog
+                    type={selectedDiscount?.type}
+                    uuid={selectedDiscount?.uuid}
+                    open={openAddDiscountDialog}
+                    setOpen={setOpenAddDiscountDialog}
+                />
                 <Table className="font-alexandria">
                     <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (

@@ -113,3 +113,30 @@ export async function GetServices(token: string) {
     throw error;
   }
 }
+
+export async function GetOne(token: string, uuid: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/discounts/${uuid}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const discount = await response.json();
+    return discount;
+  } catch (error) {
+    console.error("Failed to fetch discount data:", error);
+    throw error;
+  }
+}

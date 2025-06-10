@@ -25,18 +25,20 @@ import { Switch } from "./ui/switch";
 import AdminForm from "./AdminForm";
 import DropdownActions from "./DropdownActions";
 import { useRouter } from "next/navigation";
+import { UpdateStatus } from "@/app/dashboard/admin/admin";
+import { toast } from "sonner";
 
 export type Admin = {
- id: number;
- uuid?: string;
- full_name: string;
- email: string;
- created_at: string;
- role: string | null;
- access: string | null;
- status?: boolean;
- permissions?: { id: number, name: string }[]
- roles?: { id: number, name: string }[],
+  id: number;
+  uuid?: string;
+  full_name: string;
+  email: string;
+  created_at: string;
+  role: string | null;
+  access: string | null;
+  status?: boolean;
+  permissions?: { id: number, name: string }[]
+  roles?: { id: number, name: string }[],
 };
 
 
@@ -46,17 +48,45 @@ interface AdminTableProps {
   onQuickView: (type: string) => void;
   onConfirmAction1?: () => void;
   onConfirmAction2?: () => void;
+  setAdminData?: React.Dispatch<React.SetStateAction<Admin[]>>;
   adminData: Admin[];
   onDelete: (userId: string) => void;
 }
 
-export default function AdminTable({ showHeader, setShowHeader, onQuickView, adminData, onDelete }: AdminTableProps) {
+export default function AdminTable({ showHeader, setAdminData, setShowHeader, onQuickView, adminData, onDelete }: AdminTableProps) {
 
-  console.log('adminData', adminData)
   const [showForm, setShowForm] = React.useState(false);
   const [Admins, setAdmins] = React.useState<Admin[]>(adminData);
 
+  console.log(setAdmins);
+
   const router = useRouter();
+
+  const handleUpdateStatus = async (userId: string, status: boolean) => {
+    try {
+      const token = localStorage.getItem('token') || '';
+
+      const payload = {
+        status: status,
+        _method: 'PUT'
+      };
+
+      const result = await UpdateStatus(userId, payload, token);
+      toast.success('User updated successfully');
+      console.log('result', result);
+
+      return result
+
+
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error(error.message);
+        toast.error(error.message || 'Failed to submit user data');
+      }
+    }
+  };
+
+
   const options = [
     { label: "Edit", onClick: () => { setShowForm(true); setShowHeader(false); } },
     {
@@ -97,46 +127,46 @@ export default function AdminTable({ showHeader, setShowHeader, onQuickView, adm
         <div className="text-[#4290E9] cursor-pointer">{row.getValue("first_name")}</div>
       ),
     },
-   {
-   accessorKey: "role",
-   header: "ROLE",
-   cell: ({ row }) => {
-    const roles = row.original.roles || [];
-    return ( // Add return statement here
-     <>
-      {roles.map(role => (
-       <div
-        key={role.id}
-        className="text-[#666666]"
-       >
-        {role.name}
-       </div>
-      ))}
-     </>
-    );
-   },
-  },
     {
-   header: "ACCESS",
-   cell: ({ row }) => {
-    const permissions = row.original.permissions || [];
+      accessorKey: "role",
+      header: "ROLE",
+      cell: ({ row }) => {
+        const roles = row.original.roles || [];
+        return ( // Add return statement here
+          <>
+            {roles.map(role => (
+              <div
+                key={role.id}
+                className="text-[#666666]"
+              >
+                {role.name}
+              </div>
+            ))}
+          </>
+        );
+      },
+    },
+    {
+      header: "ACCESS",
+      cell: ({ row }) => {
+        const permissions = row.original.permissions || [];
 
-    return (
-     <div className="flex flex-wrap gap-1">
-      {
-       permissions.map(permission => (
-        <div
-         key={permission.id}
-         className="text-[#666666]"
-        >
-         {permission.name + ', '}
-        </div>
-       ))
+        return (
+          <div className="flex flex-wrap gap-1">
+            {
+              permissions.map(permission => (
+                <div
+                  key={permission.id}
+                  className="text-[#666666]"
+                >
+                  {permission.name + ', '}
+                </div>
+              ))
+            }
+          </div>
+        );
       }
-     </div>
-    );
-   }
-  },
+    },
 
     {
       accessorKey: "created_at",
@@ -151,29 +181,30 @@ export default function AdminTable({ showHeader, setShowHeader, onQuickView, adm
       },
     },
     {
-   accessorKey: "status",
-   header: "STATUS",
-   cell: ({ row }) => {
-    const status = row.getValue("status"); // Get current status value
-    const id = row.original.id;
+      accessorKey: "status",
+      header: "STATUS",
+      cell: ({ row }) => {
+        const status = row.getValue("status");
+        const uuid = row.original.uuid;
 
-    return (
-     <Switch
-      checked={!!status} 
-      onCheckedChange={(checked) => {
-       setAdmins((prev) =>
-        prev.map((admin) =>
-         admin.id === id
-          ? { ...admin, status: checked } // Just update the status field
-          : admin
-        )
-       );
-      }}
-      className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
-     />
-    );
-   },
-  },
+        return (
+          <Switch
+            checked={!!status}
+            onCheckedChange={async (checked) => {
+              const data = await handleUpdateStatus(uuid || '', checked); // 🔁 Call update function
+              if (setAdminData && data?.data?.uuid) {
+                setAdminData((prev) =>
+                  prev.map((admin) =>
+                    admin.uuid === data.data.uuid ? { ...admin, status: checked } : admin
+                  )
+                );
+              }
+            }}
+            className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
+          />
+        );
+      },
+    },
     {
       id: "actions",
       enableHiding: false,

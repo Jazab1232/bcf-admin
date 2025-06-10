@@ -16,9 +16,12 @@ import { Input } from "./ui/input"
 import { Button } from "./ui/button"
 import { Calendar } from "./ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
-import { GetServices } from "@/app/dashboard/global-settings/global-settings"
+import { CreateCode, CreateDiscount, GetOne, GetServices } from "@/app/dashboard/global-settings/global-settings"
+import { toast } from "sonner"
 
 type Props = {
+    type?: string;
+    uuid?: string;
     open: boolean
     setOpen: (value: boolean) => void
 }
@@ -26,18 +29,27 @@ type Props = {
 const AddDiscountDialog: React.FC<Props> = ({
     open,
     setOpen,
+    uuid,
+    type
 }) => {
+    console.log('id', uuid);
+    console.log('type', type)
     const [activeTab, setActiveTab] = useState('discounts');
     const [codeKey, setCodeKey] = useState("");
-    const [percentage, setPercentage] = useState<number | "">("");
-    const [description, setDescription] = useState("");
+    const [discountPercentage, setDiscountPercentage] = useState('');
+    const [discountQuantity, setDiscountQuantity] = useState('');
+    const [discountName, setDiscountName] = useState('');
+    const [codePercentage, setCodePercentage] = useState(0);
+    const [codeDescription, setCodeDescription] = useState("");
+    const [discountDescription, setDiscountDescription] = useState('');
     const [openCalendar, setOpenCalendar] = React.useState(false)
     const [dateValue, setDateValue] = React.useState("")
     const [openDrowndown, setOpenDropdown] = useState(false);
-    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [selectedServices, setSelectedServices] = useState<number[]>([]);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    type ServiceCategory = { name: string; key: number };
+    type ServiceCategory = { name: string; id: number };
     const [serviceCategories, setServiceCategories] = React.useState<ServiceCategory[]>([]);
+    const isEdit = Boolean(uuid);
     const [date, setDate] = React.useState<Date | undefined>(
         parseDate(dateValue) || undefined
     )
@@ -46,11 +58,127 @@ const AddDiscountDialog: React.FC<Props> = ({
     const handleTabClick = (tabName: string) => {
         setActiveTab(tabName);
     };
-    const handleAddCode = () => {
-        console.log("Code Added")
+    useEffect(() => {
+        if (isEdit) {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                console.log('Token not found.')
+                return;
+            }
+
+            if (uuid && type === "code") {
+                GetOne(token, uuid)
+                    .then((data) => {
+                        const discount = data.data;
+                        setCodeKey(discount.code_key || "");                 // string
+                        setCodeDescription(discount.description || "");      // string
+                        setCodePercentage(discount.percentage || 0);
+                        setActiveTab("codes")         // number 
+                    })
+                    .catch((err) => console.log("Error fetching Code:", err.message));
+            }
+            if (uuid && type === "quantity") {
+                GetOne(token, uuid)
+                    .then((data) => {
+                        const discount = data.data;
+                        setDiscountName(discount.name || "");
+                        setDiscountDescription(discount.description || "");
+                        setDiscountQuantity(discount.quantity || 0)
+                        setDiscountPercentage(discount.percentage || 0);
+                        const rawDate = new Date(discount.expiry_date);
+                        rawDate.setDate(rawDate.getDate() - 1); // Subtract one day
+
+                        const options: Intl.DateTimeFormatOptions = {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                        };
+
+                        const formatted = rawDate.toLocaleDateString('en-US', options); // "June 24, 2025"
+                        setDateValue(formatted);
+                        if (discount?.services) {
+                            const serviceIds = discount.services.map((service: { id: number }) => service.id);
+                            setSelectedServices(serviceIds);
+                        }
+                        setActiveTab("discounts")         // number 
+                    })
+                    .catch((err) => console.log("Error fetching Discount:", err.message));
+            }
+            else {
+                console.log('ID is undefined.');
+            }
+        }
+    }, [uuid, isEdit, type]);
+    const handleAddCode = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                toast.error('Authentication token not found.');
+                return;
+            }
+            const payload = {
+                type: "code",
+                code_key: codeKey,
+                description: codeDescription,
+                percentage: codePercentage,
+            };
+
+            // If editing or if any files exist, use FormData
+            if (payload) {
+                const result = await CreateCode(payload, token);
+                toast.success('Code created successfully');
+                console.log('Code created successfully:', result);
+
+            }
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error('Submission failed:', error.message);
+                toast.error(error.message);
+            } else {
+                console.error('Submission failed:', error);
+                toast.error('Failed to Add Code');
+            }
+        }
     }
-    const handleAddDiscount = () => {
-        console.log("Discount Added")
+    const handleAddDiscount = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const formattedDate = new Date(dateValue).toISOString().split("T")[0];
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                toast.error('Authentication token not found.');
+                return;
+            }
+            const payload = {
+                type: "quantity",
+                code_key: codeKey,
+                description: discountDescription,
+                percentage: Number(discountPercentage),
+                name: discountName,
+                expiry_date: formattedDate,
+                quantity: Number(discountQuantity),
+                services: selectedServices,
+            };
+
+            // If editing or if any files exist, use FormData
+            if (payload) {
+                const result = await CreateDiscount(payload, token);
+                toast.success('Discount created successfully');
+                console.log('Discount created successfully:', result);
+
+            }
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error('Submission failed:', error.message);
+                toast.error(error.message);
+            } else {
+                console.error('Submission failed:', error);
+                toast.error('Failed to Add Discount');
+            }
+        }
     }
     function formatDate(date: Date | undefined) {
         if (!date) {
@@ -62,42 +190,6 @@ const AddDiscountDialog: React.FC<Props> = ({
             year: "numeric",
         })
     }
-    // const serviceCategories = [
-    //     { name: 'Any Service', checked: true },
-    //     { name: '2D Floor Plans', checked: true },
-    //     { name: 'Book a Free Quote', checked: false },
-    //     { name: 'Cancellation Fee', checked: false },
-    //     { name: 'Cinematic 4K Video Tour', checked: false },
-    //     { name: 'Cinematic 4K Video Tour w/ Drone', checked: false },
-    //     { name: 'Consultation', checked: false },
-    //     { name: 'Discount', checked: false },
-    //     { name: 'Extra Service', checked: false },
-    //     { name: 'HDR Photos & Panos', checked: true },
-    //     { name: 'HDR Still Photos & Drone', checked: false },
-    //     { name: 'HDR Still Photos', checked: true },
-    //     { name: 'Matterport', checked: false },
-    //     { name: 'Photorealistic 3D Floor Plans', checked: false },
-    //     { name: 'Printing Fee', checked: false },
-    //     { name: 'Schedule Fee', checked: false },
-    //     { name: 'Staging', checked: false },
-    //     { name: 'Standard Photos & Panos', checked: true },
-    //     { name: 'Standard Still w/ Drone', checked: true },
-    //     { name: 'Standard Still Photos', checked: true },
-    //     { name: 'Twilight', checked: false },
-    //     { name: 'Twilight Footage', checked: false },
-    //     { name: 'Twilight w/ Drone Photos', checked: false },
-    //     { name: 'Video Tour', checked: true },
-    //     { name: 'Video Tour w/ Drone', checked: false },
-    // ];
-    // useEffect(() => {
-    //     const initialSelected = serviceCategories
-    //         .filter(category => category.checked)
-    //         .map(category => category.name);
-    //     setSelectedCategories(initialSelected);
-    // }, []); // Empty dependency array ensures it runs only once
-
-    // Effect to handle clicks outside the dropdown to close it
-
     React.useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -133,18 +225,17 @@ const AddDiscountDialog: React.FC<Props> = ({
         setOpenDropdown(!openDrowndown);
     };
     // Function to handle checkbox changes
-    const handleCheckboxChange = (categoryName: string) => {
-        setSelectedCategories((prevSelected) => {
-            if (prevSelected.includes(categoryName)) {
-                // If already selected, remove it
-                return prevSelected.filter((name) => name !== categoryName);
+    const handleCheckboxChange = (categoryId: number) => {
+        setSelectedServices((prevSelected) => {
+            if (prevSelected.includes(categoryId)) {
+                return prevSelected.filter((id) => id !== categoryId);
             } else {
-                // If not selected, add it
-                return [...prevSelected, categoryName];
+                return [...prevSelected, categoryId];
             }
         });
     };
-    console.log("selected category", selectedCategories)
+    console.log("selected service", selectedServices);
+    console.log("date", dateValue);
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[445px] h-[650px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
@@ -191,15 +282,18 @@ const AddDiscountDialog: React.FC<Props> = ({
                                     <div className='grid grid-cols-2 gap-[16px]'>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
-                                            <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder="20" />
+                                            <Input value={discountPercentage}
+                                                onChange={(e) => setDiscountPercentage(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder="20" />
                                         </div>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Quantity</label>
-                                            <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
+                                            <Input value={discountQuantity}
+                                                onChange={(e) => setDiscountQuantity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
                                         </div>
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#424242]'>Name</label>
-                                            <Input className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                            <Input value={discountName}
+                                                onChange={(e) => setDiscountName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                         </div>
                                         <div className="col-span-2">
                                             <label className="text-[#424242]" htmlFor="">Expiry Date</label>
@@ -270,18 +364,20 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                         <div className="py-2 max-h-96 overflow-y-auto">
                                                             {serviceCategories?.map((category) => (
                                                                 <label
-                                                                    key={category.name}
+                                                                    key={category.id}
                                                                     className="flex items-center px-4 py-2 hover:bg-gray-300 cursor-pointer text-[16px] font-normal"
                                                                 >
                                                                     <input
                                                                         type="checkbox"
                                                                         className="form-checkbox h-4 w-4 rounded"
-                                                                        checked={selectedCategories.includes(category.name)}
-                                                                        onChange={() => handleCheckboxChange(category.name)}
-                                                                        aria-checked={selectedCategories.includes(category.name)}
+                                                                        checked={selectedServices.includes(category.id)}
+                                                                        onChange={() => handleCheckboxChange(category.id)}
+                                                                        aria-checked={selectedServices.includes(category.id)}
                                                                         role="menuitemcheckbox"
                                                                     />
-                                                                    <span className="ml-3 text-[#666666] text-[16px] font-normal">{category.name}</span>
+                                                                    <span className="ml-3 text-[#666666] text-[16px] font-normal">
+                                                                        {category.name}
+                                                                    </span>
                                                                 </label>
                                                             ))}
                                                         </div>
@@ -290,19 +386,25 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             </div>
                                         </div>
                                         <div className="col-span-2">
-                                            {selectedCategories.map((service, index) => (
-                                                <p
-                                                    key={index}
-                                                    className='h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px] w-full rounded-[6px] flex items-center px-3'
-                                                >
-                                                    {service}
-                                                </p>
-                                            ))}
-
+                                            {selectedServices.map((serviceId, index) => {
+                                                const service = serviceCategories.find((cat) => cat.id === serviceId);
+                                                return (
+                                                    <p
+                                                        key={index}
+                                                        className="h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px] w-full rounded-[6px] flex items-center px-3"
+                                                    >
+                                                        {service?.name || `Service ID: ${serviceId}`}
+                                                    </p>
+                                                );
+                                            })}
                                         </div>
+
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#666666]'>Description</label>
                                             <textarea
+                                                id="discount-description"
+                                                value={discountDescription}
+                                                onChange={(e) => setDiscountDescription(e.target.value)}
                                                 className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                             />
                                         </div>
@@ -313,7 +415,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             Cancel
                                         </AlertDialogCancel>
                                         <AlertDialogAction
-                                            onClick={(e) => { handleAddDiscount(); e.stopPropagation(); }}
+                                            onClick={(e) => { handleAddDiscount(e); e.stopPropagation(); }}
                                             className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[176px] h-[44px] font-[400] text-[20px]"
                                         >
                                             Add
@@ -332,15 +434,15 @@ const AddDiscountDialog: React.FC<Props> = ({
                                         </div>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
-                                            <Input value={percentage}
+                                            <Input value={codePercentage}
                                                 onClick={(e) => e.stopPropagation}
-                                                onChange={(e) => setPercentage(Number(e.target.value))} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                                onChange={(e) => setCodePercentage(Number(e.target.value))} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
                                         </div>
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#666666]'>Description</label>
-                                            <textarea value={description}
+                                            <textarea value={codeDescription}
                                                 onClick={(e) => e.stopPropagation}
-                                                onChange={(e) => setDescription(e.target.value)}
+                                                onChange={(e) => setCodeDescription(e.target.value)}
                                                 className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                             />
                                         </div>
@@ -351,7 +453,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             Cancel
                                         </AlertDialogCancel>
                                         <AlertDialogAction
-                                            onClick={(e) => { handleAddCode(); e.stopPropagation(); }}
+                                            onClick={(e) => { handleAddCode(e); e.stopPropagation(); }}
                                             className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[176px] h-[44px] font-[400] text-[20px]"
                                         >
                                             Add

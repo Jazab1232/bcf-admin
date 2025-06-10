@@ -1,9 +1,17 @@
-import { redirect } from 'next/navigation'
+'use client';
 
+import withAuth from '@/components/WithAuth';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-const page = () => {
-    redirect('/dashboard/calendar')
+const Page = () => {
+ const router = useRouter();
 
-}
+ useEffect(() => {
+  router.replace('/dashboard/admin');
+ }, [router]);
 
-export default page
+ return null;
+};
+
+export default withAuth(Page);

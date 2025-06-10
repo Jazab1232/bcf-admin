@@ -16,6 +16,10 @@ export interface UserPayload {
     roles?: number[];
     permissions?: number[];
 }
+export interface UpdateUserPayload {
+   status?:boolean,
+
+}
 
 
 export async function Create(payload: UserPayload, token: string) {
@@ -131,6 +135,26 @@ export async function Delete(userId: string, token: string) {
 
     if (!response.ok) {
         throw new Error(data.message || 'Failed to delete user');
+    }
+
+    return data;
+}
+export async function UpdateStatus(userId: string, payload: UpdateUserPayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/users/${userId}/status`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to update user');
     }
 
     return data;

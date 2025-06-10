@@ -63,6 +63,7 @@ const Page = () => {
                 <AdminTable
                     adminData={adminData}
                     showHeader={showHeader}
+                    setAdminData={setAdminData}
                     setShowHeader={setShowHeader}
                     onQuickView={(selectedType: string) => {
                         setShowCard(true);

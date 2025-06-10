@@ -14,10 +14,12 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import Link from "next/link"
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, Calendar, File, LogOut, PanelTop, Search, Settings, Sliders, UserCheck } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Admin, Listings, SubAccounts, Vendors } from "./Icons";
+import { Logout } from "@/app/(auth)/logout";
+
 // This is sample data.
 const data = {
   versions: ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"],
@@ -98,9 +100,31 @@ const data = {
   ],
 }
 
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const router = useRouter();
+  async function logoutUser() {
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+      console.warn("No token found");
+      return;
+    }
+
+    try {
+      await Logout(token);
+      localStorage.removeItem("token");
+      router.push("/login-user");
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error("Logout failed:", error.message);
+      } else {
+        console.error("Logout failed:", error);
+      }
+    }
+
+  }
   return (
     <Sidebar {...props} className="p-0">
       <SidebarHeader className="bg-[#4290E9] p-0 h-[80px]">
@@ -164,7 +188,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               />
               <Search className="h-5 w-5 text-[#4290E9]" />
             </div>
-            <div className="flex items-center gap-x-2.5 pt-[196px] pb-[24px]">
+            <div onClick={logoutUser} className="flex items-center gap-x-2.5 pt-[196px] pb-[24px] cursor-pointer">
               <LogOut className="text-[#7D7D7D] h-[18px] w-[18px]" />
               <p className="text-[#7D7D7D] text-[16px] font-normal">Log Out</p>
             </div>

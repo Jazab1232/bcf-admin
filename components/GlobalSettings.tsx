@@ -44,7 +44,7 @@ const GlobalSettings = () => {
     const CompanyBannerfileInputRef = useRef(null)
     const [CompanyBannerfileName, setCompanyBannerFileName] = useState('gray-grayson.jpg')
     const [CompanyBannerUrl, setCompanyBannerUrl] = useState('https://cdn.wallpapersafari.com/16/31/B6WRom.jpg')
-    const planName= "Team Media Creator Portal";
+    const planName = "Team Media Creator Portal";
     const billingCycle = "Monthly";
     const seats = 5;
     const joinDate = "Mar 03, 2021";
@@ -146,15 +146,15 @@ const GlobalSettings = () => {
         setPassword("");
     };
     const timeToMinutes = (t: string) => {
-    const [timePart, period] = t.split(" ");
-    const test = timePart.split(":").map(Number);
-    let hour = test[0];
-    const minuteValue = test[1];
-    const minute = minuteValue; // Use const for minute
-    if (period === "PM" && hour < 12) hour += 12;
-    if (period === "AM" && hour === 12) hour = 0;
-    return hour * 60 + minute;
-};
+        const [timePart, period] = t.split(" ");
+        const test = timePart.split(":").map(Number);
+        let hour = test[0];
+        const minuteValue = test[1];
+        const minute = minuteValue; // Use const for minute
+        if (period === "PM" && hour < 12) hour += 12;
+        if (period === "AM" && hour === 12) hour = 0;
+        return hour * 60 + minute;
+    };
 
     const minutesToTime = (mins: number) => {
         mins = (mins + 1440) % 1440;
