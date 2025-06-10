@@ -16,7 +16,6 @@ import { Input } from "./ui/input"
 import { Button } from "./ui/button"
 import { Calendar } from "./ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
-import { init } from "next/dist/compiled/webpack/webpack"
 
 type Props = {
     open: boolean
