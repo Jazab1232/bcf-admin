@@ -16,7 +16,7 @@ const AdminForm = () => {
     const [role, setRole] = useState("");
     const [email, setEmail] = useState("");
     const [secondaryEmail, setSecondaryEmail] = useState("");
-    const [notificationEmail, setNotificationEmail] = useState('');
+    const [notificationEmailChecked, setNotificationEmailChecked] = useState(false);
     const [emailType, setEmailType] = useState("both");
     const [primaryPhone, setPrimaryPhone] = useState("");
     const [secondaryPhone, setSecondaryPhone] = useState("");
@@ -28,8 +28,6 @@ const AdminForm = () => {
     const [country, setCountry] = useState("");
     const [password, setPassword] = useState("");
     const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
-
-
 
     const CompanyLogofileInputRef = useRef(null)
     const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
@@ -47,8 +45,6 @@ const AdminForm = () => {
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
-
-
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -168,6 +164,8 @@ const AdminForm = () => {
 
 
     useEffect(() => {
+        if (typeof window === 'undefined') return;
+
         const token = localStorage.getItem("token");
         if (!token) {
             console.log('Token not found.')
@@ -201,14 +199,17 @@ const AdminForm = () => {
                 city,
                 province,
                 country,
-               roles: [Number(role)], // ensure this is a number
-                permissions: selectedPermissions, // ensure this is number[]
-                ...(password
-                 ? {
-                 password,
-                 password_confirmation: password,
-              }
-              : {}),
+                // roles: [Number(role)], // ensure this is a number
+                // permissions: selectedPermissions, // ensure this is number[]
+                roles: Array.isArray(role) ? role.map(Number) : [Number(role)].filter(n => !isNaN(n)),
+                permissions: Array.isArray(selectedPermissions) 
+                    ? selectedPermissions.map(Number).filter(n => !isNaN(n)) 
+                    : [],
+                ...(password ? {
+                    password,
+                    password_confirmation: password,
+                }
+                : {}),
             };
 
             const result = await Create(payload, token);
@@ -297,8 +298,9 @@ const AdminForm = () => {
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='flex items-center gap-[10px]'>
-                                                <Input value={notificationEmail}
-                                                    onChange={(e) => setNotificationEmail(e.target.value)}
+                                                <Input
+                                                    checked={notificationEmailChecked}
+                                                    onChange={(e) => setNotificationEmailChecked(e.target.checked)}
                                                     type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
                                                 <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Notification Email</p>
                                             </div>
@@ -379,7 +381,7 @@ const AdminForm = () => {
                                                 <label htmlFor="">Password</label>
                                                 <Input value={password}
                                                     onChange={(e) => setPassword(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="password" />
                                             </div>
                                             <p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>
                                         </div>
@@ -415,8 +417,9 @@ const AdminForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='flex flex-col gap-y-[6px]'>
                                             <div className='flex items-end gap-x-[6px]'>
+                                                {/* Avatar */}
                                                 <Image
-                                                    src={avatarUrl}
+                                                    src={avatarUrl || "/default-avatar.png"}
                                                     alt="Avatar"
                                                     width={64}
                                                     height={64}
@@ -455,8 +458,9 @@ const AdminForm = () => {
                                         </div>
                                         <div className='flex flex-col gap-y-[6px]'>
                                             <div className='flex items-end gap-x-[6px]'>
+                                                {/* Company Logo */}
                                                 <Image
-                                                    src={CompanyLogoUrl}
+                                                    src={CompanyLogoUrl || "/default-logo.png"}
                                                     alt="Company Logo"
                                                     width={64}
                                                     height={64}
@@ -491,8 +495,9 @@ const AdminForm = () => {
                                         </div>
                                         <div className='flex flex-col gap-y-[6px]'>
                                             <div className='flex items-end gap-x-[6px]'>
+                                                {/* Company Banner */}
                                                 <Image
-                                                    src={CompanyBannerUrl}
+                                                    src={CompanyBannerUrl || "/default-banner.png"}
                                                     alt="Company Banner"
                                                     width={64}
                                                     height={64}

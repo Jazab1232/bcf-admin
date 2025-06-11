@@ -13,6 +13,7 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog"
 import { CheckCircle, Circle, Trash, X } from "lucide-react"
+import { Admin } from "./AdminTable"
 
 type Props = {
     open: boolean
@@ -20,12 +21,14 @@ type Props = {
     onConfirm: () => void
     showAgain: boolean
     toggleShowAgain: () => void
+    data: Admin[]
 }
 
 const MergeDialog: React.FC<Props> = ({
     open,
     setOpen,
     onConfirm,
+    data
 }) => {
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
@@ -48,9 +51,9 @@ const MergeDialog: React.FC<Props> = ({
                 <div className="flex items-start gap-x-[16px] p-2 w-full border border-[#6BAE41]">
                     <CheckCircle className="w-[32px] h-[32px] text-[#6BAE41]" />
                     <div className="flex flex-col text-[16px] text-[#666666]">
-                        <p className="font-normal">Adam Adamson</p>
-                        <p className="font-normal">7848 Main Boulevard</p>
-                        <p className="font-normal">Feb 22, 2024</p>
+                        <p className="font-normal">{data[0]?.full_name}</p>
+                        <p className="font-normal">{data[0]?.address || ' '}</p>
+                        <p className="font-normal">{data[0]?.created_at}</p>
                         <p className="font-bold">16 orders</p>
                     </div>
                 </div>
@@ -58,9 +61,9 @@ const MergeDialog: React.FC<Props> = ({
                     <Circle className="w-[32px] h-[32px] text-[#4290E9]" />
                     <div className="flex justify-between w-full">
                         <div className="flex flex-col text-[16px] text-[#666666]">
-                            <p className="font-normal">Adam Adamson</p>
-                            <p className="font-normal">7848 Main Boulevard</p>
-                            <p className="font-normal">Feb 22, 2024</p>
+                            <p className="font-normal">{data[1]?.full_name}</p>
+                            <p className="font-normal">{data[1]?.address}</p>
+                            <p className="font-normal">{data[1]?.created_at}</p>
                             <p className="font-bold">2 orders</p>
                         </div>
                         <Trash className="text-[#E06D5E] cursor-pointer" />

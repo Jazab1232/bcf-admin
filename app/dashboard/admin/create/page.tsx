@@ -10,10 +10,8 @@ import ToggleButtons from '@/components/ui/toogle'
 // import { Create, GetPermissions, GetRole } from '@/app/dashboard/admin/admin'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
-import { Create, Edit, GetOne, GetPermissions, GetRole } from '../admin'
+import { Create, Edit, GetOne, GetPermissions, GetRole, UserPayload } from '../admin'
 import { useParams, useRouter } from 'next/navigation'
-
- 
 
 const AdminForm = () => {
     type CurrentUser = {
@@ -57,14 +55,6 @@ const AdminForm = () => {
     const [password, setPassword] = useState("");
     const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
 
-    // const [notification, setNotifications] = useState(false)
-    // const [viewAppointments, setViewAppointments] = useState(false)
-    // const [bookAppointments, setBookAppointments] = useState(false)
-    // const [editAppointments, setEditAppointments] = useState(false)
-    // const [createOrders, setCreateOrders] = useState(false)
-    // const [editOrders, setEditOrders] = useState(false)
-    // const [accessBilling, setAccessBilling] = useState(false)
-
     const CompanyLogofileInputRef = useRef(null)
     const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
     const [CompanyLogoUrl, setCompanyLogoUrl] = useState('')
@@ -78,9 +68,14 @@ const AdminForm = () => {
     const [roles, setRoles] = useState<Role[]>([])
     type Permission = { id: string; name: string };
     const [permissions, setPermissions] = useState<Permission[]>([])
-
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
+    const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
     const router = useRouter();
+    console.log('emailType', emailType);
+
     const params = useParams();
     const userId = params?.id as string;
 
@@ -109,18 +104,14 @@ const AdminForm = () => {
         }
     }, [currentUser]);
 
-
-
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            setAvatarFile(file);
             setAvatarFileName(file.name)
             setAvatarUrl(URL.createObjectURL(file))
         }
     }
-
-
-
 
     const triggerFileInput = () => {
         if (AvatarfileInputRef.current) {
@@ -130,6 +121,7 @@ const AdminForm = () => {
     const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            setCompanyLogoFile(file)
             setCompanyLogoFileName(file.name)
             setCompanyLogoUrl(URL.createObjectURL(file))
         }
@@ -143,6 +135,7 @@ const AdminForm = () => {
     const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            setCompanyBannerFile(file)
             setCompanyBannerFileName(file.name)
             setCompanyBannerUrl(URL.createObjectURL(file))
         }
@@ -176,7 +169,6 @@ const AdminForm = () => {
             console.log('User ID is undefined.');
         }
     }, [userId]);
-    console.log('currentUser', currentUser);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -204,79 +196,79 @@ const AdminForm = () => {
             .catch(err => console.log(err.message));
     }, []);
 
-    console.log('roles', roles);
-    console.log('permissions', permissions);
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         try {
             const token = localStorage.getItem('token') || '';
 
-
             let formattedWebsite = companyWebsite?.trim();
-
             if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
                 formattedWebsite = 'https://' + formattedWebsite;
             }
 
-            const payload = {
+            const payload: UserPayload = {
                 first_name: firstName,
                 last_name: lastName,
                 email,
-                secondary_email: secondaryEmail || "",
-                primary_phone: primaryPhone || "",
-                secondary_phone: secondaryPhone || "",
-                company_name: companyName || "",
-                website: formattedWebsite || "",
-                address: address || "",
-                city: city || "",
-                province: province || "",
-                country: country || "",
-                roles: [Number(role)], // ensure this is a number
-                permissions: selectedPermissions, // ensure this is number[]
-                ...(password
-                    ? {
-                        password,
-                        password_confirmation: password,
-                    }
-                    : {}),
+                secondary_email: secondaryEmail || undefined,
+                primary_phone: primaryPhone || undefined,
+                secondary_phone: secondaryPhone || undefined,
+                company_name: companyName || undefined,
+                website: formattedWebsite || undefined,
+                address: address || undefined,
+                city: city || undefined,
+                province: province || undefined,
+                country: country || undefined,
+                password: password || undefined,
+                password_confirmation: password || undefined,
+                avatar: avatarFile || undefined,
+                company_logo: companyLogoFile || undefined,
+                company_banner: companyBannerFile || undefined,
+                roles: role ? [Number(role)] : undefined,
+                permissions: selectedPermissions || [],
             };
 
-
-            // If editing or if any files exist, use FormData
             if (userId) {
-
-
-                const result = await Edit(userId, payload, token);
+                // Add _method: 'PUT' to payload for method override
+                const updatedPayload = { ...payload, _method: 'PUT' };
+                await Edit(userId, updatedPayload, token);
                 toast.success('User updated successfully');
-                router.push('/dashboard/admin')
-                console.log('User updated successfully:', result);
-
+                router.push('/dashboard/admin');
             } else {
-                const result = await Create(payload, token);
+                await Create(payload, token);
                 toast.success('User created successfully');
-                router.push('/dashboard/admin')
-                console.log('User created successfully:', result);
+                router.push('/dashboard/admin');
             }
 
         } catch (error) {
-            if (error instanceof Error) {
-                console.error('Submission failed:', error.message);
+            console.log('Raw error:', error);
+
+            setFieldErrors({});
+            const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+            if (apiError.errors && typeof apiError.errors === 'object') {
+                const normalizedErrors: Record<string, string[]> = {};
+
+                Object.entries(apiError.errors).forEach(([key, messages]) => {
+                const normalizedKey = key.split('.')[0];
+                if (!normalizedErrors[normalizedKey]) {
+                    normalizedErrors[normalizedKey] = [];
+                }
+                normalizedErrors[normalizedKey].push(...messages);
+                });
+
+                setFieldErrors(normalizedErrors);
+
+                const firstError = Object.values(normalizedErrors).flat()[0];
+                toast.error(firstError || 'Validation error');
+            } else if (error instanceof Error) {
                 toast.error(error.message);
             } else {
-                console.error('Submission failed:', error);
                 toast.error('Failed to submit user data');
             }
         }
     };
-
-
-
-    console.log('selected role', role);
-    console.log('selected permissions', selectedPermissions);
-    console.log(emailType);
-
 
     return (
         <div className='font-alexandria'>
@@ -303,6 +295,7 @@ const AdminForm = () => {
                                                     value={firstName}
                                                     onChange={(e) => setFirstName(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                             </div>
                                             <div>
                                                 <label htmlFor="">Last Name</label>
@@ -328,12 +321,16 @@ const AdminForm = () => {
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
+
+                                                {fieldErrors.roles && <p className='text-red-500 text-[10px]'>{fieldErrors.roles[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email</label>
                                                 <Input value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    
+                                                {fieldErrors.email && <p className='text-red-500 text-[10px]'>{fieldErrors.email[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email Secondary</label>
@@ -424,7 +421,9 @@ const AdminForm = () => {
                                                 <label htmlFor="">Password</label>
                                                 <Input value={password}
                                                     onChange={(e) => setPassword(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="password" />
+
+                                                {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
                                             </div>
                                             <p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>
                                         </div>
@@ -448,6 +447,8 @@ const AdminForm = () => {
                                                 />
                                             </div>
                                         ))}
+
+                                        {fieldErrors.permissions && <p className='text-red-500 text-[10px]'>{fieldErrors.permissions[0]}</p>}
                                     </div>
                                 </div>
                             </AccordionContent>

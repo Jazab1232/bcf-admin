@@ -1,6 +1,6 @@
 "use client";
 import AdminTable, { Admin } from '@/components/AdminTable';
-import QuickViewCard from '@/components/QuickViewCard';
+import QuickViewCard, { AdminData } from '@/components/QuickViewCard';
 import React, { useEffect, useState } from 'react'
 import { Delete, Get } from './admin';
 import Link from 'next/link';
@@ -12,6 +12,8 @@ const Page = () => {
     const [type, setType] = React.useState('');
     const [showHeader, setShowHeader] = useState(true)
     const [adminData, setAdminData] = useState<Admin[]>([]);
+
+    const [selectedData, setSelectedData] = useState<AdminData | null>(null);
 
     console.log('type', type)
     console.log(showForm);
@@ -46,7 +48,6 @@ const Page = () => {
         }
     };
 
-    console.log('adminData', adminData);
     return (
         <div>
 
@@ -65,30 +66,21 @@ const Page = () => {
                     showHeader={showHeader}
                     setAdminData={setAdminData}
                     setShowHeader={setShowHeader}
-                    onQuickView={(selectedType: string) => {
+                    onQuickView={(selectedType, data) => {
                         setShowCard(true);
                         setType(selectedType);
+                        setSelectedData(data);
                     }}
                     onDelete={handleDelete}
                 />
-                {showCard &&
-                    (
-                        <QuickViewCard
-                            type="admin"
-                            data={{
-                                profileImage: "/kira.jpg",
-                                name: "Taylor Tayburn",
-                                role: "Administrator",
-                                access: "Full",
-                                address: "1254 Burrard Street",
-                                email: "taylortayburn@gmail.com",
-                                phoneNumber: "604-778-1247",
-                                cellPhone: "604-484-5585",
-                            }}
-                            onClose={() => setShowCard(false)}
-                        />
-                    )
-                }
+                {showCard && selectedData && (
+                    <QuickViewCard
+                        type="admin"
+                        data={selectedData}
+                        onClose={() => setShowCard(false)}
+                    />
+                )}
+
             </div>
         </div >
     )

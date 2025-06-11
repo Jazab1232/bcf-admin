@@ -22,30 +22,31 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Switch } from "./ui/switch";
-import AdminForm from "./AdminForm";
 import DropdownActions from "./DropdownActions";
 import { useRouter } from "next/navigation";
 import { UpdateStatus } from "@/app/dashboard/admin/admin";
 import { toast } from "sonner";
+import { AdminData } from "./QuickViewCard";
 
 export type Admin = {
-  id: number;
   uuid?: string;
   full_name: string;
   email: string;
   created_at: string;
-  role: string | null;
-  access: string | null;
   status?: boolean;
   permissions?: { id: number, name: string }[]
   roles?: { id: number, name: string }[],
+  address?: string
+  primary_phone?: string;
+  secondary_phone?: string;
+  avatar_url?: string;
 };
 
 
 interface AdminTableProps {
   showHeader: boolean;
   setShowHeader: React.Dispatch<React.SetStateAction<boolean>>;
-  onQuickView: (type: string) => void;
+  onQuickView: (type: string, data: AdminData) => void;
   onConfirmAction1?: () => void;
   onConfirmAction2?: () => void;
   setAdminData?: React.Dispatch<React.SetStateAction<Admin[]>>;
@@ -53,12 +54,11 @@ interface AdminTableProps {
   onDelete: (userId: string) => void;
 }
 
-export default function AdminTable({ showHeader, setAdminData, setShowHeader, onQuickView, adminData, onDelete }: AdminTableProps) {
+export default function AdminTable({ setAdminData, onQuickView, adminData, onDelete }: AdminTableProps) {
 
-  const [showForm, setShowForm] = React.useState(false);
-  const [Admins, setAdmins] = React.useState<Admin[]>(adminData);
+  // const [Admins, setAdmins] = React.useState<Admin[]>(adminData);
+  // const [rowSelection, setRowSelection] = React.useState({});
 
-  console.log(setAdmins);
 
   const router = useRouter();
 
@@ -87,23 +87,6 @@ export default function AdminTable({ showHeader, setAdminData, setShowHeader, on
   };
 
 
-  const options = [
-    { label: "Edit", onClick: () => { setShowForm(true); setShowHeader(false); } },
-    {
-      label: "Quick View",
-      onClick: () => onQuickView("admin"),
-    },
-    {
-      label: "Merge",
-      onClick: () => console.log("Merge!"),
-      confirm2: true,
-    },
-    {
-      label: "Delete",
-      onClick: () => console.log("Deleted!"),
-      confirm1: true,
-    },
-  ];
 
 
   const columns: ColumnDef<Admin>[] = [
@@ -150,24 +133,26 @@ export default function AdminTable({ showHeader, setAdminData, setShowHeader, on
       header: "ACCESS",
       cell: ({ row }) => {
         const permissions = row.original.permissions || [];
+        const names = permissions.map(p => p.name);
+        const length = names.length;
+
+        let displayText = '';
+
+        if (length === 7) {
+          displayText = 'Full - ' + names.slice(0, 3).join(', ') + (length > 3 ? ', ...' : '');
+        } else if (length > 3) {
+          displayText = 'Partial - ' + names.slice(0, 3).join(', ') + ', ...';
+        } else {
+          displayText = names.join(', ');
+        }
 
         return (
-          <div className="flex flex-wrap gap-1">
-            {
-              permissions.map(permission => (
-                <div
-                  key={permission.id}
-                  className="text-[#666666]"
-                >
-                  {permission.name + ', '}
-                </div>
-              ))
-            }
+          <div className="text-[#666666]">
+            {displayText}
           </div>
         );
       }
     },
-
     {
       accessorKey: "created_at",
       header: "ADDED",
@@ -191,7 +176,7 @@ export default function AdminTable({ showHeader, setAdminData, setShowHeader, on
           <Switch
             checked={!!status}
             onCheckedChange={async (checked) => {
-              const data = await handleUpdateStatus(uuid || '', checked); // 🔁 Call update function
+              const data = await handleUpdateStatus(uuid || '', checked);
               if (setAdminData && data?.data?.uuid) {
                 setAdminData((prev) =>
                   prev.map((admin) =>
@@ -208,36 +193,58 @@ export default function AdminTable({ showHeader, setAdminData, setShowHeader, on
     {
       id: "actions",
       enableHiding: false,
-      cell: ({ row }) => (
-        <DropdownActions
-          options={[
-            {
-              label: "Edit",
-              onClick: () => {
-                const uuid = row.original.uuid;
-                if (uuid) {
-                  router.push(`/dashboard/admin/create/${uuid}`);
-                }
+      cell: ({ row, table }) => {
+        const selectedRowIds = Object.keys(table.getState().rowSelection);
+        const selectedRowCount = selectedRowIds.length;
+        const selectedAdmins = table.getRowModel().rows
+          .filter(r => selectedRowIds.includes(r.id))
+          .map(r => r.original);
+
+        return (
+          <DropdownActions
+            options={[
+              {
+                label: "Edit",
+                onClick: () => {
+                  const uuid = row.original.uuid;
+                  if (uuid) {
+                    router.push(`/dashboard/admin/create/${uuid}`);
+                  }
+                },
               },
-            },
-            {
-              label: "Quick View",
-              onClick: () => onQuickView("admin"),
-            },
-            {
-              label: "Merge",
-              onClick: () => console.log("Merge!"),
-              confirm2: true,
-            },
-            {
-              label: "Delete",
-              onClick: () => onDelete(row.original.uuid ?? ""),
-              confirm1: true,
-            }
-          ]}
-        />
-      ),
-    },
+              {
+                label: "Quick View",
+                onClick: () => {
+                  const { roles, ...rest } = row.original;
+                  const mappedRoles =
+                    roles && roles.length > 0
+                      ? [{ id: String(roles[0].id), name: roles[0].name }] as [{ id: string; name: string | undefined; }]
+                      : undefined;
+                  onQuickView("admin", { ...rest, roles: mappedRoles });
+                },
+              },
+              ...(selectedRowCount === 2
+                ? [{
+                  label: "Merge",
+                  onClick: () => {
+                    console.log("Merge!")
+                    toast.success('Users merged ')
+                  },
+                  confirm2: true,
+                }]
+                : []),
+              {
+                label: "Delete",
+                onClick: () => onDelete(row.original.uuid ?? ""),
+                confirm1: true,
+              }
+            ]}
+            data={selectedAdmins}
+          />
+        );
+      },
+    }
+
   ];
 
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -265,70 +272,60 @@ export default function AdminTable({ showHeader, setAdminData, setShowHeader, on
       rowSelection,
     },
   });
-  console.log('showHeader', showHeader)
-  console.log('options', options)
-  console.log('admin', Admins)
   return (
     <div>
-      {
-        showForm ?
-          <>
-            <AdminForm />
-          </>
-          :
-          <div className="w-full">
-            <div className="rounded-none border">
-              <Table className="font-alexandria">
-                <TableHeader>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => {
-                        return (
-                          <TableHead key={header.id} className="text-sm text-[#666666] font-bold h-[54px] bg-[#E4E4E4]">
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
-                          </TableHead>
-                        );
-                      })}
-                    </TableRow>
-                  ))}
-                </TableHeader>
-                <TableBody className="text-[15px] font-normal">
-                  {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                      <TableRow
-                        key={row.id}
-                        data-state={row.getIsSelected() && "selected"}
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="h-24 text-center"
-                      >
-                        No results.
+      <div className="w-full">
+        <div className="rounded-none border">
+          <Table className="font-alexandria">
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <TableHead key={header.id} className="text-sm text-[#666666] font-bold h-[54px] bg-[#E4E4E4]">
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody className="text-[15px] font-normal">
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
                       </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-      }
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    No results.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
     </div>
 
 

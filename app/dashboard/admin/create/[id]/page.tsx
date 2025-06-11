@@ -2,7 +2,5 @@
 import AdminForm from '../page';
 
 export default function EditUserPage() {
-;
-
-  return <AdminForm   />;
+    return <AdminForm />;
 }

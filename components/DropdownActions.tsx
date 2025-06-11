@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { MoreHorizontal } from "lucide-react"
 import ConfirmationDialog from "./ConfirmationDialog"
 import MergeDialog from "./MergeDialog"
+import { Admin } from "./AdminTable"
 
 type Option = {
   label: string
@@ -21,10 +22,11 @@ type Option = {
 }
 
 type Props = {
-  options: Option[]
+  options: Option[],
+  data?: Admin[]
 }
 
-const DropdownActions: React.FC<Props> = ({ options }) => {
+const DropdownActions: React.FC<Props> = ({ options, data }) => {
   const [confirmOpen1, setConfirmOpen1] = useState(false)
   const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
   const [showAgain1, setShowAgain1] = useState(true)
@@ -90,6 +92,7 @@ const DropdownActions: React.FC<Props> = ({ options }) => {
         onConfirm={confirmAndExecute2}
         showAgain={showAgain2}
         toggleShowAgain={() => setShowAgain2(!showAgain2)}
+        data={data ?? []}
       />
     </>
   )
