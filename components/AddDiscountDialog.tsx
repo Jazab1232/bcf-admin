@@ -49,6 +49,7 @@ const AddDiscountDialog: React.FC<Props> = ({
     const [dateValue, setDateValue] = React.useState("")
     const [openDrowndown, setOpenDropdown] = useState(false);
     const [selectedServices, setSelectedServices] = useState<number[]>([]);
+    const [selectedServicesCode, setSelectedServicesCode] = useState<number[]>([]);
     const dropdownRef = useRef<HTMLDivElement>(null);
     type ServiceCategory = { name: string; id: number };
     const [serviceCategories, setServiceCategories] = React.useState<ServiceCategory[]>([]);
@@ -82,6 +83,10 @@ const AddDiscountDialog: React.FC<Props> = ({
                     setCodeKey(discount.code_key || "");
                     setCodeDescription(discount.description || "");
                     setCodePercentage(discount.percentage || 0);
+                    if (discount?.services) {
+                        const serviceIds = discount.services.map((service: { id: number }) => service.id);
+                        setSelectedServicesCode(serviceIds);
+                    }
                     setActiveTab("codes");
                 })
                 .catch((err) => console.log("Error fetching Code:", err.message));
@@ -91,7 +96,7 @@ const AddDiscountDialog: React.FC<Props> = ({
             setDiscountPercentage(0);
             setDiscountName("");
             setDiscountQuantity(0);
-            setSelectedServices([]);
+            //setSelectedServices([]);
             setDateValue("");
         } else if (type === "quantity") {
             GetOne(token, uuid)
@@ -151,6 +156,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     code_key: codeKey,
                     description: codeDescription,
                     percentage: codePercentage,
+                    services: selectedServicesCode,
                 };
                 if (payload) {
                     const result = await EditCode(payload, token, uuid);
@@ -162,6 +168,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                 setCodeKey("");
                 setCodeDescription("");
                 setCodePercentage(0);
+                setSelectedServicesCode([]);
             } catch (error) {
                 console.log('Raw error:', error);
 
@@ -202,6 +209,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     code_key: codeKey,
                     description: codeDescription,
                     percentage: codePercentage,
+                    services: selectedServicesCode,
                 };
                 if (payload) {
                     const result = await CreateCode(payload, token);
@@ -213,6 +221,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                 setCodeKey("");
                 setCodeDescription("");
                 setCodePercentage(0);
+                setSelectedServicesCode([]);
             } catch (error) {
                 console.log('Raw error:', error);
 
@@ -450,6 +459,16 @@ const AddDiscountDialog: React.FC<Props> = ({
             }
         });
     };
+    const handleCheckboxChange1 = (categoryId: number) => {
+        setSelectedServicesCode((prevSelected) => {
+            if (prevSelected.includes(categoryId)) {
+                return prevSelected.filter((id) => id !== categoryId);
+            } else {
+                return [...prevSelected, categoryId];
+            }
+        });
+    };
+
     console.log("selected service", selectedServices);
     console.log("date", dateValue);
     return (
@@ -678,6 +697,61 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                 onChange={(e) => setCodePercentage(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
                                             {fieldErrors.percentage && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.percentage[0]}</p>}
                                         </div>
+                                        <div className="col-span-2">
+                                            <div className='flex items-center justify-between' ref={dropdownRef}>
+                                                <p className='font-normal text-base text-[#424242]'>Required Services</p>
+                                                <div className='flex items-center gap-x-[10px]  relative' >
+                                                    <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm cursor-pointer' onClick={toggleDropdown}
+                                                        aria-expanded={openDrowndown}
+                                                        aria-haspopup="true" />
+                                                </div>
+                                                {openDrowndown && (
+                                                    <div
+                                                        className="absolute shadow-lg border border-[#BBBBBB] z-10 mt-2 w-72 md:w-80 lg:w-[400px] bg-[#EEEEEE] text-[#666666] overflow-hidden"
+                                                        role="menu"
+                                                        aria-orientation="vertical"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        <div className="py-2 max-h-96 overflow-y-auto">
+                                                            {serviceCategories?.map((category) => (
+                                                                <label
+                                                                    key={category.id}
+                                                                    className="flex items-center px-4 py-2 hover:bg-gray-300 cursor-pointer text-[16px] font-normal"
+                                                                >
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        className="form-checkbox h-4 w-4 rounded"
+                                                                        checked={selectedServicesCode.includes(category.id)}
+                                                                        onChange={() => handleCheckboxChange1(category.id)}
+                                                                        aria-checked={selectedServicesCode.includes(category.id)}
+                                                                        role="menuitemcheckbox"
+                                                                    />
+                                                                    <span className="ml-3 text-[#666666] text-[16px] font-normal">
+                                                                        {category.name}
+                                                                    </span>
+                                                                </label>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            {fieldErrors.services && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.services[0]}</p>}
+                                        </div>
+                                        <div className="col-span-2">
+                                            {selectedServicesCode.map((serviceId, index) => {
+                                                const service = serviceCategories.find((cat) => cat.id === serviceId);
+                                                return (
+                                                    <p
+                                                        key={index}
+                                                        className="h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px] w-full rounded-[6px] flex items-center px-3"
+                                                    >
+                                                        {service?.name || `Service ID: ${serviceId}`}
+                                                    </p>
+                                                );
+                                            })}
+                                        </div>
+
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#666666]'>Description</label>
                                             <textarea value={codeDescription}

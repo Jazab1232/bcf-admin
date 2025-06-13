@@ -17,7 +17,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Calendar, File, LogOut, PanelTop, Search, Settings, Sliders, UserCheck } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Admin, Listings, SubAccounts, Vendors } from "./Icons";
+import { Admin, BackArrow, Listings, SubAccounts, Vendors } from "./Icons";
 import { Logout } from "@/app/(auth)/logout";
 
 // This is sample data.
@@ -104,6 +104,9 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const router = useRouter();
+  const pathSegments = pathname.split('/').filter(Boolean);
+  const showBackButton = pathSegments.length > 2;
+  const parentPath = `/${pathSegments.slice(0, -1).join('/')}`;
   async function logoutUser() {
     const token = localStorage.getItem("token");
 
@@ -126,7 +129,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   }
   return (
-    <Sidebar {...props} className="p-0">
+    <Sidebar {...props} className="p-0 bg-[#E4E4E4] font-alexandria border border-[#BBBBBB]">
       <SidebarHeader className="bg-[#4290E9] p-0 h-[80px]">
         <div className="flex items-center p-4 gap-x-2.5">
           <Avatar className="h-8 w-8">
@@ -140,7 +143,22 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="bg-[#E4E4E4] pt-[60px] px-[25px]">
+      <SidebarContent className="bg-[#E4E4E4] pt-[20px] px-[25px] sidebar-scroll">
+        <div >
+          {showBackButton ? (
+            <div
+              className="min-h-[32px] w-[200px] flex items-center cursor-pointer rounded-[24px] bg-[#4290E9]"
+              onClick={() => router.push(parentPath)}
+            >
+              <div className="flex items-center px-[14px] py-[4px] gap-x-[10px]">
+                <BackArrow />
+                <p className="text-[16px] font-semibold text-white font-alexandria">BACK</p>
+              </div>
+            </div>
+          ) : (
+            <div className="h-[32px]" /> // Invisible placeholder
+          )}
+        </div>
         {data.navMain.map((item) => (
           <SidebarGroup key={item.title}>
             <SidebarGroupLabel className="font-extrabold text-[12px] text-[#BBBBBB]">{item.title}</SidebarGroupLabel>
@@ -148,7 +166,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {item?.items && (
                 <SidebarMenu>
                   {item.items.map((subItem) => {
-                    const isActive = pathname === subItem.url;
+                    const isActive = pathname === subItem.url || pathname.startsWith(`${subItem.url}/`);
 
                     return (
                       <SidebarMenuItem key={subItem.title}>

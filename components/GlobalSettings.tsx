@@ -79,12 +79,12 @@ const GlobalSettings = () => {
     const [orderLink, setOrderLink] = useState("");
     const [iframeCode, setIframeCode] = useState(``);
     const CompanyLogofileInputRef = useRef(null)
-    const [CompanyLogofileName, setCompanyLogoFileName] = useState('gray-photo-logo.png')
-    const [CompanyLogoUrl, setCompanyLogoUrl] = useState('https://cdn.wallpapersafari.com/16/31/B6WRom.jpg')
+    const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
+    const [CompanyLogoUrl, setCompanyLogoUrl] = useState('')
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const CompanyBannerfileInputRef = useRef(null)
-    const [CompanyBannerfileName, setCompanyBannerFileName] = useState('gray-grayson.jpg')
-    const [CompanyBannerUrl, setCompanyBannerUrl] = useState('https://cdn.wallpapersafari.com/16/31/B6WRom.jpg')
+    const [CompanyBannerfileName, setCompanyBannerFileName] = useState('')
+    const [CompanyBannerUrl, setCompanyBannerUrl] = useState('')
     const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
     const planName = "Team Media Creator Portal";
     const billingCycle = "Monthly";
@@ -229,6 +229,7 @@ const GlobalSettings = () => {
     }, [fetchDiscounts]);
 
     const handleSubmit = async (e: React.FormEvent) => {
+        console.log('start time before request', startTime)
         e.preventDefault();
         const token = localStorage.getItem("token");
         if (!token) return;
@@ -410,6 +411,7 @@ const GlobalSettings = () => {
 
         return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     };
+
     console.log('starttime', startTime)
     console.log('companydata', companyData)
     return (
@@ -550,13 +552,17 @@ const GlobalSettings = () => {
                                     <p className='text-[#666666] text-sm font-normal'>These branding images appear throughout your site, invoices, and marketing materials. Ensure you follow the recommendations to present the highest quality.</p>
                                     <div className='flex flex-col gap-y-[6px]'>
                                         <div className='flex items-end gap-x-[6px]'>
-                                            <Image
-                                                src={CompanyLogoUrl}
-                                                alt="Company Logo"
-                                                width={64}
-                                                height={64}
-                                                className="h-16 w-16 object-cover border"
-                                            />
+                                            {CompanyLogoUrl ?
+                                                <Image
+                                                    unoptimized
+                                                    src={CompanyLogoUrl}
+                                                    alt="Avatar"
+                                                    width={64}
+                                                    height={64}
+                                                    className="h-16 w-16 object-cover border"
+                                                />
+                                                : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                            }
                                             <div className="flex-1">
                                                 <Label className="text-sm  text-gray-600">Company Logo</Label>
                                                 <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
@@ -586,13 +592,17 @@ const GlobalSettings = () => {
                                     </div>
                                     <div className='flex flex-col gap-y-[6px]'>
                                         <div className='flex items-end gap-x-[6px] flex-1'>
-                                            <Image
-                                                src={CompanyBannerUrl}
-                                                alt="Company Banner"
-                                                width={64}
-                                                height={64}
-                                                className="h-16 w-16 object-cover border"
-                                            />
+                                            {CompanyBannerUrl ?
+                                                <Image
+                                                    unoptimized
+                                                    src={CompanyBannerUrl}
+                                                    alt="Avatar"
+                                                    width={64}
+                                                    height={64}
+                                                    className="h-16 w-16 object-cover border"
+                                                />
+                                                : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                            }
                                             <div className="flex-1 h-full">
                                                 <Label className="text-sm font-normal">Company Banner</Label>
                                                 <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
@@ -660,6 +670,7 @@ const GlobalSettings = () => {
                                                 </button>
                                             </div>
                                         </div>
+
                                         <div className="relative">
                                             <label htmlFor="time" className="block text-sm font-normal">
                                                 End Time
@@ -682,12 +693,12 @@ const GlobalSettings = () => {
                                             </div>
                                         </div>
                                         <div className="col-span-2">
-                                            <label className="text-[#666666]">Work Week</label>
+                                            <label >Work Week</label>
                                             <Popover open={open} onOpenChange={setOpen}>
                                                 <PopoverTrigger asChild>
                                                     <Button
                                                         variant="outline"
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 text-[#666666]"
+                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 text-[#666666]"
                                                     >
                                                         {workWeek.length > 0 ? workWeek.join(', ') : "Select Work Week"}
                                                         <span className="custom-arrow">
@@ -729,7 +740,7 @@ const GlobalSettings = () => {
                                         <div className='col-span-2'>
                                             <label htmlFor="">Repeat</label>
                                             <Select value={repeat} onValueChange={(value) => setRepeat(value)}>
-                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Repeat Options Here" />
                                                     <span className="custom-arrow">
                                                         <DropDownArrow />
@@ -749,7 +760,7 @@ const GlobalSettings = () => {
                                         <div className='col-span-2'>
                                             <label htmlFor="">Time Zone</label>
                                             <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
-                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Zone Here" />
                                                     <span className="custom-arrow">
                                                         <DropDownArrow />
@@ -772,7 +783,7 @@ const GlobalSettings = () => {
                                                 value={commuteTime}
                                                 onValueChange={(value) => setCommuteTime(value)}
                                             >
-                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Baseline" />
                                                     <span className="custom-arrow">
                                                         <DropDownArrow />
@@ -802,6 +813,7 @@ const GlobalSettings = () => {
                                             <Input checked={isSyncToGoogle}
                                                 onChange={(e) => setIsSyncToGoogle(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
                                             <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Sync to Google</p>
+                                            {fieldErrors.sync_google && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_google[0]}</p>}
                                         </div>
                                         <div className=''>
                                             <Select onValueChange={(value) => setSyncEmailType(value)} value={syncEmailType} >
@@ -814,9 +826,9 @@ const GlobalSettings = () => {
                                                 <SelectContent>
                                                     <SelectItem value="primary">Primary Email</SelectItem>
                                                     <SelectItem value="secondary">Secondary Email</SelectItem>
-                                                    <SelectItem value="both">Both</SelectItem>
                                                 </SelectContent>
                                             </Select>
+                                            {fieldErrors.sync_email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_email[0]}</p>}
                                         </div>
                                     </div>
                                 </div>

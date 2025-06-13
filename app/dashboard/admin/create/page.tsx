@@ -487,6 +487,7 @@ const AdminForm = () => {
                                     <div className='flex items-end gap-x-[6px]'>
                                         {avatarUrl ?
                                         <Image
+                                            unoptimized
                                             src={avatarUrl}
                                             alt="Avatar"
                                             width={64}
@@ -531,6 +532,7 @@ const AdminForm = () => {
 
                                         {CompanyLogoUrl
                                         ? <Image
+                                            unoptimized
                                             src={CompanyLogoUrl}
                                             alt="Company Logo"
                                             width={64}
@@ -570,6 +572,7 @@ const AdminForm = () => {
                                     <div className='flex items-end gap-x-[6px]'>
                                         {CompanyBannerUrl
                                         ? <Image
+                                            unoptimized
                                             src={CompanyBannerUrl}
                                             alt="Company Banner"
                                             width={64}
