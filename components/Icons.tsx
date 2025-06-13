@@ -87,6 +87,6 @@ export const ArrowDown = () => (
 );
 export const DropDownArrow = () => (
     <svg width="14" height="9" viewBox="0 0 14 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M1 1.42969L7 7.42969L13 1.42969" stroke="#4290E9" stroke-width="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M1 1.42969L7 7.42969L13 1.42969" stroke="#4290E9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 );

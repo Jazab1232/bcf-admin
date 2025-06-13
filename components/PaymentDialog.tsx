@@ -13,53 +13,105 @@ import {
 } from "@/components/ui/alert-dialog"
 import { X } from "lucide-react"
 import { Input } from "./ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
+import { DropDownArrow } from "./Icons"
+import { toast } from "sonner"
+import { AddCard } from "@/app/dashboard/global-settings/global-settings"
 
 type Props = {
     open: boolean
     setOpen: (value: boolean) => void
+    onSuccess?: () => void;
 }
-
+type CardType = "visa" | "mastercard" | "amex";
 const PaymentDialog: React.FC<Props> = ({
     open,
     setOpen,
+    onSuccess,
 }) => {
+    const [cardType, setCardType] = useState<CardType | "">("");
     const [cardNumber, setCardNumber] = useState("")
     const [expiryDate, setExpiryDate] = useState("")
     const [cvc, setCvc] = useState("")
     const [nameOnCard, setNameOnCard] = useState("")
     const [isPrimary, setIsPrimary] = useState(false)
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+    const handleAddCard = async (e: React.FormEvent) => {
+        try {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) {
+                toast.error('Authentication token not found.');
+                return;
+            }
+            if (cardType === "") {
+                toast.error("Please select a card type");
+                return;
+            }
+            const formattedcardnumber = cardNumber.replace(/-/g, "");
+            const [month, year] = expiryDate.split('/');
+            const formattedExpiry = `20${year}-${month.padStart(2, '0')}`;
+            const payload = {
+                type: cardType,
+                last_four: formattedcardnumber,
+                expiry_date: formattedExpiry,
+                cvv: cvc,
+                cardholder_name: nameOnCard,
+                is_primary: isPrimary,
+            };
+            console.log("payload for payment", payload)
+            if (payload) {
+                const result = await AddCard(payload, token);
+                toast.success('Card Added successfully');
+                console.log('Discount created successfully:', result);
+                setCardNumber("")
+                setExpiryDate("")
+                setCvc("")
+                setNameOnCard("")
+                setCardType("");
+                setIsPrimary(false)
+            }
+            if (onSuccess) onSuccess();
 
-    const handleAddCard = () => {
-        // Example payload
-        const newCard = {
-            cardNumber,
-            expiryDate,
-            cvc,
-            nameOnCard,
-            isPrimary,
+        } catch (error) {
+            console.log('Raw error:', error);
+
+            setFieldErrors({});
+            const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+            if (apiError.errors && typeof apiError.errors === 'object') {
+                const normalizedErrors: Record<string, string[]> = {};
+
+                Object.entries(apiError.errors).forEach(([key, messages]) => {
+                    const normalizedKey = key.split('.')[0];
+                    if (!normalizedErrors[normalizedKey]) {
+                        normalizedErrors[normalizedKey] = [];
+                    }
+                    normalizedErrors[normalizedKey].push(...messages);
+                });
+
+                setFieldErrors(normalizedErrors);
+
+                const firstError = Object.values(normalizedErrors).flat()[0];
+                toast.error(firstError || 'Validation error');
+            }
+            else if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error('Failed to submit user data');
+            }
         }
 
-        console.log("Card Added:", newCard)
-
-        // You can add API logic here...
-
-        // Close dialog after adding
-        setOpen(false)
-
-        // Reset fields if needed
-        setCardNumber("")
-        setExpiryDate("")
-        setCvc("")
-        setNameOnCard("")
-        setIsPrimary(false)
     }
     const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const input = e.target.value.replace(/[^0-9]/g, "").slice(0, 16); // Only digits, max 16
+        const input = e.target.value.replace(/[^0-9]/g, "").slice(0, 16);
 
         const formatted = input.match(/.{1,4}/g)?.join("-") || input;
 
         setCardNumber(formatted);
     };
+    const cardOptions: CardType[] = ["mastercard", "visa", "amex"];
+
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[416px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
@@ -84,6 +136,7 @@ const PaymentDialog: React.FC<Props> = ({
                                 inputMode="numeric"
                                 placeholder="1234-5678-9012-3456"
                             />
+                            {fieldErrors.last_four && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.last_four[0]}</p>}
                         </div>
 
                         <div>
@@ -101,16 +154,42 @@ const PaymentDialog: React.FC<Props> = ({
                                 type="text"
                                 placeholder='11/28'
                             />
+                            {fieldErrors.expiry_date && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.expiry_date[0]}</p>}
                         </div>
                         <div>
                             <label htmlFor="">CVC</label>
                             <Input value={cvc}
                                 onChange={(e) => setCvc(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]' type="text" />
+                            {fieldErrors.cvc && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.cvc[0]}</p>}
                         </div>
                         <div className='col-span-2'>
                             <label htmlFor="">Name On Card</label>
                             <Input value={nameOnCard}
                                 onChange={(e) => setNameOnCard(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]' type="text" />
+                            {fieldErrors.cardholder_name && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.cardholder_name[0]}</p>}
+                        </div>
+                        <div className='col-span-2'>
+                            <label htmlFor="">Card Type</label>
+                            <Select
+                                value={cardType}
+                                onValueChange={(value) => setCardType(value as CardType)}
+                            >
+                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                    <SelectValue placeholder="Select Card Type" />
+                                    <span className="custom-arrow">
+                                        <DropDownArrow />
+                                    </span>
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    {cardOptions.map((option, index) => (
+                                        <SelectItem key={index} value={option}>
+                                            {option.charAt(0).toUpperCase() + option.slice(1)}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {fieldErrors.type && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.type[0]}</p>}
                         </div>
                         <div className='flex items-center gap-[10px]'>
                             <Input

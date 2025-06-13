@@ -11,38 +11,71 @@ import {
 } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import DropdownActions from "@/components/DropdownActions";
+import { useRouter } from "next/navigation";
+import { Listings } from "@/app/dashboard/listings/page";
+import { DeleteListing, UpdateListingStatus } from "@/app/dashboard/listings/listing";
+import { toast } from "sonner";
 
-type Listing = {
-  address: string;
-  location: string;
-  agent: string;
-  added: string;
-  status: boolean;
-};
+
 
 type ListingsTableProps = {
-  data: Listing[];
-  onQuickView: (type: "agent" | "listing") => void;
+  data: Listings[];
+  onQuickView: (type: "agent" | "listing", data: Listings) => void;
   onConfirmAction1?: () => void;
+  setListingsData?: React.Dispatch<React.SetStateAction<Listings[]>>;
+
 };
 
 const ListingsTable: React.FC<ListingsTableProps> = ({
   data,
   onQuickView,
+  setListingsData,
 }) => {
-  const options = [
-    { label: "Edit", onClick: () => console.log("Edit clicked") },
-    {
-      label: "Quick View",
-      onClick: () => onQuickView("listing"),
-    },
-    {
-      label: "Delete",
-      onClick: () => console.log("Deleted!"),
-      confirm1: true,
-    },
-  ];
 
+  const router = useRouter()
+
+  const handleUpdateStatus = async (listingId: string, status: boolean) => {
+    try {
+      const token = localStorage.getItem('token') || '';
+      console.log('listingId', listingId);
+
+      const payload = {
+        status: status,
+        _method: 'POST'
+      };
+
+      const result = await UpdateListingStatus(listingId, payload, token);
+      toast.success('Listing status updated successfully');
+      console.log('result', result);
+
+      return result
+
+
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error(error.message);
+        toast.error(error.message || 'Failed to submit user data');
+      }
+    }
+  };
+  const handleDelete = async (listingId: string) => {
+    try {
+      const token = localStorage.getItem('token') || '';
+      await DeleteListing(listingId, token);
+      toast.success('User deleted successfully');
+      if (setListingsData) {
+        setListingsData(prev => prev.filter(admin => admin.uuid !== listingId));
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error('Delete failed:', error.message);
+        toast.error(error.message || 'Failed to delete user');
+      } else {
+        console.error('Delete failed:', error);
+        toast.error('Failed to delete user');
+      }
+    }
+  };
   return (
     <div className="w-full max-w-full overflow-hidden">
       <div className="overflow-x-auto">
@@ -58,40 +91,75 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5}>No listings available.</TableCell>
+              <TableRow className="flex justify-center w-full">
+                <TableCell className="flex justify-center" colSpan={5}>No listings available.</TableCell>
               </TableRow>
             ) : (
-              data.map((listing, i) => (
-                <TableRow key={i}>
+
+              data.map((listing, i) => {
+
+                const options = [
+                  {
+                    label: "Edit",
+                    onClick: () => {
+                      router.push(`/dashboard/listings/create/${listing.uuid}`);
+                    },
+                  },
+                  {
+                    label: "Quick View",
+                    onClick: () => onQuickView("listing", listing),
+                  },
+                  {
+                    label: "Delete",
+                    onClick: () => handleDelete(listing.uuid || ''),
+                    confirm1: true,
+                  },
+                ];
+                return <TableRow key={i}>
                   <TableCell
-                    onClick={() => onQuickView("listing")}
+                    onClick={() => onQuickView("listing",listing)}
                     className="text-[15px] font-[400] text-[#4290E9] pl-[20px] cursor-pointer hover:underline"
                   >
                     {listing.address}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
-                    {listing.location}
+                    {listing?.city + ', ' + listing?.province + ', ' + listing?.postal_code + ', ' + listing?.country + ','}
                   </TableCell>
                   <TableCell
-                    onClick={() => onQuickView("agent")}
-                    className="text-[15px] font-[400] text-[#4290E9] cursor-pointer hover:underline"
+                    // onClick={() => onQuickView("agent")}
+                    className="text-[15px] font-[400] text-[#7D7D7D] cursor-pointer "
                   >
-                    {listing.agent}
+                    {listing.agent?.full_name ?? "N/A"}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
-                    {listing.added}
+                    {listing.created_at
+                      ? new Date(listing.created_at).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "2-digit",
+                        })
+                      : "N/A"}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
                     <Switch
-                      checked={listing.status}
-                      className={`${listing.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"
-                        } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                      checked={!!listing.status}
+                      onCheckedChange={async (checked) => {
+                        const data = await handleUpdateStatus(listing.uuid || '', checked);
+                        if (setListingsData && data?.data?.uuid) {
+                          setListingsData((prev: Listings[]) =>
+                            prev.map((list: Listings) =>
+                              list.uuid === data.data.uuid ? { ...list, status: checked } : list
+                            )
+                          );
+                        }
+                      }}
+                      className={`${listing.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
                     />
+
                     <DropdownActions options={options} />
                   </TableCell>
                 </TableRow>
-              ))
+              })
             )}
           </TableBody>
         </Table>

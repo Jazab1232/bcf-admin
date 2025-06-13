@@ -10,7 +10,7 @@ import ToggleButtons from '@/components/ui/toogle'
 // import { Create, GetPermissions, GetRole } from '@/app/dashboard/admin/admin'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
-import { Create, Edit, GetOne, GetPermissions, GetRole, UserPayload } from '../admin'
+import { Create, Edit, GetOne, GetPermissions, GetRole, ResetPassword, UserPayload } from '../admin'
 import { useParams, useRouter } from 'next/navigation'
 
 const AdminForm = () => {
@@ -270,6 +270,30 @@ const AdminForm = () => {
         }
     };
 
+    const handlePasswordReset = async (userId: string) => {
+        try {
+            const token = localStorage.getItem('token') || '';
+
+            const payload = {
+                new_password: password,
+                password_confirmation: password,
+                _method: "PUT"
+            }
+            console.log('payload', payload);
+
+            await ResetPassword(payload, userId, token);
+            toast.success('Reset email Send successfully');
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error('Delete failed:', error.message);
+                toast.error(error.message || 'Failed to send email');
+            } else {
+                console.error('sending failed:', error);
+                toast.error('Failed to send email');
+            }
+        }
+    };
+
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -425,7 +449,7 @@ const AdminForm = () => {
 
                                                 {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
                                             </div>
-                                            <p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>
+                                            <p onClick={() => handlePasswordReset(userId)} className={`${userId ? 'flex' : 'hidden'} text-[16px] cursor-pointer hover:text-[#505050] font-normal text-[#666666]`}>Reset Password</p>
                                         </div>
                                     </div>
                                 </div>
@@ -455,124 +479,133 @@ const AdminForm = () => {
                         </AccordionItem>
 
                         <AccordionItem value="branding">
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Branding Assets</AccordionTrigger>
+                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9] [&>svg]:w-6 [&>svg]:h-6 [&>svg]:stroke-[2] [&>svg]:stroke-current'>Branding Assets</AccordionTrigger>
                             <AccordionContent className="grid gap-4">
                                 <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px]'>
-                                                <Image
-                                                    src={avatarUrl}
-                                                    alt="Avatar"
-                                                    width={64}
-                                                    height={64}
-                                                    className="h-16 w-16 object-cover border"
-                                                />
-                                                <div className="flex-1">
-                                                    <Label className="text-sm  text-gray-600">Avatar</Label>
-                                                    <div className="flex w-[340px] items-center mt-1 border rounded-md overflow-hidden">
-                                                        <span
-                                                            title={AvatarfileName}
-                                                            className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate whitespace-nowrap overflow-hidden"
-                                                        >
-                                                            {AvatarfileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput}
-                                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300 whitespace-nowrap"
-                                                        >
-                                                            Replace
-                                                        </button>
-                                                    </div>
+                                <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                    <div className='flex flex-col gap-y-[6px]'>
+                                    <div className='flex items-end gap-x-[6px]'>
+                                        {avatarUrl ?
+                                        <Image
+                                            src={avatarUrl}
+                                            alt="Avatar"
+                                            width={64}
+                                            height={64}
+                                            className="h-16 w-16 object-cover border"
+                                        />
+                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                        }
+                                        <div className="flex-1">
+                                        <Label className="text-sm text-gray-600">Avatar</Label>
+                                        <div className="flex w-[340px] items-center mt-1 border rounded-md overflow-hidden">
+                                            <span
+                                            title={AvatarfileName}
+                                            className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate whitespace-nowrap overflow-hidden"
+                                            >
+                                            {AvatarfileName}
+                                            </span>
+                                            <button
+                                            type="button"
+                                            onClick={triggerFileInput}
+                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300 whitespace-nowrap"
+                                            >
+                                            Replace
+                                            </button>
+                                        </div>
 
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={AvatarfileInputRef}
-                                                        onChange={handleFileChange}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#6BAE41] ">
-                                                Avatar 96 x 96, PNG or JPG
-                                            </p>
+                                        <input
+                                            type="file"
+                                            accept="image/png, image/jpeg"
+                                            ref={AvatarfileInputRef}
+                                            onChange={handleFileChange}
+                                            className="hidden"
+                                        />
                                         </div>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px]'>
-                                                <Image
-                                                    src={CompanyLogoUrl}
-                                                    alt="Company Logo"
-                                                    width={64}
-                                                    height={64}
-                                                    className="h-16 w-16 object-cover border"
-                                                />
-                                                <div className="flex-1">
-                                                    <Label className="text-sm  text-gray-600">Company Logo</Label>
-                                                    <div className="flex  w-[340px] items-center mt-1 border rounded-md overflow-hidden">
-                                                        <span className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate">
-                                                            {CompanyLogofileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput1}
-                                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300"
-                                                        >
-                                                            Replace
-                                                        </button>
-                                                    </div>
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={CompanyLogofileInputRef}
-                                                        onChange={handleFileChange1}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#6BAE41] ">
-                                                Company logo 512 x 512, PNG or JPG
-                                            </p>
-                                        </div>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px]'>
-                                                <Image
-                                                    src={CompanyBannerUrl}
-                                                    alt="Company Banner"
-                                                    width={64}
-                                                    height={64}
-                                                    className="h-16 w-16 object-cover border"
-                                                />
-                                                <div className="flex-1">
-                                                    <Label className="text-sm  text-gray-600">Company Banner</Label>
-                                                    <div className="flex  w-[340px] items-center mt-1 border rounded-md overflow-hidden">
-                                                        <span className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate">
-                                                            {CompanyBannerfileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput2}
-                                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300"
-                                                        >
-                                                            Browse
-                                                        </button>
-                                                    </div>
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={CompanyBannerfileInputRef}
-                                                        onChange={handleFileChange2}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#4290E9] ">
-                                                Company banner 1600 x 720, PNG or JPG
-                                            </p>
-                                        </div>
-                                        <p className='text-[#666666] text-sm font-normal pt-4'>Explanation of where these assets are used and leveraged, recommended/specify dimensions, color variations, etc.</p>
                                     </div>
+                                    <p className="text-[10px] text-[#6BAE41] ">
+                                        Avatar 96 x 96, PNG or JPG
+                                    </p>
+                                    </div>
+                                    <div className='flex flex-col gap-y-[6px]'>
+                                    <div className='flex items-end gap-x-[6px]'>
+
+                                        {CompanyLogoUrl
+                                        ? <Image
+                                            src={CompanyLogoUrl}
+                                            alt="Company Logo"
+                                            width={64}
+                                            height={64}
+                                            className="h-16 w-16 object-cover border"
+                                        />
+
+                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>}
+                                        <div className="flex-1">
+                                        <Label className="text-sm text-gray-600">Company Logo</Label>
+                                        <div className="flex w-[340px] items-center mt-1 border rounded-md overflow-hidden">
+                                            <span className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate">
+                                            {CompanyLogofileName}
+                                            </span>
+                                            <button
+                                            type="button"
+                                            onClick={triggerFileInput1}
+                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300"
+                                            >
+                                            Replace
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/png, image/jpeg"
+                                            ref={CompanyLogofileInputRef}
+                                            onChange={handleFileChange1}
+                                            className="hidden"
+                                        />
+                                        </div>
+                                    </div>
+                                    <p className="text-[10px] text-[#6BAE41] ">
+                                        Company logo 512 x 512, PNG or JPG
+                                    </p>
+                                    </div>
+                                    <div className='flex flex-col gap-y-[6px]'>
+                                    <div className='flex items-end gap-x-[6px]'>
+                                        {CompanyBannerUrl
+                                        ? <Image
+                                            src={CompanyBannerUrl}
+                                            alt="Company Banner"
+                                            width={64}
+                                            height={64}
+                                            className="h-16 w-16 object-cover border"
+                                        />
+                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>}
+                                        <div className="flex-1">
+                                        <Label className="text-sm text-gray-600">Company Banner</Label>
+                                        <div className="flex w-[340px] items-center mt-1 border rounded-md overflow-hidden">
+                                            <span className="flex-1 px-3 py-2 text-sm text-[#7D7D7D] truncate">
+                                            {CompanyBannerfileName}
+                                            </span>
+                                            <button
+                                            type="button"
+                                            onClick={triggerFileInput2}
+                                            className="bg-[#A8A8A8] px-4 py-2 text-base font-medium text-[#666666] hover:bg-gray-300"
+                                            >
+                                            Browse
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/png, image/jpeg"
+                                            ref={CompanyBannerfileInputRef}
+                                            onChange={handleFileChange2}
+                                            className="hidden"
+                                        />
+                                        </div>
+                                    </div>
+                                    <p className="text-[10px] text-[#4290E9] ">
+                                        Company banner 1600 x 720, PNG or JPG
+                                    </p>
+                                    </div>
+                                    <p className='text-[#666666] text-sm font-normal pt-4'>Explanation of where these assets are used and leveraged, recommended/specify dimensions, color variations, etc.</p>
+                                </div>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>

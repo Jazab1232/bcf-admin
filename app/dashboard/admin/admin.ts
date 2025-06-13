@@ -243,3 +243,30 @@ export async function GetPermissions(token: string) {
         throw error;
     }
 }
+
+export interface ResetPassword {
+    new_password?: string,
+    confirm_password?: string,
+    _method?: string,
+}
+
+export async function ResetPassword(payload: ResetPassword, userId: string, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/users/${userId}/password`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to delete user');
+    }
+
+    return data;
+}

@@ -1,13 +1,13 @@
 "use client"
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { Copy, Plus, X } from 'lucide-react'
-import DiscountTable from './DiscountTable'
+import { Check, Copy, Plus, X } from 'lucide-react'
+import DiscountTable, { Discount } from './DiscountTable'
 import { toast } from "sonner";
 import { Toaster } from 'sonner';
 import Link from 'next/link'
@@ -15,13 +15,53 @@ import { ArrowDown, ArrowUp, DropDownArrow } from './Icons'
 import CloseDialog from './CloseDialog'
 import PaymentDialog from './PaymentDialog'
 import AddDiscountDialog from './AddDiscountDialog'
-// type Card = {
-//     id: string;
-//     brand: "Visa" | "Mastercard";
-//     last4: string;
-//     isPrimary: boolean;
-// };
+import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, UpdateCompany } from '@/app/dashboard/global-settings/global-settings'
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
+import { Button } from './ui/button'
+import SaveDialog from './SaveDialog'
+
+interface CompanyData {
+    id: number;
+    uuid: string;
+    name: string;
+    website: string;
+    email: string;
+    primary_phone: string;
+    secondary_phone: string | null;
+    street: string;
+    city: string;
+    province: string;
+    country: string;
+    billing_street_1: string;
+    billing_street_2: string | null;
+    review_files: boolean;
+    logo_path: string | null;
+    banner_path: string | null;
+    start_time: string;
+    end_time: string;
+    work_days: string[];
+    repeat_weekly: string;
+    timezone: string;
+    commute_minutes: number;
+    enable_breaks: boolean;
+    sync_google: boolean;
+    sync_email: string;
+    payment_per_km: string;
+    order_form_url: string | null;
+    iframe_code: string | null;
+
+}
+interface PaymentCard {
+    uuid: string;
+    type: 'visa' | 'mastercard' | 'amex';
+    last_four: string;
+    cardholder_name: string;
+    is_primary?: boolean;
+    expiry_date: string;
+}
 const GlobalSettings = () => {
+    const [companyData, setCompanyData] = useState<CompanyData | null>(null);
+    const [openSaveDialog, setOpenSaveDialog] = useState(false);
     const [companyName, setCompanyName] = useState('');
     const [companyWebsite, setCompanyWebsite] = useState('');
     const [email, setEmail] = useState('');
@@ -41,23 +81,23 @@ const GlobalSettings = () => {
     const CompanyLogofileInputRef = useRef(null)
     const [CompanyLogofileName, setCompanyLogoFileName] = useState('gray-photo-logo.png')
     const [CompanyLogoUrl, setCompanyLogoUrl] = useState('https://cdn.wallpapersafari.com/16/31/B6WRom.jpg')
+    const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const CompanyBannerfileInputRef = useRef(null)
     const [CompanyBannerfileName, setCompanyBannerFileName] = useState('gray-grayson.jpg')
     const [CompanyBannerUrl, setCompanyBannerUrl] = useState('https://cdn.wallpapersafari.com/16/31/B6WRom.jpg')
+    const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
     const planName = "Team Media Creator Portal";
     const billingCycle = "Monthly";
     const seats = 5;
     const joinDate = "Mar 03, 2021";
-    // const [planName, setPlanName] = useState("");
-    // const [billingCycle, setBillingCycle] = useState("");
-    // const [seats, setSeats] = useState(0);
-    // const [joinDate, setJoinDate] = useState("");
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const [startTime, setStartTime] = useState("8:00 AM");
     const [endTime, setEndTime] = useState("8:00 AM");
-    const [workWeek, setWorkWeek] = useState('Mon, Tue, Wed, Thu, Fri');
-    const [repeat, setRepeat] = useState('Repeat every week');
-    const [timeZone, setTimeZone] = useState('(GMT-06:00) Mountain Time - Edmonton');
-    const [commuteTime, setCommuteTime] = useState('30 Minutes');
+    const [workWeek, setWorkWeek] = useState<string[]>([]);
+    const [repeat, setRepeat] = useState('');
+    const [timeZone, setTimeZone] = useState('');
+    const [commuteTime, setCommuteTime] = useState("");
+    const [discounts, setDiscounts] = React.useState<Discount[]>([]);
     const [isReoccuringBreak, setIsReoccuringBreak] = useState(false);
     const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
     const [syncEmailType, setSyncEmailType] = useState('');
@@ -65,20 +105,8 @@ const GlobalSettings = () => {
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
     const [openAddDiscountDialog, setOpenAddDiscountDialog] = useState(false);
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
-    const [cards, setCards] = useState([
-        { id: "1", brand: "Mastercard", last4: "4509", isPrimary: true },
-        { id: "2", brand: "Visa", last4: "4625", isPrimary: false },
-    ]);
-    // setPlanName("Team Media Creator Portal");
-    // setBillingCycle("Monthly");
-    // setSeats(5);
-    // setJoinDate("Mar 03, 2021");
-    const workWeekOptions = [
-        'Mon, Tue, Wed, Thu, Fri',
-        'Mon, Tue, Wed, Thu, Fri, Sat',
-        'Mon, Tue, Wed, Thu, Fri, Sat, Sun',
-    ];
-
+    const [cards, setCards] = useState<PaymentCard[]>([]);
+    const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const repeatOptions = [
         'Repeat every week',
         'Repeat every month',
@@ -86,11 +114,11 @@ const GlobalSettings = () => {
     ];
 
     const timeZoneOptions = [
-        '(GMT-06:00) Mountain Time - Edmonton',
-        '(GMT-05:00) Eastern Time - New York',
-        '(GMT-08:00) Pacific Time - Los Angeles',
-        '(GMT+00:00) UTC - Coordinated Universal Time',
-        '(GMT+05:00) Pakistan Standard Time - Karachi'
+        'America/Edmonton',
+        'America/New_York',
+        'America/Los_Angeles',
+        'Etc/UTC',
+        'Asia/Karachi'
     ];
 
     const commuteTimeOptions = [
@@ -99,36 +127,203 @@ const GlobalSettings = () => {
         '15 Minutes',
         '30 Minutes',
         '45 Minutes',
-        '1 Hour'
     ];
-    const removeCard = (id: string) => {
-        setCards((prev) => prev.filter((card) => card.id !== id));
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+        GetCompany(token)
+            .then((res) => {
+                console.log("Company Data:", res);
+                const data = res.data;
+                setCompanyData(data);
+                setCompanyName(data.name);
+                setCompanyWebsite(data.website);
+                setEmail(data.email);
+                setPrimaryPhone(data.primary_phone);
+                setSecondaryPhone(data.secondary_phone || '');
+                setHeadquarterAddress(data.street);
+                setCity(data.city);
+                setProvince(data.province);
+                setCountry(data.country);
+                setBillingAddress1(data.billing_street_1);
+                setBillingAddress2(data.billing_street_2 || '');
+                setAdminReviewRequired(data.review_files);
+                setPaymentPerKm(data.payment_per_km);
+                setOrderLink(data.order_form_url || '');
+                setIframeCode(data.iframe_code || '');
+                setWorkWeek(data.work_days);
+                setRepeat(data.repeat_weekly);
+                setCommuteTime(`${data.commute_minutes} Minutes`);
+                setIsReoccuringBreak(data.enable_breaks);
+                setIsSyncToGoogle(data.sync_google);
+                setSyncEmailType(data.sync_email);
+                setStartTime(formatTime(data.start_time));
+                setTimeZone(data.timezone)
+                setEndTime(formatTime(data.end_time));
+                if (data.logo_url) setCompanyLogoUrl(data.logo_url);
+                if (data.banner_url) setCompanyBannerUrl(data.banner_url);
+                if (data.logo_path) setCompanyLogoFileName(data.logo_path);
+                if (data.banner_path) setCompanyBannerFileName(data.banner_path);
+            })
+            .catch((err) => console.log("Error fetching Code:", err.message));
+    }, []);
+    const removeCard = (uuid: string) => {
+        setCards((prev) => prev.filter((card) => card.uuid !== uuid));
     };
+    const handleDelete = async (uuid: string) => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+            await DeleteCard(uuid, token);
+            removeCard(uuid);
+            toast.success("Card removed Successfully");
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                console.error("Failed to delete card:", err.message);
+            } else {
+                console.error("Failed to delete card:", err);
+            }
+        }
+    };
+    const fetchPaymentMethods = useCallback(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetPaymentMethod(token)
+            .then((res) => setCards(Array.isArray(res.data) ? res.data : []))
+            .catch((err) => console.log("Error fetching data:", err.message));
+    }, []);
+
+    useEffect(() => {
+        fetchPaymentMethods();
+    }, [fetchPaymentMethods]);
     const confirmAndExecute = () => {
         pendingAction?.()
         setPendingAction(null)
     }
-    const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setCompanyLogoFileName(file.name)
-            setCompanyLogoUrl(URL.createObjectURL(file))
-        }
-    }
+    const capitalizeFirst = (str: string) =>
+        str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+    const fetchDiscounts = useCallback(() => {
+        const token = localStorage.getItem("token");
 
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetDiscount(token)
+            .then((data) => setDiscounts(Array.isArray(data.data) ? data.data : []))
+            .catch((err) => console.log(err.message));
+    }, []);
+
+    useEffect(() => {
+        fetchDiscounts();
+    }, [fetchDiscounts]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        const payload = {
+            name: companyName,
+            website: companyWebsite,
+            email: email,
+            primary_phone: primaryPhone,
+            secondary_phone: secondaryPhone || null,
+            street: headquarterAddress,
+            city: city,
+            province: province,
+            country: country,
+            billing_street_1: billingAddress1,
+            billing_street_2: billingAddress2 || null,
+            review_files: adminReviewRequired ? 1 : 0,
+            logo_path: companyLogoFile ?? undefined,
+            banner_path: companyBannerFile ?? undefined,
+            start_time: convertTo24HourFormat(startTime),
+            end_time: convertTo24HourFormat(endTime),
+            work_days: workWeek,
+            repeat_weekly: repeat,
+            timezone: timeZone,
+            commute_minutes: parseInt(commuteTime),
+            enable_breaks: isReoccuringBreak ? 1 : 0,
+            sync_google: isSyncToGoogle ? 1 : 0,
+            sync_email: syncEmailType,
+            payment_per_km: paymentPerKm,
+            order_form_url: orderLink || null,
+            iframe_code: iframeCode || null,
+
+        };
+        console.log("uuid", companyData?.uuid)
+        console.log('payload from global settings', payload)
+        try {
+            if (companyData) {
+                console.log("check")
+                const updatedPayload = { ...payload, _method: 'PUT' };
+                await UpdateCompany(updatedPayload, token, companyData.uuid);
+                setOpenSaveDialog(true)
+            } else {
+                console.log("check checj")
+                await CreateCompany(payload, token);
+                setOpenSaveDialog(true)
+            }
+        } catch (error) {
+            console.log('Raw error:', error);
+
+            setFieldErrors({});
+            const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+            if (apiError.errors && typeof apiError.errors === 'object') {
+                const normalizedErrors: Record<string, string[]> = {};
+
+                Object.entries(apiError.errors).forEach(([key, messages]) => {
+                    const normalizedKey = key.split('.')[0];
+                    if (!normalizedErrors[normalizedKey]) {
+                        normalizedErrors[normalizedKey] = [];
+                    }
+                    normalizedErrors[normalizedKey].push(...messages);
+                });
+
+                setFieldErrors(normalizedErrors);
+
+                const firstError = Object.values(normalizedErrors).flat()[0];
+                toast.error(firstError || 'Validation error');
+            }
+            else if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error('Failed to submit user data');
+            }
+        }
+    };
     const triggerFileInput1 = () => {
         if (CompanyLogofileInputRef.current) {
             (CompanyLogofileInputRef.current as HTMLInputElement).click()
         }
     }
+    const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        if (file) {
+            setCompanyLogoFile(file)
+            setCompanyLogoFileName(file.name)
+            setCompanyLogoUrl(URL.createObjectURL(file))
+        }
+    }
     const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
+            setCompanyBannerFile(file)
             setCompanyBannerFileName(file.name)
             setCompanyBannerUrl(URL.createObjectURL(file))
         }
     }
-
     const triggerFileInput2 = () => {
         if (CompanyBannerfileInputRef.current) {
             (CompanyBannerfileInputRef.current as HTMLInputElement).click()
@@ -155,7 +350,15 @@ const GlobalSettings = () => {
         if (period === "AM" && hour === 12) hour = 0;
         return hour * 60 + minute;
     };
+    const [open, setOpen] = useState(false);
 
+    const toggleDay = (day: string) => {
+        setWorkWeek(prev =>
+            prev.includes(day)
+                ? prev.filter(d => d !== day)
+                : [...prev, day]
+        );
+    };
     const minutesToTime = (mins: number) => {
         mins = (mins + 1440) % 1440;
         let hour = Math.floor(mins / 60);
@@ -184,20 +387,47 @@ const GlobalSettings = () => {
         const newMinutes = timeToMinutes(endTime) - 1;
         setEndTime(minutesToTime(newMinutes));
     };
-    console.log('minute', endTime)
-    console.log('workWeek', workWeek)
-    console.log('repeat', repeat)
-    console.log('timeZone', timeZone)
-    console.log('commuteTime', commuteTime)
+    const formatTime = (timeStr: string) => {
+        const [hours, minutes] = timeStr.split(':');
+        const hour = parseInt(hours, 10);
+        const period = hour >= 12 ? 'PM' : 'AM';
+        const hour12 = hour % 12 || 12;
+        return `${hour12}:${minutes} ${period}`;
+    };
+    const convertTo24HourFormat = (time12h: string): string => {
+        const [time, modifier] = time12h.trim().split(' '); // e.g. "2:09", "PM"
+        const [rawHours, rawMinutes] = time.split(':');
 
+        let hours = parseInt(rawHours, 10);
+        const minutes = parseInt(rawMinutes, 10);
+
+        if (modifier === 'PM' && hours < 12) {
+            hours += 12;
+        }
+        if (modifier === 'AM' && hours === 12) {
+            hours = 0;
+        }
+
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    };
+    console.log('starttime', startTime)
+    console.log('companydata', companyData)
     return (
         <div className='font-alexandria'>
+            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
+                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Global Settings</p>
+                <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+            </div>
+            <SaveDialog
+                open={openSaveDialog}
+                setOpen={setOpenSaveDialog}
+            />
             <Toaster position="top-right" />
-            <form >
+            <form>
                 <Accordion type="multiple" defaultValue={["discounts", "profile", "branding", "hours", "vendor", "service", "order", "payment", "account"]} className="w-full space-y-4 ">
                     <AccordionItem value="discounts" className='border-none'>
                         <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>
-                            <div className='flex items-center justify-between w-full'>
+                            <div className='flex items-center justify-between w-full' onClick={(e) => e.stopPropagation()}>
                                 <p>DISCOUNTS</p>
                                 <div onClick={(e) => {
                                     e.stopPropagation();
@@ -209,11 +439,17 @@ const GlobalSettings = () => {
                                 <AddDiscountDialog
                                     open={openAddDiscountDialog}
                                     setOpen={setOpenAddDiscountDialog}
+                                    onSuccess={() => {
+                                        fetchDiscounts();
+                                    }}
                                 />
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="w-full pb-0">
-                            <DiscountTable />
+                            <DiscountTable discounts={discounts}
+                                fetchDiscounts={fetchDiscounts}
+                                setDiscounts={setDiscounts}
+                            />
                         </AccordionContent>
                     </AccordionItem>
 
@@ -230,62 +466,74 @@ const GlobalSettings = () => {
                                             <label htmlFor="">Company Name</label>
                                             <Input value={companyName}
                                                 onChange={(e) => setCompanyName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC Floor Plans Media Co' />
+                                            {fieldErrors.name && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.name[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Company Website</label>
                                             <Input value={companyWebsite}
                                                 onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='www.bcfloorplans.com' />
+                                            {fieldErrors.website && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.website[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Email</label>
                                             <Input value={email}
                                                 onChange={(e) => setEmail(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='info@bcfloorplans.com' />
+                                            {fieldErrors.email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.email[0]}</p>}
                                         </div>
                                         <div>
                                             <label htmlFor="">Primary Phone</label>
                                             <Input value={primaryPhone}
                                                 onChange={(e) => setPrimaryPhone(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='604-666-8787' />
+                                            {fieldErrors.primary_phone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.primary_phone[0]}</p>}
                                         </div>
                                         <div>
                                             <label htmlFor="">Secondary Phone</label>
                                             <Input value={secondaryPhone}
                                                 onChange={(e) => setSecondaryPhone(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                            {fieldErrors.secondary_phone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.secondary_phone[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Headquarter Address</label>
                                             <Input value={headquarterAddress}
                                                 onChange={(e) => setHeadquarterAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                            {fieldErrors.street && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.street[0]}</p>}
                                         </div>
                                         <div>
                                             <label htmlFor="">City</label>
                                             <Input value={city}
                                                 onChange={(e) => setCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
+                                            {fieldErrors.city && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.city[0]}</p>}
                                         </div>
                                         <div>
                                             <label htmlFor="">Province</label>
                                             <Input value={province}
                                                 onChange={(e) => setProvince(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC' />
+                                            {fieldErrors.province && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.province[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Country</label>
                                             <Input value={country}
                                                 onChange={(e) => setCountry(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Canada (Default)' />
+                                            {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Billing Address Line 1</label>
                                             <Input value={billingAddress1}
                                                 onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                            {fieldErrors.billing_street_1 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_1[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Billing Address Line 2</label>
                                             <Input value={billingAddress2}
                                                 onChange={(e) => setBillingAddress2(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                            {fieldErrors.billing_street_2 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_2[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <div className='flex items-center justify-between'>
                                                 <p >Vendor files must be reviewed by admin before sending to client</p>
                                                 <Switch checked={adminReviewRequired}
                                                     onCheckedChange={setAdminReviewRequired} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
+                                                {fieldErrors.review_files && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.review_files[0]}</p>}
                                             </div>
                                         </div>
                                     </div>
@@ -334,6 +582,7 @@ const GlobalSettings = () => {
                                         <p className="text-[10px] text-[#6BAE41] ">
                                             Company logo 512 x 512, PNG or JPG
                                         </p>
+                                        {fieldErrors.logo_path && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.logo_path[0]}</p>}
                                     </div>
                                     <div className='flex flex-col gap-y-[6px]'>
                                         <div className='flex items-end gap-x-[6px] flex-1'>
@@ -372,6 +621,7 @@ const GlobalSettings = () => {
                                         <p className="text-[10px] text-[#4290E9] ">
                                             Company banner 1600 x 720, PNG or JPG
                                         </p>
+                                        {fieldErrors.banner_path && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.banner_path[0]}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -400,6 +650,7 @@ const GlobalSettings = () => {
                                                 onChange={(e) => setStartTime(e.target.value)}
                                                 className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
                                             />
+                                            {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
                                             <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
                                                 <button type="button" onClick={handleIncrement}>
                                                     <ArrowUp />
@@ -420,6 +671,7 @@ const GlobalSettings = () => {
                                                 onChange={(e) => setEndTime(e.target.value)}
                                                 className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
                                             />
+                                            {fieldErrors.end_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.end_time[0]}</p>}
                                             <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
                                                 <button type="button" onClick={handleIncrement1}>
                                                     <ArrowUp />
@@ -430,29 +682,53 @@ const GlobalSettings = () => {
                                             </div>
                                         </div>
                                         <div className="col-span-2">
-                                            <label htmlFor="">Work Week</label>
-                                            <Select onValueChange={(value) => setWorkWeek(value)}>
-                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                    <SelectValue placeholder="Select Work Week" />
-                                                    <span className="custom-arrow">
-                                                        <DropDownArrow />
-                                                    </span>
-                                                </SelectTrigger>
+                                            <label className="text-[#666666]">Work Week</label>
+                                            <Popover open={open} onOpenChange={setOpen}>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 text-[#666666]"
+                                                    >
+                                                        {workWeek.length > 0 ? workWeek.join(', ') : "Select Work Week"}
+                                                        <span className="custom-arrow">
+                                                            <DropDownArrow />
+                                                        </span>
+                                                    </Button>
+                                                </PopoverTrigger>
 
-                                                <SelectContent>
-                                                    {workWeekOptions.map((option, index) => (
-                                                        <SelectItem key={index} value={option}>
-                                                            {option}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
+                                                <PopoverContent
+                                                    className="w-[410px] p-2 border border-[#BBBBBB] bg-white 
+"
+                                                    align="start"
+                                                >
+                                                    <div className="grid gap-2">
+                                                        {daysOfWeek.map((day) => {
+                                                            const checked = workWeek.includes(day);
+                                                            return (
+                                                                <button
+                                                                    key={day}
+                                                                    onClick={() => toggleDay(day)}
+                                                                    className="flex items-center gap-2 cursor-pointer text-[#666666] text-sm"
+                                                                >
+                                                                    <span
+                                                                        className={`h-4 w-4 flex items-center justify-center border rounded-sm border-[#BBBBBB] ${checked ? "bg-[#4290E9]" : "bg-white"
+                                                                            }`}
+                                                                    >
+                                                                        {checked && <Check size={12} color="white" />}
+                                                                    </span>
+                                                                    {day}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </PopoverContent>
+                                            </Popover>
+                                            {fieldErrors.work_days && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.work_days[0]}</p>}
                                         </div>
-
 
                                         <div className='col-span-2'>
                                             <label htmlFor="">Repeat</label>
-                                            <Select onValueChange={(value) => setRepeat(value)}>
+                                            <Select value={repeat} onValueChange={(value) => setRepeat(value)}>
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Repeat Options Here" />
                                                     <span className="custom-arrow">
@@ -468,10 +744,11 @@ const GlobalSettings = () => {
                                                     ))}
                                                 </SelectContent>
                                             </Select>
+                                            {fieldErrors.repeat_weekly && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.repeat_weekly[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Time Zone</label>
-                                            <Select onValueChange={(value) => setTimeZone(value)}>
+                                            <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Zone Here" />
                                                     <span className="custom-arrow">
@@ -486,11 +763,15 @@ const GlobalSettings = () => {
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
+                                                {fieldErrors.timezone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.timezone[0]}</p>}
                                             </Select>
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Commute Time Baseline</label>
-                                            <Select onValueChange={(value) => setCommuteTime(value)}>
+                                            <Select
+                                                value={commuteTime}
+                                                onValueChange={(value) => setCommuteTime(value)}
+                                            >
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Baseline" />
                                                     <span className="custom-arrow">
@@ -506,6 +787,7 @@ const GlobalSettings = () => {
                                                     ))}
                                                 </SelectContent>
                                             </Select>
+                                            {fieldErrors.commute_minutes && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.commute_minutes[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Reoccuring break</label>
@@ -514,6 +796,7 @@ const GlobalSettings = () => {
                                                     onChange={(e) => setIsReoccuringBreak(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
                                                 <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Enable Google Calendar Sync</p>
                                             </div>
+                                            {fieldErrors.enable_breaks && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.enable_breaks[0]}</p>}
                                         </div>
                                         <div className='flex items-center gap-[10px]'>
                                             <Input checked={isSyncToGoogle}
@@ -555,6 +838,7 @@ const GlobalSettings = () => {
                                                 <Label htmlFor="">Payment per kilometer</Label>
                                                 <Input value={paymentPerKm}
                                                     onChange={(e) => setPaymentPerKm(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
                                             </div>
                                         </div>
                                     </div>
@@ -611,6 +895,7 @@ const GlobalSettings = () => {
                                                 </button>
                                             </div>
                                             <p className='text-xs font-normal text-[#666666] mt-[6px]'>Copy and paste the URL to a link or button on your business website to integrate BCFP services to your page.</p>
+                                            {fieldErrors.order_form_url && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.order_form_url[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             <div className="flex items-center justify-between">
@@ -631,6 +916,7 @@ const GlobalSettings = () => {
                                                 onChange={(e) => setIframeCode(e.target.value)}
                                                 placeholder='<iframe src="gre_iframe.html" style="height:auto;width:auto;" title="BC Floor Plans"></iframe>'
                                             />
+                                            {fieldErrors.iframe_code && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.iframe_code[0]}</p>}
                                         </div>
                                     </div>
                                 </div>
@@ -675,24 +961,27 @@ const GlobalSettings = () => {
                                                 <PaymentDialog
                                                     open={openPaymentDialog}
                                                     setOpen={setOpenPaymentDialog}
+                                                    onSuccess={() => {
+                                                        fetchPaymentMethods();
+                                                    }}
                                                 />
                                             </div>
                                         </div>
                                         <div className="col-span-2">
                                             {cards.map((card) => (
-                                                <div key={card.id} className='flex flex-col gap-y-3 mt-2'>
+                                                <div key={card.uuid} className='flex flex-col gap-y-3 mt-2'>
                                                     <div
                                                         className="flex justify-between items-center w-full text-[16px] font-normal text-[#666666]"
                                                     >
                                                         <div className='basis-[60%] flex items-center justify-between w-full gap-x-2.5'>
-                                                            <p className="text-[#4290E9]">{card.brand}</p>
-                                                            <p>{card.last4} **** **** ****</p>
+                                                            <p className="text-[#4290E9]">{capitalizeFirst(card.type)}</p>
+                                                            <p>{card.last_four.slice(0, 4)} **** **** ****</p>
                                                         </div>
                                                         <div className="basis-[40%] w-full flex gap-x-4 items-center justify-end">
-                                                            {card.isPrimary && (
+                                                            {card.is_primary && (
                                                                 <span className="text-sm font-normal text-[#666666]">Primary</span>
                                                             )}
-                                                            <X onClick={() => removeCard(card.id)}
+                                                            <X onClick={() => handleDelete(card.uuid)}
                                                                 className="text-[#E06D5E] w-6 h-6 cursor-pointer hover:scale-110 transition-transform" />
                                                         </div>
                                                     </div>

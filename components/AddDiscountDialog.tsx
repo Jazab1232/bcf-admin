@@ -16,7 +16,7 @@ import { Input } from "./ui/input"
 import { Button } from "./ui/button"
 import { Calendar } from "./ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
-import { CreateCode, CreateDiscount, GetOne, GetServices } from "@/app/dashboard/global-settings/global-settings"
+import { CreateCode, CreateDiscount, EditCode, EditDiscount, GetOne, GetServices } from "@/app/dashboard/global-settings/global-settings"
 import { toast } from "sonner"
 
 type Props = {
@@ -24,11 +24,13 @@ type Props = {
     uuid?: string;
     open: boolean
     setOpen: (value: boolean) => void
+    onSuccess?: () => void;
 }
 
 const AddDiscountDialog: React.FC<Props> = ({
     open,
     setOpen,
+    onSuccess,
     uuid,
     type
 }) => {
@@ -36,13 +38,14 @@ const AddDiscountDialog: React.FC<Props> = ({
     console.log('type', type)
     const [activeTab, setActiveTab] = useState('discounts');
     const [codeKey, setCodeKey] = useState("");
-    const [discountPercentage, setDiscountPercentage] = useState('');
-    const [discountQuantity, setDiscountQuantity] = useState('');
+    const [discountPercentage, setDiscountPercentage] = useState(0);
+    const [discountQuantity, setDiscountQuantity] = useState(0);
     const [discountName, setDiscountName] = useState('');
     const [codePercentage, setCodePercentage] = useState(0);
     const [codeDescription, setCodeDescription] = useState("");
     const [discountDescription, setDiscountDescription] = useState('');
-    const [openCalendar, setOpenCalendar] = React.useState(false)
+    const [openCalendar, setOpenCalendar] = React.useState(false);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const [dateValue, setDateValue] = React.useState("")
     const [openDrowndown, setOpenDropdown] = useState(false);
     const [selectedServices, setSelectedServices] = useState<number[]>([]);
@@ -59,127 +62,342 @@ const AddDiscountDialog: React.FC<Props> = ({
         setActiveTab(tabName);
     };
     useEffect(() => {
-        if (isEdit) {
-            const token = localStorage.getItem("token");
+        if (!isEdit) return;
 
-            if (!token) {
-                console.log('Token not found.')
-                return;
-            }
-
-            if (uuid && type === "code") {
-                GetOne(token, uuid)
-                    .then((data) => {
-                        const discount = data.data;
-                        setCodeKey(discount.code_key || "");                 // string
-                        setCodeDescription(discount.description || "");      // string
-                        setCodePercentage(discount.percentage || 0);
-                        setActiveTab("codes")         // number 
-                    })
-                    .catch((err) => console.log("Error fetching Code:", err.message));
-            }
-            if (uuid && type === "quantity") {
-                GetOne(token, uuid)
-                    .then((data) => {
-                        const discount = data.data;
-                        setDiscountName(discount.name || "");
-                        setDiscountDescription(discount.description || "");
-                        setDiscountQuantity(discount.quantity || 0)
-                        setDiscountPercentage(discount.percentage || 0);
-                        const rawDate = new Date(discount.expiry_date);
-                        rawDate.setDate(rawDate.getDate() - 1); // Subtract one day
-
-                        const options: Intl.DateTimeFormatOptions = {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                        };
-
-                        const formatted = rawDate.toLocaleDateString('en-US', options); // "June 24, 2025"
-                        setDateValue(formatted);
-                        if (discount?.services) {
-                            const serviceIds = discount.services.map((service: { id: number }) => service.id);
-                            setSelectedServices(serviceIds);
-                        }
-                        setActiveTab("discounts")         // number 
-                    })
-                    .catch((err) => console.log("Error fetching Discount:", err.message));
-            }
-            else {
-                console.log('ID is undefined.');
-            }
+        const token = localStorage.getItem("token");
+        if (!token) {
+            console.log("Token not found.");
+            return;
         }
-    }, [uuid, isEdit, type]);
+
+        if (!uuid) {
+            console.log("ID is undefined.");
+            return;
+        }
+
+        if (type === "code") {
+            GetOne(token, uuid)
+                .then((data) => {
+                    const discount = data.data;
+                    setCodeKey(discount.code_key || "");
+                    setCodeDescription(discount.description || "");
+                    setCodePercentage(discount.percentage || 0);
+                    setActiveTab("codes");
+                })
+                .catch((err) => console.log("Error fetching Code:", err.message));
+
+            // Reset quantity-related states
+            setDiscountDescription("");
+            setDiscountPercentage(0);
+            setDiscountName("");
+            setDiscountQuantity(0);
+            setSelectedServices([]);
+            setDateValue("");
+        } else if (type === "quantity") {
+            GetOne(token, uuid)
+                .then((data) => {
+                    const discount = data.data;
+                    setDiscountName(discount.name || "");
+                    setDiscountDescription(discount.description || "");
+                    setDiscountQuantity(discount.quantity || 0);
+                    setDiscountPercentage(discount.percentage || 0);
+                    const formattedDate = formatDateWithoutTimezoneShift(discount.expiry_date);
+
+                    setDateValue(formattedDate);
+
+                    if (discount?.services) {
+                        const serviceIds = discount.services.map((service: { id: number }) => service.id);
+                        setSelectedServices(serviceIds);
+                    }
+
+                    setActiveTab("discounts");
+                })
+                .catch((err) => console.log("Error fetching Discount:", err.message));
+
+            // Reset code-related states
+            setCodeKey("");
+            setCodeDescription("");
+            setCodePercentage(0);
+        } else {
+            console.log("Unknown discount type:", type);
+        }
+    }, [isEdit, type, uuid, open]);
+    function formatDateWithoutTimezoneShift(dateStr: string): string {
+        const [year, month, day] = dateStr.split('-').map(Number);
+        // Create a Date object at midnight UTC (no timezone offset)
+        const dateObj = new Date(Date.UTC(year, month - 1, day));
+
+        return dateObj.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    }
     const handleAddCode = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isEdit) {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    toast.error('Authentication token not found.');
+                    return;
+                }
+                if (!uuid) {
+                    toast.error('Code ID (uuid) is missing.');
+                    return;
+                }
+                const payload = {
+                    type: "code",
+                    code_key: codeKey,
+                    description: codeDescription,
+                    percentage: codePercentage,
+                };
+                if (payload) {
+                    const result = await EditCode(payload, token, uuid);
+                    toast.success('Code Edited successfully');
+                    console.log('Code Edited successfully:', result);
 
-        try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                toast.error('Authentication token not found.');
-                return;
+                }
+                if (onSuccess) onSuccess();
+                setCodeKey("");
+                setCodeDescription("");
+                setCodePercentage(0);
+            } catch (error) {
+                console.log('Raw error:', error);
+
+                setFieldErrors({});
+                const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+                if (apiError.errors && typeof apiError.errors === 'object') {
+                    const normalizedErrors: Record<string, string[]> = {};
+
+                    Object.entries(apiError.errors).forEach(([key, messages]) => {
+                        const normalizedKey = key.split('.')[0];
+                        if (!normalizedErrors[normalizedKey]) {
+                            normalizedErrors[normalizedKey] = [];
+                        }
+                        normalizedErrors[normalizedKey].push(...messages);
+                    });
+
+                    setFieldErrors(normalizedErrors);
+
+                    const firstError = Object.values(normalizedErrors).flat()[0];
+                    toast.error(firstError || 'Validation error');
+                }
+                else if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error('Failed to submit user data');
+                }
             }
-            const payload = {
-                type: "code",
-                code_key: codeKey,
-                description: codeDescription,
-                percentage: codePercentage,
-            };
+        } else {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    toast.error('Authentication token not found.');
+                    return;
+                }
+                const payload = {
+                    type: "code",
+                    code_key: codeKey,
+                    description: codeDescription,
+                    percentage: codePercentage,
+                };
+                if (payload) {
+                    const result = await CreateCode(payload, token);
+                    toast.success('Code created successfully');
+                    console.log('Code created successfully:', result);
 
-            // If editing or if any files exist, use FormData
-            if (payload) {
-                const result = await CreateCode(payload, token);
-                toast.success('Code created successfully');
-                console.log('Code created successfully:', result);
+                }
+                if (onSuccess) onSuccess();
+                setCodeKey("");
+                setCodeDescription("");
+                setCodePercentage(0);
+            } catch (error) {
+                console.log('Raw error:', error);
 
-            }
-        } catch (error) {
-            if (error instanceof Error) {
-                console.error('Submission failed:', error.message);
-                toast.error(error.message);
-            } else {
-                console.error('Submission failed:', error);
-                toast.error('Failed to Add Code');
+                setFieldErrors({});
+                const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+                if (apiError.errors && typeof apiError.errors === 'object') {
+                    const normalizedErrors: Record<string, string[]> = {};
+
+                    Object.entries(apiError.errors).forEach(([key, messages]) => {
+                        const normalizedKey = key.split('.')[0];
+                        if (!normalizedErrors[normalizedKey]) {
+                            normalizedErrors[normalizedKey] = [];
+                        }
+                        normalizedErrors[normalizedKey].push(...messages);
+                    });
+
+                    setFieldErrors(normalizedErrors);
+
+                    const firstError = Object.values(normalizedErrors).flat()[0];
+                    toast.error(firstError || 'Validation error');
+                }
+                else if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error('Failed to submit user data');
+                }
             }
         }
+
     }
     const handleAddDiscount = async (e: React.FormEvent) => {
         e.preventDefault();
-        const formattedDate = new Date(dateValue).toISOString().split("T")[0];
-        try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                toast.error('Authentication token not found.');
-                return;
-            }
-            const payload = {
-                type: "quantity",
-                code_key: codeKey,
-                description: discountDescription,
-                percentage: Number(discountPercentage),
-                name: discountName,
-                expiry_date: formattedDate,
-                quantity: Number(discountQuantity),
-                services: selectedServices,
-            };
+        const selectedDate = new Date(dateValue);
+        const today = new Date();
 
-            // If editing or if any files exist, use FormData
-            if (payload) {
-                const result = await CreateDiscount(payload, token);
-                toast.success('Discount created successfully');
-                console.log('Discount created successfully:', result);
+        // Reset time to midnight for accurate date-only comparison
+        today.setHours(0, 0, 0, 0);
+        selectedDate.setHours(0, 0, 0, 0);
 
-            }
-        } catch (error) {
-            if (error instanceof Error) {
-                console.error('Submission failed:', error.message);
-                toast.error(error.message);
-            } else {
-                console.error('Submission failed:', error);
-                toast.error('Failed to Add Discount');
+        if (isNaN(selectedDate.getTime())) {
+            toast.error("Please select a valid expiry date.");
+            return;
+        }
+
+        if (selectedDate < today) {
+            toast.error("Please select a valid expiry date.");
+            return;
+        }
+        if (isEdit) {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    toast.error('Authentication token not found.');
+                    return;
+                }
+                if (!uuid) {
+                    toast.error('Discount ID (uuid) is missing.');
+                    return;
+                }
+                const dateObj = new Date(dateValue);
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+                const formattedDate = `${yyyy}-${mm}-${dd}`;
+                const payload = {
+                    type: "quantity",
+                    description: discountDescription,
+                    percentage: Number(discountPercentage),
+                    name: discountName,
+                    expiry_date: formattedDate,
+                    quantity: Number(discountQuantity),
+                    services: selectedServices,
+                };
+                if (payload) {
+                    const result = await EditDiscount(payload, token, uuid);
+                    toast.success('Discount Edited successfully');
+                    console.log('Discount Edited successfully:', result);
+                }
+                if (onSuccess) onSuccess();
+                setDiscountDescription("");
+                setDiscountPercentage(0);
+                setDiscountName("");
+                setDiscountQuantity(0);
+                setSelectedServices([]);
+                setDateValue("");
+
+            } catch (error) {
+                console.log('Raw error:', error);
+
+                setFieldErrors({});
+                const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+                if (apiError.errors && typeof apiError.errors === 'object') {
+                    const normalizedErrors: Record<string, string[]> = {};
+
+                    Object.entries(apiError.errors).forEach(([key, messages]) => {
+                        const normalizedKey = key.split('.')[0];
+                        if (!normalizedErrors[normalizedKey]) {
+                            normalizedErrors[normalizedKey] = [];
+                        }
+                        normalizedErrors[normalizedKey].push(...messages);
+                    });
+
+                    setFieldErrors(normalizedErrors);
+
+                    const firstError = Object.values(normalizedErrors).flat()[0];
+                    toast.error(firstError || 'Validation error');
+                }
+                else if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error('Failed to submit user data');
+                }
             }
         }
+        else {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    toast.error('Authentication token not found.');
+                    return;
+                }
+                const dateObj = new Date(dateValue);
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+                const formattedDate = `${yyyy}-${mm}-${dd}`;
+                const payload = {
+                    type: "quantity",
+                    description: discountDescription,
+                    percentage: Number(discountPercentage),
+                    name: discountName,
+                    expiry_date: formattedDate,
+                    quantity: Number(discountQuantity),
+                    services: selectedServices,
+                };
+
+                // If editing or if any files exist, use FormData
+                if (payload) {
+                    const result = await CreateDiscount(payload, token);
+                    toast.success('Discount created successfully');
+                    console.log('Discount created successfully:', result);
+
+                }
+                if (onSuccess) onSuccess();
+                setDiscountDescription("");
+                setDiscountPercentage(0);
+                setDiscountName("");
+                setDiscountQuantity(0);
+                setSelectedServices([]);
+                setDateValue("");
+            } catch (error) {
+                console.log('Raw error:', error);
+
+                setFieldErrors({});
+                const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+                if (apiError.errors && typeof apiError.errors === 'object') {
+                    const normalizedErrors: Record<string, string[]> = {};
+
+                    Object.entries(apiError.errors).forEach(([key, messages]) => {
+                        const normalizedKey = key.split('.')[0];
+                        if (!normalizedErrors[normalizedKey]) {
+                            normalizedErrors[normalizedKey] = [];
+                        }
+                        normalizedErrors[normalizedKey].push(...messages);
+                    });
+
+                    setFieldErrors(normalizedErrors);
+
+                    const firstError = Object.values(normalizedErrors).flat()[0];
+                    toast.error(firstError || 'Validation error');
+                }
+                else if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error('Failed to submit user data');
+                }
+            }
+        }
+
     }
+
+
     function formatDate(date: Date | undefined) {
         if (!date) {
             return ""
@@ -219,8 +437,6 @@ const AddDiscountDialog: React.FC<Props> = ({
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [dropdownRef]); // Re-run effect if dropdownRef changes
-
-    // Function to toggle the dropdown's visibility
     const toggleDropdown = () => {
         setOpenDropdown(!openDrowndown);
     };
@@ -254,46 +470,65 @@ const AddDiscountDialog: React.FC<Props> = ({
                         <div className="flex items-center justify-between">
                             <button
                                 className={`
-                                        flex-1 px-5 py-3 text-sm rounded-[6px] font-semibold cursor-pointer transition-all duration-300 ease-in-out
-                                        ${activeTab === 'discounts'
-                                        ? 'bg-[#4290E9] text-white '
-                                        : 'bg-[#E4E4E4] text-[#666666] hover:bg-gray-200 '}
-                                        mr-2.5 
-                                        `}
-                                onClick={(e) => { handleTabClick('discounts'); e.stopPropagation(); }}
+                                flex-1 px-5 py-3 text-sm rounded-[6px] font-semibold cursor-pointer transition-all duration-300 ease-in-out
+                                ${activeTab === 'discounts'
+                                        ? 'bg-[#4290E9] text-white'
+                                        : 'bg-[#E4E4E4] text-[#666666] hover:bg-gray-200'}
+                                ${type === 'code' ? 'opacity-50 cursor-not-allowed' : ''}
+                                mr-2.5
+                            `}
+                                onClick={(e) => {
+                                    if (type !== 'code') {
+                                        handleTabClick('discounts');
+                                    }
+                                    e.stopPropagation();
+                                }}
+                                disabled={type === 'code'}
                             >
                                 DISCOUNTS
                             </button>
+
                             <button
                                 className={`
-                                        flex-1 px-5 py-3 text-sm rounded-[6px] font-semibold cursor-pointer transition-all duration-300 ease-in-out
-                                        ${activeTab === 'codes'
+                                    flex-1 px-5 py-3 text-sm rounded-[6px] font-semibold cursor-pointer transition-all duration-300 ease-in-out
+                                    ${activeTab === 'codes'
                                         ? 'bg-[#4290E9] text-white'
                                         : 'bg-[#E4E4E4] text-[#666666] hover:bg-gray-200'}
-                                       `}
-                                onClick={(e) => { handleTabClick('codes'); e.stopPropagation(); }}
+                                    ${type === 'quantity' ? 'opacity-50 cursor-not-allowed' : ''}
+                                `}
+                                onClick={(e) => {
+                                    if (type !== 'quantity') {
+                                        handleTabClick('codes');
+                                    }
+                                    e.stopPropagation();
+                                }}
+                                disabled={type === 'quantity'}
                             >
                                 CODES
                             </button>
                         </div>
+
                         <div>
                             {activeTab === 'discounts' && (
-                                <div >
-                                    <div className='grid grid-cols-2 gap-[16px]'>
+                                <form >
+                                    <div className='grid grid-cols-2 gap-[16px]' >
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
-                                            <Input value={discountPercentage}
-                                                onChange={(e) => setDiscountPercentage(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder="20" />
+                                            <Input value={discountPercentage} required
+                                                onChange={(e) => setDiscountPercentage(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                            {fieldErrors.percentage && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.percentage[0]}</p>}
                                         </div>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Quantity</label>
                                             <Input value={discountQuantity}
-                                                onChange={(e) => setDiscountQuantity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
+                                                onChange={(e) => setDiscountQuantity(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
+                                            {fieldErrors.quantity && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.quantity[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#424242]'>Name</label>
                                             <Input value={discountName}
-                                                onChange={(e) => setDiscountName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                onChange={(e) => setDiscountName(e.target.value)} className='h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                            {fieldErrors.name && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.name[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             <label className="text-[#424242]" htmlFor="">Expiry Date</label>
@@ -301,7 +536,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                 <Input
                                                     id="date"
                                                     value={dateValue}
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] pr-10"
+                                                    className="h-[42px] w-full bg-[#EEEEEE] border-[1px] text-[#666666] border-[#BBBBBB] mt-[12px] pr-10"
                                                     onChange={(e) => {
                                                         setDateValue(e.target.value)
                                                         const date = parseDate(e.target.value)
@@ -317,6 +552,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                         }
                                                     }}
                                                 />
+                                                {fieldErrors.expiry_date && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.expiry_date[0]}</p>}
                                                 <Popover open={openCalendar} onOpenChange={setOpenCalendar}>
                                                     <PopoverTrigger asChild>
                                                         <Button
@@ -359,7 +595,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                         className="absolute shadow-lg border border-[#BBBBBB] z-10 mt-2 w-72 md:w-80 lg:w-[400px] bg-[#EEEEEE] text-[#666666] overflow-hidden"
                                                         role="menu"
                                                         aria-orientation="vertical"
-                                                        onClick={(e) => e.stopPropagation}
+                                                        onClick={(e) => e.stopPropagation()}
                                                     >
                                                         <div className="py-2 max-h-96 overflow-y-auto">
                                                             {serviceCategories?.map((category) => (
@@ -384,6 +620,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                     </div>
                                                 )}
                                             </div>
+                                            {fieldErrors.services && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.services[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             {selectedServices.map((serviceId, index) => {
@@ -405,8 +642,9 @@ const AddDiscountDialog: React.FC<Props> = ({
                                                 id="discount-description"
                                                 value={discountDescription}
                                                 onChange={(e) => setDiscountDescription(e.target.value)}
-                                                className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px]"
                                             />
+                                            {fieldErrors.description && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.description[0]}</p>}
                                         </div>
                                     </div>
                                     <hr className="w-full h-[1px] text-[#BBBBBB]" />
@@ -418,33 +656,36 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             onClick={(e) => { handleAddDiscount(e); e.stopPropagation(); }}
                                             className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[176px] h-[44px] font-[400] text-[20px]"
                                         >
-                                            Add
+                                            Save
                                         </AlertDialogAction>
                                     </AlertDialogFooter>
-                                </div>
+                                </form>
                             )}
                             {activeTab === 'codes' && (
-                                <div>
+                                <form>
                                     <div className='grid grid-cols-2 gap-[16px]'>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">CODE Key</label>
                                             <Input value={codeKey}
-                                                onClick={(e) => e.stopPropagation}
-                                                onChange={(e) => setCodeKey(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                onClick={(e) => e.stopPropagation()}
+                                                onChange={(e) => setCodeKey(e.target.value)} className='h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                            {fieldErrors.code_key && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.code_key[0]}</p>}
                                         </div>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
                                             <Input value={codePercentage}
-                                                onClick={(e) => e.stopPropagation}
-                                                onChange={(e) => setCodePercentage(Number(e.target.value))} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                                onClick={(e) => e.stopPropagation()}
+                                                onChange={(e) => setCodePercentage(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                            {fieldErrors.percentage && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.percentage[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             <label htmlFor="" className='text-[16px] font-normal text-[#666666]'>Description</label>
                                             <textarea value={codeDescription}
-                                                onClick={(e) => e.stopPropagation}
+                                                onClick={(e) => e.stopPropagation()}
                                                 onChange={(e) => setCodeDescription(e.target.value)}
-                                                className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] text-[#666666] border-[#BBBBBB] mt-[12px]"
                                             />
+                                            {fieldErrors.description && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.description[0]}</p>}
                                         </div>
                                     </div>
                                     <hr className="w-full h-[1px] text-[#BBBBBB]" />
@@ -456,10 +697,10 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             onClick={(e) => { handleAddCode(e); e.stopPropagation(); }}
                                             className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[176px] h-[44px] font-[400] text-[20px]"
                                         >
-                                            Add
+                                            Save
                                         </AlertDialogAction>
                                     </AlertDialogFooter>
-                                </div>
+                                </form>
                             )}
                         </div>
 

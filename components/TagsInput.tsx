@@ -1,37 +1,63 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
-export function TagsInput() {
-    const [tags, setTags] = useState<string[]>([
-        "Admin: realtorname@mail.com",
-        "surname@mail.com",
-        "realtor@mail.com",
-    ]);
+interface TagsInputProps {
+    coAgents: string[];
+    setCoAgents: (tags: string[]) => void;
+}
+
+
+export function TagsInput({ coAgents, setCoAgents }: TagsInputProps) {
+    const [tags, setTags] = useState<string[]>([]);
     const [inputValue, setInputValue] = useState("");
+
+    console.log('coAgents', coAgents);
+    console.log('tags', tags);
+
+    useEffect(() => {
+        if (Array.isArray(coAgents)) {
+            setTags(coAgents);
+        }
+    }, [coAgents]);
+
+    useEffect(() => {
+        if (JSON.stringify(tags) !== JSON.stringify(coAgents)) {
+            setCoAgents(tags);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tags]);
 
     const addTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter" && inputValue.trim()) {
             e.preventDefault();
-            if (!tags.includes(inputValue.trim())) {
-                setTags([...tags, inputValue.trim()]);
+            const newTag = inputValue.trim();
+            if (!tags.includes(newTag)) {
+                setTags(prev => [...prev, newTag]);
             }
             setInputValue("");
         }
     };
 
     const removeTag = (tag: string) => {
-        setTags(tags.filter(t => t !== tag));
+        setTags(prev => prev.filter(t => t !== tag));
+    };
+    const addTagFromInput = () => {
+        const newTag = inputValue.trim();
+        if (newTag && !tags.includes(newTag)) {
+            setTags(prev => [...prev, newTag]);
+            setInputValue("");
+        }
     };
 
     return (
-        <div className="w-full min-h-[67px] h-fit border border-gray-300 rounded-lg p-2 flex flex-wrap gap-2 bg-[#F2F2F2]">
+        <div className="relative w-full min-h-[67px] h-fit border border-gray-300 rounded-lg p-2 flex flex-wrap gap-2 bg-[#F2F2F2]">
             {tags.map((tag, index) => (
                 <div
                     key={index}
-                    className="flex items-center bg-[#EAEAEA] rounded-full px-3 py-1 text-sm text-[#333]"
+                    className="flex items-center h-[30px] bg-[#EAEAEA] rounded-full text-[12px] px-3 py-1 text-sm text-[#333]"
                 >
                     <span className="mr-2">{tag}</span>
                     <X
@@ -47,6 +73,9 @@ export function TagsInput() {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={addTag}
             />
+            <div className='absolute top-[-30px] flex right-0  mb-[12px]'>
+                <p onClick={() => addTagFromInput()} className='text-[#4290E9] flex gap-[10px] cursor-pointer'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
+            </div>
         </div>
     );
 }

@@ -5,10 +5,11 @@ import React, { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import NotificationDialog from "./NotificationDialog";
 import Link from "next/link";
+import { Listings } from "@/app/dashboard/listings/page";
 
 interface AgentData {
     avatar_url: string;
-    name?: string;
+    full_name?: string;
     company: string;
     address: string;
     email: string;
@@ -18,30 +19,6 @@ interface AgentData {
     activity?: string;
 }
 
-interface ListingStats {
-    photos: number;
-    tours: number;
-    visitors: number;
-    imageViews: number;
-}
-
-interface ListingData {
-    avatar_url: string;
-    first_name: string;
-    company: string;
-    address: string;
-    price: number;
-    bedrooms: number;
-    bathrooms: number;
-    sqft: number;
-    year: number;
-    parking: string;
-    propertyType: string;
-    lotSize: string;
-    status: string;
-    stats: ListingStats;
-    activity?: string;
-}
 
 export interface AdminData {
     uuid?: string,
@@ -56,7 +33,6 @@ export interface AdminData {
     created_at: string;
     status?: boolean;
 }
-
 interface NotificationData {
     name: string;
     O_id: string;
@@ -74,19 +50,18 @@ interface NotificationData {
     H_price: string;
     total: string;
     avatar_url?: string;
-}
 
+}
 const typeToLabelMap: Record<QuickViewCardProps["type"], string> = {
     agent: "Agent Quick View",
     admin: "Admin Quick View",
     listing: "Listing Quick View",
     notification: "Notification Quick View",
 };
-
 type QuickViewCardProps =
     | { type: "admin"; data: AdminData; onClose?: () => void }
     | { type: "agent"; data: AgentData; onClose?: () => void }
-    | { type: "listing"; data: ListingData; onClose?: () => void }
+    | { type: "listing"; data: Listings; onClose?: () => void }
     | { type: "notification"; data: NotificationData; onClose?: () => void };
 
 export default function QuickViewCard({ type, data, onClose }: QuickViewCardProps) {
@@ -96,7 +71,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
     return (
         <>
-            <Card style={{ minHeight: 'calc(100vh - 80px)' }} className="w-full sm:w-[405px] flex flex-col justify-between font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-[80px] right-0 z-50 bg-[#EEEEEE]">
+            <Card style={{ minHeight: 'calc(100vh - 80px)' }} className="w-full sm:w-[405px]  flex flex-col justify-between  font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-[80px] right-0 z-50 bg-[#EEEEEE]">
                 <CardContent className="flex flex-col gap-[12px] p-0">
                     <div className="flex justify-between items-center mb-2">
                         <h2 className="text-[24px] font-[400] text-[#666666] leading-8">
@@ -107,35 +82,58 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         </button>
                     </div>
 
+
+
                     {/* Profile Info */}
 
                     <div className={`grid grid-cols-[auto_1fr] ${type === "notification" ? "grid-rows-1" : "grid-rows-2"} gap-x-3 items-start`}>
 
-                        {(type === "agent" || type === "listing" || type === "admin") && (
-                        <Avatar className="h-8 w-8 row-span-2">
-                            <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
-                            <AvatarFallback>CN</AvatarFallback>
-                        </Avatar>
+                        {(type === "agent") && (
+                            <Avatar className="h-8 w-8 row-span-2">
+                                <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        )}
+                        {/* {(type === "listing") && (
+                            <Avatar className="h-8 w-8 row-span-2">
+                                <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        )} */}
+                        {(type === "admin") && (
+                            <Avatar className="h-8 w-8 row-span-2">
+                                <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
                         )}
 
                         <div className="text-[#4290E9] font-[400] text-[15px]">
-                        {(type === "notification") && (
-                            <div className="text-[24px] font-[400] text-[#666666]">Order Update </div>
-                        )}
-                        {(type === "notification") && (
-                            <span className="text-[15px] font-[400] text-[#666666]">Contact: </span>
-                        )}
-                        {type === "admin" && (
-                            <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AdminData).full_name} </div>
-                        )}
+                            {(type === "notification") && (
+                                <div className="text-[24px] font-[400] text-[#666666]">Order Update </div>
+                            )}
+                            {(type === "notification") && (
+                                <span className="text-[15px] font-[400] text-[#666666]">Contact: </span>
+                            )}
+                            {type === "admin" && (
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AdminData).full_name} </div>
+                            )}
+                            {type === "listing" && (
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as Listings).full_name} </div>
+                            )}
+                            {type === "agent" && (
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AgentData).full_name} </div>
+                            )}
 
                         </div>
 
-                        {(type === "agent" || type === "listing") && (
-                        <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
+                        {/* {(type === "agent" || type === "listing") && (
+                            <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
+                        )} */}
+                        {(type === "agent" ) && (
+                            <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
                         )}
                         {type === "admin" && (
-                        <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name}</div>
+                            <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name}</div>
                         )}
 
                     </div>
@@ -177,23 +175,23 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "listing" && (
                             <div>
                                 <div className="grid grid-cols-3 gap-x-4 gap-y-[19px] text-[15px] font-[400] text-[#666666]">
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Listing Price</span> ${data.price}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Bedrooms</span> {data.bedrooms}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Bathrooms</span> {data.bathrooms}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Square Footage</span> {data.sqft}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Year</span> {data.year}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Parking Spots</span> {data.parking}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Property Type</span> {data.propertyType}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Lot Size</span> {data.lotSize}</div>
-                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Property Status</span> {data.status}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Listing Price</span> ${data?.listing_price}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Bedrooms</span> {data?.bedrooms}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Bathrooms</span> {data?.bathrooms}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Square Footage</span> {data?.square_footage}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Year</span> {data?.year_constructed}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Parking Spots</span> {data?.parking_spots}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Property Type</span> {data?.property_type}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Lot Size</span> {data?.lot_size}</div>
+                                    <div className="flex flex-col items-start gap-[12px]"><span className="text-[10px] text-[#8E8E8E] font-[700]">Property Status</span> {data?.property_status}</div>
                                 </div>
 
                                 <p className="text-[10px] text-[#8E8E8E] font-[700] !mt-[44px]">Statistics</p>
                                 <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-[15px] font-[400] text-[#666666]">
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Photos Viewed</span> {data.stats.photos}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Tour Viewed</span> {data.stats.tours}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Total Visitors</span> {data.stats.visitors}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Visitor Image View</span> {data.stats.imageViews}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Photos Viewed</span> {data?.stats?.photos}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Tour Viewed</span> {data?.stats?.tours}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Total Visitors</span> {data?.stats?.visitors}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Visitor Image View</span> {data?.stats?.imageViews}</div>
                                 </div>
                             </div>
                         )}
@@ -251,20 +249,23 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
                     {(type === "agent" || type === "listing") && (
                         <div>
-                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity</div>
+                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity
+                            </div>
                             <p className="text-[15px] font-[400] text-[#666666]">{data.activity || "No records"}</p>
                         </div>
-                    )}
 
+                    )}
                     {type === "admin" && (
                         <div>
-                        <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Access</div>
+                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Access
+                            </div>
                             <p className="text-[15px] font-[400] text-[#666666]">
-                                { data.permissions?.length === 7
-                                    ? 'FULL'
-                                    : data.permissions?.map((perm, index) => (
-                                    <span key={index}>{perm.name}{index !== (data.permissions?.length ?? 0) - 1 && ', '}</span>
-                                    ))
+                                {
+                                    data.permissions?.length === 7
+                                        ? 'FULL'
+                                        : data.permissions?.map((perm, index) => (
+                                            <span key={index}>{perm.name}{index !== (data.permissions?.length ?? 0) - 1 && ', '}</span>
+                                        ))
                                 }
                             </p>
                         </div>
@@ -275,10 +276,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                 <CardFooter className="p-0 !mt-[40px]">
                     <div className=" w-full flex justify-start gap-[10px] ">
                         {(type === "agent" || type === "listing") && (
-                            <Button className="bg-transparent border-[1px] border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]">Edit</Button>
+                            <Button className="bg-transparent border-[1px] border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff]  hover:bg-[#4290E9]">Edit</Button>
+
                         )}
                         {(type === "admin") && (
-                            <Link href={`/dashboard/admin/create/${data.uuid}`} className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]">Edit</Link>
+                            <Link href={`/dashboard/admin/create/${data.uuid}`} className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff]  hover:bg-[#4290E9]">Edit</Link>
+
                         )}
                         <Button
                             className="bg-[#4290E9] rounded-none text-white w-[132px] h-[32px] hover:bg-[#4290E9]"
