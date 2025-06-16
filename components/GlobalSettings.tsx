@@ -19,7 +19,8 @@ import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, U
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Button } from './ui/button'
 import SaveDialog from './SaveDialog'
-
+import { DateTime } from 'luxon';
+import { Country, State } from 'country-state-city';
 interface CompanyData {
     id: number;
     uuid: string;
@@ -51,6 +52,10 @@ interface CompanyData {
     iframe_code: string | null;
 
 }
+type TimeZoneOption = {
+    label: string;
+    value: string;
+};
 interface PaymentCard {
     uuid: string;
     type: 'visa' | 'mastercard' | 'amex';
@@ -59,6 +64,116 @@ interface PaymentCard {
     is_primary?: boolean;
     expiry_date: string;
 }
+const friendlyTimeZoneNames: Record<string, string> = {
+    // North America
+    'America/New_York': 'Eastern Time - New York',
+    'America/Toronto': 'Eastern Time - Toronto',
+    'America/Detroit': 'Eastern Time - Detroit',
+    'America/Indiana/Indianapolis': 'Eastern Time - Indianapolis',
+    'America/Chicago': 'Central Time - Chicago',
+    'America/Winnipeg': 'Central Time - Winnipeg',
+    'America/Regina': 'Central Standard Time - Regina',
+    'America/Denver': 'Mountain Time - Denver',
+    'America/Edmonton': 'Mountain Time - Edmonton',
+    'America/Phoenix': 'Mountain Standard Time - Phoenix',
+    'America/Los_Angeles': 'Pacific Time - Los Angeles',
+    'America/Vancouver': 'Pacific Time - Vancouver',
+    'America/Anchorage': 'Alaska Time - Anchorage',
+    'America/Juneau': 'Alaska Time - Juneau',
+    'Pacific/Honolulu': 'Hawaii-Aleutian Time - Honolulu',
+    'America/Caracas': 'Venezuelan Standard Time - Caracas',
+    'America/Mexico_City': 'Central Time - Mexico City',
+    'America/Guatemala': 'Central Time - Guatemala City',
+    'America/Panama': 'Eastern Standard Time - Panama City',
+
+    // South America
+    'America/Sao_Paulo': 'Brasilia Time - São Paulo',
+    'America/Argentina/Buenos_Aires': 'Argentina Time - Buenos Aires',
+    'America/Bogota': 'Colombia Time - Bogotá',
+    'America/Lima': 'Peru Time - Lima',
+    'America/Montevideo': 'Uruguay Standard Time - Montevideo',
+
+    // Europe
+    'Europe/London': 'Greenwich Mean Time - London',
+    'Europe/Dublin': 'Greenwich Mean Time - Dublin',
+    'Europe/Paris': 'Central European Time - Paris',
+    'Europe/Berlin': 'Central European Time - Berlin',
+    'Europe/Madrid': 'Central European Time - Madrid',
+    'Europe/Rome': 'Central European Time - Rome',
+    'Europe/Amsterdam': 'Central European Time - Amsterdam',
+    'Europe/Brussels': 'Central European Time - Brussels',
+    'Europe/Vienna': 'Central European Time - Vienna',
+    'Europe/Zurich': 'Central European Time - Zurich',
+    'Europe/Moscow': 'Moscow Time - Moscow',
+    'Europe/Istanbul': 'Turkey Time - Istanbul',
+    'Europe/Kiev': 'Eastern European Time - Kyiv',
+    'Europe/Helsinki': 'Eastern European Time - Helsinki',
+    'Europe/Athens': 'Eastern European Time - Athens',
+    'Europe/Oslo': 'Central European Time - Oslo',
+    'Europe/Stockholm': 'Central European Time - Stockholm',
+    'Europe/Belgrade': 'Central European Time - Belgrade',
+    'Europe/Sarajevo': 'Central European Time - Sarajevo',
+
+    // Asia
+    'Asia/Kolkata': 'India Standard Time - Kolkata',
+    'Asia/Calcutta': 'India Standard Time - Calcutta',
+    'Asia/Shanghai': 'China Standard Time - Shanghai',
+    'Asia/Tokyo': 'Japan Standard Time - Tokyo',
+    'Asia/Seoul': 'Korea Standard Time - Seoul',
+    'Asia/Singapore': 'Singapore Time - Singapore',
+    'Asia/Dubai': 'Gulf Standard Time - Dubai',
+    'Asia/Jerusalem': 'Israel Standard Time - Jerusalem',
+    'Asia/Bangkok': 'Indochina Time - Bangkok',
+    'Asia/Srednekolymsk': 'Magadan Time - Srednekolymsk',
+    'Asia/Karachi': 'Pakistan Standard Time - Karachi',
+    'Asia/Yekaterinburg': 'Yekaterinburg Time - Yekaterinburg',
+    'Asia/Krasnoyarsk': 'Krasnoyarsk Time - Krasnoyarsk',
+    'Asia/Novosibirsk': 'Novosibirsk Time - Novosibirsk',
+    'Asia/Irkutsk': 'Irkutsk Time - Irkutsk',
+    'Asia/Yakutsk': 'Yakutsk Time - Yakutsk',
+    'Asia/Vladivostok': 'Vladivostok Time - Vladivostok',
+    'Asia/Magadan': 'Magadan Time - Magadan',
+    'Asia/Kamchatka': 'Kamchatka Time - Kamchatka',
+    'Asia/Ulaanbaatar': 'Ulaanbaatar Time - Ulaanbaatar',
+    'Asia/Hong_Kong': 'Hong Kong Time - Hong Kong',
+    'Asia/Manila': 'Philippine Time - Manila',
+
+    // Oceania
+    'Australia/Sydney': 'Australian Eastern Time - Sydney',
+    'Australia/Melbourne': 'Australian Eastern Time - Melbourne',
+    'Australia/Brisbane': 'Australian Eastern Time - Brisbane',
+    'Australia/Adelaide': 'Australian Central Time - Adelaide',
+    'Australia/Perth': 'Australian Western Time - Perth',
+    'Pacific/Auckland': 'New Zealand Time - Auckland',
+    'Pacific/Fiji': 'Fiji Time - Suva',
+    'Pacific/Guam': 'Chamorro Standard Time - Guam',
+    'Pacific/Majuro': 'Marshall Islands Time - Majuro',
+    'Pacific/Noumea': 'New Caledonia Time - Nouméa',
+
+    // Africa
+    'Africa/Johannesburg': 'South Africa Standard Time - Johannesburg',
+    'Africa/Cairo': 'Eastern European Time - Cairo',
+    'Africa/Lagos': 'West Africa Time - Lagos',
+    'Africa/Algiers': 'Central European Time - Algiers',
+    'Africa/Nairobi': 'East Africa Time - Nairobi',
+    'Africa/Khartoum': 'Central Africa Time - Khartoum',
+    'Africa/Dakar': 'Greenwich Mean Time - Dakar',
+    'Africa/Casablanca': 'Western European Time - Casablanca',
+
+    // Atlantic
+    'Atlantic/Azores': 'Azores Time - Azores',
+    'Atlantic/Bermuda': 'Atlantic Standard Time - Bermuda',
+    'Atlantic/Reykjavik': 'Greenwich Mean Time - Reykjavik',
+
+    // Others
+    'Pacific/Apia': 'Apia Time - Apia',
+    'Pacific/Chatham': 'Chatham Standard Time - Chatham Islands',
+    'Pacific/Easter': 'Easter Island Standard Time - Easter Island',
+    'Pacific/Galapagos': 'Galapagos Time - Galápagos',
+    'Pacific/Tongatapu': 'Tonga Time - Tongatapu',
+};
+
+
 const GlobalSettings = () => {
     const [companyData, setCompanyData] = useState<CompanyData | null>(null);
     const [openSaveDialog, setOpenSaveDialog] = useState(false);
@@ -70,7 +185,7 @@ const GlobalSettings = () => {
     const [headquarterAddress, setHeadquarterAddress] = useState('');
     const [city, setCity] = useState('');
     const [province, setProvince] = useState('');
-    const [country, setCountry] = useState('');
+    const [country, setCountry] = useState('CA');
     const [billingAddress1, setBillingAddress1] = useState('');
     const [billingAddress2, setBillingAddress2] = useState('');
     const [adminReviewRequired, setAdminReviewRequired] = useState(false);
@@ -78,7 +193,7 @@ const GlobalSettings = () => {
     const [password, setPassword] = useState("");
     const [orderLink, setOrderLink] = useState("");
     const [iframeCode, setIframeCode] = useState(``);
-    const CompanyLogofileInputRef = useRef(null)
+    const CompanyLogofileInputRef = useRef(null);
     const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
     const [CompanyLogoUrl, setCompanyLogoUrl] = useState('')
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
@@ -95,7 +210,7 @@ const GlobalSettings = () => {
     const [endTime, setEndTime] = useState("8:00 AM");
     const [workWeek, setWorkWeek] = useState<string[]>([]);
     const [repeat, setRepeat] = useState('');
-    const [timeZone, setTimeZone] = useState('');
+    const [timeZone, setTimeZone] = useState('America/Edmonton');
     const [commuteTime, setCommuteTime] = useState("");
     const [discounts, setDiscounts] = React.useState<Discount[]>([]);
     const [isReoccuringBreak, setIsReoccuringBreak] = useState(false);
@@ -106,20 +221,15 @@ const GlobalSettings = () => {
     const [openAddDiscountDialog, setOpenAddDiscountDialog] = useState(false);
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     const [cards, setCards] = useState<PaymentCard[]>([]);
+    const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
     const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const repeatOptions = [
         'Repeat every week',
         'Repeat every month',
         'Repeat every year'
     ];
-
-    const timeZoneOptions = [
-        'America/Edmonton',
-        'America/New_York',
-        'America/Los_Angeles',
-        'Etc/UTC',
-        'Asia/Karachi'
-    ];
+    const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
+    const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
 
     const commuteTimeOptions = [
         '5 Minutes',
@@ -146,7 +256,7 @@ const GlobalSettings = () => {
                 setSecondaryPhone(data.secondary_phone || '');
                 setHeadquarterAddress(data.street);
                 setCity(data.city);
-                setProvince(data.province);
+                //setProvince(data.province);
                 setCountry(data.country);
                 setBillingAddress1(data.billing_street_1);
                 setBillingAddress2(data.billing_street_2 || '');
@@ -170,6 +280,24 @@ const GlobalSettings = () => {
             })
             .catch((err) => console.log("Error fetching Code:", err.message));
     }, []);
+    console.log("province", province)
+    useEffect(() => {
+        setCountries(Country.getAllCountries());
+    }, []);
+    useEffect(() => {
+        if (states.length && companyData?.province) {
+            const match = states.find((s) => s.isoCode === companyData.province);
+            if (match) {
+                setProvince(match.isoCode);
+            }
+        }
+    }, [states, companyData]);
+    useEffect(() => {
+        if (country) {
+            setStates(State.getStatesOfCountry(country));
+            setProvince('');
+        }
+    }, [country]);
     const removeCard = (uuid: string) => {
         setCards((prev) => prev.filter((card) => card.uuid !== uuid));
     };
@@ -411,9 +539,44 @@ const GlobalSettings = () => {
 
         return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     };
+    useEffect(() => {
+        // Get all time zones from Intl API
+        const zones = Intl.supportedValuesOf('timeZone');
 
+        const options = zones.map((zone) => {
+            // Get offset in minutes at current time for this zone
+            const offsetInMinutes = DateTime.now().setZone(zone).offset;
+            // Convert to (GMT±HH:mm)
+            const offsetHours = Math.floor(Math.abs(offsetInMinutes) / 60);
+            const offsetMinutes = Math.abs(offsetInMinutes) % 60;
+            const sign = offsetInMinutes >= 0 ? '+' : '-';
+            const gmtOffset = `(GMT${sign}${offsetHours
+                .toString()
+                .padStart(2, '0')}:${offsetMinutes.toString().padStart(2, '0')})`;
+
+            // Get friendly name or fallback to city part
+            const friendlyName =
+                friendlyTimeZoneNames[zone] ||
+                zone
+                    .replace(/_/g, ' ')
+                    .split('/')
+                    .slice(1)
+                    .join(' - ');// e.g., America/Argentina/Buenos_Aires → Argentina - Buenos Aires
+
+            return {
+                label: `${gmtOffset} ${friendlyName}`,
+                value: zone,
+            };
+        });
+
+        setTimeZoneOptions(options);
+    }, []);
     console.log('starttime', startTime)
+    console.log("timzone", timeZoneOptions)
     console.log('companydata', companyData)
+    console.log("states", states)
+    // Should be true
+
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -508,14 +671,38 @@ const GlobalSettings = () => {
                                         </div>
                                         <div>
                                             <label htmlFor="">Province</label>
-                                            <Input value={province}
-                                                onChange={(e) => setProvince(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC' />
+                                            <Select
+                                                value={province}
+                                                onValueChange={(val) => setProvince(val)}
+                                                disabled={!states.length}
+                                            >
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                    <SelectValue placeholder="Select Province" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {states.map((s, i) => (
+                                                        <SelectItem key={i} value={s.isoCode}>
+                                                            {s.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                             {fieldErrors.province && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.province[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Country</label>
-                                            <Input value={country}
-                                                onChange={(e) => setCountry(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Canada (Default)' />
+                                            <Select value={country} onValueChange={(val) => setCountry(val)}>
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                    <SelectValue placeholder="Select Country" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {countries.map((c, i) => (
+                                                        <SelectItem key={i} value={c.isoCode}>
+                                                            {c.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                             {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
@@ -758,7 +945,7 @@ const GlobalSettings = () => {
                                             {fieldErrors.repeat_weekly && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.repeat_weekly[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Time Zone</label>
+                                            <label htmlFor="timezone">Time Zone</label>
                                             <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Zone Here" />
@@ -769,12 +956,15 @@ const GlobalSettings = () => {
 
                                                 <SelectContent>
                                                     {timeZoneOptions.map((option, index) => (
-                                                        <SelectItem key={index} value={option}>
-                                                            {option}
+                                                        <SelectItem key={index} value={option.value}>
+                                                            {option.label}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
-                                                {fieldErrors.timezone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.timezone[0]}</p>}
+
+                                                {fieldErrors?.timezone && (
+                                                    <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.timezone[0]}</p>
+                                                )}
                                             </Select>
                                         </div>
                                         <div className='col-span-2'>
@@ -818,7 +1008,7 @@ const GlobalSettings = () => {
                                         <div className=''>
                                             <Select onValueChange={(value) => setSyncEmailType(value)} value={syncEmailType} >
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                    <SelectValue placeholder="Both" />
+                                                    <SelectValue placeholder="Select Email" />
                                                     <span className="custom-arrow">
                                                         <DropDownArrow />
                                                     </span>
@@ -966,9 +1156,9 @@ const GlobalSettings = () => {
                                         <div className="col-span-2">
                                             <div className='flex items-center justify-between'>
                                                 <p className='font-bold text-sm text-[#666666]'>Cards</p>
-                                                <div className='flex items-center gap-x-[10px]'>
+                                                <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenPaymentDialog(true)}>
                                                     <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
-                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm cursor-pointer' onClick={() => setOpenPaymentDialog(true)} />
+                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
                                                 </div>
                                                 <PaymentDialog
                                                     open={openPaymentDialog}

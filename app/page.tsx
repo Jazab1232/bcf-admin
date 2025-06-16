@@ -1,10 +1,13 @@
-
+'use client'
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function Home() {
-  return (
-
-    <div>
-      <h1 className="text-center font-[700] text-[24px]">Home</h1>
-    </div>
-  );
+  const router = useRouter();
+ 
+  useEffect(() => {
+    router.replace('/dashboard/admin');
+  }, [router]);
+ 
+  return null;
 }

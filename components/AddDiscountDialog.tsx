@@ -162,6 +162,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     const result = await EditCode(payload, token, uuid);
                     toast.success('Code Edited successfully');
                     console.log('Code Edited successfully:', result);
+                    setOpen(false);
 
                 }
                 if (onSuccess) onSuccess();
@@ -215,7 +216,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     const result = await CreateCode(payload, token);
                     toast.success('Code created successfully');
                     console.log('Code created successfully:', result);
-
+                    setOpen(false);
                 }
                 if (onSuccess) onSuccess();
                 setCodeKey("");
@@ -300,6 +301,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     const result = await EditDiscount(payload, token, uuid);
                     toast.success('Discount Edited successfully');
                     console.log('Discount Edited successfully:', result);
+                    setOpen(false);
                 }
                 if (onSuccess) onSuccess();
                 setDiscountDescription("");
@@ -365,7 +367,7 @@ const AddDiscountDialog: React.FC<Props> = ({
                     const result = await CreateDiscount(payload, token);
                     toast.success('Discount created successfully');
                     console.log('Discount created successfully:', result);
-
+                    setOpen(false);
                 }
                 if (onSuccess) onSuccess();
                 setDiscountDescription("");
@@ -477,8 +479,12 @@ const AddDiscountDialog: React.FC<Props> = ({
                 <div onClick={(e) => e.stopPropagation()}
                     onChange={(e) => e.stopPropagation()}>
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="flex items-center justify-between text-[#4290E9] text-[18px] font-[600]">
-                            ADD DISCOUNT
+                        <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
+                            {activeTab === 'discounts' ? (
+                                uuid ? <span>Edit Discount</span> : <span>Add Discount</span>
+                            ) : (
+                                uuid ? <span>Edit Code</span> : <span>Add Code</span>
+                            )}
                             <AlertDialogCancel className="border-none !shadow-none">
                                 <X className="!w-[20px] !h-[20px] cursor-pointer text-[#7D7D7D]" />
                             </AlertDialogCancel>
@@ -534,13 +540,17 @@ const AddDiscountDialog: React.FC<Props> = ({
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
                                             <Input value={discountPercentage} required
-                                                onChange={(e) => setDiscountPercentage(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                                min={0}
+                                                onChange={(e) => setDiscountPercentage(Math.max(0, Number(e.target.value)))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
                                             {fieldErrors.percentage && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.percentage[0]}</p>}
                                         </div>
                                         <div>
                                             <label className="text-[#424242]" htmlFor="">Quantity</label>
                                             <Input value={discountQuantity}
-                                                onChange={(e) => setDiscountQuantity(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
+                                                onChange={(e) => {
+                                                    const val = Number(e.target.value);
+                                                    setDiscountQuantity(val < 0 ? 0 : val);
+                                                }} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="6" />
                                             {fieldErrors.quantity && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.quantity[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
@@ -603,9 +613,9 @@ const AddDiscountDialog: React.FC<Props> = ({
                                         <div className="col-span-2">
                                             <div className='flex items-center justify-between' ref={dropdownRef}>
                                                 <p className='font-normal text-base text-[#424242]'>Required Services</p>
-                                                <div className='flex items-center gap-x-[10px]  relative' >
+                                                <div className='flex items-center gap-x-[10px] cursor-pointer relative ' onClick={toggleDropdown}>
                                                     <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
-                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm cursor-pointer' onClick={toggleDropdown}
+                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm '
                                                         aria-expanded={openDrowndown}
                                                         aria-haspopup="true" />
                                                 </div>
@@ -694,15 +704,15 @@ const AddDiscountDialog: React.FC<Props> = ({
                                             <label className="text-[#424242]" htmlFor="">Percentage</label>
                                             <Input value={codePercentage}
                                                 onClick={(e) => e.stopPropagation()}
-                                                onChange={(e) => setCodePercentage(Number(e.target.value))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
+                                                onChange={(e) => setCodePercentage(Math.max(0, Number(e.target.value)))} className='h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" placeholder="20" />
                                             {fieldErrors.percentage && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.percentage[0]}</p>}
                                         </div>
                                         <div className="col-span-2">
                                             <div className='flex items-center justify-between' ref={dropdownRef}>
                                                 <p className='font-normal text-base text-[#424242]'>Required Services</p>
-                                                <div className='flex items-center gap-x-[10px]  relative' >
+                                                <div className='flex items-center gap-x-[10px] relative cursor-pointer' onClick={toggleDropdown} >
                                                     <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
-                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm cursor-pointer' onClick={toggleDropdown}
+                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm '
                                                         aria-expanded={openDrowndown}
                                                         aria-haspopup="true" />
                                                 </div>

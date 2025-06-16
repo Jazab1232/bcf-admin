@@ -283,12 +283,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             <Link href={`/dashboard/admin/create/${data.uuid}`} className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff]  hover:bg-[#4290E9]">Edit</Link>
 
                         )}
-                        <Button
+                        {/* <Button
                             className="bg-[#4290E9] rounded-none text-white w-[132px] h-[32px] hover:bg-[#4290E9]"
                             onClick={() => setShowDialog(true)}
                         >
                             History
-                        </Button>
+                        </Button> */}
                     </div>
                 </CardFooter>
             </Card>

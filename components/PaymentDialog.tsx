@@ -69,7 +69,8 @@ const PaymentDialog: React.FC<Props> = ({
                 setCvc("")
                 setNameOnCard("")
                 setCardType("");
-                setIsPrimary(false)
+                setIsPrimary(false);
+                setOpen(false);
             }
             if (onSuccess) onSuccess();
 

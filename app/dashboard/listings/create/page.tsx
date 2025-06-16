@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -12,12 +12,15 @@ import { Label } from '@/components/ui/label'
 import { TagsInput } from '@/components/TagsInput'
 import { toast } from 'sonner'
 import { CreateListings, EditListings, GetOneListing } from '../listing'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import ConfirmationDialog from '@/components/ConfirmationDialog'
 import { Listings } from '../page'
+import { SaveModal } from '@/components/SaveModal'
+import Link from 'next/link'
+import { Country, State } from 'country-state-city';
 
 const ListingsFrom = () => {
-    const [currentListing, setCurrentListing] = useState<Listings[] | null>(null);
+    const [currentListing, setCurrentListing] = useState<Listings | null>(null);
     const [listingPrice, setListingPrice] = useState('');
     const [mls, setMls] = useState('');
     const [bedrooms, setBedrooms] = useState<number | ''>('');
@@ -35,7 +38,7 @@ const ListingsFrom = () => {
     const [city, setCity] = useState('');
     const [province, setProvince] = useState('');
     const [postalCode, setPostalCode] = useState('');
-    const [country, setCountry] = useState('Canada');
+    const [country, setCountry] = useState('CA');
 
     const [tourActivated, setTourActivated] = useState(false);
     const [publishDate, setPublishDate] = useState('');
@@ -50,26 +53,30 @@ const ListingsFrom = () => {
     const [Isstaticmail, setIsStaticmail] = useState(false);
     const [emailFrequency, setEmailFrequency] = useState<string>("");
     const [staticEmail, setstaticEmail] = useState<string[]>([]);
+    const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
+    const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
 
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
     const [confirmOpen1, setConfirmOpen1] = useState(false)
     const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
     const [showAgain1, setShowAgain1] = useState(true)
+    const [isLoading, setIsLoading] = useState(false);
+    const [open, setOpen] = useState(false);
 
+    console.log('states', states);
+    console.log('province', province);
 
     const confirmAndExecute1 = () => {
         pendingAction1?.()
         setPendingAction1(null)
     }
-    console.log(fieldErrors, occupancy, mediaCreatorAccess);
-    console.log('tourActivated', propertyType, propertyStatus, emailFrequency, occupancy, mediaCreatorAccess);
-    console.log('currentListing', currentListing);
 
-
-    const router = useRouter();
+    // const router = useRouter();
     const params = useParams();
     const listingId = params?.id as string;
+
+
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -83,10 +90,10 @@ const ListingsFrom = () => {
             GetOneListing(token, listingId)
                 .then(res => {
                     const data = res.data;
+                    console.log('data.province', data.province);
 
                     if (data) {
                         setCurrentListing(data);
-                        // Set form field states from data
                         setListingPrice(data.listing_price?.toString() || '');
                         setMls(data.mls_number || '');
                         setBedrooms(data.bedrooms ?? '');
@@ -102,9 +109,9 @@ const ListingsFrom = () => {
                         setSuite(data.suite || '');
                         setAddress(data.address || '');
                         setCity(data.city || '');
-                        setProvince(data.province || '');
+                        // setProvince(data.province);
                         setPostalCode(data.postal_code || '');
-                        setCountry(data.country || 'Canada');
+                        setCountry(data.country || 'CA');
                         setTourActivated(!!data.tour_activated);
                         setPublishDate(typeof data.publish_date === 'string' ? data.publish_date.split(' ')[0] : '');
                         setPropertyWebsite(data.property_website || '');
@@ -124,15 +131,33 @@ const ListingsFrom = () => {
             console.log('Listing ID is undefined.');
         }
     }, [listingId]);
+    console.log('currentListing',currentListing);
+    
+    useEffect(() => {
+        if (states.length && currentListing && currentListing?.province) {
+            const match = states.find((s) => s.isoCode === currentListing.province);
+            if (match) {
+                setProvince(match.isoCode);
+            }
+        }
+    }, [states, currentListing]);
 
+    useEffect(() => {
+        setCountries(Country.getAllCountries());
+    }, []);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    useEffect(() => {
+        if (country) {
+            setStates(State.getStatesOfCountry(country));
+            setProvince('');
+        }
+    }, [country]);
 
+    const handleSubmit = async () => {
         try {
             const token = localStorage.getItem('token') || '';
-
-
+            setIsLoading(true)
+            setOpen(true)
             const payload = {
                 listing_price: Number(listingPrice),
                 mls_number: mls,
@@ -174,21 +199,26 @@ const ListingsFrom = () => {
                 const result = await EditListings(listingId, payload, token);
                 if (result.status) {
                     toast.success('Listing updated successfully');
-                    router.push('/dashboard/listings')
+                    // router.push('/dashboard/listings')
                     console.log('User updated successfully:', result);
+
                 }
+                setIsLoading(false)
 
             } else {
                 const result = await CreateListings(payload, token);
                 if (result.status) {
                     toast.success('Listings created successfully');
-                    router.push('/dashboard/listings')
+                    // router.push('/dashboard/listings')
                     console.log('User created successfully:', result);
 
                 }
+                setIsLoading(false)
             }
 
         } catch (error) {
+            setIsLoading(false)
+            setOpen(false)
             console.log('Raw error:', error);
             setFieldErrors({});
             const apiError = error as { message?: string; errors?: Record<string, string[]> };
@@ -218,6 +248,11 @@ const ListingsFrom = () => {
 
     }
 
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const openCalendar = () => {
+        inputRef.current?.showPicker(); // Trigger native date picker
+    };
 
 
     return (
@@ -225,8 +260,38 @@ const ListingsFrom = () => {
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Listings (7)</p>
                 <div className='flex gap-[18px]'>
-                    <Button className='w-[110px]  md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Listing</Button>
-                    <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+                    <Link href={'/dashboard/listings/create'} className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Listing</Link>
+                    <Button
+                        disabled={isLoading}
+                        onClick={() => {
+                            setPendingAction1(() => handleSubmit);
+                            setConfirmOpen1(true);
+                        }}
+                        className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>
+                        {/* {isLoading ? (
+                            <div role="status">
+                                <svg
+                                    aria-hidden="true"
+                                    className="w-[28px] h-[28px] text-gray-600 animate-spin fill-[#fff]"
+                                    viewBox="0 0 100 101"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                        fill="currentColor"
+                                    />
+                                    <path
+                                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                        fill="currentFill"
+                                    />
+                                </svg>
+                                <span className="sr-only">Loading...</span>
+                            </div>
+                        ) : (
+                            ""
+                        )} */}
+                        Save Changes </Button>
                     <ConfirmationDialog
                         open={confirmOpen1}
                         setOpen={setConfirmOpen1}
@@ -242,7 +307,7 @@ const ListingsFrom = () => {
                 <p className='text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff]'>BC Floor Plans</p>
             </div>
             <div>
-                <form onSubmit={(e) => { handleSubmit(e) }}>
+                <form onSubmit={() => { handleSubmit() }}>
                     <Accordion type="multiple" defaultValue={["property", "additional", "statistics"]} className="w-full space-y-4">
                         <AccordionItem value="property">
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Property Details</AccordionTrigger>
@@ -378,12 +443,20 @@ const ListingsFrom = () => {
                                             </div>
                                             <div className=''>
                                                 <label htmlFor="">Province</label>
-                                                <Select value={province} onValueChange={(value) => setProvince(value)} >
-                                                    <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                        <SelectValue placeholder="BC" />
+                                                <Select
+                                                    value={province}
+                                                    onValueChange={(val) => setProvince(val)}
+                                                    disabled={!states.length}
+                                                >
+                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                        <SelectValue placeholder="Select Province" />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="BC">BC</SelectItem>
+                                                        {states.map((s, i) => (
+                                                            <SelectItem key={i} value={s.isoCode}>
+                                                                {s.name}
+                                                            </SelectItem>
+                                                        ))}
                                                     </SelectContent>
                                                 </Select>
                                                 {fieldErrors.province && <p className='text-red-500 text-[10px]'>{fieldErrors.province[0]}</p>}
@@ -398,10 +471,18 @@ const ListingsFrom = () => {
                                             </div>
                                             <div>
                                                 <label htmlFor="" className='whitespace-nowrap'>Country (default Canada)</label>
-                                                <Input value={country}
-                                                    onChange={(e) => setCountry(e.target.value)}
-                                                    placeholder='Canada' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                            </div>
+                                                <Select value={country} onValueChange={(val) => setCountry(val)}>
+                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                        <SelectValue placeholder="Select Country" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {countries.map((c, i) => (
+                                                            <SelectItem key={i} value={c.isoCode}>
+                                                                {c.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>  </div>
 
                                         </div>
                                     </div>
@@ -431,7 +512,7 @@ const ListingsFrom = () => {
                                             <p className='text-[#7D7D7D] text-[14px]'>Orders are being processed. You will receive and email notification when file are uploaded for your to review.</p>
                                         </div>
                                         <div >
-                                            <Table className={` ${currentListing && currentListing?.[0]?.orders ? 'flex' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap`}>
+                                            <Table className={` ${currentListing && currentListing?.orders ? 'flex' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap`}>
                                                 <TableHeader >
                                                     <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]'>
                                                         <TableHead className="pl-[20px] text-[14px] font-[700] text-[#666666]">Order</TableHead>
@@ -457,7 +538,7 @@ const ListingsFrom = () => {
 
                                                 </TableBody>
                                             </Table>
-                                            <p className={`${currentListing && currentListing?.[0]?.orders ? 'hidden' : 'flex'} text-[24px] flex justify-center items-center my-[20px]`}> No Order Found</p>
+                                            <p className={`${currentListing && currentListing?.orders ? 'hidden' : 'flex'} text-[24px] flex justify-center items-center my-[20px]`}> No Order Found</p>
                                         </div>
                                         <div className='flex items-center gap-[16px]'>
                                             <Switch
@@ -468,7 +549,7 @@ const ListingsFrom = () => {
                                             <Label className='text-[14px] text-[#424242]'>Activate Tour</Label>
                                         </div>
                                         <div className='text-[#424242] w-full text-[14px] flex flex-col gap-[16px]'>
-                                            <div className="w-full">
+                                            {/* <div className="w-full">
                                                 <Label>Schedule Publish Date</Label>
                                                 <div className='relative w-full '>
                                                     <Input
@@ -478,6 +559,23 @@ const ListingsFrom = () => {
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
                                                     />
                                                     <Calendar className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]" strokeWidth={1} />
+                                                </div>
+                                            </div> */}
+                                            <div className="w-full">
+                                                <Label>Schedule Publish Date</Label>
+                                                <div className="relative w-full">
+                                                    <Input
+                                                        ref={inputRef}
+                                                        value={publishDate}
+                                                        onChange={(e) => setPublishDate(e.target.value)}
+                                                        type="date"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] appearance-none pr-10"
+                                                    />
+                                                    <Calendar
+                                                        onClick={openCalendar}
+                                                        className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]"
+                                                        strokeWidth={1}
+                                                    />
                                                 </div>
                                             </div>
                                             <div className=" w-full">
@@ -630,7 +728,14 @@ const ListingsFrom = () => {
                     </Accordion>
                 </form>
             </div>
-
+            <SaveModal
+                isOpen={open}
+                onClose={() => setOpen(false)}
+                isLoading={isLoading}
+                isSuccess={true}
+                backLink="/dashboard/listings"
+                title='Listing'
+            />
         </div>
     )
 }

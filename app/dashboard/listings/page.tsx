@@ -73,7 +73,7 @@ const Page = () => {
                     <ListingsTable
                         data={listingsData}
                         setListingsData={setListingsData}
-                        onQuickView={(selectedType,data) => {
+                        onQuickView={(selectedType, data) => {
                             setShowCard(true);
                             setType(selectedType);
                             setSelectedData(data);
