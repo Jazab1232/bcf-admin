@@ -15,17 +15,19 @@ import { X } from "lucide-react"
 import { Input } from "./ui/input"
 import { Eye } from "./Icons"
 import { toast } from "sonner"
-import { ResetPassword } from "@/app/dashboard/agents/agents"
-// import { ResetPassword } from "@/app/dashboard/sub-accounts/subaccounts"
+import { ResetPasswordAgent } from "@/app/dashboard/agents/agents"
 
 type Props = {
     open: boolean
     setOpen: (value: boolean) => void
+    userId: string
 }
 const ChangePasswordDialog: React.FC<Props> = ({
     open,
     setOpen,
+    userId
 }) => {
+    console.log("userId", userId)
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -44,12 +46,11 @@ const ChangePasswordDialog: React.FC<Props> = ({
             }
             const payload = {
                 current_password: currentPassword,
-                new_password: newPassword,
-                confirm_password: confirmPassword,
-                is_primary: isShowAgain,
+                password: newPassword,
+                password_confirmation: confirmPassword,
             };
             if (payload) {
-                await ResetPassword(payload, token);
+                await ResetPasswordAgent(payload, userId, token);
                 toast.success('Password Changed successfully');
                 setConfirmPassword("");
                 setCurrentPassword("");
@@ -118,7 +119,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                                     <Eye />
                                 </span>
                             </div>
-                            {fieldErrors.last_four && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.last_four[0]}</p>}
+                            {fieldErrors.confirm_password && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.confirm_password[0]}</p>}
                         </div>
                         <div className='col-span-2'>
                             <label htmlFor="">New Password</label>
@@ -136,7 +137,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                                     <Eye />
                                 </span>
                             </div>
-                            {fieldErrors.last_four && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.last_four[0]}</p>}
+                            {fieldErrors.password && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.password[0]}</p>}
                         </div>
                         <div className='col-span-2'>
                             <label htmlFor="">Confirm Password</label>
@@ -154,7 +155,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                                     <Eye />
                                 </span>
                             </div>
-                            {fieldErrors.last_four && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.last_four[0]}</p>}
+                            {fieldErrors.password_confirmation && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.password_confirmation[0]}</p>}
                         </div>
                         <div className='flex items-center gap-[10px] col-span-2'>
                             <Input

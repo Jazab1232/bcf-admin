@@ -71,7 +71,8 @@ type CurrentAgent = {
 };
 const AgentForm = () => {
     const [currentUser, setCurrentUser] = useState<CurrentAgent | null>(null);
-    const [coAgents, setCoAgents] = useState<{ name: string; email: string }[]>([]);
+
+    const [coAgents, setCoAgents] = useState<{ name: string; email: string; primary_phone: string; split: string }[]>([]);
     const [emailCC, setEmailCC] = useState("");
     const [certificationText, setCertificationText] = useState<string>("");
     //const [openSaveDialog, setOpenSaveDialog] = useState(false);
@@ -134,6 +135,9 @@ const AgentForm = () => {
             setHeadQuarterAddress(currentUser.headquarter_address || "");
             setCertifications(currentUser.certifications || []);
             setIsPaymentRequired(currentUser.requires_payment)
+            setAvatarFileName(currentUser.avatar || "")
+            setCompanyBannerFileName(currentUser.company_banner || "")
+            setCompanyLogoFileName(currentUser.company_logo || "")
             if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
             if (currentUser.company_logo_url) setCompanyLogoUrl(currentUser.company_logo_url);
             if (currentUser.company_banner_url) setCompanyBannerUrl(currentUser.company_banner_url);
@@ -141,13 +145,15 @@ const AgentForm = () => {
                 const formattedAgents = currentUser.co_agents.map(agent => ({
                     name: agent.name,
                     email: agent.email,
+                    primary_phone: agent.primary_phone,
+                    split: agent.split,
                 }));
                 setCoAgents(formattedAgents);
             }
             setAgentNotes(currentUser.notes || "")
         }
     }, [currentUser]);
-
+    console.log("co-agent", coAgents)
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
@@ -232,6 +238,16 @@ const AgentForm = () => {
             if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
                 formattedWebsite = 'https://' + formattedWebsite;
             }
+            console.log("co-agent payload", coAgents)
+
+            const sanitizedCoAgents = coAgents.map(({ name, email, primary_phone, split }) => {
+                const agent: { name: string; email: string; primary_phone: string; split?: string } = { name, email, primary_phone };
+                if (split?.trim()) {
+                    agent.split = split;
+                }
+                return agent;
+            });
+            console.log("sanitizedCoAgents", sanitizedCoAgents);
 
             const payload: AgentPayload = {
                 first_name: firstName,
@@ -251,6 +267,7 @@ const AgentForm = () => {
                 headquarter_address: headquarterAddress,
                 certifications: certifications,
                 license_number: agentLicense,
+                co_agents: sanitizedCoAgents,
                 requires_payment: isPaymentRequired ? 1 : 0,
             };
 
@@ -270,7 +287,8 @@ const AgentForm = () => {
 
         } catch (error) {
             console.log('Raw error:', error);
-
+            setIsLoading(false)
+            setOpen(false)
             setFieldErrors({});
             const apiError = error as { message?: string; errors?: Record<string, string[]> };
 
@@ -412,6 +430,7 @@ const AgentForm = () => {
                                                     value={lastName}
                                                     onChange={(e) => setLastName(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Role</label>
@@ -431,7 +450,7 @@ const AgentForm = () => {
                                                     </SelectContent>
                                                 </Select>
 
-                                                {fieldErrors.roles && <p className='text-red-500 text-[10px]'>{fieldErrors.roles[0]}</p>}
+                                                {/* {fieldErrors.role_id && <p className='text-red-500 text-[10px]'>{fieldErrors.role_id[0]}</p>} */}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email</label>
@@ -447,7 +466,7 @@ const AgentForm = () => {
                                                     onChange={(e) => setEmailCC(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
 
-                                                {fieldErrors.emailcc && <p className='text-red-500 text-[10px]'>{fieldErrors.emailcc[0]}</p>}
+                                                {fieldErrors.email_cc && <p className='text-red-500 text-[10px]'>{fieldErrors.email_cc[0]}</p>}
                                             </div>
                                             {!currentUser && (
                                                 <div className='col-span-2'>
@@ -458,6 +477,7 @@ const AgentForm = () => {
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
                                                         type="password"
                                                     />
+                                                    {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
                                                 </div>
                                             )}
                                             <div>
@@ -465,6 +485,7 @@ const AgentForm = () => {
                                                 <Input value={primaryPhone}
                                                     onChange={(e) => setPrimaryPhone(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.primary_phone && <p className='text-red-500 text-[10px]'>{fieldErrors.primary_phone[0]}</p>}
                                             </div>
                                             <div>
                                                 <label htmlFor="">Secondary Phone</label>
@@ -480,6 +501,7 @@ const AgentForm = () => {
                                                 <Input value={companyName}
                                                     onChange={(e) => setCompanyName(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.company_name && <p className='text-red-500 text-[10px]'>{fieldErrors.company_name[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Website</label>
@@ -536,9 +558,9 @@ const AgentForm = () => {
                                                     <AddCoAgentDialog
                                                         open={openAddAgentDialog}
                                                         setOpen={setOpenAddAgentDialog}
-                                                        onSuccess={() => {
-                                                            console.log('yes')
-                                                            // fetchDiscounts();
+                                                        onSuccess={(agent) => {
+                                                            setCoAgents((prev) => [...prev, agent]);
+                                                            console.log('Agent added:', agent);
                                                         }}
                                                     />
                                                 </div>
@@ -546,7 +568,8 @@ const AgentForm = () => {
                                                     {coAgents.map((coagent, index) => (
                                                         <div
                                                             key={index}
-                                                            className="flex items-center bg-[#E4E4E4] px-[6px] py-1.5 rounded-[10px] shadow-sm max-w-full break-words overflow-hidden"
+                                                            onClick={() => setOpenAddAgentDialog(true)}
+                                                            className="flex items-center bg-[#E4E4E4] px-[6px] py-1.5 rounded-[10px] shadow-sm max-w-full break-words cursor-pointer overflow-hidden"
                                                             style={{ maxWidth: '100%' }}
                                                         >
                                                             <span className="text-sm font-normal text-[#7D7D7D] break-words whitespace-pre-wrap overflow-hidden text-ellipsis">
@@ -802,6 +825,7 @@ const AgentForm = () => {
                                                             Reset
                                                         </button>
                                                         <ChangePasswordDialog
+                                                            userId={currentUser.uuid}
                                                             open={openChangePasswordDialog}
                                                             setOpen={setOpenChangePasswordDialog}
                                                         />

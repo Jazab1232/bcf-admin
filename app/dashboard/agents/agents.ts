@@ -42,11 +42,11 @@ export interface PaymentCard {
   cvv: string;
 }
 export interface ResetPassword {
+  password: string;
+  password_confirmation: string;
   current_password: string;
-  new_password: string;
-  is_showagain?: boolean;
-  confirm_password: string;
 }
+
 function payloadToFormData(payload: AgentPayload): FormData {
   const formData = new FormData();
 
@@ -55,11 +55,18 @@ function payloadToFormData(payload: AgentPayload): FormData {
       if (value instanceof File) {
         formData.append(key, value);
       } else if (Array.isArray(value)) {
-        value.forEach((val) => {
-          formData.append(key + "[]", val);
-        });
+        if (key === 'co_agents') {
+          value.forEach((agent, index) => {
+            formData.append(`${key}[${index}][name]`, agent.name);
+            formData.append(`${key}[${index}][email]`, agent.email);
+            formData.append(`${key}[${index}][primary_phone]`, agent.primary_phone);
+          });
+        } else {
+          value.forEach(val => {
+            formData.append(key + "[]", val);
+          });
+        }
       } else if (typeof value === "object") {
-        // serialize object values
         formData.append(key, JSON.stringify(value));
       } else {
         formData.append(key, value);
@@ -69,6 +76,29 @@ function payloadToFormData(payload: AgentPayload): FormData {
 
   return formData;
 }
+
+// function payloadToFormData(payload: AgentPayload): FormData {
+//   const formData = new FormData();
+
+//   Object.entries(payload).forEach(([key, value]) => {
+//     if (value !== undefined && value !== null) {
+//       if (value instanceof File) {
+//         formData.append(key, value);
+//       } else if (Array.isArray(value)) {
+//         value.forEach((val) => {
+//           formData.append(key + "[]", val);
+//         });
+//       } else if (typeof value === "object") {
+//         // serialize object values
+//         formData.append(key, JSON.stringify(value));
+//       } else {
+//         formData.append(key, value);
+//       }
+//     }
+//   });
+
+//   return formData;
+// }
 
 export async function CreateAgent(payload: AgentPayload, token: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -347,11 +377,15 @@ export async function GetPaymentMethod(token: string) {
     throw error;
   }
 }
-export async function ResetPassword(payload: ResetPassword, token: string) {
+export async function ResetPasswordAgent(
+  payload: ResetPassword,
+  userId: string,
+  token: string
+) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/payment-methods`, {
-    method: "POST",
+  const response = await fetch(`${API_URL}/agents/${userId}/password`, {
+    method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
@@ -362,9 +396,7 @@ export async function ResetPassword(payload: ResetPassword, token: string) {
   const data = await response.json();
 
   if (!response.ok) {
-    const error = new Error(data.message || "Request failed");
-    (error as FetchErrors).errors = data.errors;
-    throw error;
+    throw new Error(data.message || "Failed to update password");
   }
 
   return data;

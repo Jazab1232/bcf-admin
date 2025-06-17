@@ -17,67 +17,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { DropDownArrow } from "./Icons"
 
 type Props = {
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    onSuccess: (agent: { name: string; email: string; primary_phone: string; split: string }) => void;
     uuid?: string;
-    open: boolean
-    setOpen: (value: boolean) => void
-    onSuccess?: () => void;
 }
 
 const AddCoAgentDialog: React.FC<Props> = ({
     open,
     setOpen,
-    // onSuccess,
+    onSuccess,
     uuid,
 }) => {
-    console.log('id', uuid);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [invoice, setInvoice] = useState('');
-    //const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const invoiceOptions = [
         'Even Split for all parties',
         'Different Split for all parties',
         'Custom Split'
     ];
-    //const isView = Boolean(uuid);
-    // useEffect(() => {
-    //     if (!isView) return;
-
-    //     const token = localStorage.getItem("token");
-    //     if (!token) {
-    //         console.log("Token not found.");
-    //         return;
-    //     }
-
-    //     if (!uuid) {
-    //         console.log("ID is undefined.");
-    //         return;
-    //     }
-
-    //     if (uuid) {
-    //         GetOne(token, uuid)
-    //             .then((data) => {
-    //                 const discount = data.data;
-    //                 setCodeKey(discount.code_key || "");
-    //                 setCodeDescription(discount.description || "");
-    //                 setCodePercentage(discount.percentage || 0);
-    //                 if (discount?.services) {
-    //                     const serviceIds = discount.services.map((service: { id: number }) => service.id);
-    //                     setSelectedServicesCode(serviceIds);
-    //                 }
-    //             })
-    //             .catch((err) => console.log("Error fetching Code:", err.message));
-
-    //         // Reset quantity-related states
-    //         setDiscountDescription("");
-    //         setDiscountPercentage(0);
-    //         setDiscountName("");
-    //         setDiscountQuantity(0);
-    //         //setSelectedServices([]);
-    //         setDateValue("");
-    //     }
-    // }, [isView, uuid, open]);
     const handleAddAgent = async (e: React.FormEvent) => {
         e.preventDefault();
         // if (isView) {
@@ -265,16 +225,40 @@ const AddCoAgentDialog: React.FC<Props> = ({
                                     <AlertDialogAction
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            if (uuid) {
-                                                handleAddAgent(e);
-                                            } else {
+
+                                            if (!uuid) {
+                                                // Validate required fields (optional)
+                                                if (!name || !email || !phoneNumber) {
+                                                    alert("Please fill in all required fields");
+                                                    return;
+                                                }
+
+                                                const newAgent = {
+                                                    name,
+                                                    email,
+                                                    primary_phone: phoneNumber,
+                                                    split: invoice || "",
+                                                };
+
+                                                onSuccess(newAgent);
+
+                                                // Clear the fields
+                                                setName('');
+                                                setEmail('');
+                                                setPhoneNumber('');
+                                                setInvoice('');
+
+                                                // Close the modal
                                                 setOpen(false);
+                                            } else {
+                                                handleAddAgent(e); // for edit/view
                                             }
                                         }}
                                         className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
                                     >
                                         {uuid ? 'Done' : 'Add'}
                                     </AlertDialogAction>
+
                                 </AlertDialogFooter>
                             </form>
                         </div>
