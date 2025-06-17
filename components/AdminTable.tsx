@@ -104,12 +104,25 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
       enableHiding: false,
     },
     {
-      accessorKey: "first_name",
-      header: "NAME",
-      cell: ({ row }) => (
-        <div className="text-[#4290E9] cursor-pointer">{row.getValue("first_name")}</div>
-      ),
-    },
+  accessorKey: "first_name",
+  header: "NAME",
+  cell: ({ row }) => (
+    <div
+      className="text-[#4290E9] cursor-pointer"
+      onClick={() => {
+        const { roles, ...rest } = row.original;
+        const mappedRoles =
+          roles && roles.length > 0
+            ? [{ id: String(roles[0].id), name: roles[0].name }] as [{ id: string; name: string | undefined }]
+            : undefined;
+        onQuickView("admin", { ...rest, roles: mappedRoles });
+      }}
+    >
+      {row.getValue("first_name")}
+    </div>
+  ),
+},
+
     {
       accessorKey: "role",
       header: "ROLE",

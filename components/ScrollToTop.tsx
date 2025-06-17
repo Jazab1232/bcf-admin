@@ -23,7 +23,7 @@ export default function ScrollToTop() {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed w-7 h-7 flex justify-center items-center  border-[2px] border-[#4290E9] rounded-full bg-[#E4E4E4] bottom-4 right-4 z-50 transition-opacity duration-300 ${
+      className={`fixed w-7 h-7 flex justify-center items-center  border-[2px] border-[#4290E9] rounded-full bg-[#E4E4E4] bottom-8 right-5 z-50 transition-opacity duration-300 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >

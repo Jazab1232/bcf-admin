@@ -313,13 +313,26 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                 </CardContent>
                 <CardFooter className="p-0 !mt-[40px]">
                     <div className=" w-full flex justify-start gap-[10px] ">
-                        {(type === "agent" || type === "listing") && (
-                            <Button className="bg-transparent border-[1px] border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff]  hover:bg-[#4290E9]">Edit</Button>
-
+                        {type === "agent" && (
+                        <Button className="bg-transparent border-[1px] border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]">
+                            Edit
+                        </Button>
                         )}
-                        {(type === "admin") && (
-                            <Link href={`/dashboard/admin/create/${data.uuid}`} className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff]  hover:bg-[#4290E9]">Edit</Link>
-
+                        {type === "admin" && (
+                        <Link
+                            href={`/dashboard/admin/create/${data.uuid}`}
+                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                        >
+                            Edit
+                        </Link>
+                        )}
+                        {type === "listing" && (
+                        <Link
+                            href={`/dashboard/listings/create/${data.uuid}`}
+                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                        >
+                            Edit
+                        </Link>
                         )}
                         {/* <Button
                             className="bg-[#4290E9] rounded-none text-white w-[132px] h-[32px] hover:bg-[#4290E9]"

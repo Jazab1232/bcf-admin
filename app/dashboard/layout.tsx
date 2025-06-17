@@ -1,5 +1,6 @@
 'use client'
 import { AppSidebar } from "@/components/app-sidebar";
+import ScrollToTop from "@/components/ScrollToTop";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -33,6 +34,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex-1 overflow-x-hidden font-alexandria">
           <SidebarInset />
           {children}
+          <ScrollToTop />
         </div>
       </SidebarProvider>
     </div>

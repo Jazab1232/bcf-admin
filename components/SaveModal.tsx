@@ -12,10 +12,10 @@ interface SaveModalProps {
     isLoading: boolean;
     isSuccess: boolean;
     backLink: string;
-    title:string
+    title: string
 }
 
-export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink,title }: SaveModalProps) {
+export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink, title }: SaveModalProps) {
     return (
         <AlertDialog open={isOpen} onOpenChange={onClose}>
             <AlertDialogContent className="max-w-sm text-center font-alexandria py-6 px-6">
@@ -37,7 +37,7 @@ export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink,titl
                     {isLoading ? (
                         <>
                             <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
-                            <p className="text-sm text-muted-foreground">Generating {title} URL…</p>
+                            {/* <p className="text-sm text-muted-foreground">Generating {title} URL…</p> */}
                         </>
                     ) : isSuccess ? (
                         <>

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { Check, Copy, Plus, X } from 'lucide-react'
+import { Check, Plus, X } from 'lucide-react'
 import DiscountTable, { Discount } from './DiscountTable'
 import { toast } from "sonner";
 import { Toaster } from 'sonner';
@@ -18,9 +18,10 @@ import AddDiscountDialog from './AddDiscountDialog'
 import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, UpdateCompany } from '@/app/dashboard/global-settings/global-settings'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Button } from './ui/button'
-import SaveDialog from './SaveDialog'
+//import SaveDialog from './SaveDialog'
 import { DateTime } from 'luxon';
 import { Country, State } from 'country-state-city';
+import { SaveModal } from './SaveModal'
 interface CompanyData {
     id: number;
     uuid: string;
@@ -212,6 +213,7 @@ const GlobalSettings = () => {
     const [repeat, setRepeat] = useState('');
     const [timeZone, setTimeZone] = useState('America/Edmonton');
     const [commuteTime, setCommuteTime] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const [discounts, setDiscounts] = React.useState<Discount[]>([]);
     const [isReoccuringBreak, setIsReoccuringBreak] = useState(false);
     const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
@@ -359,6 +361,8 @@ const GlobalSettings = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         console.log('start time before request', startTime)
         e.preventDefault();
+        setIsLoading(true)
+        setOpenSaveDialog(true)
         const token = localStorage.getItem("token");
         if (!token) return;
         const payload = {
@@ -397,11 +401,13 @@ const GlobalSettings = () => {
                 console.log("check")
                 const updatedPayload = { ...payload, _method: 'PUT' };
                 await UpdateCompany(updatedPayload, token, companyData.uuid);
-                setOpenSaveDialog(true)
+                setIsLoading(false)
+                // setOpenSaveDialog(true)
             } else {
                 console.log("check checj")
                 await CreateCompany(payload, token);
-                setOpenSaveDialog(true)
+                setIsLoading(false)
+                // setOpenSaveDialog(true)
             }
         } catch (error) {
             console.log('Raw error:', error);
@@ -458,14 +464,14 @@ const GlobalSettings = () => {
             (CompanyBannerfileInputRef.current as HTMLInputElement).click()
         }
     }
-    const handleCopy = () => {
-        navigator.clipboard.writeText(orderLink);
-        toast.success("Order Link copied!")
-    };
-    const handleCopy2 = () => {
-        navigator.clipboard.writeText(iframeCode);
-        toast.success("iFrame code copied!")
-    };
+    // const handleCopy = () => {
+    //     navigator.clipboard.writeText(orderLink);
+    //     toast.success("Order Link copied!")
+    // };
+    // const handleCopy2 = () => {
+    //     navigator.clipboard.writeText(iframeCode);
+    //     toast.success("iFrame code copied!")
+    // };
     const handleReset = () => {
         setPassword("");
     };
@@ -583,10 +589,18 @@ const GlobalSettings = () => {
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Global Settings</p>
                 <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
             </div>
-            <SaveDialog
+            <SaveModal
+                isOpen={openSaveDialog}
+                onClose={() => setOpenSaveDialog(false)}
+                isLoading={isLoading}
+                isSuccess={true}
+                backLink="/dashboard/admin"
+                title={'Admin'}
+            />
+            {/* <SaveDialog
                 open={openSaveDialog}
                 setOpen={setOpenSaveDialog}
-            />
+            /> */}
             <Toaster position="top-right" />
             <form>
                 <Accordion type="multiple" defaultValue={["discounts", "profile", "branding", "hours", "vendor", "service", "order", "payment", "account"]} className="w-full space-y-4 ">
@@ -630,25 +644,25 @@ const GlobalSettings = () => {
                                         <div className='col-span-2'>
                                             <label htmlFor="">Company Name</label>
                                             <Input value={companyName}
-                                                onChange={(e) => setCompanyName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC Floor Plans Media Co' />
+                                                onChange={(e) => setCompanyName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC Floor Plans Media Co' />
                                             {fieldErrors.name && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.name[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Company Website</label>
                                             <Input value={companyWebsite}
-                                                onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='www.bcfloorplans.com' />
+                                                onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] placeholder:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='www.bcfloorplans.com' />
                                             {fieldErrors.website && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.website[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
                                             <label htmlFor="">Email</label>
                                             <Input value={email}
-                                                onChange={(e) => setEmail(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='info@bcfloorplans.com' />
+                                                onChange={(e) => setEmail(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='info@bcfloorplans.com' />
                                             {fieldErrors.email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.email[0]}</p>}
                                         </div>
                                         <div>
                                             <label htmlFor="">Primary Phone</label>
                                             <Input value={primaryPhone}
-                                                onChange={(e) => setPrimaryPhone(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='604-666-8787' />
+                                                onChange={(e) => setPrimaryPhone(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='604-666-8787' />
                                             {fieldErrors.primary_phone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.primary_phone[0]}</p>}
                                         </div>
                                         <div>
@@ -666,7 +680,7 @@ const GlobalSettings = () => {
                                         <div>
                                             <label htmlFor="">City</label>
                                             <Input value={city}
-                                                onChange={(e) => setCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
+                                                onChange={(e) => setCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
                                             {fieldErrors.city && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.city[0]}</p>}
                                         </div>
                                         <div>
@@ -708,7 +722,7 @@ const GlobalSettings = () => {
                                         <div className='col-span-2'>
                                             <label htmlFor="">Billing Address Line 1</label>
                                             <Input value={billingAddress1}
-                                                onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                                onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                             {fieldErrors.billing_street_1 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_1[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
@@ -1082,19 +1096,19 @@ const GlobalSettings = () => {
                                                 <Input
                                                     id="order-link"
                                                     type="text"
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border border-[#BBBBBB] px-4 pr-10 text-sm"
+                                                    className="h-[42px] placeholder:text-[#9ca3af] w-full bg-[#EEEEEE] border border-[#BBBBBB] px-4 pr-10 text-sm"
                                                     value={orderLink}
                                                     onChange={(e) => setOrderLink(e.target.value)}
                                                     placeholder="bcfloorplans.tojuco.com/v/id#22718"
                                                 />
-
+                                                {/* 
                                                 <button
                                                     type="button"
                                                     onClick={handleCopy}
                                                     className="absolute right-3 top-1/2 -translate-y-1/2"
                                                 >
                                                     <Copy className="text-[#4290E9] w-5 h-5" />
-                                                </button>
+                                                </button> */}
                                             </div>
                                             <p className='text-xs font-normal text-[#666666] mt-[6px]'>Copy and paste the URL to a link or button on your business website to integrate BCFP services to your page.</p>
                                             {fieldErrors.order_form_url && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.order_form_url[0]}</p>}
@@ -1104,12 +1118,12 @@ const GlobalSettings = () => {
                                                 <label htmlFor="" className="text-[16px] font-normal text-[#666666]">
                                                     iFrame Code Order Form
                                                 </label>
-                                                <p
+                                                {/* <p
                                                     onClick={handleCopy2}
                                                     className="text-[#6BAE41] font-semibold text-base font-raleway cursor-pointer"
                                                 >
                                                     Copy
-                                                </p>
+                                                </p> */}
                                             </div>
 
                                             <textarea

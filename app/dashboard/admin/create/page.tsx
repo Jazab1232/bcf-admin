@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import ToggleButtons from '@/components/ui/toogle'
-// import { Create, GetPermissions, GetRole } from '@/app/dashboard/admin/admin'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { Create, Edit, GetOne, GetPermissions, GetRole, ResetPassword, UserPayload } from '../admin'
@@ -84,6 +82,19 @@ const AdminForm = () => {
 
     const params = useParams();
     const userId = params?.id as string;
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log('Token not found.')
+            return;
+        }
+
+        GetRole(token)
+            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
+            .catch(err => console.log(err.message));
+    }, []);
 
     useEffect(() => {
         setCountries(Country.getAllCountries());
@@ -187,18 +198,7 @@ const AdminForm = () => {
         }
     }, [userId]);
 
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            console.log('Token not found.')
-            return;
-        }
-
-        GetRole(token)
-            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
-            .catch(err => console.log(err.message));
-    }, []);
+    
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -317,12 +317,20 @@ const AdminForm = () => {
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Admin Edit › Phillip Phillipson (BC Floor Plans)</p>
+                {userId ? (
+                    <p className='text-[16px] md:text-[24px] font-[400] text-[#4290E9]'>
+                        Admin Edit › {currentUser?.first_name} {currentUser?.last_name}
+                    </p>
+                    ) : (
+                    <p className='text-[16px] md:text-[24px] font-[400] text-[#4290E9]'>
+                        Admin Create
+                    </p>
+                )}
                 <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
             </div>
-            <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
+            {/* <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <ToggleButtons />
-            </div>
+            </div> */}
             <div>
                 <form >
                     <Accordion type="multiple" defaultValue={["profile", "permissions", "branding"]} className="w-full space-y-4">

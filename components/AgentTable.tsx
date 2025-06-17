@@ -61,7 +61,7 @@ interface AgentTableProps {
 
 export default function AgentTable({ setAgentData, onQuickView, agentData, onDelete }: AgentTableProps) {
     const router = useRouter();
-
+    console.log("agent data", agentData)
     const handleUpdateStatus = async (uuid: string, status: boolean) => {
         try {
             const token = localStorage.getItem('token') || '';
@@ -107,14 +107,33 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
             accessorKey: "name",
             header: "AGENTS",
             cell: ({ row }) => {
-                const { first_name, last_name } = row.original;
+                const { first_name, last_name, roles, ...rest } = row.original;
+
+                const handleClick = () => {
+                    const mappedRoles =
+                        roles && roles.length > 0
+                            ? [{ id: roles[0].id, name: roles[0].name }] as { id: number; name: string }[]
+                            : undefined;
+
+                    onQuickView("agents", {
+                        ...rest,
+                        first_name,
+                        last_name,
+                        roles: mappedRoles,
+                    });
+                };
+
                 return (
-                    <div className="text-[#4290E9] cursor-pointer">
+                    <div
+                        className="text-[#4290E9] cursor-pointer"
+                        onClick={handleClick}
+                    >
                         {first_name} {last_name}
                     </div>
                 );
             },
         }
+
         ,
         {
             accessorKey: "headquarter_address",
@@ -177,7 +196,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                                 );
                             }
                         }}
-                        className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
+                        className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41]"
                     />
                 );
             },

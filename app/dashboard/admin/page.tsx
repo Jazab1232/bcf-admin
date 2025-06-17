@@ -48,11 +48,12 @@ const Page = () => {
         }
     };
 
+    const adminLength = adminData.length;
     return (
         <div>
 
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Administrators</p>
+                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Administrators ({adminLength})</p>
                 <Link href={'/dashboard/admin/create'} onClick={() => {
                     console.log('Button Clicked');
                     setShowHeader(false)

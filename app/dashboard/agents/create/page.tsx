@@ -5,7 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
-import ToggleButtons from '@/components/ui/toogle'
+//import ToggleButtons from '@/components/ui/toogle'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { AgentPayload, CreateAgent, EditAgent, GetOne, GetRole, } from '../agents'
@@ -119,7 +119,18 @@ const AgentForm = () => {
 
     const params = useParams();
     const userId = params?.id as string;
+    useEffect(() => {
+        const token = localStorage.getItem("token");
 
+        if (!token) {
+            console.log('Token not found.')
+            return;
+        }
+
+        GetRole(token)
+            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
+            .catch(err => console.log(err.message));
+    }, []);
     useEffect(() => {
         if (currentUser) {
             setFirstName(currentUser.first_name || "");
@@ -214,18 +225,7 @@ const AgentForm = () => {
         }
     }, [userId]);
     console.log('current user', currentUser)
-    useEffect(() => {
-        const token = localStorage.getItem("token");
 
-        if (!token) {
-            console.log('Token not found.')
-            return;
-        }
-
-        GetRole(token)
-            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
-            .catch(err => console.log(err.message));
-    }, []);
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -388,7 +388,10 @@ const AgentForm = () => {
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Agents › {currentUser?.first_name} {currentUser?.last_name}</p>
+                <p className='text-[16px] md:text-[24px] font-[400] text-[#4290E9]'>
+                    Agents
+                    {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Create'}
+                </p>
                 <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
             </div>
             <SaveModal
@@ -403,9 +406,9 @@ const AgentForm = () => {
                 open={openSaveDialog}
                 setOpen={setOpenSaveDialog}
             /> */}
-            <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
+            {/* <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <ToggleButtons />
-            </div>
+            </div> */}
             <div>
                 <form >
                     <Accordion type="multiple" defaultValue={["profile", "branding", "payment", "account"]} className="w-full space-y-4">
@@ -564,15 +567,14 @@ const AgentForm = () => {
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="border border-[#BBBBBB] mt-[12px] px-[6px] py-[8px] rounded-[6px] bg-[#EEEEEE] flex flex-wrap gap-[6px]">
+                                                <div className="border border-[#BBBBBB] mt-[12px] px-[6px] py-[8px] rounded-[6px] bg-[#EEEEEE] flex flex-wrap gap-[6px] min-h-[67px]">
                                                     {coAgents.map((coagent, index) => (
                                                         <div
                                                             key={index}
-                                                            onClick={() => setOpenAddAgentDialog(true)}
-                                                            className="flex items-center bg-[#E4E4E4] px-[6px] py-1.5 rounded-[10px] shadow-sm max-w-full break-words cursor-pointer overflow-hidden"
+                                                            className="flex items-center bg-[#E4E4E4] px-[6px] h-[24px] py-1.5 rounded-[10px] shadow-sm max-w-full break-words cursor-pointer overflow-hidden"
                                                             style={{ maxWidth: '100%' }}
                                                         >
-                                                            <span className="text-sm font-normal text-[#7D7D7D] break-words whitespace-pre-wrap overflow-hidden text-ellipsis">
+                                                            <span className="text-sm font-normal text-[#7D7D7D] break-words whitespace-pre-wrap overflow-hidden text-ellipsis" onClick={() => setOpenAddAgentDialog(true)}>
                                                                 {coagent.name} &lt;{coagent.email}&gt;
                                                             </span>
                                                             <button
@@ -595,7 +597,7 @@ const AgentForm = () => {
                                                     className="h-[200px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     value={agentNotes}
                                                     onChange={(e) => setAgentNotes(e.target.value)}
-                                                    placeholder='Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consect adipiscing elit, sed do eiusmod tempor incididunt ut labore,'
+                                                    placeholder='Write Notes Here...'
                                                 />
                                                 {fieldErrors.iframe_code && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.iframe_code[0]}</p>}
                                             </div>

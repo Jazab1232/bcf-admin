@@ -106,7 +106,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const pathSegments = pathname.split('/').filter(Boolean);
   const showBackButton = pathSegments.length > 2;
-  const parentPath = `/${pathSegments.slice(0, -1).join('/')}`;
+  //const parentPath = `/${pathSegments.slice(0, -1).join('/')}`;
   async function logoutUser() {
     const token = localStorage.getItem("token");
 
@@ -128,6 +128,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
   }
+  const goToDashboardSection = () => {
+    const pathParts = pathname.split('/').filter(Boolean);
+    const dashboardSection = pathParts.slice(0, 2).join('/');
+    router.push(`/${dashboardSection}`);
+  };
   return (
     <Sidebar {...props} className="p-0 bg-[#E4E4E4] font-alexandria border border-[#BBBBBB]">
       <SidebarHeader className="bg-[#4290E9] p-0 h-[80px]">
@@ -148,7 +153,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           {showBackButton ? (
             <div
               className="min-h-[32px] w-[200px] flex items-center cursor-pointer rounded-[24px] bg-[#4290E9]"
-              onClick={() => router.push(parentPath)}
+              onClick={goToDashboardSection}
             >
               <div className="flex items-center px-[14px] py-[4px] gap-x-[10px]">
                 <BackArrow />
