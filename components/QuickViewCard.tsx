@@ -1,5 +1,4 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { MapPin, Mail, Phone, Smartphone, X } from "lucide-react";
 import React, { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -314,9 +313,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                 <CardFooter className="p-0 !mt-[40px]">
                     <div className=" w-full flex justify-start gap-[10px] ">
                         {type === "agent" && (
-                        <Button className="bg-transparent border-[1px] border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]">
+                       <Link
+                            href={`/dashboard/agents/create/${data.uuid}`}
+                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                        >
                             Edit
-                        </Button>
+                        </Link>
                         )}
                         {type === "admin" && (
                         <Link
