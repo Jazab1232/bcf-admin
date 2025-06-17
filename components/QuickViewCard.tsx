@@ -8,19 +8,39 @@ import Link from "next/link";
 import { Listings } from "@/app/dashboard/listings/page";
 
 interface AgentData {
-    avatar_url: string;
-    full_name?: string;
-    company: string;
-    address: string;
+    uuid?: string;
+    first_name: string;
+    company_name: string;
+    last_name: string;
+    payment_status: boolean
     email: string;
-    mobile: string;
-    office: string;
+    created_at: string;
     notes: string;
+    status?: boolean;
+    permissions?: { id: number, name: string }[]
+    roles?: { id: number, name: string }[],
+    headquarter_address?: string
+    primary_phone?: string;
+    secondary_phone?: string;
+    avatar_url?: string;
     activity?: string;
 }
 
 
 export interface AdminData {
+    uuid?: string,
+    full_name?: string;
+    address?: string;
+    email?: string;
+    avatar_url?: string;
+    primary_phone?: string;
+    secondary_phone?: string;
+    permissions?: { name: string }[];
+    roles?: [{ id: string, name: string | undefined }];
+    created_at: string;
+    status?: boolean;
+}
+export interface SubAccountData {
     uuid?: string,
     full_name?: string;
     address?: string;
@@ -57,11 +77,13 @@ const typeToLabelMap: Record<QuickViewCardProps["type"], string> = {
     admin: "Admin Quick View",
     listing: "Listing Quick View",
     notification: "Notification Quick View",
+    subaccount: "Sub Account Quick View",
 };
 type QuickViewCardProps =
     | { type: "admin"; data: AdminData; onClose?: () => void }
     | { type: "agent"; data: AgentData; onClose?: () => void }
     | { type: "listing"; data: Listings; onClose?: () => void }
+    | { type: "subaccount"; data: SubAccountData; onClose?: () => void }
     | { type: "notification"; data: NotificationData; onClose?: () => void };
 
 export default function QuickViewCard({ type, data, onClose }: QuickViewCardProps) {
@@ -121,7 +143,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as Listings).full_name} </div>
                             )}
                             {type === "agent" && (
-                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AgentData).full_name} </div>
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AgentData).first_name} {(data as AgentData).last_name}</div>
                             )}
 
                         </div>
@@ -129,8 +151,8 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {/* {(type === "agent" || type === "listing") && (
                             <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
                         )} */}
-                        {(type === "agent" ) && (
-                            <div className="text-[15px] font-[400] text-[#666666]">{data.company}</div>
+                        {(type === "agent") && (
+                            <div className="text-[15px] font-[400] text-[#666666]">{data.company_name}</div>
                         )}
                         {type === "admin" && (
                             <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name}</div>
@@ -147,29 +169,45 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.O_id}</p>
                             </div>
                         )}
-                        <div className="flex items-center space-x-[18px] ">
-                            <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                            <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.address}</p>
-                        </div>
+
+                        {(type === "admin" || type === "subaccount" || type === "listing" || type === "notification") && (
+                            <div className="flex items-center space-x-[18px] ">
+                                <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
+                                <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                    {type === "admin" && (data as AdminData).address}
+                                    {type === "subaccount" && (data as SubAccountData).address}
+                                    {type === "listing" && (data as Listings).address}
+                                    {type === "notification" && (data as NotificationData).address}
+                                </p>
+                            </div>
+                        )}
+                        {type === "agent" && (
+                            <div className="flex items-center space-x-[18px] ">
+                                <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
+                                <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                    {(data as AgentData).headquarter_address || "N/A"}
+                                </p>
+                            </div>
+                        )}
 
                         {type === "agent" && (
                             <div className="grid grid-cols-1 gap-y-[12px]">
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-[18px]">
                                     <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
                                     <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.email}</span>
                                 </div>
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-[18px]">
                                     <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                    <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.mobile}</span>
+                                    <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.primary_phone}</span>
                                 </div>
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-[18px]">
                                     <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                    <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.office}</span>
+                                    <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.secondary_phone || "N/A"}</span>
                                 </div>
                                 <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
                                     Notes (Hidden from Agent)
                                 </div>
-                                <p className="text-[15px] font-[400] text-[#666666]">{data.notes}</p>
+                                <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p>
                             </div>
                         )}
                         {type === "listing" && (

@@ -41,6 +41,7 @@ export interface Listings {
 const Page = () => {
     const [showCard, setShowCard] = React.useState(false);
     const [type, setType] = React.useState('');
+    console.log(type);
     const [listingsData, setListingsData] = useState<Listings[]>([]);
     const [selectedData, setSelectedData] = useState<Listings | null>(null);
 
@@ -80,24 +81,24 @@ const Page = () => {
                         }}
                     />
                     {showCard &&
-                        (type === 'agent' ? (
-                            <QuickViewCard
-                                type="agent"
-                                data={{
-                                    avatar_url: "/kira.jpg",
-                                    full_name: "Kira Kiravarga",
-                                    company: "Kira Realtor Services",
-                                    address: "1254 Burrard Street",
-                                    email: "kirak@mail.com",
-                                    mobile: "604-778-1247",
-                                    office: "604-484-5585",
-                                    notes:
-                                        "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-                                    activity: "No records"
-                                }}
-                                onClose={() => setShowCard(false)}
-                            />
-                        ) : (
+                        // (type === 'agent' ? (
+                        //     <QuickViewCard
+                        //         type="agent"
+                        //         data={{
+                        //             avatar_url: "/kira.jpg",
+                        //             full_name: "Kira Kiravarga",
+                        //             company: "Kira Realtor Services",
+                        //             address: "1254 Burrard Street",
+                        //             email: "kirak@mail.com",
+                        //             mobile: "604-778-1247",
+                        //             office: "604-484-5585",
+                        //             notes:
+                        //                 "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
+                        //             activity: "No records"
+                        //         }}
+                        //         onClose={() => setShowCard(false)}
+                        //     />
+                        // ) : (
                             selectedData && (
                                 <QuickViewCard
                                     type="listing"
@@ -105,7 +106,7 @@ const Page = () => {
                                     onClose={() => setShowCard(false)}
                                 />
                             )
-                        ))
+                        // ))
                     }
 
 
