@@ -22,6 +22,8 @@ import { Button } from './ui/button'
 import { DateTime } from 'luxon';
 import { Country, State } from 'country-state-city';
 import { SaveModal } from './SaveModal'
+import DynamicMap from './DYnamicMap'
+import { useRouter } from 'next/navigation'
 interface CompanyData {
     id: number;
     uuid: string;
@@ -233,6 +235,8 @@ const GlobalSettings = () => {
     const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
     const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
 
+    const router = useRouter()
+
     const commuteTimeOptions = [
         '5 Minutes',
         '10 Minutes',
@@ -403,11 +407,13 @@ const GlobalSettings = () => {
                 await UpdateCompany(updatedPayload, token, companyData.uuid);
                 setIsLoading(false)
                 // setOpenSaveDialog(true)
+                router.push('/dashboard/global-settings')
             } else {
                 console.log("check checj")
                 await CreateCompany(payload, token);
                 setIsLoading(false)
                 // setOpenSaveDialog(true)
+                 router.push('/dashboard/global-settings')
             }
         } catch (error) {
             console.log('Raw error:', error);
@@ -1069,7 +1075,7 @@ const GlobalSettings = () => {
                             <div className='w-full flex flex-col items-center'>
                                 <div className='w-full flex justify-center flex-col'>
                                     <div className='w-full h-[200px] md:h-[560px]'>
-                                        <iframe
+                                        {/* <iframe
                                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d83357.52320128103!2d-123.04024198044628!3d49.23995664757976!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x548677a8219c8373%3A0xdd0a72738752b169!2sBurnaby%2C%20BC%2C%20Canada!5e0!3m2!1sen!2s!4v1748548645299!5m2!1sen!2s"
                                             width="100%"
                                             height="100%"
@@ -1078,7 +1084,13 @@ const GlobalSettings = () => {
                                             referrerPolicy="no-referrer-when-downgrade"
                                             className="border-0"
                                             title="Google Map - Burnaby, BC"
-                                        ></iframe>
+                                        ></iframe> */}
+                                        <DynamicMap
+                                            address={headquarterAddress}
+                                            city={city}
+                                            province={province}
+                                            country={country}
+                                        />
                                     </div>
                                 </div>
                             </div>
