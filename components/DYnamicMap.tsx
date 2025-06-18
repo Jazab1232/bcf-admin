@@ -31,7 +31,7 @@ export default function DynamicMap({
   country,
 }: Props) {
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+    googleMapsApiKey: process.env.NEXT_PUBLIC_PLACES_API_KEY!,
   });
 
   const [center, setCenter] = useState<google.maps.LatLngLiteral>(defaultCoords);
