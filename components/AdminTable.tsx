@@ -198,7 +198,7 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
                 );
               }
             }}
-            className="bg-gray-300 data-[state=checked]:bg-[#6BAE41]"
+            className="bg-gray-300 data-[state=checked]:bg-[#6BAE41] data-[state=unchecked]:bg-red-500"
           />
         );
       },
