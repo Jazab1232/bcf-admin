@@ -17,16 +17,17 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Calendar, Copy } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { TagsInput } from "@/components/TagsInput";
 import { toast } from "sonner";
 import { CreateListings, EditListings, GetOneListing } from "../listing";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { Listings } from "../page";
 import { SaveModal } from "@/components/SaveModal";
 import { Country, State } from "country-state-city";
+import DynamicMap from "@/components/DYnamicMap";
 
 const ListingsFrom = () => {
   const [currentListing, setCurrentListing] = useState<Listings | null>(null);
@@ -85,7 +86,7 @@ const ListingsFrom = () => {
     setPendingAction1(null);
   };
 
-  // const router = useRouter();
+  const router = useRouter();
   const params = useParams();
   const listingId = params?.id as string;
 
@@ -213,7 +214,7 @@ const ListingsFrom = () => {
         const result = await EditListings(listingId, payload, token);
         if (result.status) {
           toast.success("Listing updated successfully");
-          // router.push('/dashboard/listings')
+          router.push('/dashboard/listings')
           console.log("User updated successfully:", result);
         }
         setIsLoading(false);
@@ -221,7 +222,7 @@ const ListingsFrom = () => {
         const result = await CreateListings(payload, token);
         if (result.status) {
           toast.success("Listings created successfully");
-          // router.push('/dashboard/listings')
+          router.push('/dashboard/listings')
           console.log("User created successfully:", result);
         }
         setIsLoading(false);
@@ -654,7 +655,7 @@ const ListingsFrom = () => {
                     </div>
                   </div>
                   <div className="w-full h-[200px] md:h-[560px]">
-                    <iframe
+                    {/* <iframe
                       src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d83357.52320128103!2d-123.04024198044628!3d49.23995664757976!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x548677a8219c8373%3A0xdd0a72738752b169!2sBurnaby%2C%20BC%2C%20Canada!5e0!3m2!1sen!2s!4v1748548645299!5m2!1sen!2s"
                       width="100%"
                       height="100%"
@@ -663,7 +664,13 @@ const ListingsFrom = () => {
                       referrerPolicy="no-referrer-when-downgrade"
                       className="border-0"
                       title="Google Map - Burnaby, BC"
-                    ></iframe>
+                    ></iframe> */}
+                    <DynamicMap
+                      address={address}
+                      city={city}
+                      province={province}
+                      country={country}
+                    />
                   </div>
                 </div>
               </AccordionContent>
@@ -759,10 +766,10 @@ const ListingsFrom = () => {
                             placeholder="company.bcfp.com/vendor/id=88392"
                             className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           />
-                          <Copy
+                          {/* <Copy
                             className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]"
                             strokeWidth={1}
-                          />
+                          /> */}
                         </div>
                       </div>
                       <div className=" w-full">
@@ -775,10 +782,10 @@ const ListingsFrom = () => {
                             placeholder="company.bcfp.com/mls/id=88392"
                             className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           />
-                          <Copy
+                          {/* <Copy
                             className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]"
                             strokeWidth={1}
-                          />
+                          /> */}
                         </div>
                       </div>
                       <div>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { AgentPayload, CreateAgent, EditAgent, GetOne, GetRole, } from '../agents'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { Plus, X } from 'lucide-react'
 //import PaymentDialog from '@/components/PaymentDialog'
 import CloseDialog from '@/components/CloseDialog'
@@ -18,6 +18,7 @@ import ChangePasswordDialog from '@/components/ChangePasswordDialog'
 import { Switch } from '@/components/ui/switch'
 import AddCoAgentDialog from '@/components/AddCoAgentDialog'
 import { SaveModal } from '@/components/SaveModal'
+import DynamicMap from '@/components/DYnamicMap'
 // interface PaymentCard {
 //     uuid: string;
 //     type: 'visa' | 'mastercard' | 'amex';
@@ -119,6 +120,7 @@ const AgentForm = () => {
 
     const params = useParams();
     const userId = params?.id as string;
+    const router = useRouter()
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -277,11 +279,13 @@ const AgentForm = () => {
                 await EditAgent(userId, updatedPayload, token);
                 toast.success('Agent updated successfully');
                 setIsLoading(false)
+                router.push('/dashboard/agents')
                 // setOpenSaveDialog(true)
             } else {
                 await CreateAgent(payload, token);
                 toast.success('Agent created successfully');
                 setIsLoading(false)
+                router.push('/dashboard/agents')
                 // setOpenSaveDialog(true)
             }
 
@@ -537,7 +541,7 @@ const AgentForm = () => {
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2 h-[200px]'>
-                                                <iframe
+                                                {/* <iframe
                                                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2357.039223216655!2d-1.7544379236894128!3d53.788789441527214!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487be1362e87f88b%3A0x55da5536b65b1607!2sNelson%20St%2C%20Bradford%2C%20UK!5e0!3m2!1sen!2s!4v1748978374452!5m2!1sen!2s"
                                                     width="100%"
                                                     height="100%"
@@ -546,7 +550,10 @@ const AgentForm = () => {
                                                     referrerPolicy="no-referrer-when-downgrade"
                                                     className="border-0"
                                                     title="Google Map - Burnaby, BC"
-                                                ></iframe>
+                                                ></iframe> */}
+                                                <DynamicMap
+                                                    address={headquarterAddress}
+                                                />
                                             </div>
                                             <div className="col-span-2">
                                                 <hr className='text-[#BBBBBB]' />

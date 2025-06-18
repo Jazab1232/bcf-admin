@@ -9,9 +9,10 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { Create, Edit, GetOne, GetPermissions, GetRole, ResetPassword, UserPayload } from '../admin'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { Country, State } from 'country-state-city';
 import { SaveModal } from '@/components/SaveModal'
+import DynamicMap from '@/components/DYnamicMap'
 const AdminForm = () => {
     type CurrentUser = {
         first_name?: string;
@@ -75,7 +76,7 @@ const AdminForm = () => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [open, setOpen] = useState(false);
-    // const router = useRouter();
+    const router = useRouter();
     console.log('emailType', emailType);
     console.log('countries', countries);
     console.log('province', province);
@@ -251,12 +252,13 @@ const AdminForm = () => {
                 const updatedPayload = { ...payload, _method: 'PUT' };
                 await Edit(userId, updatedPayload, token);
                 toast.success('User updated successfully');
-                // router.push('/dashboard/admin');
+                
+                router.push('/dashboard/admin');
                 setIsLoading(false)
             } else {
                 await Create(payload, token);
                 toast.success('User created successfully');
-                // router.push('/dashboard/admin');
+                router.push('/dashboard/admin');
                 setIsLoading(false)
             }
 
@@ -482,7 +484,7 @@ const AdminForm = () => {
                                                 </Select>
                                             </div>
                                             <div className='col-span-2 h-[200px]'>
-                                                <iframe
+                                                {/* <iframe
                                                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2357.039223216655!2d-1.7544379236894128!3d53.788789441527214!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487be1362e87f88b%3A0x55da5536b65b1607!2sNelson%20St%2C%20Bradford%2C%20UK!5e0!3m2!1sen!2s!4v1748978374452!5m2!1sen!2s"
                                                     width="100%"
                                                     height="100%"
@@ -491,7 +493,13 @@ const AdminForm = () => {
                                                     referrerPolicy="no-referrer-when-downgrade"
                                                     className="border-0"
                                                     title="Google Map - Burnaby, BC"
-                                                ></iframe>
+                                                ></iframe> */}
+                                                 <DynamicMap
+                                                                      address={address}
+                                                                      city={city}
+                                                                      province={province}
+                                                                      country={country}
+                                                                    />
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Password</label>
