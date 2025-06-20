@@ -837,6 +837,7 @@ const AgentForm = () => {
                                                             userId={currentUser.uuid}
                                                             open={openChangePasswordDialog}
                                                             setOpen={setOpenChangePasswordDialog}
+                                                            type="agents"
                                                         />
                                                     </div>
                                                 </div>

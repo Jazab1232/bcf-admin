@@ -1,0 +1,609 @@
+'use client'
+import React, { useEffect, useState } from 'react'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { Plus } from 'lucide-react'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import ConfirmationDialog from '@/components/ConfirmationDialog'
+import { SaveModal } from '@/components/SaveModal'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import CategoryDialog from '@/components/CategoryDialoge'
+import { CreateService, GetCategories, GetOneService, UpdateService } from '../services'
+import { useParams, useRouter } from 'next/navigation'
+import { Services } from '../page'
+
+interface ProductOption {
+    title: string;
+    quantity: number;
+    sq_ft_range?: string;
+    sq_ft_rate?: string;
+    isSqFtRange: boolean;
+    isSqFtRate: boolean;
+    service_duration: number;
+    amount: number;
+}
+export interface CategoriesData {
+    name: string;
+    id: number;
+}
+
+const ServicesFrom = () => {
+    const [currentService, setCurrentService] = useState<Services | null>(null);
+    const [categoriesData, setCategoriesData] = useState<CategoriesData[] | null>(null);
+    const [openCaegoryDialog, setOpenCaegoryDialog] = useState(false);
+    const [category, setCategory] = useState<string>('');
+    const [background, setBackground] = useState('');
+    const [border, setBorder] = useState('');
+    const [serviceName, setServiceName] = useState('');
+    const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+    const [thumbnailName, setThumbnailName] = useState<string>("");
+    const [ServiceDescription, setServiceDescription] = useState('');
+    const [options, setOptions] = useState<ProductOption[]>([
+        {
+            title: '',
+            quantity: 0,
+            sq_ft_range: '',
+            sq_ft_rate: '',
+            service_duration: 0,
+            amount: 0,
+            isSqFtRange: true,
+            isSqFtRate: false
+        },
+    ]);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+    const [confirmOpen1, setConfirmOpen1] = useState(false)
+    const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
+    const [showAgain1, setShowAgain1] = useState(true)
+    const [isLoading, setIsLoading] = useState(false);
+    const [open, setOpen] = useState(false);
+
+
+    const confirmAndExecute1 = () => {
+        pendingAction1?.()
+        setPendingAction1(null)
+    }
+
+    const addOption = () => {
+        setOptions([
+            ...options,
+            {
+                title: '',
+                quantity: 0,
+                isSqFtRange: true,
+                isSqFtRate: false,
+                service_duration: 0,
+                amount: 0,
+            },
+        ]);
+    };
+
+    function updateOption(index: number, newData: ProductOption) {
+        const newOptions = [...options];
+        newOptions[index] = newData;
+        setOptions(newOptions);
+    }
+    const router = useRouter();
+    const params = useParams();
+    const ServiceId = params?.id as string;
+
+
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            return;
+        }
+
+        GetCategories(token)
+            .then(res => {
+                const data = res.data;
+                setCategoriesData(data)
+            })
+            .catch(err => console.log(err.message));
+
+    }, []);
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            return;
+        }
+
+        GetOneService(token, ServiceId)
+            .then(res => {
+                const data = res.data;
+                setCurrentService(data)
+                setCategory(data.category_id)
+                setServiceName(data.name)
+                setBackground(data.background_color)
+                setBorder(data.border_color)
+                setOptions(data.product_options)
+                setThumbnailName(data.thumbnail)
+                setServiceDescription(data.description)
+            })
+            .catch(err => console.log(err.message));
+
+    }, [ServiceId]);
+
+
+
+    const handleSubmit = async () => {
+        try {
+            const token = localStorage.getItem("token") || "";
+            setIsLoading(true)
+            const cleanedOptions = options.map(option => {
+                const { isSqFtRate, isSqFtRange, ...rest } = option;
+
+                if (isSqFtRate) {
+                    return { ...rest, isSqFtRate };
+                } else if (isSqFtRange) {
+                    return { ...rest, isSqFtRange };
+                }
+
+                return rest;
+            });
+            ;
+
+            const payload = {
+                name: serviceName,
+                category_id: category,
+                description: ServiceDescription,
+                background_color: background,
+                border_color: border,
+                thumbnail: thumbnailFile,
+                product_options: cleanedOptions
+            };
+
+
+            if (ServiceId) {
+                await UpdateService(payload, token, ServiceId);
+                toast.success("Service created successfully");
+                router.push('/dashboard/services');
+            } else {
+                await CreateService(payload, token);
+                toast.success("Service created successfully");
+                router.push('/dashboard/services');
+            }
+            setIsLoading(false)
+        } catch (error) {
+            setIsLoading(false);
+            setOpen(false);
+            console.log('Raw error:', error);
+            setFieldErrors({});
+
+            const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+            if (apiError.errors && typeof apiError.errors === 'object') {
+                const normalizedErrors: Record<string, string[]> = {};
+
+                Object.entries(apiError.errors).forEach(([key, messages]) => {
+                    const normalizedKey = key.split('.')[0];
+                    if (!normalizedErrors[normalizedKey]) {
+                        normalizedErrors[normalizedKey] = [];
+                    }
+                    normalizedErrors[normalizedKey].push(...messages);
+                });
+
+                setFieldErrors(normalizedErrors);
+
+                const firstError = Object.values(normalizedErrors).flat()[0];
+                toast.error(firstError || 'Validation error');
+            } else if (error instanceof Error) {
+                toast.error(error.message);
+                console.error(error.message);
+            } else {
+                toast.error('Failed to submit user data');
+            }
+        }
+    };
+
+
+
+
+
+    return (
+        <div className='font-alexandria'>
+            <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
+                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Services › {ServiceId ? `Edit ${currentService?.name}` : `Create`}</p>
+                <div className='flex gap-[18px]'>
+
+                    <Button
+                        disabled={isLoading}
+                        onClick={() => {
+                            setPendingAction1(() => handleSubmit);
+                            setConfirmOpen1(true);
+                        }}
+                        className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>
+                        {isLoading ? (
+                            <div role="status">
+                                <svg
+                                    aria-hidden="true"
+                                    className="w-[28px] h-[28px] text-gray-600 animate-spin fill-[#fff]"
+                                    viewBox="0 0 100 101"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                        fill="currentColor"
+                                    />
+                                    <path
+                                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                        fill="currentFill"
+                                    />
+                                </svg>
+                                <span className="sr-only">Loading...</span>
+                            </div>
+                        ) : (
+                            "Save Changes"
+                        )}
+                    </Button>
+                    <ConfirmationDialog
+                        open={confirmOpen1}
+                        setOpen={setConfirmOpen1}
+                        onConfirm={confirmAndExecute1}
+                        showAgain={showAgain1}
+                        toggleShowAgain={() => setShowAgain1(!showAgain1)}
+                    />
+                </div>
+            </div>
+
+            <div>
+                <form onSubmit={() => { handleSubmit() }}>
+                    <div className='w-full flex flex-col items-center'>
+                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                            <div className='grid grid-cols-2 gap-[16px]'>
+                                <div className="col-span-2 grid grid-cols-5 gap-2 items-start">
+                                    <div className='col-span-3 flex flex-col'>
+                                        <label className="col-span-1 text-sm mt-[18px]">Category</label>
+                                        <div className="">
+                                            <Select
+                                                value={category}
+                                                onValueChange={(value) => setCategory(value)}
+                                            >
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border border-[#BBBBBB] mt-[12px]">
+                                                    <SelectValue placeholder="Select Category" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {
+                                                        categoriesData?.map((category) => {
+                                                            return <SelectItem key={category.id} value={category.id.toString()}>{category.name}</SelectItem>
+                                                        })
+                                                    }
+                                                </SelectContent>
+                                            </Select>
+                                            {fieldErrors.category_id && (
+                                                <p className="text-red-500 text-[10px] mt-1">
+                                                    {fieldErrors.category_id[0]}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className='col-span-2 self-end justify-self-end '>
+                                        <p onClick={() => setOpenCaegoryDialog(true)} className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Category </p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">Color: Background</label>
+                                    <Input
+                                        value={background}
+                                        onChange={(e) => { setBackground(e.target.value) }}
+                                        className='w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px]'
+                                    />
+                                    {fieldErrors.background_color && (
+                                        <p className="text-red-500 text-[10px] mt-1">
+                                            {fieldErrors.background_color[0]}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border</label>
+                                    <Input
+                                        value={border}
+                                        onChange={(e) => { setBorder(e.target.value) }}
+                                        className='w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px] '
+                                    />
+                                    {fieldErrors.border_color && (
+                                        <p className="text-red-500 text-[10px] mt-1">
+                                            {fieldErrors.border_color[0]}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <CategoryDialog
+                            open={openCaegoryDialog}
+                            setOpen={setOpenCaegoryDialog}
+                            setCategoriesData={setCategoriesData}
+                        />
+                    </div>
+                    <Accordion type="multiple" defaultValue={["property", "additional", "statistics"]} className="w-full space-y-4">
+                        <AccordionItem value="property">
+                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Service Detail</AccordionTrigger>
+                            <AccordionContent className="grid gap-4">
+                                <div className='w-full flex flex-col items-center'>
+                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                        <div className='grid grid-cols-2 gap-[16px]'>
+                                            <div className='col-span-2'>
+                                                <label htmlFor="">Service Name</label>
+                                                <Input
+                                                    value={serviceName}
+                                                    onChange={(e) => { setServiceName(e.target.value) }}
+                                                    placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                {fieldErrors.name && <p className='text-red-500 text-[10px]'>{fieldErrors.name[0]}</p>}
+
+                                            </div>
+                                            <div className="col-span-2">
+                                                <label htmlFor="thumbnail" className="block text-sm font-medium text-gray-700">
+                                                    Thumbnail (Recommended 1024px x 550px)
+                                                </label>
+
+                                                <div className="flex mt-[12px] rounded-[6px] ">
+                                                    {/* File info display area */}
+                                                    <div className="flex-grow rounded-tl-[6px] rounded-bl-[6px] bg-[#EEEEEE] border border-r-0 border-[#BBBBBB] p-2 h-[42px] flex items-center text-gray-500 text-sm truncate">
+                                                        {thumbnailName}
+                                                    </div>
+
+                                                    {/* Custom styled button */}
+                                                    <label
+                                                        htmlFor="thumbnail"
+                                                        className="bg-[#DDDDDD] border rounded-tr-[6px] rounded-br-[6px] border-[#666666] px-4 py-2 text-[16] font-[400] text-gray-700 hover:bg-[#CCCCCC] cursor-pointer flex items-center"
+                                                    >
+                                                        Browse
+                                                    </label>
+
+                                                    {/* Hidden actual file input */}
+                                                    <input
+                                                        id="thumbnail"
+                                                        name="thumbnail"
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={(e) => {
+                                                            const file = e.target.files?.[0];
+                                                            if (file) {
+                                                                setThumbnailFile(file);
+                                                                setThumbnailName(file.name);
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className='col-span-2'>
+                                                <label htmlFor="">Description</label>
+                                                {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
+                                                <Textarea value={ServiceDescription}
+                                                    onChange={(e) => setServiceDescription(e.target.value)}
+                                                    placeholder={`This service covers:\n\n- Item\n- Item\n- Item\n- Item\n- Item`} className='w-full resize-none h-[200px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
+                                                {fieldErrors.description && <p className='text-red-500 text-[10px]'>{fieldErrors.description[0]}</p>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+
+                        <AccordionItem value="additional" className='relative group '>
+                            <p onClick={addOption} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center absolute right-[75px] top-[20px] group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
+                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
+                            <AccordionContent className="grid gap-4 !pb-0">
+                                <div className='w-full flex flex-col items-center '>
+                                    <div className='w-full md:full   px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                        <div className="border rounded-md shadow-md ">
+                                            <Table className='font-alexandria  '>
+                                                <TableHeader className='bg-[#E4E4E4]'>
+                                                    <TableRow className='text-[14px] !font-[700]'>
+                                                        <TableHead className="text-[14px] font-bold pl-[15px]">TITLE</TableHead>
+                                                        <TableHead className="text-[14px] font-bold">QUANTITY</TableHead>
+                                                        <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>
+                                                        <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>
+                                                        <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    <TableRow className='py-4 !border-b-0'>
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>Product Title</Label>
+
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>1</Label>
+
+                                                        </TableCell>
+
+                                                        <TableCell className='flex justify-start'>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666] w-1/2'>1000 - 2000</Label>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>Sq. ft. Range</Label>
+                                                        </TableCell>
+
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>90 Min</Label>
+
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>$260</Label>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                    {options.map((opt, idx) => (
+                                                        <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
+                                                            <TableCell className='pl-[15px]'>
+                                                                <Label className='font-bold'>TITLE</Label>
+
+                                                                <Input
+                                                                    className=" w-[192px] h-[42px] mt-[10px]"
+                                                                    value={opt.title}
+                                                                    onChange={(e) =>
+                                                                        updateOption(idx, { ...opt, title: e.target.value })
+                                                                    }
+                                                                />
+                                                                {fieldErrors.title && <p className='text-red-500 text-[10px]'>{fieldErrors.title[0]}</p>}
+
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <Label className='font-bold'>QUANTITY</Label>
+                                                                <Input
+                                                                    type="number"
+                                                                    className="w-[192px] h-[42px] mt-[10px]  "
+                                                                    value={opt.quantity}
+                                                                    onChange={(e) =>
+                                                                        updateOption(idx, {
+                                                                            ...opt,
+                                                                            quantity: +e.target.value
+                                                                        })
+                                                                    }
+                                                                />
+                                                                {fieldErrors.quantity && <p className='text-red-500 text-[10px]'>{fieldErrors.quantity[0]}</p>}
+
+                                                            </TableCell>
+                                                            <TableCell className="">
+                                                                {/* Input section: col 1, spans both rows */}
+                                                                <Label className="font-bold col-start-1">SQ. FT.</Label>
+                                                                <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
+                                                                    {opt.isSqFtRange && (
+                                                                        <Input
+                                                                            type="text"
+                                                                            placeholder="Sq. Ft. Range"
+                                                                            value={opt.sq_ft_range || ''}
+                                                                            className="w-[192px] h-[42px] col-start-2"
+                                                                            onChange={(e) =>
+                                                                                updateOption(idx, {
+                                                                                    ...opt,
+                                                                                    sq_ft_range: e.target.value,
+                                                                                })
+                                                                            }
+                                                                        />
+
+                                                                    )}
+                                                                    {fieldErrors.sq_ft_range && <p className='text-red-500 text-[10px]'>{fieldErrors.sq_ft_range[0]}</p>}
+                                                                    {opt.isSqFtRate && (
+                                                                        <Input
+                                                                            type="text"
+                                                                            placeholder="Sq. Ft. Rate"
+                                                                            value={opt.sq_ft_rate || ''}
+                                                                            className="w-[192px] h-[42px] col-start-2"
+                                                                            onChange={(e) =>
+                                                                                updateOption(idx, {
+                                                                                    ...opt,
+                                                                                    sq_ft_rate: e.target.value,
+                                                                                })
+                                                                            }
+                                                                        />
+                                                                    )}
+                                                                    {fieldErrors.sq_ft_rate && <p className='text-red-500 text-[10px]'>{fieldErrors.sq_ft_rate[0]}</p>}
+                                                                    <div className=" flex flex-col gap-0">
+                                                                        <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                            <Input
+                                                                                type="radio"
+                                                                                name={`sq_ft_type_${idx}`}
+                                                                                checked={opt.isSqFtRange}
+                                                                                className="w-[16px] h-[16px]"
+                                                                                onChange={() =>
+                                                                                    updateOption(idx, {
+                                                                                        ...opt,
+                                                                                        isSqFtRange: true,
+                                                                                        isSqFtRate: false,
+                                                                                    })
+                                                                                }
+                                                                            />
+                                                                            SQ. FT. RANGE
+                                                                        </label>
+                                                                        <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                            <Input
+                                                                                type="radio"
+                                                                                name={`sq_ft_type_${idx}`}
+                                                                                checked={opt.isSqFtRate}
+                                                                                className="w-[16px] h-[16px]"
+                                                                                onChange={() =>
+                                                                                    updateOption(idx, {
+                                                                                        ...opt,
+                                                                                        isSqFtRange: false,
+                                                                                        isSqFtRate: true,
+                                                                                    })
+                                                                                }
+                                                                            />
+                                                                            SQ. FT. RATE
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+
+                                                                {/* Radio buttons section: col 2, row 2 only */}
+
+                                                            </TableCell>
+
+                                                            <TableCell>
+
+                                                                <Label className='font-bold'>SERVICE DURATION</Label>
+                                                                <Input
+                                                                    type="number"
+                                                                    placeholder="Duration"
+                                                                    className=" mt-[10px]"
+                                                                    value={opt.service_duration}
+                                                                    onChange={(e) =>
+                                                                        updateOption(idx, {
+                                                                            ...opt,
+                                                                            service_duration: Number(e.target.value)
+                                                                        })
+                                                                    }
+                                                                />
+                                                                {fieldErrors.service_duration && <p className='text-red-500 text-[10px]'>{fieldErrors.service_duration[0]}</p>}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <Label className='font-bold'>AMOUNT</Label>
+                                                                <Input
+                                                                    type="number"
+                                                                    className="w-[80px] mt-[10px] "
+                                                                    value={opt.amount}
+                                                                    onChange={(e) =>
+                                                                        updateOption(idx, {
+                                                                            ...opt,
+                                                                            amount: +e.target.value
+                                                                        })
+                                                                    }
+                                                                />
+                                                                {fieldErrors.amount && <p className='text-red-500 text-[10px]'>{fieldErrors.amount[0]}</p>}
+                                                            </TableCell>
+
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+
+                        <AccordionItem value="statistics">
+                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Vendors</AccordionTrigger>
+                            <AccordionContent className="grid gap-4">
+                                <div className='w-full flex flex-col items-center'>
+                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+
+                                    </div>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </form>
+            </div >
+            <SaveModal
+                isOpen={open}
+                onClose={() => setOpen(false)}
+                isLoading={isLoading}
+                isSuccess={true}
+                backLink="/dashboard/services"
+                title='Listing'
+            />
+        </div >
+    );
+}
+
+export default ServicesFrom

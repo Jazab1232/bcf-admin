@@ -109,3 +109,27 @@ export const Eye = () => (
     </svg>
 
 );
+export const PreviewImage = ({ className = '' }) => (
+ <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path d="M19 3.5H5C3.89543 3.5 3 4.39543 3 5.5V19.5C3 20.6046 3.89543 21.5 5 21.5H19C20.1046 21.5 21 20.6046 21 19.5V5.5C21 4.39543 20.1046 3.5 19 3.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M8.5 10.5C9.32843 10.5 10 9.82843 10 9C10 8.17157 9.32843 7.5 8.5 7.5C7.67157 7.5 7 8.17157 7 9C7 9.82843 7.67157 10.5 8.5 10.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M21 15.5L16 10.5L5 21.5" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+
+);
+export const ArrowUpOrange = () => (
+  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 7.59375L7 0.59375L0 7.59375L14 7.59375Z" fill="#DC9600" />
+  </svg>
+)
+export const ArrowDownOrange = () => (
+  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0.593749L7 7.59375L14 0.59375L0 0.593749Z" fill="#DC9600" />
+  </svg>
+)
+export const ChevronDownIcon = () => (
+  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13 7.09375L7 1.09375L1 7.09375" stroke="#4290E9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+
+)

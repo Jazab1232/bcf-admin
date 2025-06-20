@@ -1,0 +1,269 @@
+
+export interface CategoryPayload {
+    title?: string | null;
+    description?: string | null;
+}
+export interface FetchErrors {
+    status?: boolean,
+    message?: string,
+    errors?: string[]
+
+}
+interface ProductOption {
+    title?: string;
+    quantity?: number;
+    sq_ft_range?: string;
+    sq_ft_rate?: string;
+    service_duration?: number;
+    amount?: number;
+}
+interface ProductOption {
+    title?: string;
+    quantity?: number;
+    sq_ft_range?: string;
+    sq_ft_rate?: string;
+    service_duration?: number;
+    amount?: number;
+    isSqFtRange?: boolean;
+    isSqFtRate?: boolean;
+}
+
+type CleanedProductOption = Omit<ProductOption, 'isSqFtRange' | 'isSqFtRate'>;
+
+interface ServicePayload {
+    name: string;
+    category_id: string;
+    description?: string;
+    background_color: string;
+    border_color: string;
+    thumbnail?: File | null;
+    product_options?: CleanedProductOption[];
+}
+export interface UpdateServicePayload {
+    status?: boolean,
+
+}
+function payloadToFormData(payload: ServicePayload): FormData {
+    const formData = new FormData();
+
+    for (const [key, value] of Object.entries(payload)) {
+        if (
+            value === undefined ||
+            value === null ||
+            value === '' || // skip empty strings
+            (Array.isArray(value) && value.length === 0) // skip empty arrays
+        ) {
+            continue;
+        }
+
+        if (value instanceof File) {
+            formData.append(key, value);
+        } else if (Array.isArray(value)) {
+            value.forEach((item, index) => {
+                if (typeof item === 'object' && item !== null) {
+                    for (const [subKey, subValue] of Object.entries(item)) {
+                        if (subValue !== undefined && subValue !== null && subValue !== '') {
+                            formData.append(`product_options[${index}][${subKey}]`, subValue as string | Blob);
+                        }
+                    }
+                }
+            });
+        } else {
+            formData.append(key, value);
+        }
+    }
+
+    return formData;
+}
+
+export async function GetServices(token: string) {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    try {
+        const response = await fetch(`${API_URL}/services`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || `Request failed with status ${response.status}`);
+        }
+
+        const adminData = await response.json();
+        return adminData;
+    } catch (error) {
+        console.error("Failed to fetch admin data:", error);
+        throw error;
+    }
+}
+
+export async function GetCategories(token: string) {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    try {
+        const response = await fetch(`${API_URL}/service-categories`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || `Request failed with status ${response.status}`);
+        }
+
+        const adminData = await response.json();
+        return adminData;
+    } catch (error) {
+        console.error("Failed to fetch admin data:", error);
+        throw error;
+    }
+}
+
+export async function CreateCategory(payload: CategoryPayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/service-categories`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed');
+        (error as FetchErrors).errors = data.errors;
+        throw error;
+    }
+
+    return data;
+}
+
+export async function CreateService(payload: ServicePayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    console.log('payload', payload);
+
+    const formData = payloadToFormData(payload)
+    const response = await fetch(`${API_URL}/services`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed');
+        (error as FetchErrors).errors = data.errors;
+        throw error;
+    }
+
+    return data;
+}
+
+export async function UpdateService(payload: ServicePayload, token: string, serviceId: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    console.log('payload', payload);
+
+    const formData = payloadToFormData(payload)
+    formData.append('_method', "PUT")
+    const response = await fetch(`${API_URL}/services/${serviceId}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed');
+        (error as FetchErrors).errors = data.errors;
+        throw error;
+    }
+
+    return data;
+}
+
+export async function GetOneService(token: string, serviceId: string) {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    try {
+        const response = await fetch(`${API_URL}/services/${serviceId}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || `Request failed with status ${response.status}`);
+        }
+
+        const serviceData = await response.json();
+        return serviceData;
+    } catch (error) {
+        console.error("Failed to fetch admin data:", error);
+        throw error;
+    }
+}
+
+export async function UpdateServiceStatus(listingId: string, payload: UpdateServicePayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/services/${listingId}/status`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to update user');
+    }
+
+    return data;
+}
+
+export async function DeleteService(setviceId: string, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/services/${setviceId}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ _method: 'DELETE' }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to delete user');
+    }
+
+    return data;
+}

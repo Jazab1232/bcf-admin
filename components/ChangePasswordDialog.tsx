@@ -16,16 +16,19 @@ import { Input } from "./ui/input"
 import { Eye } from "./Icons"
 import { toast } from "sonner"
 import { ResetPasswordAgent } from "@/app/dashboard/agents/agents"
+import { ResetPasswordSubAccount } from "@/app/dashboard/sub-accounts/subaccounts"
 
 type Props = {
     open: boolean
     setOpen: (value: boolean) => void
     userId: string
+    type: string
 }
 const ChangePasswordDialog: React.FC<Props> = ({
     open,
     setOpen,
-    userId
+    userId,
+    type
 }) => {
     console.log("userId", userId)
     const [currentPassword, setCurrentPassword] = useState('');
@@ -49,7 +52,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                 password: newPassword,
                 password_confirmation: confirmPassword,
             };
-            if (payload) {
+            if (type === "agents" && payload) {
                 await ResetPasswordAgent(payload, userId, token);
                 toast.success('Password Changed successfully');
                 setConfirmPassword("");
@@ -58,7 +61,15 @@ const ChangePasswordDialog: React.FC<Props> = ({
                 setIsShowAgain(false);
                 setOpen(false);
             }
-
+            if (type === "subaccount" && payload) {
+                await ResetPasswordSubAccount(payload, userId, token);
+                toast.success('Password Changed successfully');
+                setConfirmPassword("");
+                setCurrentPassword("");
+                setNewPassword("");
+                setIsShowAgain(false);
+                setOpen(false);
+            }
         } catch (error) {
             console.log('Raw error:', error);
 

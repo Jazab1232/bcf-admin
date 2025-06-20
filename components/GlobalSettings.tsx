@@ -67,7 +67,7 @@ interface PaymentCard {
     is_primary?: boolean;
     expiry_date: string;
 }
-const friendlyTimeZoneNames: Record<string, string> = {
+export const friendlyTimeZoneNames: Record<string, string> = {
     // North America
     'America/New_York': 'Eastern Time - New York',
     'America/Toronto': 'Eastern Time - Toronto',
@@ -413,7 +413,7 @@ const GlobalSettings = () => {
                 await CreateCompany(payload, token);
                 setIsLoading(false)
                 // setOpenSaveDialog(true)
-                 router.push('/dashboard/global-settings')
+                router.push('/dashboard/global-settings')
             }
         } catch (error) {
             console.log('Raw error:', error);

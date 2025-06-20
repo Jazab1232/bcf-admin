@@ -3,7 +3,7 @@
 // import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, X } from 'lucide-react';
-import { AlertDialog, AlertDialogContent, AlertDialogHeader } from './ui/alert-dialog';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle } from './ui/alert-dialog';
 import Link from 'next/link';
 
 interface SaveModalProps {
@@ -20,9 +20,12 @@ export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink, tit
         <AlertDialog open={isOpen} onOpenChange={onClose}>
             <AlertDialogContent className="max-w-sm text-center font-alexandria py-6 px-6">
                 <AlertDialogHeader>
-                    <h2 className="text-[#4290E9] font-semibold text-lg">
-                        {isLoading ? 'SAVING...' : 'SUCCESS'}
-                    </h2>
+                    <AlertDialogTitle>
+                        <h2 className="text-[#4290E9] font-semibold text-lg">
+                            {isLoading ? 'SAVING...' : 'SUCCESS'}
+                        </h2>
+                    </AlertDialogTitle>
+
                     <button
 
                         onClick={onClose}

@@ -5,8 +5,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import NotificationDialog from "./NotificationDialog";
 import Link from "next/link";
 import { Listings } from "@/app/dashboard/listings/page";
+import { Address } from "./VendorTable";
 
-interface AgentData {
+export interface AgentData {
     uuid?: string;
     first_name: string;
     company_name: string;
@@ -25,7 +26,21 @@ interface AgentData {
     activity?: string;
 }
 
-
+export interface VendorData {
+    uuid?: string;
+    full_name: string;
+    first_name: string;
+    company_name: string;
+    last_name: string;
+    email: string;
+    company?: { uuid: string, company_name: string }
+    status?: boolean;
+    address?: string;
+    addresses: Address[];
+    primary_phone?: string;
+    secondary_phone?: string;
+    avatar_url?: string;
+}
 export interface AdminData {
     uuid?: string,
     full_name?: string;
@@ -40,17 +55,23 @@ export interface AdminData {
     status?: boolean;
 }
 export interface SubAccountData {
-    uuid?: string,
-    full_name?: string;
-    address?: string;
-    email?: string;
-    avatar_url?: string;
+    uuid?: string;
+    primary_email: string;
+    first_name?: string;
+    last_name: string;
+    full_name: string;
+    email: string;
+    created_at: string;
+    notes: string;
+    status?: boolean;
+    permissions?: { id: number, name: string }[]
+    role?: { id: number, name: string },
+    agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: boolean, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
+    address?: string
+    activity: string;
     primary_phone?: string;
     secondary_phone?: string;
-    permissions?: { name: string }[];
-    roles?: [{ id: string, name: string | undefined }];
-    created_at: string;
-    status?: boolean;
+    avatar_url?: string;
 }
 interface NotificationData {
     name: string;
@@ -74,6 +95,7 @@ interface NotificationData {
 const typeToLabelMap: Record<QuickViewCardProps["type"], string> = {
     agent: "Agent Quick View",
     admin: "Admin Quick View",
+    vendors: "Vendor Quick View",
     listing: "Listing Quick View",
     notification: "Notification Quick View",
     subaccount: "Sub Account Quick View",
@@ -81,6 +103,7 @@ const typeToLabelMap: Record<QuickViewCardProps["type"], string> = {
 type QuickViewCardProps =
     | { type: "admin"; data: AdminData; onClose?: () => void }
     | { type: "agent"; data: AgentData; onClose?: () => void }
+    | { type: "vendors"; data: VendorData; onClose?: () => void }
     | { type: "listing"; data: Listings; onClose?: () => void }
     | { type: "subaccount"; data: SubAccountData; onClose?: () => void }
     | { type: "notification"; data: NotificationData; onClose?: () => void };
@@ -89,7 +112,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
     //const isAgent = type === "agent";
     const [showDialog, setShowDialog] = useState(false);
     console.log('data', data);
-
+    console.log('type', type)
+    // const activityData = [
+    //     { sqft: "1200", min: "30", cost: "$150" },
+    //     { sqft: "900", min: "45", cost: "$200" },
+    //     { sqft: "1500", min: "60", cost: "$300" }
+    // ];
     return (
         <>
             <Card style={{ minHeight: 'calc(100vh - 80px)' }} className="w-full sm:w-[405px]  flex flex-col justify-between  font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-[80px] right-0 z-50 bg-[#EEEEEE]">
@@ -110,6 +138,18 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                     <div className={`grid grid-cols-[auto_1fr] ${type === "notification" ? "grid-rows-1" : "grid-rows-2"} gap-x-3 items-start`}>
 
                         {(type === "agent") && (
+                            <Avatar className="h-8 w-8 row-span-2">
+                                <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        )}
+                        {(type === "subaccount") && (
+                            <Avatar className="h-8 w-8 row-span-2">
+                                <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        )}
+                        {(type === "vendors") && (
                             <Avatar className="h-8 w-8 row-span-2">
                                 <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} />
                                 <AvatarFallback>CN</AvatarFallback>
@@ -144,6 +184,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             {type === "agent" && (
                                 <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AgentData).first_name} {(data as AgentData).last_name}</div>
                             )}
+                            {type === "subaccount" && (
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as SubAccountData).first_name} {(data as SubAccountData).last_name}</div>
+                            )}
+                            {type === "vendors" && (
+                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as VendorData).first_name} {(data as VendorData).last_name}</div>
+                            )}
 
                         </div>
 
@@ -152,6 +198,15 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         )} */}
                         {(type === "agent") && (
                             <div className="text-[15px] font-[400] text-[#666666]">{data.company_name}</div>
+                        )}
+                        {(type === "vendors") && (
+                            <div className="text-[15px] font-[400] text-[#666666]">{data.company?.company_name}</div>
+                        )}
+                        {(type === "subaccount") && (
+                            <div>
+                                <div className="text-[15px] font-[400] text-[#666666]">Agent: <span className="text-[#4290E9] font-[400] text-[15px]">{data.agent?.first_name} {data.agent?.last_name}</span></div>
+                                <div className="text-[15px] font-[400] text-[#666666]">Role: {data.role?.name}</div>
+                            </div>
                         )}
                         {type === "admin" && (
                             <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name}</div>
@@ -168,15 +223,23 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.O_id}</p>
                             </div>
                         )}
-
-                        {(type === "admin" || type === "subaccount" || type === "listing" || type === "notification") && (
-                            <div className="flex items-center space-x-[18px] ">
+                        {type === "vendors" && data.addresses?.length > 0 && (
+                            <div className="flex items-center space-x-[18px]">
                                 <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
                                 <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                    {data.addresses[0].address_line_1}
+                                </p>
+                            </div>
+                        )}
+                        {(type === "admin" || type === "subaccount" || type === "listing" || type === "notification") && (
+                            <div className="flex items-center space-x-[18px] ">
+                                <MapPin className="w-[24px] basis-[7%] text-[#666666]" strokeWidth={1} />
+                                <p className="hover:underline basis-[93%] text-[15px] font-[400] text-[#4290E9] leading-[32px]">
                                     {type === "admin" && (data as AdminData).address}
                                     {type === "subaccount" && (data as SubAccountData).address}
                                     {type === "listing" && (data as Listings).address}
                                     {type === "notification" && (data as NotificationData).address}
+                                    {type === "subaccount" && (data as SubAccountData).address}
                                 </p>
                             </div>
                         )}
@@ -232,7 +295,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 </div>
                             </div>
                         )}
-                        {type === "admin" && (
+                        {(type === "admin" || type === "vendors") && (
                             <div className="grid grid-cols-1 gap-y-[12px] ">
                                 <div className="flex items-center space-x-[18px]">
                                     <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
@@ -246,6 +309,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                     <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
                                     <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.secondary_phone || 'n/a'}</span>
                                 </div>
+
                             </div>
                         )}
                         {type === "notification" && (
@@ -282,16 +346,60 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         )}
 
                     </div>
+                    {type === "subaccount" && (
+                        <div className="grid grid-cols-1 gap-y-[12px]">
+                            <div className="flex items-center space-x-[18px]">
+                                <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
+                                <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.primary_email}</span>
+                            </div>
+                            <div className="flex items-center space-x-[18px]">
+                                <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
+                                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.primary_phone}</span>
+                            </div>
+                            <div className="flex items-center space-x-[18px]">
+                                <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
+                                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.secondary_phone || "N/A"}</span>
+                            </div>
+                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                                Notes (Hidden from Agent)
+                            </div>
+                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p>
+                        </div>
+                    )}
 
-
-                    {(type === "agent" || type === "listing") && (
+                    {(type === "agent" || type === "listing" || type === "subaccount") && (
                         <div>
                             <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity
                             </div>
-                            <p className="text-[15px] font-[400] text-[#666666]">{data.activity || "No records"}</p>
+                            <p className="text-[15px] mt-[12px] font-[400] text-[#666666]">{data.activity || "No records"}</p>
                         </div>
 
                     )}
+                    {/* {type === "vendors" && (
+                        <div>
+                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity
+                            </div>
+                            <table className="mt-[12px] w-full text-[#666666]">
+                                <thead>
+                                    <tr className="bg-[#E4E4E4] text-[14px] font-[700]">
+                                        <th className="py-2 px-4 text-left">SQ.FT</th>
+                                        <th className="py-2 px-4 text-left">MIN.</th>
+                                        <th className="py-2 px-4 text-left">COST</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[15px] bg-[#F2F2F2] font-[400]">
+                                    {activityData.map((item, index) => (
+                                        <tr key={index} className="border-b border-[#cccccc]">
+                                            <td className="py-2 px-4">{item.sqft}</td>
+                                            <td className="py-2 px-4">{item.min}</td>
+                                            <td className="py-2 px-4">{item.cost}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    )} */}
                     {type === "admin" && (
                         <div>
                             <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Access
@@ -313,28 +421,44 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                 <CardFooter className="p-0 !mt-[40px]">
                     <div className=" w-full flex justify-start gap-[10px] ">
                         {type === "agent" && (
-                       <Link
-                            href={`/dashboard/agents/create/${data.uuid}`}
-                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
-                        >
-                            Edit
-                        </Link>
+                            <Link
+                                href={`/dashboard/agents/create/${data.uuid}`}
+                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                            >
+                                Edit
+                            </Link>
+                        )}
+                        {type === "subaccount" && (
+                            <Link
+                                href={`/dashboard/sub-accounts/create/${data.uuid}`}
+                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                            >
+                                Edit
+                            </Link>
                         )}
                         {type === "admin" && (
-                        <Link
-                            href={`/dashboard/admin/create/${data.uuid}`}
-                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
-                        >
-                            Edit
-                        </Link>
+                            <Link
+                                href={`/dashboard/admin/create/${data.uuid}`}
+                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                            >
+                                Edit
+                            </Link>
                         )}
                         {type === "listing" && (
-                        <Link
-                            href={`/dashboard/listings/create/${data.uuid}`}
-                            className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
-                        >
-                            Edit
-                        </Link>
+                            <Link
+                                href={`/dashboard/listings/create/${data.uuid}`}
+                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                            >
+                                Edit
+                            </Link>
+                        )}
+                        {type === "vendors" && (
+                            <Link
+                                href={`/dashboard/vendors/create/${data.uuid}`}
+                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                            >
+                                Edit
+                            </Link>
                         )}
                         {/* <Button
                             className="bg-[#4290E9] rounded-none text-white w-[132px] h-[32px] hover:bg-[#4290E9]"

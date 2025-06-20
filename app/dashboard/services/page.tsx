@@ -1,9 +1,70 @@
-import React from 'react'
+"use client";
 
-const page = () => {
-    return (
-        <div>services</div>
-    )
+import React, { useEffect, useState } from 'react';
+import ServicesTable from '@/components/ServicesTable';
+import Link from 'next/link';
+import { GetServices } from './services';
+
+
+export interface Services {
+  uuid: string;
+  name?: string;
+  category?: {name:string};
+  background_color?: string;
+  border_color?: string;
+  thumbnail?:string
+  thumbnail_url?:string
+  status?: boolean;
 }
 
-export default page
+const Page = () => {
+  const [servicesData, setServicesData] = useState<Services[]>([]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      console.log("Token not found.");
+      return;
+    }
+
+    GetServices(token)
+      .then((data) => {
+        setServicesData(Array.isArray(data.data) ? data.data : []);
+      })
+      .catch((err) => console.log(err.message));
+  }, []);
+
+  console.log('servicesData',servicesData);
+  
+  return (
+    <div>
+      <div
+        className='w-full h-[80px] bg-[#E4E4E4] font-alexandria z-10 relative flex justify-between px-[20px] items-center'
+        style={{ boxShadow: "0px 4px 4px #0000001F" }}
+      >
+        <p className='text-[16px] md:text-[24px] font-[400] text-[#4290E9]'>
+          Services ({servicesData.length})
+        </p>
+        <div className='flex space-x-3'>
+          <Link href={'/dashboard/services/create'} className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ Package</Link>
+          <Link
+            href={'/dashboard/services/create'}
+            className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'
+          >
+            + New Service
+          </Link>
+        </div>
+      </div>
+
+      <div className="w-full">
+        <ServicesTable
+          data={servicesData}
+          setServicesData={setServicesData}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default Page;

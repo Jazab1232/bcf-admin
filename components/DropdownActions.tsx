@@ -37,7 +37,7 @@ const DropdownActions: React.FC<Props> = ({ options, data }) => {
     if (option.confirm1 && showAgain1) {
       setPendingAction1(() => option.onClick)
       setConfirmOpen1(true)
-    } 
+    }
     else if (option.confirm2 && showAgain2) {
       setPendingAction2(() => option.onClick)
       setConfirmOpen2(true)
