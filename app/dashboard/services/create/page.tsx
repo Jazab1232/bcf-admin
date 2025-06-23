@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
-import ConfirmationDialog from '@/components/ConfirmationDialog'
 import { SaveModal } from '@/components/SaveModal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import CategoryDialog from '@/components/CategoryDialoge'
@@ -57,18 +56,18 @@ const ServicesFrom = () => {
         },
     ]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    const [confirmOpen1, setConfirmOpen1] = useState(false)
-    const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
-    const [showAgain1, setShowAgain1] = useState(true)
+    // const [confirmOpen1, setConfirmOpen1] = useState(false)
+    // const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
+    // const [showAgain1, setShowAgain1] = useState(true)
     const [isLoading, setIsLoading] = useState(false);
     const [open, setOpen] = useState(false);
     console.log('options', options);
 
 
-    const confirmAndExecute1 = () => {
-        pendingAction1?.()
-        setPendingAction1(null)
-    }
+    // const confirmAndExecute1 = () => {
+    //     pendingAction1?.()
+    //     setPendingAction1(null)
+    // }
 
     const addOption = () => {
         setOptions([
@@ -197,6 +196,22 @@ const ServicesFrom = () => {
         }
     };
 
+    const handleDeleteOption = (uuid?: string) => {
+        if (!currentService) return;
+
+        const updatedOptions = (currentService.product_options || []).filter(option => {
+            return !(uuid && option.uuid === uuid);
+        });
+
+        setCurrentService(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                product_options: updatedOptions,
+            };
+        });
+    };
+
 
     const handleSubmit = async () => {
         try {
@@ -205,8 +220,12 @@ const ServicesFrom = () => {
 
             const isOptionValid = (opt: ProductOption) => {
                 return (
-                    opt.title?.trim() !== '' &&
-                    (opt.amount || opt.service_duration || opt.quantity || opt.sq_ft_rate || opt.sq_ft_range)
+                    opt.title?.trim() !== '' ||
+                    !!opt.amount ||
+                    !!opt.service_duration ||
+                    !!opt.quantity ||
+                    !!opt.sq_ft_rate ||
+                    (opt.sq_ft_range?.trim() !== '')
                 );
             };
 
@@ -239,13 +258,14 @@ const ServicesFrom = () => {
             if (ServiceId) {
                 await UpdateService(payload, token, ServiceId);
                 toast.success("Service updated successfully");
+                setIsLoading(false)
                 router.push('/dashboard/services');
             } else {
                 await CreateService(payload, token);
                 toast.success("Service created successfully");
+                setIsLoading(false)
                 router.push('/dashboard/services');
             }
-            setIsLoading(false)
         } catch (error) {
             setIsLoading(false);
             setOpen(false);
@@ -258,11 +278,11 @@ const ServicesFrom = () => {
                 const normalizedErrors: Record<string, string[]> = {};
 
                 Object.entries(apiError.errors).forEach(([key, messages]) => {
-                    const normalizedKey = key.split('.')[0];
-                    if (!normalizedErrors[normalizedKey]) {
-                        normalizedErrors[normalizedKey] = [];
+                    // Keep the full key, including dot-notation (e.g., product_options.0.title)
+                    if (!normalizedErrors[key]) {
+                        normalizedErrors[key] = [];
                     }
-                    normalizedErrors[normalizedKey].push(...messages);
+                    normalizedErrors[key].push(...messages);
                 });
 
                 setFieldErrors(normalizedErrors);
@@ -276,27 +296,11 @@ const ServicesFrom = () => {
                 toast.error('Failed to submit user data');
             }
         }
+
     };
 
-    const handleDeleteOption = (uuid?: string) => {
-        if (!currentService) return;
 
-        const updatedOptions = (currentService.product_options || []).filter(option => {
-            return !(uuid && option.uuid === uuid);
-        });
-
-        setCurrentService(prev => {
-            if (!prev) return prev;
-            return {
-                ...prev,
-                product_options: updatedOptions,
-            };
-        });
-    };
-
-    console.log('currentService', currentService);
-
-
+    console.log('serviceName', serviceName);
 
     return (
         <div className='font-alexandria'>
@@ -307,8 +311,8 @@ const ServicesFrom = () => {
                     <Button
                         disabled={isLoading}
                         onClick={() => {
-                            setPendingAction1(() => handleSubmit);
-                            setConfirmOpen1(true);
+                            handleSubmit()
+                            setOpen(true)
                         }}
                         className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>
                         {isLoading ? (
@@ -335,13 +339,13 @@ const ServicesFrom = () => {
                             "Save Changes"
                         )}
                     </Button>
-                    <ConfirmationDialog
+                    {/* <ConfirmationDialog
                         open={confirmOpen1}
                         setOpen={setConfirmOpen1}
                         onConfirm={confirmAndExecute1}
                         showAgain={showAgain1}
                         toggleShowAgain={() => setShowAgain1(!showAgain1)}
-                    />
+                    /> */}
                 </div>
             </div>
 
@@ -405,6 +409,7 @@ const ServicesFrom = () => {
                                             {fieldErrors.border_color[0]}
                                         </p>
                                     )}
+
                                 </div>
                             </div>
                         </div>
@@ -489,9 +494,9 @@ const ServicesFrom = () => {
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
                             <AccordionContent className="grid gap-4 !pb-0">
                                 <div className='w-full flex flex-col items-center '>
-                                    <div className='w-full md:full   px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className="border rounded-md shadow-md ">
-                                            <Table className='font-alexandria  '>
+                                    <div className='w-full md:full overflow-hidden   px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                        <div className="border  overflow-x-auto pb-[40px] ">
+                                            <Table className='font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]  '>
                                                 <TableHeader className='bg-[#E4E4E4]'>
                                                     <TableRow className='text-[14px] !font-[700]'>
                                                         <TableHead className="text-[14px] font-bold pl-[15px]">TITLE</TableHead>
@@ -557,7 +562,6 @@ const ServicesFrom = () => {
                                                         <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
                                                             <TableCell className='pl-[15px]'>
                                                                 <Label className='font-bold'>TITLE</Label>
-
                                                                 <Input
                                                                     className=" w-[192px] h-[42px] mt-[10px]"
                                                                     value={opt.title}
@@ -565,8 +569,11 @@ const ServicesFrom = () => {
                                                                         updateOption(idx, { ...opt, title: e.target.value })
                                                                     }
                                                                 />
-                                                                {fieldErrors.title && <p className='text-red-500 text-[10px]'>{fieldErrors.title[0]}</p>}
-
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`] && (
+                                                                    <p className="text-red-500 text-[10px] mt-1">
+                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`][0]}
+                                                                    </p>
+                                                                )}
                                                             </TableCell>
                                                             <TableCell>
                                                                 <Label className='font-bold'>QUANTITY</Label>
@@ -581,8 +588,11 @@ const ServicesFrom = () => {
                                                                         })
                                                                     }
                                                                 />
-                                                                {fieldErrors.quantity && <p className='text-red-500 text-[10px]'>{fieldErrors.quantity[0]}</p>}
-
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
+                                                                    <p className="text-red-500 text-[10px] mt-1">
+                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`][0]}
+                                                                    </p>
+                                                                )}
                                                             </TableCell>
                                                             <TableCell className="">
                                                                 {/* Input section: col 1, spans both rows */}
@@ -603,7 +613,11 @@ const ServicesFrom = () => {
                                                                         />
 
                                                                     )}
-                                                                    {fieldErrors.sq_ft_range && <p className='text-red-500 text-[10px]'>{fieldErrors.sq_ft_range[0]}</p>}
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`] && (
+                                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`][0]}
+                                                                        </p>
+                                                                    )}
                                                                     {opt.isSqFtRate && (
                                                                         <Input
                                                                             type="text"
@@ -618,7 +632,11 @@ const ServicesFrom = () => {
                                                                             }
                                                                         />
                                                                     )}
-                                                                    {fieldErrors.sq_ft_rate && <p className='text-red-500 text-[10px]'>{fieldErrors.sq_ft_rate[0]}</p>}
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`] && (
+                                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`][0]}
+                                                                        </p>
+                                                                    )}
                                                                     <div className=" flex flex-col gap-0">
                                                                         <label className="flex items-center gap-1 text-[14px] font-[700]">
                                                                             <Input
@@ -674,7 +692,11 @@ const ServicesFrom = () => {
                                                                         })
                                                                     }
                                                                 />
-                                                                {fieldErrors.service_duration && <p className='text-red-500 text-[10px]'>{fieldErrors.service_duration[0]}</p>}
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
+                                                                    <p className="text-red-500 text-[10px] mt-1">
+                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
+                                                                    </p>
+                                                                )}
                                                             </TableCell>
                                                             <TableCell>
                                                                 <Label className='font-bold'>AMOUNT</Label>
@@ -689,11 +711,18 @@ const ServicesFrom = () => {
                                                                         })
                                                                     }
                                                                 />
-                                                                {fieldErrors.amount && <p className='text-red-500 text-[10px]'>{fieldErrors.amount[0]}</p>}
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`] && (
+                                                                    <p className='text-red-500 text-[10px]'>{fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`][0]}</p>
+                                                                )}
                                                             </TableCell>
 
                                                         </TableRow>
                                                     ))}
+                                                    {fieldErrors.product_options && (
+                                                        <p className="text-red-500 text-[10px] mt-1 ml-[20px]">
+                                                            {fieldErrors.product_options[0]}
+                                                        </p>
+                                                    )}
                                                 </TableBody>
                                             </Table>
                                         </div>
@@ -786,7 +815,7 @@ const ServicesFrom = () => {
                 isLoading={isLoading}
                 isSuccess={true}
                 backLink="/dashboard/services"
-                title='Listing'
+                title='Services'
             />
         </div >
     );

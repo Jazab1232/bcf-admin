@@ -16,6 +16,7 @@ import { PreviewImage } from "./Icons";
 import { useRouter } from "next/navigation";
 import { DeleteService, UpdateServiceStatus } from "@/app/dashboard/services/services";
 import { toast } from "sonner";
+import ImagePopup from "./ImagePopup";
 
 type ServicesTableProps = {
   data: Services[];
@@ -26,6 +27,9 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
   data,
   setServicesData,
 }) => {
+  const [imagePopupOpen, setImagePopupOpen] = React.useState(false);
+  const [selectedImageUrl, setSelectedImageUrl] = React.useState<string | undefined>(undefined);
+
   const router = useRouter();
 
   const handleUpdateStatus = async (serviceId: string, status: boolean) => {
@@ -119,9 +123,15 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                       {service.category?.name}
                     </TableCell>
                     <TableCell className="text-[15px] font-[400] text-[#7D7D7D] text-center">
-                      <a target="_blank" href={service.thumbnail_url}>
+                      <div
+                        onClick={() => {
+                          setSelectedImageUrl(service.thumbnail_url);
+                          setImagePopupOpen(true);
+                        }}
+                        className="cursor-pointer"
+                      >
                         <PreviewImage className="w-[24px] h-[24px] object-cover" />
-                      </a>
+                      </div>
                     </TableCell>
                     <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                       <div
@@ -153,9 +163,20 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                 );
               })
             )}
+
           </TableBody>
         </Table>
       </div>
+      {selectedImageUrl && (
+        <ImagePopup
+          imageUrl={selectedImageUrl}
+          open={imagePopupOpen}
+          onClose={() => {
+            setImagePopupOpen(false);
+            setSelectedImageUrl(undefined);
+          }}
+        />
+      )}
     </div>
   );
 };

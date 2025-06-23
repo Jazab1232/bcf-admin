@@ -116,9 +116,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
     try {
-      await Logout(token);
       localStorage.removeItem("token");
       router.push("/login-user");
+      await Logout(token);
     } catch (error: unknown) {
       if (error instanceof Error) {
         console.error("Logout failed:", error.message);

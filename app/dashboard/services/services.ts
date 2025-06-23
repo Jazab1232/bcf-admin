@@ -56,8 +56,8 @@ function payloadToFormData(payload: ServicePayload): FormData {
         if (
             value === undefined ||
             value === null ||
-            value === '' || // skip empty strings
-            (Array.isArray(value) && value.length === 0) // skip empty arrays
+            value === '' || 
+            (Array.isArray(value) && value.length === 0) 
         ) {
             continue;
         }
@@ -252,6 +252,7 @@ export async function UpdateServiceStatus(listingId: string, payload: UpdateServ
 
     return data;
 }
+
 export async function UpdateVendorServiceStatus(vendorServiceId: string, payload: UpdateServicePayload, token: string) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -293,6 +294,7 @@ export async function DeleteService(setviceId: string, token: string) {
 
     return data;
 }
+
 export async function DeleteVendorService(vendorServiceId: string, token: string) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
