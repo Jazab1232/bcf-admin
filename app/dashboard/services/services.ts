@@ -26,9 +26,10 @@ interface ProductOption {
     amount?: number;
     isSqFtRange?: boolean;
     isSqFtRate?: boolean;
+    uuid?: string;
 }
 
-type CleanedProductOption = Omit<ProductOption, 'isSqFtRange' | 'isSqFtRate'>;
+export type CleanedProductOption = Omit<ProductOption, 'isSqFtRange' | 'isSqFtRate'>;
 
 interface ServicePayload {
     name: string;
@@ -38,11 +39,16 @@ interface ServicePayload {
     border_color: string;
     thumbnail?: File | null;
     product_options?: CleanedProductOption[];
+    uuid?: string;
+    status?: boolean;
+    id?: number;
+    updated_at?: string;
 }
 export interface UpdateServicePayload {
     status?: boolean,
 
 }
+
 function payloadToFormData(payload: ServicePayload): FormData {
     const formData = new FormData();
 
@@ -246,12 +252,52 @@ export async function UpdateServiceStatus(listingId: string, payload: UpdateServ
 
     return data;
 }
+export async function UpdateVendorServiceStatus(vendorServiceId: string, payload: UpdateServicePayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/vendors/${vendorServiceId}/service-status`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to update user');
+    }
+
+    return data;
+}
 
 export async function DeleteService(setviceId: string, token: string) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     const response = await fetch(`${API_URL}/services/${setviceId}`, {
         method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ _method: 'DELETE' }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to delete user');
+    }
+
+    return data;
+}
+export async function DeleteVendorService(vendorServiceId: string, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    const response = await fetch(`${API_URL}/vendors/${vendorServiceId}/service`, {
+        method: 'DELETE',
         headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',

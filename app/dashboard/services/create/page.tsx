@@ -12,9 +12,11 @@ import ConfirmationDialog from '@/components/ConfirmationDialog'
 import { SaveModal } from '@/components/SaveModal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import CategoryDialog from '@/components/CategoryDialoge'
-import { CreateService, GetCategories, GetOneService, UpdateService } from '../services'
+import { CleanedProductOption, CreateService, DeleteVendorService, GetCategories, GetOneService, UpdateService, UpdateVendorServiceStatus } from '../services'
 import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
+import DropdownActions from '@/components/DropdownActions'
+import { Switch } from '@/components/ui/switch'
 
 interface ProductOption {
     title: string;
@@ -55,12 +57,12 @@ const ServicesFrom = () => {
         },
     ]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-
     const [confirmOpen1, setConfirmOpen1] = useState(false)
     const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null)
     const [showAgain1, setShowAgain1] = useState(true)
     const [isLoading, setIsLoading] = useState(false);
     const [open, setOpen] = useState(false);
+    console.log('options', options);
 
 
     const confirmAndExecute1 = () => {
@@ -124,7 +126,7 @@ const ServicesFrom = () => {
                 setServiceName(data.name)
                 setBackground(data.background_color)
                 setBorder(data.border_color)
-                setOptions(data.product_options)
+                // setOptions(data.product_options)
                 setThumbnailName(data.thumbnail)
                 setServiceDescription(data.description)
             })
@@ -132,24 +134,95 @@ const ServicesFrom = () => {
 
     }, [ServiceId]);
 
+    const handleUpdateVendorStatus = async (
+        vendorServiceUuid: string,
+        status: boolean,
+        serviceUuid: string
+    ) => {
+        try {
+            const token = localStorage.getItem('token') || '';
+
+            const payload = {
+                status,
+                _method: 'POST',
+            };
+
+            const response = await UpdateVendorServiceStatus(vendorServiceUuid, payload, token);
+
+            toast.success('Vendor service status updated successfully');
+
+            setCurrentService((prev) =>
+                prev && prev.uuid === serviceUuid
+                    ? {
+                        ...prev,
+                        vendor_services: prev.vendor_services.map((vs) =>
+                            vs.uuid === vendorServiceUuid ? { ...vs, status } : vs
+                        ),
+                    }
+                    : prev
+            );
+            return response;
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error(error.message);
+                toast.error(error.message || 'Failed to update vendor status');
+            }
+        }
+    };
+
+    const handleDelete = async (vendorServiceUuid: string) => {
+        try {
+            const token = localStorage.getItem('token') || '';
+            await DeleteVendorService(vendorServiceUuid, token);
+
+            toast.success('Service deleted successfully');
+            setCurrentService((prev) =>
+                prev
+                    ? {
+                        ...prev,
+                        vendor_services: prev.vendor_services.filter(
+                            (vs) => vs.uuid !== vendorServiceUuid
+                        ),
+                    }
+                    : prev
+            );
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error('Delete failed:', error.message);
+                toast.error(error.message || 'Failed to delete user');
+            } else {
+                console.error('Delete failed:', error);
+                toast.error('Failed to delete service');
+            }
+        }
+    };
 
 
     const handleSubmit = async () => {
         try {
             const token = localStorage.getItem("token") || "";
             setIsLoading(true)
-            const cleanedOptions = options.map(option => {
-                const { isSqFtRate, isSqFtRange, ...rest } = option;
 
-                if (isSqFtRate) {
-                    return { ...rest, isSqFtRate };
-                } else if (isSqFtRange) {
-                    return { ...rest, isSqFtRange };
-                }
+            const isOptionValid = (opt: ProductOption) => {
+                return (
+                    opt.title?.trim() !== '' &&
+                    (opt.amount || opt.service_duration || opt.quantity || opt.sq_ft_rate || opt.sq_ft_range)
+                );
+            };
 
-                return rest;
-            });
-            ;
+            const allOptions = [
+                ...(currentService?.product_options || []),
+                ...options.filter(isOptionValid)
+            ];
+            const cleanedProductOptions: CleanedProductOption[] = allOptions.map(option => ({
+                title: option.title,
+                quantity: option.quantity,
+                sq_ft_range: option.sq_ft_range?.toString(), // ensure string
+                sq_ft_rate: option.sq_ft_rate?.toString(),   // ensure string
+                service_duration: option.service_duration,
+                amount: option.amount,
+            }));
+
 
             const payload = {
                 name: serviceName,
@@ -158,13 +231,14 @@ const ServicesFrom = () => {
                 background_color: background,
                 border_color: border,
                 thumbnail: thumbnailFile,
-                product_options: cleanedOptions
+                product_options: cleanedProductOptions
             };
 
+            console.log('payload', payload);
 
             if (ServiceId) {
                 await UpdateService(payload, token, ServiceId);
-                toast.success("Service created successfully");
+                toast.success("Service updated successfully");
                 router.push('/dashboard/services');
             } else {
                 await CreateService(payload, token);
@@ -204,7 +278,23 @@ const ServicesFrom = () => {
         }
     };
 
+    const handleDeleteOption = (uuid?: string) => {
+        if (!currentService) return;
 
+        const updatedOptions = (currentService.product_options || []).filter(option => {
+            return !(uuid && option.uuid === uuid);
+        });
+
+        setCurrentService(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                product_options: updatedOptions,
+            };
+        });
+    };
+
+    console.log('currentService', currentService);
 
 
 
@@ -336,7 +426,7 @@ const ServicesFrom = () => {
                                                 <Input
                                                     value={serviceName}
                                                     onChange={(e) => { setServiceName(e.target.value) }}
-                                                    placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    placeholder='Enter service name here' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                                 {fieldErrors.name && <p className='text-red-500 text-[10px]'>{fieldErrors.name[0]}</p>}
 
                                             </div>
@@ -348,7 +438,7 @@ const ServicesFrom = () => {
                                                 <div className="flex mt-[12px] rounded-[6px] ">
                                                     {/* File info display area */}
                                                     <div className="flex-grow rounded-tl-[6px] rounded-bl-[6px] bg-[#EEEEEE] border border-r-0 border-[#BBBBBB] p-2 h-[42px] flex items-center text-gray-500 text-sm truncate">
-                                                        {thumbnailName}
+                                                        {thumbnailName ? thumbnailName : "Select a thumbnail image"}
                                                     </div>
 
                                                     {/* Custom styled button */}
@@ -382,16 +472,19 @@ const ServicesFrom = () => {
                                                 {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
                                                 <Textarea value={ServiceDescription}
                                                     onChange={(e) => setServiceDescription(e.target.value)}
-                                                    placeholder={`This service covers:\n\n- Item\n- Item\n- Item\n- Item\n- Item`} className='w-full resize-none h-[200px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
+                                                    // placeholder={`This service covers:\n\n- Item\n- Item\n- Item\n- Item\n- Item`}
+                                                    placeholder='Enter service description here'
+                                                    className='w-full resize-none h-[200px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
                                                 {fieldErrors.description && <p className='text-red-500 text-[10px]'>{fieldErrors.description[0]}</p>}
                                             </div>
                                         </div>
+
                                     </div>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
 
-                        <AccordionItem value="additional" className='relative group '>
+                        <AccordionItem value="additional" className='relative group !mt-0'>
                             <p onClick={addOption} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center absolute right-[75px] top-[20px] group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
                             <AccordionContent className="grid gap-4 !pb-0">
@@ -409,29 +502,57 @@ const ServicesFrom = () => {
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
-                                                    <TableRow className='py-4 !border-b-0'>
-                                                        <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>Product Title</Label>
+                                                    {currentService?.product_options.map((opt, idx) => (
+                                                        <TableRow className='py-4' key={idx}>
+                                                            <TableCell>
+                                                                <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
 
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>1</Label>
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
 
-                                                        </TableCell>
+                                                            </TableCell>
 
-                                                        <TableCell className='flex justify-start'>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666] w-1/2'>1000 - 2000</Label>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>Sq. ft. Range</Label>
-                                                        </TableCell>
+                                                            <TableCell className='h-full flex justify-start items-center'>
+                                                                <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
+                                                                <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
+                                                            </TableCell>
 
-                                                        <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>90 Min</Label>
+                                                            <TableCell>
+                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
 
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>$260</Label>
-                                                        </TableCell>
-                                                    </TableRow>
+                                                            </TableCell>
+                                                            <TableCell className='flex justify-between'>
+                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
+                                                                <DropdownActions options={[
+                                                                    // {
+                                                                    //     label: "Edit",
+                                                                    //     onClick: () => {
+                                                                    //         const { ...rest } = opt;
+                                                                    //         setOptions([{
+                                                                    //             ...rest,
+                                                                    //             quantity: opt.quantity ?? 0,
+                                                                    //             amount: opt.amount ?? 0,
+                                                                    //             service_duration: opt.service_duration ?? 0,
+                                                                    //             sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
+                                                                    //             sq_ft_range: opt.sq_ft_range?.toString() ?? "",
+                                                                    //             isSqFtRate: !!opt.sq_ft_rate,
+                                                                    //             isSqFtRange: !!opt.sq_ft_range,
+                                                                    //         }]);
+                                                                    //         // setEditingRow(opt.uuid);
+                                                                    //     }
+
+
+                                                                    // },
+                                                                    {
+                                                                        label: "Delete",
+                                                                        onClick: () => handleDeleteOption(opt.uuid),
+                                                                    },
+                                                                ]
+                                                                } />
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    ))}
                                                     {options.map((opt, idx) => (
                                                         <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
                                                             <TableCell className='pl-[15px]'>
@@ -581,16 +702,81 @@ const ServicesFrom = () => {
                             </AccordionContent>
                         </AccordionItem>
 
-                        <AccordionItem value="statistics">
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Vendors</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                        {currentService && currentService?.vendor_services && currentService?.vendor_services.length > 0 && (
+                            <AccordionItem value="statistics" className='!mt-0'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Vendors</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center mb-[40px]'>
+                                        <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
+                                            <TableHeader>
+                                                <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">NAME</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">EMAIL</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">PHONE</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">HOMEBASE ADDRESS</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">STATUS</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {!currentService?.vendor_services ? (
+                                                    <TableRow className="flex justify-center w-full">
+                                                        <TableCell className="flex justify-center" colSpan={5}>
+                                                            No Vendor available.
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ) : (
+                                                    currentService?.vendor_services.map((vendor, i) => {
+                                                        const options = [
+                                                            // {
+                                                            //     label: "Edit",
+                                                            //     onClick: () => {
+                                                            //         if (vendor.uuid) {
+                                                            //             // router.push(`/dashboard/services/create/${vendor.uuid}`);
+                                                            //         }
+                                                            //     },
+                                                            // },
+                                                            {
+                                                                label: "Delete",
+                                                                onClick: () => handleDelete(vendor.uuid),
+                                                            },
+                                                        ];
 
+                                                        return (
+                                                            <TableRow key={i}>
+                                                                <TableCell className="text-[15px] font-[400] text-[#4290E9] pl-[20px]">
+                                                                    {vendor?.vendor?.first_name} {vendor?.vendor?.last_name}
+                                                                </TableCell>
+                                                                <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                                                                    {vendor?.vendor?.email}
+                                                                </TableCell>
+
+                                                                <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
+                                                                    {vendor?.vendor?.primary_phone}
+                                                                </TableCell>
+                                                                <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
+                                                                    {vendor?.time_needed} Min
+                                                                </TableCell>
+                                                                <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
+                                                                    <Switch
+                                                                        checked={!!vendor.status}
+                                                                        onCheckedChange={async (checked) => {
+                                                                            await handleUpdateVendorStatus(vendor.uuid || '', checked, currentService.uuid);
+                                                                        }}
+                                                                        className={`${vendor.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                                                                    />
+                                                                    <DropdownActions options={options} />
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        );
+                                                    })
+                                                )}
+                                            </TableBody>
+                                        </Table>
                                     </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                                </AccordionContent>
+                            </AccordionItem>
+                        )}
+
                     </Accordion>
                 </form>
             </div >

@@ -3,18 +3,32 @@
 import React, { useEffect, useState } from 'react';
 import ServicesTable from '@/components/ServicesTable';
 import Link from 'next/link';
-import { GetServices } from './services';
+import { CleanedProductOption, GetServices } from './services';
 
 
 export interface Services {
   uuid: string;
   name?: string;
-  category?: {name:string};
+  category?: { name: string };
   background_color?: string;
   border_color?: string;
-  thumbnail?:string
-  thumbnail_url?:string
+  thumbnail?: string
+  thumbnail_url?: string
   status?: boolean;
+  product_options: CleanedProductOption[];
+  vendor_services: {
+    uuid: string;
+    name: string;
+    status: boolean;
+    time_needed: number;
+    vendor: {
+      first_name: string;
+      last_name: string;
+      uuid: string;
+      email: string;
+      primary_phone: string;
+    }
+  }[]
 }
 
 const Page = () => {
@@ -35,8 +49,8 @@ const Page = () => {
       .catch((err) => console.log(err.message));
   }, []);
 
-  console.log('servicesData',servicesData);
-  
+  console.log('servicesData', servicesData);
+
   return (
     <div>
       <div
@@ -47,7 +61,7 @@ const Page = () => {
           Services ({servicesData.length})
         </p>
         <div className='flex space-x-3'>
-          <Link href={'/dashboard/services/create'} className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ Package</Link>
+          {/* <Link href={'/dashboard/services/create'} className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ Package</Link> */}
           <Link
             href={'/dashboard/services/create'}
             className='w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]'

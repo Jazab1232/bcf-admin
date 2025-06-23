@@ -106,6 +106,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                   {
                     label: "Delete",
                     onClick: () => handleDelete(service.uuid),
+                    confirm1: true,
                   },
                 ];
 
