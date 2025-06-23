@@ -17,6 +17,7 @@ import { Eye } from "./Icons"
 import { toast } from "sonner"
 import { ResetPasswordAgent } from "@/app/dashboard/agents/agents"
 import { ResetPasswordSubAccount } from "@/app/dashboard/sub-accounts/subaccounts"
+import { ResetPasswordVendor } from "@/app/dashboard/vendors/vendors"
 
 type Props = {
     open: boolean
@@ -54,6 +55,15 @@ const ChangePasswordDialog: React.FC<Props> = ({
             };
             if (type === "agents" && payload) {
                 await ResetPasswordAgent(payload, userId, token);
+                toast.success('Password Changed successfully');
+                setConfirmPassword("");
+                setCurrentPassword("");
+                setNewPassword("");
+                setIsShowAgain(false);
+                setOpen(false);
+            }
+            if (type === "vendor" && payload) {
+                await ResetPasswordVendor(payload, userId, token);
                 toast.success('Password Changed successfully');
                 setConfirmPassword("");
                 setCurrentPassword("");

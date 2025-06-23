@@ -25,8 +25,10 @@ import ServiceItem from '@/components/ServiceItem'
 interface VendorCompany {
     company_name: string;
     company_website: string;
-    company_logo: File | null;
-    company_banner: File | null;
+    company_logo: string;
+    company_logo_url: string;
+    company_banner: string;
+    company_banner_url: string;
 }
 const VendorForm = () => {
     interface Services {
@@ -56,7 +58,8 @@ const VendorForm = () => {
         sync_google: boolean;
         sync_email: string;
         password?: string;
-        avatar?: File;
+        avatar?: string;
+        avatar_url?: string;
         company?: VendorCompany;
         settings?: VendorSettings;
         vendor_services?: VendorService[];
@@ -68,6 +71,7 @@ const VendorForm = () => {
         label: string;
         value: string;
     };
+
     const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
     const [openSaveDialog, setOpenSaveDialog] = useState(false);
     const [openCloseDialog, setOpenCloseDialog] = useState(false);
@@ -75,12 +79,12 @@ const VendorForm = () => {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [secondaryEmail, setSecondaryEmail] = useState("");
-    const [notificationEmail, setNotificationEmail] = useState(true);
-    const [enableServiceArea, setEnableServiceArea] = useState(true);
-    const [forceServiceArea, setForceServiceArea] = useState(true);
+    const [notificationEmail, setNotificationEmail] = useState(false);
+    const [enableServiceArea, setEnableServiceArea] = useState(false);
+    const [forceServiceArea, setForceServiceArea] = useState(false);
     const [adminReviewRequired, setAdminReviewRequired] = useState(false);
     const [showVendorName, setShowVendorName] = useState(false);
-    const [paymentPerKm, setPaymentPerKm] = useState('');
+    const [paymentPerKm, setPaymentPerKm] = useState(0);
     const [billingAddress1, setBillingAddress1] = useState('');
     const [billingAddress2, setBillingAddress2] = useState('');
     const [startLocation, setStartLocation] = useState('');
@@ -100,7 +104,7 @@ const VendorForm = () => {
     const [billingCity, setBillingCity] = useState("");
     const [billingProvince, setBillingProvince] = useState("");
     const [billingCountry, setBillingCountry] = useState("CA");
-
+    const [vendorServicesId, setVendorServicesId] = useState("");
     const [password, setPassword] = useState("");
     const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false);
     const CompanyLogofileInputRef = useRef(null)
@@ -131,12 +135,13 @@ const VendorForm = () => {
     const [syncEmailType, setSyncEmailType] = useState('');
     const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
     const [serviceId, setServiceId] = useState("");
-    const [hourlyRate, setHourlyRate] = useState("");
+    const [hourlyRate, setHourlyRate] = useState(0);
     const [timeNeeded, setTimeNeeded] = useState("");
-    const [services, setServices] = useState<{ serviceId: string; hourlyRate: string; timeNeeded: string; }[]>([]);
+    const [services, setServices] = useState<{ serviceId: string; hourlyRate: number; timeNeeded: string; }[]>([]);
     const [open, setOpen] = useState(false);
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+    const [isAddingService, setIsAddingService] = useState(false);
     const handleReset = () => {
         setPassword("");
     };
@@ -256,18 +261,15 @@ const VendorForm = () => {
             setEmailType(type || "");
             setPrimaryPhone(currentUser.primary_phone || "");
             setSecondaryPhone(currentUser.secondary_phone || "");
-            // setAvatarFileName(currentUser.avatar);
-            // setCompanyBannerFileName(currentUser.company_banner || "");
-            // setCompanyLogoFileName(currentUser.company_logo || "");
+            setAvatarFileName(currentUser.avatar || "");
 
-            // if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
-            // if (currentUser.company_logo_url) setCompanyLogoUrl(currentUser.company_logo_url);
-            // if (currentUser.company_banner_url) setCompanyBannerUrl(currentUser.company_banner_url);
+
+            if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
 
             // Addresses
             const companyAddress = currentUser.addresses?.find(addr => addr.type === "company");
+            const startLocationAddress = currentUser.addresses?.find(addr => addr.type === "start_location");
             const billingAddress = currentUser.addresses?.find(addr => addr.type === "billing");
-
             if (companyAddress) {
                 setCompanyAddress(companyAddress.address_line_1 || "");
                 setCompanyCity(companyAddress.city || "");
@@ -275,21 +277,29 @@ const VendorForm = () => {
                 setCompanyCountry(companyAddress.country || "CA");
             }
 
+            if (startLocationAddress) {
+                setStartLocation(startLocationAddress.address_line_1 || "");
+                setBillingAddress(startLocationAddress.address_line_2 || "");
+                setBillingCity(startLocationAddress.city || "");
+                setBillingProvince(startLocationAddress.province || "");
+                setBillingCountry(startLocationAddress.country || "CA");
+            }
             if (billingAddress) {
-                setStartLocation(billingAddress.address_line_1 || "");
-                setBillingAddress(billingAddress.address_line_2 || "");
-                setBillingCity(billingAddress.city || "");
-                setBillingProvince(billingAddress.province || "");
-                setBillingCountry(billingAddress.country || "CA");
+                setBillingAddress1(billingAddress.address_line_1 || "");
+                setBillingAddress2(billingAddress.address_line_2 || "");
             }
 
             // Settings
             if (currentUser.settings) {
-                setPaymentPerKm(currentUser.settings.payment_per_km || "0");
+                setPaymentPerKm(currentUser.settings.payment_per_km || 0);
                 setEnableServiceArea(!!currentUser.settings.enable_service_area);
                 setForceServiceArea(!!currentUser.settings.force_service_area);
             }
             if (currentUser.company) {
+                setCompanyLogoUrl(currentUser.company.company_logo_url);
+                setCompanyBannerUrl(currentUser.company.company_banner_url);
+                setCompanyBannerFileName(currentUser.company.company_banner || "");
+                setCompanyLogoFileName(currentUser.company.company_logo || "");
                 setCompanyName(currentUser.company.company_name || "");
                 setCompanyWebsite(currentUser.company.company_website || "");
             }
@@ -301,19 +311,37 @@ const VendorForm = () => {
                 console.log("workweekkkk", currentUser.work_hours.work_days);
                 //setWorkWeek(currentUser.work_hours.work_days);
                 setRepeat(typeof currentUser.work_hours.repeat_weekly === 'string' ? currentUser.work_hours.repeat_weekly : '');
-                setCommuteTime(String(currentUser.work_hours.commute_minutes || "0"));
+                setCommuteTime(`${currentUser.work_hours.commute_minutes} Minutes`);
                 setTimeZone(currentUser.work_hours.timezone || "");
-                setBreakStartTime(formatTime(currentUser.work_hours.break_end || ""));
-                setBreakEndTime(formatTime(currentUser.work_hours.break_start || ""));
+                setBreakStartTime(formatTime(currentUser.work_hours.break_start || ""));
+                setBreakEndTime(formatTime(currentUser.work_hours.break_end || ""));
             }
+            if (currentUser?.work_hours?.work_days) {
+                let parsed: string[] = [];
 
+                if (typeof currentUser.work_hours.work_days === 'string') {
+                    parsed = JSON.parse(currentUser.work_hours.work_days);
+                } else if (Array.isArray(currentUser.work_hours.work_days)) {
+                    parsed = currentUser.work_hours.work_days;
+                }
+
+                // Capitalize the first letter of each day to match your UI
+                const capitalized = parsed.map(day => day.charAt(0).toUpperCase() + day.slice(1));
+                setWorkWeek(capitalized);
+            }
+            if (currentUser.vendor_services) {
+                const firstService = currentUser.vendor_services[0];
+                if (firstService?.uuid) {
+                    setVendorServicesId(firstService.uuid);
+                }
+            }
             // Services
             if (currentUser.vendor_services) {
                 const formattedServices = currentUser.vendor_services
                     .filter(s => s.service?.uuid) // only include entries with service.uuid
                     .map(s => ({
                         serviceId: s.service!.uuid, // non-null because we filtered above
-                        hourlyRate: String(s.hourly_rate),
+                        hourlyRate: Number(s.hourly_rate),
                         timeNeeded: `${s.time_needed} Minutes`,
                     }));
 
@@ -327,7 +355,6 @@ const VendorForm = () => {
             setSyncEmailType(currentUser.sync_email || "");
         }
     }, [currentUser]);
-
     console.log("currentuser", currentUser)
     console.log("workweek", workWeek)
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -339,6 +366,7 @@ const VendorForm = () => {
         }
     }
     const handleAddService = () => {
+        setIsAddingService(true);
         if (!serviceId || !hourlyRate || !timeNeeded) return;
 
         const newService = {
@@ -351,7 +379,7 @@ const VendorForm = () => {
 
         // Clear inputs
         setServiceId("");
-        setHourlyRate("");
+        setHourlyRate(0);
         setTimeNeeded("");
         setShowTimeFields(false);
     };
@@ -440,6 +468,8 @@ const VendorForm = () => {
                 secondary_phone: secondaryPhone || undefined,
                 password: password || undefined,
                 avatar: avatarFile || undefined,
+                company_logo: companyLogoFile,
+                company_banner: companyBannerFile,
                 addresses: [
                     {
                         type: "company",
@@ -450,9 +480,17 @@ const VendorForm = () => {
                         country: companyCountry
                     },
                     {
-                        type: "billing",
+                        type: "start_location",
                         address_line_1: startLocation,
                         address_line_2: billingAddress,
+                        city: billingCity,
+                        province: billingProvince,
+                        country: billingCountry
+                    },
+                    {
+                        type: "billing",
+                        address_line_1: billingAddress1,
+                        address_line_2: billingAddress2,
                         city: billingCity,
                         province: billingProvince,
                         country: billingCountry
@@ -465,20 +503,21 @@ const VendorForm = () => {
                     repeat_weekly: repeat,
                     commute_minutes: parseInt(commuteTime),
                     timezone: timeZone,
-                    break_start: convertTo24HourFormat(breakEndTime), // or a value if applicable
-                    break_end: convertTo24HourFormat(breakStartTime),
+                    break_start: convertTo24HourFormat(breakStartTime), // or a value if applicable
+                    break_end: convertTo24HourFormat(breakEndTime),
                 },
                 company: {
                     name: companyName,
                     website: formattedWebsite,
-                    company_logo: companyLogoFile,
-                    company_banner: companyBannerFile
+                    // company_logo: companyLogoFile,
+                    // company_banner: companyBannerFile
                 },
 
                 services: services.map(s => ({
+                    uuid: vendorServicesId,
                     service_id: s.serviceId,
                     hourly_rate: s.hourlyRate,
-                    time_needed: s.timeNeeded
+                    time_needed: parseInt(s.timeNeeded)
                 })),
                 settings: {
                     payment_per_km: paymentPerKm,
@@ -619,6 +658,19 @@ const VendorForm = () => {
         '30 Minutes',
         '45 Minutes',
     ];
+    const handleServiceChange = (
+        index: number,
+        field: 'hourlyRate' | 'timeNeeded' | 'serviceId',
+        value: string
+    ) => {
+        const updatedServices = [...services];
+        updatedServices[index] = {
+            ...updatedServices[index],
+            [field]: value,
+        };
+        setServices(updatedServices);
+    };
+    console.log("fieldErrors", fieldErrors);
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -757,12 +809,18 @@ const VendorForm = () => {
                                                     <Input value={companyAddress}
                                                         onChange={(e) => setCompanyAddress(e.target.value)}
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors["addresses.0.address_line_1"] && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors["addresses.0.address_line_1"][0]}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div>
                                                     <label htmlFor="">City</label>
                                                     <Input value={companyCity}
                                                         onChange={(e) => setCompanyCity(e.target.value)}
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors.city && <p className='text-red-500 text-[10px]'>{fieldErrors.city[0]}</p>}
                                                 </div>
                                                 <div>
                                                     <label htmlFor="">Province</label>
@@ -845,7 +903,7 @@ const VendorForm = () => {
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                            <div className='grid grid-cols-2 gap-[16px] text-sm font-normal text-[#666666]'>
+                                            <div className='grid grid-cols-2 gap-[16px] text-sm font-normal text-[#424242]'>
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Start Location</label>
                                                     <Input value={startLocation}
@@ -855,7 +913,7 @@ const VendorForm = () => {
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Address</label>
                                                     <Input value={billingAddress}
-                                                        onChange={(e) => setBillingAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                                        onChange={(e) => setBillingAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                                     {fieldErrors.street && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.street[0]}</p>}
                                                 </div>
                                                 <div>
@@ -871,7 +929,7 @@ const VendorForm = () => {
                                                         onValueChange={(val) => setBillingProvince(val)}
                                                         disabled={!states.length}
                                                     >
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
                                                             <SelectValue placeholder="Select Province" />
                                                         </SelectTrigger>
                                                         <SelectContent>
@@ -887,7 +945,7 @@ const VendorForm = () => {
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Country</label>
                                                     <Select value={billingCountry} onValueChange={(val) => setBillingCountry(val)}>
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
                                                             <SelectValue placeholder="Select Country" />
                                                         </SelectTrigger>
                                                         <SelectContent>
@@ -909,7 +967,7 @@ const VendorForm = () => {
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Billing Address Line 2</label>
                                                     <Input value={billingAddress2}
-                                                        onChange={(e) => setBillingAddress2(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                        onChange={(e) => setBillingAddress2(e.target.value)} className='h-[42px] bg-[#EEEEEE] placeholder:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                                     {fieldErrors.billing_street_2 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_2[0]}</p>}
                                                 </div>
                                             </div>
@@ -1069,8 +1127,9 @@ const VendorForm = () => {
                                                         id="starttime"
                                                         type="text"
                                                         value={startTime}
+                                                        placeholder='8:00 AM'
                                                         onChange={(e) => setStartTime(e.target.value)}
-                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
                                                     />
                                                     {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
                                                     <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
@@ -1091,8 +1150,9 @@ const VendorForm = () => {
                                                         id="endtime"
                                                         type="text"
                                                         value={endTime}
+                                                        placeholder='8:00 AM'
                                                         onChange={(e) => setEndTime(e.target.value)}
-                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
                                                     />
                                                     {fieldErrors.end_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.end_time[0]}</p>}
                                                     <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
@@ -1112,7 +1172,9 @@ const VendorForm = () => {
                                                                 variant="outline"
                                                                 className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 text-[#666666]"
                                                             >
-                                                                {workWeek.length > 0 ? workWeek?.join(', ') : "Select Work Week"}
+                                                                <span className={workWeek.length === 0 ? "text-[#9ca3af]" : ""}>
+                                                                    {workWeek.length > 0 ? workWeek.join(', ') : "Select Work Week"}
+                                                                </span>
                                                                 <span className="custom-arrow">
                                                                     <DropDownArrow />
                                                                 </span>
@@ -1152,7 +1214,7 @@ const VendorForm = () => {
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Repeat</label>
                                                     <Select value={repeat} onValueChange={(value) => setRepeat(value)}>
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                             <SelectValue placeholder="Select Repeat Options Here" />
                                                             <span className="custom-arrow">
                                                                 <DropDownArrow />
@@ -1172,7 +1234,7 @@ const VendorForm = () => {
                                                 <div className='col-span-2'>
                                                     <label htmlFor="timezone">Time Zone</label>
                                                     <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                             <SelectValue placeholder="Select Time Zone Here" />
                                                             <span className="custom-arrow">
                                                                 <DropDownArrow />
@@ -1198,7 +1260,7 @@ const VendorForm = () => {
                                                         value={commuteTime}
                                                         onValueChange={(value) => setCommuteTime(value)}
                                                     >
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                             <SelectValue placeholder="Select Time Baseline" />
                                                             <span className="custom-arrow">
                                                                 <DropDownArrow />
@@ -1223,8 +1285,9 @@ const VendorForm = () => {
                                                     <Input
                                                         type="text"
                                                         value={breakStartTime}
+                                                        placeholder='8:00 AM'
                                                         onChange={(e) => setBreakStartTime(e.target.value)}
-                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
                                                     />
                                                     {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
                                                     <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
@@ -1244,8 +1307,9 @@ const VendorForm = () => {
                                                     <Input
                                                         type="text"
                                                         value={breakEndTime}
+                                                        placeholder='8:00 AM'
                                                         onChange={(e) => setBreakEndTime(e.target.value)}
-                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
                                                     />
                                                     {fieldErrors.end_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.end_time[0]}</p>}
                                                     <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
@@ -1273,7 +1337,7 @@ const VendorForm = () => {
                                                 </div>
                                                 <div className=''>
                                                     <Select onValueChange={(value) => setSyncEmailType(value)} value={syncEmailType} >
-                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                             <SelectValue placeholder="Select Email" />
                                                             <span className="custom-arrow">
                                                                 <DropDownArrow />
@@ -1306,85 +1370,92 @@ const VendorForm = () => {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="col-span-2">
-                                                    <label htmlFor="serviceName" className="block text-sm font-normal">
-                                                        Service Name
-                                                    </label>
-                                                    <div className="flex items-center gap-x-[20px]">
-                                                        <Select
-                                                            value={serviceId}
-                                                            onValueChange={(value) => setServiceId(value)}
-                                                        >
-                                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                                <SelectValue placeholder="Select Service Option Here" />
-                                                                <span className="custom-arrow">
-                                                                    <DropDownArrow />
-                                                                </span>
-                                                            </SelectTrigger>
-
-                                                            <SelectContent>
-                                                                {servicesData.map((option) => (
-                                                                    <SelectItem key={option.uuid} value={option.uuid}>
-                                                                        {option.name}
-                                                                    </SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setShowTimeFields(!showTimeFields)}
-                                                            className="mt-[12px]"
-                                                        >
-                                                            {showTimeFields ? <ChevronDownIcon /> : <DropDownArrow />}
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                {showTimeFields && (
-                                                    <div className="flex items-center gap-x-3 w-[376px]">
-                                                        <div className="relative w-full">
-                                                            <label htmlFor="hourlyRate" className="block text-sm font-normal">
-                                                                Hourly Rate
+                                                {(!currentUser || isAddingService) && (
+                                                    <>
+                                                        <div className="col-span-2">
+                                                            <label htmlFor="serviceName" className="block text-sm font-normal">
+                                                                Service Name
                                                             </label>
-                                                            <Input
-                                                                id="hourlyRate"
-                                                                value={hourlyRate}
-                                                                onChange={(e) => setHourlyRate(e.target.value)}
-                                                                type="text"
-                                                                className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
-                                                            />
-                                                            <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                                <button type="button"><ArrowUp /></button>
-                                                                <button type="button"><ArrowDown /></button>
+                                                            <div className="flex items-center gap-x-[20px]">
+                                                                <Select
+                                                                    value={serviceId}
+                                                                    onValueChange={(value) => setServiceId(value)}
+                                                                >
+                                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                                        <SelectValue placeholder="Select Service Option Here" />
+                                                                        <span className="custom-arrow">
+                                                                            <DropDownArrow />
+                                                                        </span>
+                                                                    </SelectTrigger>
+
+                                                                    <SelectContent>
+                                                                        {servicesData.map((option) => (
+                                                                            <SelectItem key={option.uuid} value={option.uuid}>
+                                                                                {option.name}
+                                                                            </SelectItem>
+                                                                        ))}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setShowTimeFields(!showTimeFields)}
+                                                                    className="mt-[12px]"
+                                                                >
+                                                                    {showTimeFields ? <ChevronDownIcon /> : <DropDownArrow />}
+                                                                </button>
                                                             </div>
                                                         </div>
 
-                                                        <div className="relative w-full">
-                                                            <label htmlFor="timeNeeded" className="block text-sm font-normal">
-                                                                Time Needed
-                                                            </label>
-                                                            <Select
-                                                                value={timeNeeded}
-                                                                onValueChange={(value) => setTimeNeeded(value)}
-                                                            >
-                                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                                    <SelectValue placeholder="Select Time" />
-                                                                </SelectTrigger>
+                                                        {showTimeFields && (
+                                                            <div className="flex items-center gap-x-3 w-[376px]">
+                                                                <div className="relative w-full">
+                                                                    <label htmlFor="hourlyRate" className="block text-sm font-normal">
+                                                                        Hourly Rate
+                                                                    </label>
+                                                                    <Input
+                                                                        id="hourlyRate"
+                                                                        value={hourlyRate}
+                                                                        min={0}
+                                                                        onChange={(e) => setHourlyRate(Math.max(0, Number(e.target.value)))}
+                                                                        type="number"
+                                                                        inputMode="decimal"
+                                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                                                        step="0.01"
+                                                                    />
+                                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                                        <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                                                                        <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                                                                    </div>
+                                                                </div>
 
-                                                                <SelectContent>
-                                                                    {timeNeededOptions.map((option, index) => (
-                                                                        <SelectItem key={index} value={option}>
-                                                                            {option}
-                                                                        </SelectItem>
-                                                                    ))}
-                                                                </SelectContent>
-                                                            </Select>
-                                                            <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                                <button type="button"><ArrowUp /></button>
-                                                                <button type="button"><ArrowDown /></button>
+                                                                <div className="relative w-full">
+                                                                    <label htmlFor="timeNeeded" className="block text-sm font-normal">
+                                                                        Time Needed
+                                                                    </label>
+                                                                    <Select
+                                                                        value={timeNeeded}
+                                                                        onValueChange={(value) => setTimeNeeded(value)}
+                                                                    >
+                                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                                            <SelectValue placeholder="Select Time" />
+                                                                        </SelectTrigger>
+
+                                                                        <SelectContent>
+                                                                            {timeNeededOptions.map((option, index) => (
+                                                                                <SelectItem key={index} value={option}>
+                                                                                    {option}
+                                                                                </SelectItem>
+                                                                            ))}
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                                        <button type="button"><ArrowUp /></button>
+                                                                        <button type="button"><ArrowDown /></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
+                                                        )}
+                                                    </>
                                                 )}
                                                 <div className='col-span-2'>
                                                     {services.length > 0 && (
@@ -1392,8 +1463,10 @@ const VendorForm = () => {
                                                             {services.map((service, index) => (
                                                                 <ServiceItem
                                                                     key={index}
+                                                                    index={index}
                                                                     service={service}
                                                                     servicesData={servicesData} // Pass the service list
+                                                                    onChange={handleServiceChange}
                                                                 />
                                                             ))}
                                                         </div>
@@ -1417,7 +1490,8 @@ const VendorForm = () => {
                                                     <div>
                                                         <Label htmlFor="">Payment per kilometer</Label>
                                                         <Input value={paymentPerKm}
-                                                            onChange={(e) => setPaymentPerKm(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                            min={0}
+                                                            onChange={(e) => setPaymentPerKm(Math.max(0, Number(e.target.value)))} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="number" />
                                                         {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
                                                     </div>
                                                 </div>

@@ -1,22 +1,23 @@
 export interface VendorService {
+  uuid?: string;
   service_id: string; // UUID of the selected service
-  hourly_rate: string;
-  time_needed: string;
+  hourly_rate: number;
+  time_needed: number;
   service?: {
     uuid: string;
     name: string;
   };
 }
 export interface VendorSettings {
-  payment_per_km: string;
+  payment_per_km: number;
   enable_service_area: number;
   force_service_area: number;
 }
 export interface VendorCompany {
   name: string;
   website: string;
-  company_logo: File | null;
-  company_banner: File | null;
+  // company_logo: File | null;
+  // company_banner: File | null;
 }
 export interface VendorAddress {
   type: "company" | "billing" | string;
@@ -30,7 +31,7 @@ export interface WorkHours {
   start_time: string;
   end_time: string;
   work_days: string[];
-  repeat_weekly: boolean | string;
+  repeat_weekly: string;
   break_start?: string | null;
   break_end?: string | null;
   commute_minutes?: number;
@@ -52,6 +53,8 @@ export interface VendorPayload {
   sync_email: string;
   password?: string;
   avatar?: File;
+  company_logo?: File | null;
+  company_banner?: File | null;
   company?: VendorCompany;
   settings?: VendorSettings;
   services?: VendorService[];
@@ -339,7 +342,7 @@ export async function Delete(userId: string, token: string) {
   return data;
 }
 
-export async function ResetPasswordSubAccount(
+export async function ResetPasswordVendor(
   payload: ResetPassword,
   userId: string,
   token: string
