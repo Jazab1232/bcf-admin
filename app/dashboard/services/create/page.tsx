@@ -123,8 +123,8 @@ const ServicesFrom = () => {
                 setCurrentService(data)
                 setCategory(data.category_id)
                 setServiceName(data.name)
-                setBackground(data.background_color)
-                setBorder(data.border_color)
+                setBackground(data.background_color.replace(/^#/, ""))
+                setBorder(data.border_color.replace(/^#/, ""))
                 // setOptions(data.product_options)
                 setThumbnailName(data.thumbnail)
                 setServiceDescription(data.description)
@@ -247,8 +247,10 @@ const ServicesFrom = () => {
                 name: serviceName,
                 category_id: category,
                 description: ServiceDescription,
-                background_color: background,
-                border_color: border,
+                background_color: `#${background.replace(/^#/, "")}`,
+                // background_color: background,
+                border_color: `#${border.replace(/^#/, "")}`,
+                // border_color: border,
                 thumbnail: thumbnailFile,
                 product_options: cleanedProductOptions
             };
@@ -385,25 +387,41 @@ const ServicesFrom = () => {
                                     </div>
                                 </div>
                                 <div>
-                                    <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">Color: Background</label>
-                                    <Input
-                                        value={background}
-                                        onChange={(e) => { setBackground(e.target.value) }}
-                                        className='w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px]'
-                                    />
+                                    <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">
+                                        Color: Background
+                                    </label>
+                                    <div className="relative w-full">
+                                        <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
+                                        <Input
+                                            value={background}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/^#/, "");
+                                                setBackground(value);
+                                            }}
+                                            className="pl-6 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px]"
+
+                                        />
+                                    </div>
                                     {fieldErrors.background_color && (
                                         <p className="text-red-500 text-[10px] mt-1">
                                             {fieldErrors.background_color[0]}
                                         </p>
                                     )}
                                 </div>
+
                                 <div>
                                     <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border</label>
-                                    <Input
-                                        value={border}
-                                        onChange={(e) => { setBorder(e.target.value) }}
-                                        className='w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px] '
-                                    />
+                                    <div className='relative w-full'>
+                                        <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
+                                        <Input
+                                            value={border}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/^#/, "");
+                                                setBorder(value);
+                                            }}
+                                            className='pl-6 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px] '
+                                        />
+                                    </div>
                                     {fieldErrors.border_color && (
                                         <p className="text-red-500 text-[10px] mt-1">
                                             {fieldErrors.border_color[0]}
