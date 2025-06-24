@@ -360,14 +360,14 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
                                 <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.secondary_phone || "N/A"}</span>
                             </div>
-                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                            {/* <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
                                 Notes (Hidden from Agent)
                             </div>
-                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p>
+                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p> */}
                         </div>
                     )}
 
-                    {(type === "agent" || type === "listing" || type === "subaccount") && (
+                    {(type === "agent" || type === "listing") && (
                         <div>
                             <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity
                             </div>

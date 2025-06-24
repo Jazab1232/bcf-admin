@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label'
 import { useParams, useRouter } from 'next/navigation'
 //import { Plus, X } from 'lucide-react'
 //import PaymentDialog from '@/components/PaymentDialog'
-import CloseDialog from '@/components/CloseDialog'
+//import CloseDialog from '@/components/CloseDialog'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog'
 import { Create, Edit, GetOne, GetPermissions, GetRole, SubAccountPayload } from '../subaccounts'
 import { SaveModal } from '@/components/SaveModal'
@@ -27,7 +27,7 @@ import DynamicMap from '@/components/DYnamicMap'
 //     is_primary?: boolean;
 //     expiry_date: string;
 // }
-const SubAccountForm = () => {
+const OrdersForm = () => {
     type CurrentUser = {
         uuid: string;
         first_name?: string;
@@ -61,7 +61,7 @@ const SubAccountForm = () => {
     const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
     const [connectedAgent, setConnectedAgent] = useState("");
     const [openSaveDialog, setOpenSaveDialog] = useState(false);
-    const [openCloseDialog, setOpenCloseDialog] = useState(false);
+    // const [openCloseDialog, setOpenCloseDialog] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [role, setRole] = useState("");
@@ -101,7 +101,7 @@ const SubAccountForm = () => {
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+    //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     //const [cards, setCards] = useState<PaymentCard[]>([]);
     const handleReset = () => {
         setPassword("");
@@ -115,14 +115,25 @@ const SubAccountForm = () => {
         const token = localStorage.getItem("token");
 
         if (!token) {
-            console.log('Token not found.')
+            console.log('Token not found.');
             return;
         }
 
         GetRole(token)
-            .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
+            .then(data => {
+                if (Array.isArray(data.data)) {
+                    const filtered = data.data.filter((role: { name: string }) =>
+                        role.name === 'Co Agent' || role.name === 'Assistant'
+                    );
+                    setRoles(filtered);
+                } else {
+                    setRoles([]);
+                }
+            })
             .catch(err => console.log(err.message));
     }, []);
+
+    console.log(roles)
     useEffect(() => {
         setCountries(Country.getAllCountries());
     }, []);
@@ -317,6 +328,8 @@ const SubAccountForm = () => {
             }
 
         } catch (error) {
+            setIsLoading(false);
+            setOpenSaveDialog(false);
             console.log('Raw error:', error);
 
             setFieldErrors({});
@@ -349,10 +362,10 @@ const SubAccountForm = () => {
     // const removeCard = (uuid: string) => {
     //     setCards((prev) => prev.filter((card) => card.uuid !== uuid));
     // };
-    const confirmAndExecute = () => {
-        pendingAction?.()
-        setPendingAction(null)
-    }
+    // const confirmAndExecute = () => {
+    //     pendingAction?.()
+    //     setPendingAction(null)
+    // }
     // const handleDelete = async (uuid: string) => {
     //     const token = localStorage.getItem("token");
     //     if (!token) return;
@@ -609,7 +622,7 @@ const SubAccountForm = () => {
                                                     {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
                                                 </div>
                                             )}
-                                            <p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>
+                                            {currentUser && (<p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>)}
 
                                         </div>
                                     </div>
@@ -861,7 +874,7 @@ const SubAccountForm = () => {
                                                 </div>
                                                 <hr className='bg-[#666666] col-span-2' />
                                             </div>
-                                            <div className='flex items-center justify-center'>
+                                            {/* <div className='flex items-center justify-center'>
                                                 <button
                                                     type="button"
                                                     onClick={() => setOpenCloseDialog(true)}
@@ -874,7 +887,7 @@ const SubAccountForm = () => {
                                                     setOpen={setOpenCloseDialog}
                                                     onConfirm={confirmAndExecute}
                                                 />
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
                                 </AccordionContent>
@@ -888,4 +901,4 @@ const SubAccountForm = () => {
     )
 }
 
-export default SubAccountForm
+export default OrdersForm
