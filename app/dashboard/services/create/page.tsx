@@ -510,242 +510,240 @@ const ServicesFrom = () => {
                         <AccordionItem value="additional" className='relative group !mt-0'>
                             <p onClick={addOption} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center absolute right-[75px] top-[20px] group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
-                            <AccordionContent className="grid gap-4 !pb-0">
-                                <div className='w-full flex flex-col items-center '>
-                                    <div className='w-full md:full overflow-hidden   pr-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className="border  overflow-x-auto pb-[40px] ">
-                                            <Table className='font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]  '>
-                                                <TableHeader className='bg-[#E4E4E4]'>
-                                                    <TableRow className='text-[14px] !font-[700]'>
-                                                        <TableHead className="text-[14px] font-bold pl-[15px]">TITLE</TableHead>
-                                                        <TableHead className="text-[14px] font-bold">QUANTITY</TableHead>
-                                                        <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>
-                                                        <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>
-                                                        <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {currentService?.product_options.map((opt, idx) => (
-                                                        <TableRow className='py-4' key={idx}>
-                                                            <TableCell>
-                                                                <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
+                            <AccordionContent className="grid gap-4 !pb-0 overflow-x-auto">
+                                <div className='w-full flex flex-col items-center mb-[40px]'>
+                                    <Table className='font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]"'>
+                                        <TableHeader className='bg-[#E4E4E4]'>
+                                            <TableRow className='text-[14px] !font-[700]'>
+                                                <TableHead className="text-[14px] font-bold pl-[15px]">TITLE</TableHead>
+                                                <TableHead className="text-[14px] font-bold">QUANTITY</TableHead>
+                                                <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>
+                                                <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>
+                                                <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {currentService?.product_options.map((opt, idx) => (
+                                                <TableRow className='py-4' key={idx}>
+                                                    <TableCell>
+                                                        <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
 
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
 
-                                                            </TableCell>
+                                                    </TableCell>
 
-                                                            <TableCell className='h-full flex justify-start items-center'>
-                                                                <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
-                                                                <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
-                                                            </TableCell>
+                                                    <TableCell className='h-full flex justify-start items-center'>
+                                                        <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
+                                                        <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
+                                                    </TableCell>
 
-                                                            <TableCell>
-                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
+                                                    <TableCell>
+                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
 
-                                                            </TableCell>
-                                                            <TableCell className='flex justify-between'>
-                                                                <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
-                                                                <DropdownActions options={[
-                                                                    // {
-                                                                    //     label: "Edit",
-                                                                    //     onClick: () => {
-                                                                    //         const { ...rest } = opt;
-                                                                    //         setOptions([{
-                                                                    //             ...rest,
-                                                                    //             quantity: opt.quantity ?? 0,
-                                                                    //             amount: opt.amount ?? 0,
-                                                                    //             service_duration: opt.service_duration ?? 0,
-                                                                    //             sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
-                                                                    //             sq_ft_range: opt.sq_ft_range?.toString() ?? "",
-                                                                    //             isSqFtRate: !!opt.sq_ft_rate,
-                                                                    //             isSqFtRange: !!opt.sq_ft_range,
-                                                                    //         }]);
-                                                                    //         // setEditingRow(opt.uuid);
-                                                                    //     }
+                                                    </TableCell>
+                                                    <TableCell className='flex justify-between'>
+                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
+                                                        <DropdownActions options={[
+                                                            // {
+                                                            //     label: "Edit",
+                                                            //     onClick: () => {
+                                                            //         const { ...rest } = opt;
+                                                            //         setOptions([{
+                                                            //             ...rest,
+                                                            //             quantity: opt.quantity ?? 0,
+                                                            //             amount: opt.amount ?? 0,
+                                                            //             service_duration: opt.service_duration ?? 0,
+                                                            //             sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
+                                                            //             sq_ft_range: opt.sq_ft_range?.toString() ?? "",
+                                                            //             isSqFtRate: !!opt.sq_ft_rate,
+                                                            //             isSqFtRange: !!opt.sq_ft_range,
+                                                            //         }]);
+                                                            //         // setEditingRow(opt.uuid);
+                                                            //     }
 
 
-                                                                    // },
-                                                                    {
-                                                                        label: "Delete",
-                                                                        onClick: () => handleDeleteOption(opt.uuid),
-                                                                    },
-                                                                ]
-                                                                } />
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    ))}
-                                                    {options.map((opt, idx) => (
-                                                        <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
-                                                            <TableCell className='pl-[15px]'>
-                                                                <Label className='font-bold'>TITLE</Label>
+                                                            // },
+                                                            {
+                                                                label: "Delete",
+                                                                onClick: () => handleDeleteOption(opt.uuid),
+                                                            },
+                                                        ]
+                                                        } />
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                            {options.map((opt, idx) => (
+                                                <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
+                                                    <TableCell className='pl-[15px]'>
+                                                        <Label className='font-bold'>TITLE</Label>
+                                                        <Input
+                                                            className=" w-[192px] h-[42px] mt-[10px]"
+                                                            value={opt.title}
+                                                            onChange={(e) =>
+                                                                updateOption(idx, { ...opt, title: e.target.value })
+                                                            }
+                                                        />
+                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`] && (
+                                                            <p className="text-red-500 text-[10px] mt-1">
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`][0]}
+                                                            </p>
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Label className='font-bold'>QUANTITY</Label>
+                                                        <Input
+                                                            type="number"
+                                                            className="w-[192px] h-[42px] mt-[10px]  "
+                                                            value={opt.quantity}
+                                                            onChange={(e) =>
+                                                                updateOption(idx, {
+                                                                    ...opt,
+                                                                    quantity: +e.target.value
+                                                                })
+                                                            }
+                                                        />
+                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
+                                                            <p className="text-red-500 text-[10px] mt-1">
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`][0]}
+                                                            </p>
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell className="">
+                                                        {/* Input section: col 1, spans both rows */}
+                                                        <Label className="font-bold col-start-1">SQ. FT.</Label>
+                                                        <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
+                                                            {opt.isSqFtRange && (
                                                                 <Input
-                                                                    className=" w-[192px] h-[42px] mt-[10px]"
-                                                                    value={opt.title}
-                                                                    onChange={(e) =>
-                                                                        updateOption(idx, { ...opt, title: e.target.value })
-                                                                    }
-                                                                />
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`] && (
-                                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.title`][0]}
-                                                                    </p>
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Label className='font-bold'>QUANTITY</Label>
-                                                                <Input
-                                                                    type="number"
-                                                                    className="w-[192px] h-[42px] mt-[10px]  "
-                                                                    value={opt.quantity}
-                                                                    onChange={(e) =>
-                                                                        updateOption(idx, {
-                                                                            ...opt,
-                                                                            quantity: +e.target.value
-                                                                        })
-                                                                    }
-                                                                />
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
-                                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`][0]}
-                                                                    </p>
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell className="">
-                                                                {/* Input section: col 1, spans both rows */}
-                                                                <Label className="font-bold col-start-1">SQ. FT.</Label>
-                                                                <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
-                                                                    {opt.isSqFtRange && (
-                                                                        <Input
-                                                                            type="text"
-                                                                            placeholder="Sq. Ft. Range"
-                                                                            value={opt.sq_ft_range || ''}
-                                                                            className="w-[192px] h-[42px] col-start-2"
-                                                                            onChange={(e) =>
-                                                                                updateOption(idx, {
-                                                                                    ...opt,
-                                                                                    sq_ft_range: e.target.value,
-                                                                                })
-                                                                            }
-                                                                        />
-
-                                                                    )}
-                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`] && (
-                                                                        <p className="text-red-500 text-[10px] mt-1">
-                                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`][0]}
-                                                                        </p>
-                                                                    )}
-                                                                    {opt.isSqFtRate && (
-                                                                        <Input
-                                                                            type="text"
-                                                                            placeholder="Sq. Ft. Rate"
-                                                                            value={opt.sq_ft_rate || ''}
-                                                                            className="w-[192px] h-[42px] col-start-2"
-                                                                            onChange={(e) =>
-                                                                                updateOption(idx, {
-                                                                                    ...opt,
-                                                                                    sq_ft_rate: e.target.value,
-                                                                                })
-                                                                            }
-                                                                        />
-                                                                    )}
-                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`] && (
-                                                                        <p className="text-red-500 text-[10px] mt-1">
-                                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`][0]}
-                                                                        </p>
-                                                                    )}
-                                                                    <div className=" flex flex-col gap-0">
-                                                                        <label className="flex items-center gap-1 text-[14px] font-[700]">
-                                                                            <Input
-                                                                                type="radio"
-                                                                                name={`sq_ft_type_${idx}`}
-                                                                                checked={opt.isSqFtRange}
-                                                                                className="w-[16px] h-[16px]"
-                                                                                onChange={() =>
-                                                                                    updateOption(idx, {
-                                                                                        ...opt,
-                                                                                        isSqFtRange: true,
-                                                                                        isSqFtRate: false,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                            SQ. FT. RANGE
-                                                                        </label>
-                                                                        <label className="flex items-center gap-1 text-[14px] font-[700]">
-                                                                            <Input
-                                                                                type="radio"
-                                                                                name={`sq_ft_type_${idx}`}
-                                                                                checked={opt.isSqFtRate}
-                                                                                className="w-[16px] h-[16px]"
-                                                                                onChange={() =>
-                                                                                    updateOption(idx, {
-                                                                                        ...opt,
-                                                                                        isSqFtRange: false,
-                                                                                        isSqFtRate: true,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                            SQ. FT. RATE
-                                                                        </label>
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* Radio buttons section: col 2, row 2 only */}
-
-                                                            </TableCell>
-
-                                                            <TableCell>
-
-                                                                <Label className='font-bold'>SERVICE DURATION</Label>
-                                                                <Input
-                                                                    type="number"
-                                                                    placeholder="Duration"
-                                                                    className=" mt-[10px]"
-                                                                    value={opt.service_duration}
+                                                                    type="text"
+                                                                    placeholder="Sq. Ft. Range"
+                                                                    value={opt.sq_ft_range || ''}
+                                                                    className="w-[192px] h-[42px] col-start-2"
                                                                     onChange={(e) =>
                                                                         updateOption(idx, {
                                                                             ...opt,
-                                                                            service_duration: Number(e.target.value)
+                                                                            sq_ft_range: e.target.value,
                                                                         })
                                                                     }
                                                                 />
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
-                                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
-                                                                    </p>
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Label className='font-bold'>AMOUNT</Label>
+
+                                                            )}
+                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`] && (
+                                                                <p className="text-red-500 text-[10px] mt-1">
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`][0]}
+                                                                </p>
+                                                            )}
+                                                            {opt.isSqFtRate && (
                                                                 <Input
-                                                                    type="number"
-                                                                    className="w-[80px] mt-[10px] "
-                                                                    value={opt.amount}
+                                                                    type="text"
+                                                                    placeholder="Sq. Ft. Rate"
+                                                                    value={opt.sq_ft_rate || ''}
+                                                                    className="w-[192px] h-[42px] col-start-2"
                                                                     onChange={(e) =>
                                                                         updateOption(idx, {
                                                                             ...opt,
-                                                                            amount: +e.target.value
+                                                                            sq_ft_rate: e.target.value,
                                                                         })
                                                                     }
                                                                 />
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`] && (
-                                                                    <p className='text-red-500 text-[10px]'>{fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`][0]}</p>
-                                                                )}
-                                                            </TableCell>
+                                                            )}
+                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`] && (
+                                                                <p className="text-red-500 text-[10px] mt-1">
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`][0]}
+                                                                </p>
+                                                            )}
+                                                            <div className=" flex flex-col gap-0">
+                                                                <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                    <Input
+                                                                        type="radio"
+                                                                        name={`sq_ft_type_${idx}`}
+                                                                        checked={opt.isSqFtRange}
+                                                                        className="w-[16px] h-[16px]"
+                                                                        onChange={() =>
+                                                                            updateOption(idx, {
+                                                                                ...opt,
+                                                                                isSqFtRange: true,
+                                                                                isSqFtRate: false,
+                                                                            })
+                                                                        }
+                                                                    />
+                                                                    SQ. FT. RANGE
+                                                                </label>
+                                                                <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                    <Input
+                                                                        type="radio"
+                                                                        name={`sq_ft_type_${idx}`}
+                                                                        checked={opt.isSqFtRate}
+                                                                        className="w-[16px] h-[16px]"
+                                                                        onChange={() =>
+                                                                            updateOption(idx, {
+                                                                                ...opt,
+                                                                                isSqFtRange: false,
+                                                                                isSqFtRate: true,
+                                                                            })
+                                                                        }
+                                                                    />
+                                                                    SQ. FT. RATE
+                                                                </label>
+                                                            </div>
+                                                        </div>
 
-                                                        </TableRow>
-                                                    ))}
-                                                    {fieldErrors.product_options && (
-                                                        <p className="text-red-500 text-[10px] mt-1 ml-[20px]">
-                                                            {fieldErrors.product_options[0]}
-                                                        </p>
-                                                    )}
-                                                </TableBody>
-                                            </Table>
-                                        </div>
-                                    </div>
+                                                        {/* Radio buttons section: col 2, row 2 only */}
+
+                                                    </TableCell>
+
+                                                    <TableCell>
+
+                                                        <Label className='font-bold'>SERVICE DURATION</Label>
+                                                        <Input
+                                                            type="number"
+                                                            placeholder="Duration"
+                                                            className=" mt-[10px]"
+                                                            value={opt.service_duration}
+                                                            onChange={(e) =>
+                                                                updateOption(idx, {
+                                                                    ...opt,
+                                                                    service_duration: Number(e.target.value)
+                                                                })
+                                                            }
+                                                        />
+                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
+                                                            <p className="text-red-500 text-[10px] mt-1">
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
+                                                            </p>
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Label className='font-bold'>AMOUNT</Label>
+                                                        <Input
+                                                            type="number"
+                                                            className="w-[80px] mt-[10px] "
+                                                            value={opt.amount}
+                                                            onChange={(e) =>
+                                                                updateOption(idx, {
+                                                                    ...opt,
+                                                                    amount: +e.target.value
+                                                                })
+                                                            }
+                                                        />
+                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`] && (
+                                                            <p className='text-red-500 text-[10px]'>{fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`][0]}</p>
+                                                        )}
+                                                    </TableCell>
+
+                                                </TableRow>
+                                            ))}
+                                            {fieldErrors.product_options && (
+                                                <p className="text-red-500 text-[10px] mt-1 ml-[20px]">
+                                                    {fieldErrors.product_options[0]}
+                                                </p>
+                                            )}
+                                        </TableBody>
+                                    </Table>
                                 </div>
+                                {/* </div>
+                                </div> */}
                             </AccordionContent>
                         </AccordionItem>
 
