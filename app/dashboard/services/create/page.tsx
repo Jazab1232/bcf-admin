@@ -300,7 +300,7 @@ const ServicesFrom = () => {
     };
 
 
-    console.log('serviceName', serviceName);
+    console.log('currentService', currentService);
 
     return (
         <div className='font-alexandria'>
@@ -494,7 +494,7 @@ const ServicesFrom = () => {
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
                             <AccordionContent className="grid gap-4 !pb-0">
                                 <div className='w-full flex flex-col items-center '>
-                                    <div className='w-full md:full overflow-hidden   px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                    <div className='w-full md:full overflow-hidden   pr-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className="border  overflow-x-auto pb-[40px] ">
                                             <Table className='font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]  '>
                                                 <TableHeader className='bg-[#E4E4E4]'>
@@ -734,7 +734,7 @@ const ServicesFrom = () => {
                         {currentService && currentService?.vendor_services && currentService?.vendor_services.length > 0 && (
                             <AccordionItem value="statistics" className='!mt-0'>
                                 <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Vendors</AccordionTrigger>
-                                <AccordionContent className="grid gap-4">
+                                <AccordionContent className="grid gap-4 overflow-x-auto">
                                     <div className='w-full flex flex-col items-center mb-[40px]'>
                                         <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
                                             <TableHeader>
@@ -742,6 +742,8 @@ const ServicesFrom = () => {
                                                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">NAME</TableHead>
                                                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">EMAIL</TableHead>
                                                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">PHONE</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">RATE</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">DURATION</TableHead>
                                                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">HOMEBASE ADDRESS</TableHead>
                                                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">STATUS</TableHead>
                                                 </TableRow>
@@ -772,10 +774,10 @@ const ServicesFrom = () => {
 
                                                         return (
                                                             <TableRow key={i}>
-                                                                <TableCell className="text-[15px] font-[400] text-[#4290E9] pl-[20px]">
+                                                                <TableCell className="text-[15px] font-[400] text-[#666666] pl-[20px]">
                                                                     {vendor?.vendor?.first_name} {vendor?.vendor?.last_name}
                                                                 </TableCell>
-                                                                <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                                                                <TableCell className="text-[15px] font-[400] text-[#666666]">
                                                                     {vendor?.vendor?.email}
                                                                 </TableCell>
 
@@ -783,7 +785,13 @@ const ServicesFrom = () => {
                                                                     {vendor?.vendor?.primary_phone}
                                                                 </TableCell>
                                                                 <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
+                                                                    $ {vendor?.hourly_rate} / hr
+                                                                </TableCell>
+                                                                <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                                                                     {vendor?.time_needed} Min
+                                                                </TableCell>
+                                                                <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
+                                                                    {vendor?.vendor?.homebase_address ? vendor?.vendor?.homebase_address.address_line_1 : ''}, {vendor?.vendor?.homebase_address ? vendor?.vendor?.homebase_address.city : ''}, {vendor?.vendor?.homebase_address ? vendor?.vendor?.homebase_address.country : ''}
                                                                 </TableCell>
                                                                 <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
                                                                     <Switch

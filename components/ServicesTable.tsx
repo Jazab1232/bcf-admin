@@ -116,7 +116,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 
                 return (
                   <TableRow key={i}>
-                    <TableCell className="text-[15px] font-[400] text-[#4290E9] pl-[20px]">
+                    <TableCell className="text-[15px] font-[400] text-[#666666] pl-[20px]">
                       {service.name}
                     </TableCell>
                     <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">

@@ -21,12 +21,19 @@ export interface Services {
     name: string;
     status: boolean;
     time_needed: number;
+    hourly_rate: string;
     vendor: {
       first_name: string;
       last_name: string;
       uuid: string;
       email: string;
       primary_phone: string;
+      homebase_address: {
+        city: string;
+        state: string;
+        country: string;
+        address_line_1: string;
+      }
     }
   }[]
 }
