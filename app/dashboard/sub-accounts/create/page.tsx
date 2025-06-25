@@ -352,8 +352,8 @@ const OrdersForm = () => {
 
                 setFieldErrors(normalizedErrors);
 
-                const firstError = Object.values(normalizedErrors).flat()[0];
-                toast.error(firstError || 'Validation error');
+                // const firstError = Object.values(normalizedErrors).flat()[0];
+                // toast.error(firstError || 'Validation error');
             } else if (error instanceof Error) {
                 toast.error(error.message);
             } else {
