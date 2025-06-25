@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -16,7 +16,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
 import DropdownActions from '@/components/DropdownActions'
 import { Switch } from '@/components/ui/switch'
-//import { ColorPicker, ColorPickerAlpha, ColorPickerEyeDropper, ColorPickerFormat, ColorPickerHue, ColorPickerOutput, ColorPickerSelection } from '@/components/ui/shadcn-io/color-picker'
+import { HexColorPicker } from "react-colorful";
 
 interface ProductOption {
     title: string;
@@ -34,16 +34,20 @@ export interface CategoriesData {
 }
 
 const ServicesFrom = () => {
+    const [background, setBackground] = useState('');
     const [currentService, setCurrentService] = useState<Services | null>(null);
     const [categoriesData, setCategoriesData] = useState<CategoriesData[] | null>(null);
     const [openCaegoryDialog, setOpenCaegoryDialog] = useState(false);
     const [category, setCategory] = useState<string>('');
-    const [background, setBackground] = useState('');
     const [border, setBorder] = useState('');
     const [serviceName, setServiceName] = useState('');
     const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
     const [thumbnailName, setThumbnailName] = useState<string>("");
     const [ServiceDescription, setServiceDescription] = useState('');
+    const [openColorPicker, setOpenColorPicker] = useState(false);
+    const [openColorPicker1, setOpenColorPicker1] = useState(false);
+    const wrapperRef = useRef<HTMLDivElement | null>(null);
+    const wrapperRef1 = useRef<HTMLDivElement | null>(null);
     const [options, setOptions] = useState<ProductOption[]>([
         {
             title: '',
@@ -133,7 +137,38 @@ const ServicesFrom = () => {
             .catch(err => console.log(err.message));
 
     }, [ServiceId]);
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                wrapperRef.current &&
+                event.target instanceof Node &&
+                !wrapperRef.current.contains(event.target)
+            ) {
+                setOpenColorPicker(false);
+            }
+        }
 
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+    useEffect(() => {
+        function handleClickOutside1(event: MouseEvent) {
+            if (
+                wrapperRef1.current &&
+                event.target instanceof Node &&
+                !wrapperRef1.current.contains(event.target)
+            ) {
+                setOpenColorPicker1(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside1);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside1);
+        };
+    }, []);
     const handleUpdateVendorStatus = async (
         vendorServiceUuid: string,
         status: boolean,
@@ -390,38 +425,37 @@ const ServicesFrom = () => {
                                         <p onClick={() => setOpenCaegoryDialog(true)} className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Category </p>
                                     </div>
                                 </div>
-                                <div>
+                                <div ref={wrapperRef} className="relative w-full max-w-xs">
                                     <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">
                                         Color: Background <span className="text-red-500">*</span>
                                     </label>
-                                    <div className="relative w-full">
+
+                                    <div className="relative w-full mt-2">
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
+
                                         <Input
+                                            id="bgcolor"
                                             value={background}
+                                            onFocus={() => setOpenColorPicker(true)}
+                                            onClick={() => setOpenColorPicker(true)}
                                             onChange={(e) => {
-                                                const value = e.target.value.replace(/^#/, "");
+                                                const value = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
                                                 setBackground(value);
                                             }}
-                                            className="pl-6 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px]"
-
+                                            className="pl-12 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
+                                            maxLength={6}
                                         />
                                     </div>
-                                    {/* <div className="col-span-2 flex w-full items-center justify-center gap-4 bg-secondary">
-                                        <ColorPicker className="w-full max-w-[300px] rounded-md border bg-background p-4 shadow-sm">
-                                            <ColorPickerSelection />
-                                            <div className="flex items-center gap-4">
-                                                <ColorPickerEyeDropper />
-                                                <div className="w-full grid gap-1">
-                                                    <ColorPickerHue />
-                                                    <ColorPickerAlpha />
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <ColorPickerOutput />
-                                                <ColorPickerFormat />
-                                            </div>
-                                        </ColorPicker>
-                                    </div> */}
+
+                                    {openColorPicker && (
+                                        <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
+                                            <HexColorPicker
+                                                className='!w-[175px]'
+                                                color={`#${background}`}
+                                                onChange={(newColor) => setBackground(newColor.replace(/^#/, ""))}
+                                            />
+                                        </div>
+                                    )}
                                     {fieldErrors.background_color && (
                                         <p className="text-red-500 text-[10px] mt-1">
                                             {fieldErrors.background_color[0]}
@@ -429,19 +463,32 @@ const ServicesFrom = () => {
                                     )}
                                 </div>
 
-                                <div>
-                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border <span className="text-red-500">*</span></label>
-                                    <div className='relative w-full'>
+                                <div ref={wrapperRef1} className="relative w-full max-w-xs">
+                                    <label htmlFor="brcolor" className="block text-sm font-medium text-gray-700">Color: Border <span className="text-red-500">*</span></label>
+                                    <div className="relative w-full mt-2">
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
                                         <Input
+                                            id="brcolor"
                                             value={border}
+                                            onFocus={() => setOpenColorPicker1(true)}
+                                            onClick={() => setOpenColorPicker1(true)}
                                             onChange={(e) => {
-                                                const value = e.target.value.replace(/^#/, "");
+                                                const value = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
                                                 setBorder(value);
                                             }}
-                                            className='pl-6 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB] mt-[10px] '
+                                            className="pl-12 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
+                                            maxLength={6}
                                         />
                                     </div>
+                                    {openColorPicker1 && (
+                                        <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
+                                            <HexColorPicker
+                                                className='!w-[175px]'
+                                                color={`#${border}`}
+                                                onChange={(newColor) => setBorder(newColor.replace(/^#/, ""))}
+                                            />
+                                        </div>
+                                    )}
                                     {fieldErrors.border_color && (
                                         <p className="text-red-500 text-[10px] mt-1">
                                             {fieldErrors.border_color[0]}
