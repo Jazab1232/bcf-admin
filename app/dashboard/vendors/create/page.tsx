@@ -469,8 +469,6 @@ const VendorForm = () => {
     };
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true)
-        setOpenSaveDialog(true)
         try {
             const token = localStorage.getItem('token') || '';
 
@@ -558,11 +556,15 @@ const VendorForm = () => {
                 const updatedPayload = { ...payload, _method: 'PUT' };
                 await Edit(userId, updatedPayload, token);
                 toast.success('Vendors updated successfully');
+                setIsLoading(true)
+                setOpenSaveDialog(true)
                 router.push('/dashboard/vendors');
                 setIsLoading(false)
             } else {
                 await Create(payload, token);
                 toast.success('Vendors created successfully');
+                setIsLoading(true)
+                setOpenSaveDialog(true)
                 router.push('/dashboard/vendors');
                 setIsLoading(false)
             }
@@ -752,7 +754,7 @@ const VendorForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div>
-                                                <label htmlFor="">First Name</label>
+                                                <label htmlFor="">First Name *</label>
                                                 <Input
                                                     required
                                                     value={firstName}
@@ -761,7 +763,7 @@ const VendorForm = () => {
                                                 {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                             </div>
                                             <div>
-                                                <label htmlFor="">Last Name</label>
+                                                <label htmlFor="">Last Name *</label>
                                                 <Input
                                                     value={lastName}
                                                     onChange={(e) => setLastName(e.target.value)}
@@ -769,7 +771,7 @@ const VendorForm = () => {
                                                 {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Email</label>
+                                                <label htmlFor="">Email *</label>
                                                 <Input value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
@@ -809,7 +811,7 @@ const VendorForm = () => {
                                                 </Select>
                                             </div>
                                             <div>
-                                                <label htmlFor="">Primary Phone</label>
+                                                <label htmlFor="">Primary Phone *</label>
                                                 <Input value={primaryPhone}
                                                     onChange={(e) => setPrimaryPhone(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -835,7 +837,7 @@ const VendorForm = () => {
 
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Address</label>
+                                                <label htmlFor="">Address *</label>
                                                 <Input value={companyAddress}
                                                     onChange={(e) => setCompanyAddress(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -847,7 +849,7 @@ const VendorForm = () => {
                                                 )}
                                             </div>
                                             <div>
-                                                <label htmlFor="">City</label>
+                                                <label htmlFor="">City *</label>
                                                 <Input value={companyCity}
                                                     onChange={(e) => setCompanyCity(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -858,7 +860,7 @@ const VendorForm = () => {
                                                 )}
                                             </div>
                                             <div>
-                                                <label htmlFor="">Province</label>
+                                                <label htmlFor="">Province *</label>
                                                 <Select
                                                     value={companyProvince}
                                                     onValueChange={(val) => setCompanyProvince(val)}
@@ -906,7 +908,7 @@ const VendorForm = () => {
                                             </div>
                                             {!currentUser && (
                                                 <div className='col-span-2'>
-                                                    <label htmlFor="">Password</label>
+                                                    <label htmlFor="">Password *</label>
                                                     <Input
                                                         value={password}
                                                         onChange={(e) => setPassword(e.target.value)}
@@ -945,7 +947,7 @@ const VendorForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px] text-sm font-normal text-[#424242]'>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Start Location</label>
+                                                <label htmlFor="">Start Location *</label>
                                                 <Input value={startLocation}
                                                     onChange={(e) => setStartLocation(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                                 {fieldErrors[`addresses.${1}.address_line_1`] && (
@@ -955,7 +957,7 @@ const VendorForm = () => {
                                                 )}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Address</label>
+                                                <label htmlFor="">Address *</label>
                                                 <Input value={billingAddress}
                                                     onChange={(e) => setBillingAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                                 {fieldErrors[`addresses.${2}.address_line_1`] && (
@@ -965,7 +967,7 @@ const VendorForm = () => {
                                                 )}
                                             </div>
                                             <div>
-                                                <label htmlFor="">City</label>
+                                                <label htmlFor="">City *</label>
                                                 <Input value={billingCity}
                                                     onChange={(e) => setBillingCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
                                                 {fieldErrors[`addresses.${2}.city`] && (
@@ -975,7 +977,7 @@ const VendorForm = () => {
                                                 )}
                                             </div>
                                             <div>
-                                                <label htmlFor="">Province</label>
+                                                <label htmlFor="">Province *</label>
                                                 <Select
                                                     value={billingProvince}
                                                     onValueChange={(val) => setBillingProvince(val)}
@@ -1015,7 +1017,7 @@ const VendorForm = () => {
                                                 {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Billing Address Line 1</label>
+                                                <label htmlFor="">Billing Address Line 1 *</label>
                                                 <Input value={billingAddress1}
                                                     onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                                 {fieldErrors[`addresses.${1}.address_line_1`] && (
@@ -1229,7 +1231,7 @@ const VendorForm = () => {
                                                 </div>
                                             </div>
                                             <div className="col-span-2">
-                                                <label >Work Week</label>
+                                                <label >Work Week *</label>
                                                 <Popover open={open} onOpenChange={setOpen}>
                                                     <PopoverTrigger asChild>
                                                         <Button
@@ -1436,7 +1438,7 @@ const VendorForm = () => {
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="service" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICE</AccordionTrigger>
+                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICES</AccordionTrigger>
                             <AccordionContent className="grid gap-4">
                                 <div className='w-full flex flex-col items-center'>
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1454,7 +1456,7 @@ const VendorForm = () => {
                                                 <>
                                                     <div className="col-span-2">
                                                         <label htmlFor="serviceName" className="block text-sm font-normal">
-                                                            Service Name
+                                                            Service Name *
                                                         </label>
                                                         <div className="flex items-center gap-x-[20px]">
                                                             <Select
@@ -1491,7 +1493,7 @@ const VendorForm = () => {
                                                         <div className="flex items-center gap-x-3 w-[376px]">
                                                             <div className="relative w-full">
                                                                 <label htmlFor="hourlyRate" className="block text-sm font-normal">
-                                                                    Hourly Rate
+                                                                    Hourly Rate *
                                                                 </label>
                                                                 <Input
                                                                     id="hourlyRate"
@@ -1524,7 +1526,7 @@ const VendorForm = () => {
 
                                                             <div className="relative w-full">
                                                                 <label htmlFor="timeNeeded" className="block text-sm font-normal">
-                                                                    Time Needed
+                                                                    Time Needed *
                                                                 </label>
                                                                 <Select
                                                                     value={timeNeeded}

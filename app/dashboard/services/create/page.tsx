@@ -216,7 +216,6 @@ const ServicesFrom = () => {
     const handleSubmit = async () => {
         try {
             const token = localStorage.getItem("token") || "";
-            setIsLoading(true)
 
             const isOptionValid = (opt: ProductOption) => {
                 return (
@@ -260,13 +259,17 @@ const ServicesFrom = () => {
             if (ServiceId) {
                 await UpdateService(payload, token, ServiceId);
                 toast.success("Service updated successfully");
-                setIsLoading(false)
+                setIsLoading(true)
+                setOpen(true)
                 router.push('/dashboard/services');
+                setIsLoading(false)
             } else {
                 await CreateService(payload, token);
                 toast.success("Service created successfully");
-                setIsLoading(false)
+                setIsLoading(true)
+                setOpen(true)
                 router.push('/dashboard/services');
+                setIsLoading(false)
             }
         } catch (error) {
             setIsLoading(false);
@@ -303,7 +306,7 @@ const ServicesFrom = () => {
 
 
     console.log('currentService', currentService);
-
+    console.log("error", fieldErrors)
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -358,7 +361,7 @@ const ServicesFrom = () => {
                             <div className='grid grid-cols-2 gap-[16px]'>
                                 <div className="col-span-2 grid grid-cols-5 gap-2 items-start">
                                     <div className='col-span-3 flex flex-col'>
-                                        <label className="col-span-1 text-sm mt-[18px]">Category</label>
+                                        <label className="col-span-1 text-sm mt-[18px]">Category *</label>
                                         <div className="">
                                             <Select
                                                 value={category}
@@ -388,7 +391,7 @@ const ServicesFrom = () => {
                                 </div>
                                 <div>
                                     <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">
-                                        Color: Background
+                                        Color: Background *
                                     </label>
                                     <div className="relative w-full">
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
@@ -410,7 +413,7 @@ const ServicesFrom = () => {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border</label>
+                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border *</label>
                                     <div className='relative w-full'>
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
                                         <Input
@@ -445,7 +448,7 @@ const ServicesFrom = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Service Name</label>
+                                                <label htmlFor="">Service Name *</label>
                                                 <Input
                                                     value={serviceName}
                                                     onChange={(e) => { setServiceName(e.target.value) }}
@@ -577,7 +580,7 @@ const ServicesFrom = () => {
                                             {options.map((opt, idx) => (
                                                 <TableRow key={idx} className='text-[#666666] text-[14px] !border-b-0 '>
                                                     <TableCell className='pl-[15px]'>
-                                                        <Label className='font-bold'>TITLE</Label>
+                                                        {/* <Label className='font-bold'>TITLE</Label> */}
                                                         <Input
                                                             className=" w-[192px] h-[42px] mt-[10px]"
                                                             value={opt.title}
@@ -592,7 +595,7 @@ const ServicesFrom = () => {
                                                         )}
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Label className='font-bold'>QUANTITY</Label>
+                                                        {/* <Label className='font-bold'>QUANTITY</Label> */}
                                                         <Input
                                                             type="number"
                                                             className="w-[192px] h-[42px] mt-[10px]  "
@@ -612,7 +615,7 @@ const ServicesFrom = () => {
                                                     </TableCell>
                                                     <TableCell className="">
                                                         {/* Input section: col 1, spans both rows */}
-                                                        <Label className="font-bold col-start-1">SQ. FT.</Label>
+                                                        {/* <Label className="font-bold col-start-1">SQ. FT.</Label> */}
                                                         <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
                                                             {opt.isSqFtRange && (
                                                                 <Input
@@ -695,7 +698,7 @@ const ServicesFrom = () => {
 
                                                     <TableCell>
 
-                                                        <Label className='font-bold'>SERVICE DURATION</Label>
+                                                        {/* <Label className='font-bold'>SERVICE DURATION</Label> */}
                                                         <Input
                                                             type="number"
                                                             placeholder="Duration"
@@ -715,7 +718,7 @@ const ServicesFrom = () => {
                                                         )}
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Label className='font-bold'>AMOUNT</Label>
+                                                        {/* <Label className='font-bold'>AMOUNT</Label> */}
                                                         <Input
                                                             type="number"
                                                             className="w-[80px] mt-[10px] "

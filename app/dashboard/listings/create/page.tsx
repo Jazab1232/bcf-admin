@@ -172,8 +172,6 @@ const ListingsFrom = () => {
   const handleSubmit = async () => {
     try {
       const token = localStorage.getItem("token") || "";
-      setIsLoading(true);
-      setOpen(true);
       const payload = {
         listing_price: Number(listingPrice),
         mls_number: mls,
@@ -214,6 +212,8 @@ const ListingsFrom = () => {
         const result = await EditListings(listingId, payload, token);
         if (result.status) {
           toast.success("Listing updated successfully");
+          setIsLoading(true);
+          setOpen(true);
           router.push('/dashboard/listings')
           console.log("User updated successfully:", result);
         }
@@ -222,6 +222,8 @@ const ListingsFrom = () => {
         const result = await CreateListings(payload, token);
         if (result.status) {
           toast.success("Listings created successfully");
+          setIsLoading(true);
+          setOpen(true);
           router.push('/dashboard/listings')
           console.log("User created successfully:", result);
         }
@@ -366,7 +368,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="">MLS#</label>
+                        <label htmlFor="">MLS# *</label>
                         <Input
                           value={mls}
                           onChange={(e) => setMls(e.target.value)}
@@ -424,7 +426,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="">Lot Size (Acres)</label>
+                        <label htmlFor="">Lot Size (Acres) *</label>
                         <Input
                           value={lotSize}
                           onChange={(e) => setLotSize(e.target.value)}
@@ -439,7 +441,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div>
-                        <label htmlFor="">Year Contstructed</label>
+                        <label htmlFor="">Year Contstructed *</label>
                         <Input
                           value={yearConstructed}
                           onChange={(e) => setYearConstructed(e.target.value)}
@@ -464,7 +466,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Property Type</label>
+                        <label htmlFor="">Property Type *</label>
                         <Select
                           value={propertyType}
                           onValueChange={(value) => setPropertyType(value)}
@@ -491,7 +493,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Property Status</label>
+                        <label htmlFor="">Property Status *</label>
                         <Select
                           value={propertyStatus}
                           onValueChange={(value) => setPropertyStatus(value)}
@@ -521,7 +523,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Heading</label>
+                        <label htmlFor="">Heading *</label>
                         <Input
                           value={heading}
                           onChange={(e) => setHeading(e.target.value)}
@@ -562,7 +564,7 @@ const ListingsFrom = () => {
                           />
                         </div>
                         <div className="col-span-4">
-                          <label htmlFor="">Address</label>
+                          <label htmlFor="">Address *</label>
                           <Input
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
@@ -578,7 +580,7 @@ const ListingsFrom = () => {
                         </div>
                       </div>
                       <div>
-                        <label htmlFor="">City</label>
+                        <label htmlFor="">City *</label>
                         <Input
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
@@ -593,7 +595,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="">
-                        <label htmlFor="">Province</label>
+                        <label htmlFor="">Province *</label>
                         <Select
                           value={province}
                           onValueChange={(val) => setProvince(val)}
@@ -617,7 +619,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div>
-                        <label htmlFor="">Postal Code</label>
+                        <label htmlFor="">Postal Code *</label>
                         <Input
                           value={postalCode}
                           onChange={(e) => setPostalCode(e.target.value)}
@@ -792,7 +794,7 @@ const ListingsFrom = () => {
                         <hr className="border-[#BBBBBB]" />
                       </div>
                       <div className="w-full">
-                        <label htmlFor="">Occupancy</label>
+                        <label htmlFor="">Occupancy *</label>
                         <Select
                           value={occupancy}
                           onValueChange={(value) => setOccupancy(value)}
