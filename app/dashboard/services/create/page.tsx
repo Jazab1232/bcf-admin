@@ -16,6 +16,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
 import DropdownActions from '@/components/DropdownActions'
 import { Switch } from '@/components/ui/switch'
+//import { ColorPicker, ColorPickerAlpha, ColorPickerEyeDropper, ColorPickerFormat, ColorPickerHue, ColorPickerOutput, ColorPickerSelection } from '@/components/ui/shadcn-io/color-picker'
 
 interface ProductOption {
     title: string;
@@ -213,7 +214,8 @@ const ServicesFrom = () => {
     };
 
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
         try {
             const token = localStorage.getItem("token") || "";
 
@@ -315,9 +317,8 @@ const ServicesFrom = () => {
 
                     <Button
                         disabled={isLoading}
-                        onClick={() => {
-                            handleSubmit()
-                            setOpen(true)
+                        onClick={(e) => {
+                            handleSubmit(e)
                         }}
                         className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>
                         {isLoading ? (
@@ -355,13 +356,13 @@ const ServicesFrom = () => {
             </div>
 
             <div>
-                <form onSubmit={() => { handleSubmit() }}>
+                <form onSubmit={(e) => { handleSubmit(e) }}>
                     <div className='w-full flex flex-col items-center'>
                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                             <div className='grid grid-cols-2 gap-[16px]'>
                                 <div className="col-span-2 grid grid-cols-5 gap-2 items-start">
                                     <div className='col-span-3 flex flex-col'>
-                                        <label className="col-span-1 text-sm mt-[18px]">Category *</label>
+                                        <label className="col-span-1 text-sm mt-[18px]">Category <span className="text-red-500">*</span></label>
                                         <div className="">
                                             <Select
                                                 value={category}
@@ -385,13 +386,13 @@ const ServicesFrom = () => {
                                             )}
                                         </div>
                                     </div>
-                                    <div className='col-span-2 self-end justify-self-end '>
+                                    <div className='col-span-2 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
                                         <p onClick={() => setOpenCaegoryDialog(true)} className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Category </p>
                                     </div>
                                 </div>
                                 <div>
                                     <label htmlFor="bgcolor" className="block text-sm font-medium text-gray-700">
-                                        Color: Background *
+                                        Color: Background <span className="text-red-500">*</span>
                                     </label>
                                     <div className="relative w-full">
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
@@ -405,6 +406,22 @@ const ServicesFrom = () => {
 
                                         />
                                     </div>
+                                    {/* <div className="col-span-2 flex w-full items-center justify-center gap-4 bg-secondary">
+                                        <ColorPicker className="w-full max-w-[300px] rounded-md border bg-background p-4 shadow-sm">
+                                            <ColorPickerSelection />
+                                            <div className="flex items-center gap-4">
+                                                <ColorPickerEyeDropper />
+                                                <div className="w-full grid gap-1">
+                                                    <ColorPickerHue />
+                                                    <ColorPickerAlpha />
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <ColorPickerOutput />
+                                                <ColorPickerFormat />
+                                            </div>
+                                        </ColorPicker>
+                                    </div> */}
                                     {fieldErrors.background_color && (
                                         <p className="text-red-500 text-[10px] mt-1">
                                             {fieldErrors.background_color[0]}
@@ -413,7 +430,7 @@ const ServicesFrom = () => {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border *</label>
+                                    <label htmlFor="bcolor" className="block text-sm font-medium text-gray-700">Color: Border <span className="text-red-500">*</span></label>
                                     <div className='relative w-full'>
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
                                         <Input
@@ -448,7 +465,7 @@ const ServicesFrom = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Service Name *</label>
+                                                <label htmlFor="">Service Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     value={serviceName}
                                                     onChange={(e) => { setServiceName(e.target.value) }}
@@ -518,8 +535,8 @@ const ServicesFrom = () => {
                                     <Table className='font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]"'>
                                         <TableHeader className='bg-[#E4E4E4]'>
                                             <TableRow className='text-[14px] !font-[700]'>
-                                                <TableHead className="text-[14px] font-bold pl-[15px]">TITLE</TableHead>
-                                                <TableHead className="text-[14px] font-bold">QUANTITY</TableHead>
+                                                <TableHead className="text-[14px] font-bold pl-[15px]">TITLE <span className="text-red-500">*</span></TableHead>
+                                                <TableHead className="text-[14px] font-bold">QUANTITY <span className="text-red-500">*</span></TableHead>
                                                 <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>
                                                 <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>
                                                 <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
@@ -598,14 +615,29 @@ const ServicesFrom = () => {
                                                         {/* <Label className='font-bold'>QUANTITY</Label> */}
                                                         <Input
                                                             type="number"
-                                                            className="w-[192px] h-[42px] mt-[10px]  "
-                                                            value={opt.quantity}
-                                                            onChange={(e) =>
-                                                                updateOption(idx, {
-                                                                    ...opt,
-                                                                    quantity: +e.target.value
-                                                                })
-                                                            }
+                                                            min="0"
+                                                            className="w-[192px] h-[42px] mt-[10px]"
+                                                            value={opt.quantity === 0 ? "" : opt.quantity}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (val === "") {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        quantity: 0, // temporary placeholder — or consider using `null`
+                                                                    });
+                                                                    return;
+                                                                }
+
+                                                                const parsed = parseInt(val, 10);
+
+                                                                if (!isNaN(parsed) && parsed > 0) {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        quantity: parsed,
+                                                                    });
+                                                                }
+                                                            }}
                                                         />
                                                         {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
                                                             <p className="text-red-500 text-[10px] mt-1">
@@ -701,35 +733,82 @@ const ServicesFrom = () => {
                                                         {/* <Label className='font-bold'>SERVICE DURATION</Label> */}
                                                         <Input
                                                             type="number"
+                                                            min={-1} // allows clearing the input without defaulting to 0
                                                             placeholder="Duration"
-                                                            className=" mt-[10px]"
-                                                            value={opt.service_duration}
-                                                            onChange={(e) =>
-                                                                updateOption(idx, {
-                                                                    ...opt,
-                                                                    service_duration: Number(e.target.value)
-                                                                })
-                                                            }
+                                                            className="mt-[10px]"
+                                                            value={opt.service_duration <= 0 ? "" : opt.service_duration}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (val === "") {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        service_duration: 0, // or null, depending on your app logic
+                                                                    });
+                                                                    return;
+                                                                }
+
+                                                                const parsed = parseInt(val, 10);
+                                                                if (!isNaN(parsed) && parsed > 0) {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        service_duration: parsed,
+                                                                    });
+                                                                }
+                                                            }}
                                                         />
+
                                                         {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
                                                             <p className="text-red-500 text-[10px] mt-1">
                                                                 {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
                                                             </p>
                                                         )}
                                                     </TableCell>
-                                                    <TableCell>
+                                                    <TableCell className='flex justify-between items-center'>
                                                         {/* <Label className='font-bold'>AMOUNT</Label> */}
                                                         <Input
                                                             type="number"
-                                                            className="w-[80px] mt-[10px] "
-                                                            value={opt.amount}
-                                                            onChange={(e) =>
-                                                                updateOption(idx, {
-                                                                    ...opt,
-                                                                    amount: +e.target.value
-                                                                })
-                                                            }
+                                                            min={0} // allows 0 and up
+                                                            step="0.01" // allows decimals like 0.03
+                                                            className="w-[80px] mt-[10px]"
+                                                            value={opt.amount === 0 ? "" : opt.amount}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (val === "") {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        amount: 0, // or null if you want to treat empty as no value
+                                                                    });
+                                                                    return;
+                                                                }
+
+                                                                const parsed = parseFloat(val);
+
+                                                                // Accept only positive values including 0
+                                                                if (!isNaN(parsed) && parsed >= 0) {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        amount: parsed,
+                                                                    });
+                                                                }
+                                                            }}
                                                         />
+                                                        {options.length > 1 && (
+                                                            <DropdownActions
+                                                                options={[{
+                                                                    label: "Delete",
+                                                                    onClick: () => {
+                                                                        const updatedOptions = options.filter((_, i) => i !== idx);
+                                                                        setOptions(updatedOptions);
+                                                                    }
+                                                                }]}
+                                                            />
+                                                        )}
+
+
+
+
                                                         {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`] && (
                                                             <p className='text-red-500 text-[10px]'>{fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.amount`][0]}</p>
                                                         )}

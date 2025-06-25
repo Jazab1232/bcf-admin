@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Toaster } from 'sonner';
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, DropDownArrow } from './Icons'
-import CloseDialog from './CloseDialog'
+//import CloseDialog from './CloseDialog'
 import PaymentDialog from './PaymentDialog'
 import AddDiscountDialog from './AddDiscountDialog'
 import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, UpdateCompany } from '@/app/dashboard/global-settings/global-settings'
@@ -220,10 +220,10 @@ const GlobalSettings = () => {
     const [isReoccuringBreak, setIsReoccuringBreak] = useState(false);
     const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
     const [syncEmailType, setSyncEmailType] = useState('');
-    const [openCloseDialog, setOpenCloseDialog] = useState(false);
+    //const [openCloseDialog, setOpenCloseDialog] = useState(false);
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
     const [openAddDiscountDialog, setOpenAddDiscountDialog] = useState(false);
-    const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+    //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     const [cards, setCards] = useState<PaymentCard[]>([]);
     const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
     const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -339,10 +339,10 @@ const GlobalSettings = () => {
     useEffect(() => {
         fetchPaymentMethods();
     }, [fetchPaymentMethods]);
-    const confirmAndExecute = () => {
-        pendingAction?.()
-        setPendingAction(null)
-    }
+    // const confirmAndExecute = () => {
+    //     pendingAction?.()
+    //     setPendingAction(null)
+    // }
     const capitalizeFirst = (str: string) =>
         str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
     const fetchDiscounts = useCallback(() => {
@@ -648,25 +648,25 @@ const GlobalSettings = () => {
                                             <p>Explanation of where these assets are used and leveraged, recommended/specify dimensions, color variations, etc.</p>
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Company Name *</label>
+                                            <label htmlFor="">Company Name <span className="text-red-500">*</span></label>
                                             <Input value={companyName}
                                                 onChange={(e) => setCompanyName(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='BC Floor Plans Media Co' />
                                             {fieldErrors.name && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.name[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Company Website *</label>
+                                            <label htmlFor="">Company Website <span className="text-red-500">*</span></label>
                                             <Input value={companyWebsite}
                                                 onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] placeholder:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='www.bcfloorplans.com' />
                                             {fieldErrors.website && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.website[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Email *</label>
+                                            <label htmlFor="">Email <span className="text-red-500">*</span></label>
                                             <Input value={email}
                                                 onChange={(e) => setEmail(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='info@bcfloorplans.com' />
                                             {fieldErrors.email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.email[0]}</p>}
                                         </div>
                                         <div>
-                                            <label htmlFor="">Primary Phone *</label>
+                                            <label htmlFor="">Primary Phone <span className="text-red-500">*</span></label>
                                             <Input value={primaryPhone}
                                                 onChange={(e) => setPrimaryPhone(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='604-666-8787' />
                                             {fieldErrors.primary_phone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.primary_phone[0]}</p>}
@@ -678,19 +678,19 @@ const GlobalSettings = () => {
                                             {fieldErrors.secondary_phone && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.secondary_phone[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Headquarter Address *</label>
+                                            <label htmlFor="">Headquarter Address <span className="text-red-500">*</span></label>
                                             <Input value={headquarterAddress}
                                                 onChange={(e) => setHeadquarterAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                             {fieldErrors.street && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.street[0]}</p>}
                                         </div>
                                         <div>
-                                            <label htmlFor="">City *</label>
+                                            <label htmlFor="">City <span className="text-red-500">*</span></label>
                                             <Input value={city}
                                                 onChange={(e) => setCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
                                             {fieldErrors.city && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.city[0]}</p>}
                                         </div>
                                         <div>
-                                            <label htmlFor="">Province *</label>
+                                            <label htmlFor="">Province <span className="text-red-500">*</span></label>
                                             <Select
                                                 value={province}
                                                 onValueChange={(val) => setProvince(val)}
@@ -710,7 +710,7 @@ const GlobalSettings = () => {
                                             {fieldErrors.province && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.province[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Country *</label>
+                                            <label htmlFor="">Country <span className="text-red-500">*</span></label>
                                             <Select value={country} onValueChange={(val) => setCountry(val)}>
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
                                                     <SelectValue placeholder="Select Country" />
@@ -726,7 +726,7 @@ const GlobalSettings = () => {
                                             {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="">Billing Address Line 1 *</label>
+                                            <label htmlFor="">Billing Address Line 1 <span className="text-red-500">*</span></label>
                                             <Input value={billingAddress1}
                                                 onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
                                             {fieldErrors.billing_street_1 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_1[0]}</p>}
@@ -858,7 +858,7 @@ const GlobalSettings = () => {
                                         </div>
                                         <div className="relative">
                                             <label htmlFor="time" className="block text-sm font-normal">
-                                                Start Time *
+                                                Start Time <span className="text-red-500">*</span>
                                             </label>
                                             <Input
                                                 id="starttime"
@@ -880,7 +880,7 @@ const GlobalSettings = () => {
 
                                         <div className="relative">
                                             <label htmlFor="time" className="block text-sm font-normal">
-                                                End Time *
+                                                End Time <span className="text-red-500">*</span>
                                             </label>
                                             <Input
                                                 id="endtime"
@@ -900,7 +900,7 @@ const GlobalSettings = () => {
                                             </div>
                                         </div>
                                         <div className="col-span-2">
-                                            <label >Work Week *</label>
+                                            <label >Work Week <span className="text-red-500">*</span></label>
                                             <Popover open={open} onOpenChange={setOpen}>
                                                 <PopoverTrigger asChild>
                                                     <Button
@@ -965,7 +965,7 @@ const GlobalSettings = () => {
                                             {fieldErrors.repeat_weekly && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.repeat_weekly[0]}</p>}
                                         </div>
                                         <div className='col-span-2'>
-                                            <label htmlFor="timezone">Time Zone *</label>
+                                            <label htmlFor="timezone">Time Zone <span className="text-red-500">*</span></label>
                                             <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                     <SelectValue placeholder="Select Time Zone Here" />
@@ -1251,7 +1251,7 @@ const GlobalSettings = () => {
                                         </div>
                                         <hr className='bg-[#666666] col-span-2' />
                                     </div>
-                                    <div className='flex items-center justify-center'>
+                                    {/* <div className='flex items-center justify-center'>
                                         <button
                                             type="button"
                                             onClick={() => setOpenCloseDialog(true)}
@@ -1264,7 +1264,7 @@ const GlobalSettings = () => {
                                             setOpen={setOpenCloseDialog}
                                             onConfirm={confirmAndExecute}
                                         />
-                                    </div>
+                                    </div> */}
                                 </div>
                             </div>
                         </AccordionContent>

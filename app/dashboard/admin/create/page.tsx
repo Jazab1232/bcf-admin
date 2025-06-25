@@ -344,7 +344,7 @@ const AdminForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div>
-                                                <label htmlFor="">First Name *</label>
+                                                <label htmlFor="">First Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     required
                                                     value={firstName}
@@ -360,7 +360,7 @@ const AdminForm = () => {
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Role *</label>
+                                                <label htmlFor="">Role <span className="text-red-500">*</span></label>
                                                 <Select
                                                     value={String(role)}
                                                     onValueChange={(val) => setRole(val)}
@@ -380,7 +380,7 @@ const AdminForm = () => {
                                                 {fieldErrors.roles && <p className='text-red-500 text-[10px]'>{fieldErrors.roles[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Email *</label>
+                                                <label htmlFor="">Email <span className="text-red-500">*</span></label>
                                                 <Input value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -503,7 +503,7 @@ const AdminForm = () => {
                                                 />
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Password *</label>
+                                                <label htmlFor="">Password <span className="text-red-500">*</span></label>
                                                 <Input value={password}
                                                     onChange={(e) => setPassword(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="password" />

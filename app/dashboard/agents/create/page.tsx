@@ -12,7 +12,7 @@ import { AgentPayload, CreateAgent, EditAgent, GetOne, GetRole, } from '../agent
 import { useParams, useRouter } from 'next/navigation'
 import { Plus, X } from 'lucide-react'
 //import PaymentDialog from '@/components/PaymentDialog'
-import CloseDialog from '@/components/CloseDialog'
+//import CloseDialog from '@/components/CloseDialog'
 //import SaveDialog from '@/components/SaveDialog'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog'
 import { Switch } from '@/components/ui/switch'
@@ -77,7 +77,7 @@ const AgentForm = () => {
     const [emailCC, setEmailCC] = useState("");
     const [certificationText, setCertificationText] = useState<string>("");
     //const [openSaveDialog, setOpenSaveDialog] = useState(false);
-    const [openCloseDialog, setOpenCloseDialog] = useState(false);
+    //const [openCloseDialog, setOpenCloseDialog] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [role, setRole] = useState("");
@@ -112,7 +112,7 @@ const AgentForm = () => {
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+    //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     //const [cards, setCards] = useState<PaymentCard[]>([]);
     const handleReset = () => {
         setPassword("");
@@ -323,10 +323,10 @@ const AgentForm = () => {
     // const removeCard = (uuid: string) => {
     //     setCards((prev) => prev.filter((card) => card.uuid !== uuid));
     // };
-    const confirmAndExecute = () => {
-        pendingAction?.()
-        setPendingAction(null)
-    }
+    // const confirmAndExecute = () => {
+    //     pendingAction?.()
+    //     setPendingAction(null)
+    // }
     // const handleDelete = async (uuid: string) => {
     //     const token = localStorage.getItem("token");
     //     if (!token) return;
@@ -424,7 +424,7 @@ const AgentForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div>
-                                                <label htmlFor="">First Name *</label>
+                                                <label htmlFor="">First Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     required
                                                     value={firstName}
@@ -433,7 +433,7 @@ const AgentForm = () => {
                                                 {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                             </div>
                                             <div>
-                                                <label htmlFor="">Last Name *</label>
+                                                <label htmlFor="">Last Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     value={lastName}
                                                     onChange={(e) => setLastName(e.target.value)}
@@ -461,7 +461,7 @@ const AgentForm = () => {
                                                 {/* {fieldErrors.role_id && <p className='text-red-500 text-[10px]'>{fieldErrors.role_id[0]}</p>} */}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Email *</label>
+                                                <label htmlFor="">Email <span className="text-red-500">*</span></label>
                                                 <Input value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
@@ -478,7 +478,7 @@ const AgentForm = () => {
                                             </div>
                                             {!currentUser && (
                                                 <div className='col-span-2'>
-                                                    <label htmlFor="">Password *</label>
+                                                    <label htmlFor="">Password <span className="text-red-500">*</span></label>
                                                     <Input
                                                         value={password}
                                                         onChange={(e) => setPassword(e.target.value)}
@@ -489,7 +489,7 @@ const AgentForm = () => {
                                                 </div>
                                             )}
                                             <div>
-                                                <label htmlFor="">Primary Phone *</label>
+                                                <label htmlFor="">Primary Phone <span className="text-red-500">*</span></label>
                                                 <Input value={primaryPhone}
                                                     onChange={(e) => setPrimaryPhone(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -505,7 +505,7 @@ const AgentForm = () => {
                                                 <hr className='text-[#BBBBBB]' />
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Company Name *</label>
+                                                <label htmlFor="">Company Name <span className="text-red-500">*</span></label>
                                                 <Input value={companyName}
                                                     onChange={(e) => setCompanyName(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -561,7 +561,7 @@ const AgentForm = () => {
                                             </div>
                                             <div className="col-span-2">
                                                 <div className='flex items-center justify-between'>
-                                                    <p >Assistants/Co Agents *</p>
+                                                    <p >Assistants/Co Agents</p>
                                                     <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenAddAgentDialog(true)}>
                                                         <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
                                                         <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm ' />
@@ -844,7 +844,7 @@ const AgentForm = () => {
                                                 </div>
                                                 <hr className='bg-[#666666] col-span-2' />
                                             </div>
-                                            <div className='flex items-center justify-center'>
+                                            {/* <div className='flex items-center justify-center'>
                                                 <button
                                                     type="button"
                                                     onClick={() => setOpenCloseDialog(true)}
@@ -857,7 +857,7 @@ const AgentForm = () => {
                                                     setOpen={setOpenCloseDialog}
                                                     onConfirm={confirmAndExecute}
                                                 />
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
                                 </AccordionContent>

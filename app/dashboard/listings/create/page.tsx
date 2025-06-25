@@ -368,7 +368,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="">MLS# *</label>
+                        <label htmlFor="">MLS# <span className="text-red-500">*</span></label>
                         <Input
                           value={mls}
                           onChange={(e) => setMls(e.target.value)}
@@ -426,7 +426,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="">Lot Size (Acres) *</label>
+                        <label htmlFor="">Lot Size (Acres) <span className="text-red-500">*</span></label>
                         <Input
                           value={lotSize}
                           onChange={(e) => setLotSize(e.target.value)}
@@ -441,7 +441,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div>
-                        <label htmlFor="">Year Contstructed *</label>
+                        <label htmlFor="">Year Contstructed <span className="text-red-500">*</span></label>
                         <Input
                           value={yearConstructed}
                           onChange={(e) => setYearConstructed(e.target.value)}
@@ -466,7 +466,7 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Property Type *</label>
+                        <label htmlFor="">Property Type <span className="text-red-500">*</span></label>
                         <Select
                           value={propertyType}
                           onValueChange={(value) => setPropertyType(value)}
@@ -493,7 +493,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Property Status *</label>
+                        <label htmlFor="">Property Status <span className="text-red-500">*</span></label>
                         <Select
                           value={propertyStatus}
                           onValueChange={(value) => setPropertyStatus(value)}
@@ -523,7 +523,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Heading *</label>
+                        <label htmlFor="">Heading <span className="text-red-500">*</span></label>
                         <Input
                           value={heading}
                           onChange={(e) => setHeading(e.target.value)}
@@ -564,7 +564,7 @@ const ListingsFrom = () => {
                           />
                         </div>
                         <div className="col-span-4">
-                          <label htmlFor="">Address *</label>
+                          <label htmlFor="">Address <span className="text-red-500">*</span></label>
                           <Input
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
@@ -580,7 +580,7 @@ const ListingsFrom = () => {
                         </div>
                       </div>
                       <div>
-                        <label htmlFor="">City *</label>
+                        <label htmlFor="">City <span className="text-red-500">*</span></label>
                         <Input
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
@@ -595,7 +595,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="">
-                        <label htmlFor="">Province *</label>
+                        <label htmlFor="">Province <span className="text-red-500">*</span></label>
                         <Select
                           value={province}
                           onValueChange={(val) => setProvince(val)}
@@ -619,7 +619,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div>
-                        <label htmlFor="">Postal Code *</label>
+                        <label htmlFor="">Postal Code <span className="text-red-500">*</span></label>
                         <Input
                           value={postalCode}
                           onChange={(e) => setPostalCode(e.target.value)}
@@ -794,7 +794,7 @@ const ListingsFrom = () => {
                         <hr className="border-[#BBBBBB]" />
                       </div>
                       <div className="w-full">
-                        <label htmlFor="">Occupancy *</label>
+                        <label htmlFor="">Occupancy <span className="text-red-500">*</span></label>
                         <Select
                           value={occupancy}
                           onValueChange={(value) => setOccupancy(value)}

@@ -432,7 +432,7 @@ const OrdersForm = () => {
                                     <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                         <div className='grid grid-cols-2 gap-[16px]'>
                                             <div>
-                                                <label htmlFor="">First Name *</label>
+                                                <label htmlFor="">First Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     required
                                                     value={firstName}
@@ -441,7 +441,7 @@ const OrdersForm = () => {
                                                 {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                             </div>
                                             <div>
-                                                <label htmlFor="">Last Name *</label>
+                                                <label htmlFor="">Last Name <span className="text-red-500">*</span></label>
                                                 <Input
                                                     value={lastName}
                                                     onChange={(e) => setLastName(e.target.value)}
@@ -449,7 +449,7 @@ const OrdersForm = () => {
                                                 {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Connected Agents *</label>
+                                                <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
                                                 <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
                                                     <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
                                                         <SelectValue placeholder="Select Agent" />
@@ -466,7 +466,7 @@ const OrdersForm = () => {
                                                 {fieldErrors.agent_id && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.agent_id[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Role *</label>
+                                                <label htmlFor="">Role <span className="text-red-500">*</span></label>
                                                 <Select
                                                     value={String(role)}
                                                     onValueChange={(val) => setRole(val)}
@@ -486,7 +486,7 @@ const OrdersForm = () => {
                                                 {fieldErrors.role_id && <p className='text-red-500 text-[10px]'>{fieldErrors.role_id[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Email *</label>
+                                                <label htmlFor="">Email <span className="text-red-500">*</span></label>
                                                 <Input value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
@@ -526,7 +526,7 @@ const OrdersForm = () => {
                                                 </Select>
                                             </div>
                                             <div>
-                                                <label htmlFor="">Primary Phone *</label>
+                                                <label htmlFor="">Primary Phone <span className="text-red-500">*</span></label>
                                                 <Input value={primaryPhone}
                                                     onChange={(e) => setPrimaryPhone(e.target.value)}
                                                     className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
@@ -617,7 +617,7 @@ const OrdersForm = () => {
                                             </div>
                                             {!currentUser && (
                                                 <div className='col-span-2'>
-                                                    <label htmlFor="">Password *</label>
+                                                    <label htmlFor="">Password <span className="text-red-500">*</span></label>
                                                     <Input
                                                         value={password}
                                                         onChange={(e) => setPassword(e.target.value)}
