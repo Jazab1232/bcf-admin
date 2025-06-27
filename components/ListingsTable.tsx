@@ -15,20 +15,23 @@ import { useRouter } from "next/navigation";
 import { Listings } from "@/app/dashboard/listings/page";
 import { DeleteListing, UpdateListingStatus } from "@/app/dashboard/listings/listing";
 import { toast } from "sonner";
+import { AgentData } from "@/app/dashboard/agents/page";
 
 
 
 type ListingsTableProps = {
   data: Listings[];
   onQuickView: (type: "agent" | "listing", data: Listings) => void;
+  onQuickView1: (type: string, data: AgentData) => void;
   onConfirmAction1?: () => void;
   setListingsData?: React.Dispatch<React.SetStateAction<Listings[]>>;
-
+  onDelete: (userId: string) => void;
 };
 
 const ListingsTable: React.FC<ListingsTableProps> = ({
   data,
   onQuickView,
+  onQuickView1,
   setListingsData,
 }) => {
 
@@ -117,7 +120,7 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                 ];
                 return <TableRow key={i}>
                   <TableCell
-                    onClick={() => onQuickView("listing",listing)}
+                    onClick={() => onQuickView("listing", listing)}
                     className="text-[15px] font-[400] text-[#4290E9] pl-[20px] cursor-pointer hover:underline"
                   >
                     {listing.address}
@@ -126,18 +129,18 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                     {listing?.city + ', ' + listing?.province + ', ' + listing?.postal_code + ', ' + listing?.country + ','}
                   </TableCell>
                   <TableCell
-                    // onClick={() => onQuickView("agent")}
-                    className="text-[15px] font-[400] text-[#7D7D7D] cursor-pointer "
+                    onClick={() => onQuickView1("agent", listing.agent)}
+                    className="text-[15px] font-[400] text-[#4290E9] cursor-pointer "
                   >
-                    {listing.agent?.full_name ?? "N/A"}
+                    {listing.agent?.first_name + ' ' + listing.agent?.last_name || 'N/A'}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                     {listing.created_at
                       ? new Date(listing.created_at).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "2-digit",
-                        })
+                        year: "numeric",
+                        month: "short",
+                        day: "2-digit",
+                      })
                       : "N/A"}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">

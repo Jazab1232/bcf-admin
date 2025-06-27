@@ -32,7 +32,7 @@ export type Agent = {
     uuid?: string;
     first_name: string;
     last_name: string;
-    payment_status: boolean
+    payment_status: string;
     email: string;
     created_at: string;
     status?: boolean;
@@ -150,17 +150,16 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
         {
             header: "PAYMENT STATUS",
             cell: ({ row }) => {
-                const status = row.original.payment_status; // assuming this is a boolean
-                const displayText = status ? "GOOD" : "ARREARS";
-                const bgColor = status ? "#6BAE41" : "#E06D5E";
+                const status = row.original.payment_status;
+                const bgColor = status === "GOOD" ? "#6BAE41" : "#E06D5E";
 
                 return (
-                    <div
-                        className="text-white text-center px-[7px] py-[1.5] text-[10px] font-normal rounded-[10px]"
-                        style={{ backgroundColor: bgColor, display: 'inline-block', minWidth: '80px' }}
-                    >
-                        {displayText}
-                    </div>
+                <div
+                    className="text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit"
+                    style={{ backgroundColor: bgColor }}
+                >
+                    {status}
+                </div>
                 );
             },
         },

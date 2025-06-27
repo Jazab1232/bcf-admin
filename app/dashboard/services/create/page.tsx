@@ -31,6 +31,9 @@ interface ProductOption {
 export interface CategoriesData {
     name: string;
     id: number;
+    type: string;
+    uuid: string;
+    duration: boolean;
 }
 
 const ServicesFrom = () => {
@@ -39,6 +42,7 @@ const ServicesFrom = () => {
     const [categoriesData, setCategoriesData] = useState<CategoriesData[] | null>(null);
     const [openCaegoryDialog, setOpenCaegoryDialog] = useState(false);
     const [category, setCategory] = useState<string>('');
+    const [categoryObject, setCategoryObject] = useState<CategoriesData | null>(null);
     const [border, setBorder] = useState('');
     const [serviceName, setServiceName] = useState('');
     const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
@@ -137,6 +141,7 @@ const ServicesFrom = () => {
             .catch(err => console.log(err.message));
 
     }, [ServiceId]);
+
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
             if (
@@ -153,6 +158,7 @@ const ServicesFrom = () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, []);
+
     useEffect(() => {
         function handleClickOutside1(event: MouseEvent) {
             if (
@@ -169,6 +175,7 @@ const ServicesFrom = () => {
             document.removeEventListener("mousedown", handleClickOutside1);
         };
     }, []);
+
     const handleUpdateVendorStatus = async (
         vendorServiceUuid: string,
         status: boolean,
@@ -269,14 +276,27 @@ const ServicesFrom = () => {
                 ...(currentService?.product_options || []),
                 ...options.filter(isOptionValid)
             ];
-            const cleanedProductOptions: CleanedProductOption[] = allOptions.map(option => ({
-                title: option.title,
-                quantity: option.quantity,
-                sq_ft_range: option.sq_ft_range?.toString(), // ensure string
-                sq_ft_rate: option.sq_ft_rate?.toString(),   // ensure string
-                service_duration: option.service_duration,
-                amount: option.amount,
-            }));
+            const cleanedProductOptions: CleanedProductOption[] = allOptions.map(option => {
+                const baseOption: CleanedProductOption = {
+                    title: option.title,
+                    amount: option.amount,
+                };
+
+                if (categoryObject?.type === "area") {
+                    baseOption.sq_ft_rate = option.sq_ft_rate?.toString();
+                    baseOption.sq_ft_range = option.sq_ft_range?.toString();
+                }
+
+                if (categoryObject?.type === "quantity") {
+                    baseOption.quantity = option.quantity;
+                }
+
+                if (categoryObject?.duration) {
+                    baseOption.service_duration = option.service_duration;
+                }
+
+                return baseOption;
+            });
 
 
             const payload = {
@@ -329,8 +349,8 @@ const ServicesFrom = () => {
 
                 setFieldErrors(normalizedErrors);
 
-                // const firstError = Object.values(normalizedErrors).flat()[0];
-                // toast.error(firstError || 'Validation error');
+                const firstError = Object.values(normalizedErrors).flat()[0];
+                toast.error(firstError || 'Validation error');
             } else if (error instanceof Error) {
                 toast.error(error.message);
                 console.error(error.message);
@@ -343,7 +363,8 @@ const ServicesFrom = () => {
 
 
     console.log('currentService', currentService);
-    console.log("error", fieldErrors)
+    console.log("categoriesData", categoriesData)
+    console.log("categoryObject", categoryObject)
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -401,7 +422,11 @@ const ServicesFrom = () => {
                                         <div className="">
                                             <Select
                                                 value={category}
-                                                onValueChange={(value) => setCategory(value)}
+                                                onValueChange={(value) => {
+                                                    setCategory(value);
+                                                    const selected = categoriesData?.find(cat => cat.id.toString() === value);
+                                                    if (selected) setCategoryObject(selected);
+                                                }}
                                             >
                                                 <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border border-[#BBBBBB] mt-[12px]">
                                                     <SelectValue placeholder="Select Category" />
@@ -583,9 +608,12 @@ const ServicesFrom = () => {
                                         <TableHeader className='bg-[#E4E4E4]'>
                                             <TableRow className='text-[14px] !font-[700]'>
                                                 <TableHead className="text-[14px] font-bold pl-[15px]">TITLE <span className="text-red-500">*</span></TableHead>
-                                                <TableHead className="text-[14px] font-bold">QUANTITY <span className="text-red-500">*</span></TableHead>
-                                                <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>
-                                                <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>
+                                                {categoryObject?.type == 'quantity' &&
+                                                    <TableHead className="text-[14px] font-bold">QUANTITY <span className="text-red-500">*</span></TableHead>}
+                                                {categoryObject?.type == 'area' &&
+                                                    <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>}
+                                                {categoryObject?.duration &&
+                                                    <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>}
                                                 <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -596,20 +624,20 @@ const ServicesFrom = () => {
                                                         <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
 
                                                     </TableCell>
-                                                    <TableCell>
-                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
+                                                    {categoryObject?.type == 'quantity' &&
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
+                                                        </TableCell>}
+                                                    {categoryObject?.type == 'area' &&
+                                                        <TableCell className='h-full flex justify-start items-center'>
+                                                            <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
+                                                            <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
+                                                        </TableCell>}
 
-                                                    </TableCell>
-
-                                                    <TableCell className='h-full flex justify-start items-center'>
-                                                        <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
-                                                        <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
-
-                                                    </TableCell>
+                                                    {categoryObject?.duration &&
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
+                                                        </TableCell>}
                                                     <TableCell className='flex justify-between'>
                                                         <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
                                                         <DropdownActions options={[
@@ -658,159 +686,165 @@ const ServicesFrom = () => {
                                                             </p>
                                                         )}
                                                     </TableCell>
-                                                    <TableCell>
-                                                        {/* <Label className='font-bold'>QUANTITY</Label> */}
-                                                        <Input
-                                                            type="number"
-                                                            min="0"
-                                                            className="w-[192px] h-[42px] mt-[10px]"
-                                                            value={opt.quantity === 0 ? "" : opt.quantity}
-                                                            onChange={(e) => {
-                                                                const val = e.target.value;
+                                                    {categoryObject?.type == 'quantity' &&
+                                                        <TableCell>
+                                                            {/* <Label className='font-bold'>QUANTITY</Label> */}
+                                                            <Input
+                                                                type="number"
+                                                                min="0"
+                                                                className="w-[192px] h-[42px] mt-[10px]"
+                                                                value={opt.quantity === 0 ? "" : opt.quantity}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
 
-                                                                if (val === "") {
-                                                                    updateOption(idx, {
-                                                                        ...opt,
-                                                                        quantity: 0, // temporary placeholder — or consider using `null`
-                                                                    });
-                                                                    return;
-                                                                }
-
-                                                                const parsed = parseInt(val, 10);
-
-                                                                if (!isNaN(parsed) && parsed > 0) {
-                                                                    updateOption(idx, {
-                                                                        ...opt,
-                                                                        quantity: parsed,
-                                                                    });
-                                                                }
-                                                            }}
-                                                        />
-                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
-                                                            <p className="text-red-500 text-[10px] mt-1">
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`][0]}
-                                                            </p>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell className="">
-                                                        {/* Input section: col 1, spans both rows */}
-                                                        {/* <Label className="font-bold col-start-1">SQ. FT.</Label> */}
-                                                        <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
-                                                            {opt.isSqFtRange && (
-                                                                <Input
-                                                                    type="text"
-                                                                    placeholder="Sq. Ft. Range"
-                                                                    value={opt.sq_ft_range || ''}
-                                                                    className="w-[192px] h-[42px] col-start-2"
-                                                                    onChange={(e) =>
+                                                                    if (val === "") {
                                                                         updateOption(idx, {
                                                                             ...opt,
-                                                                            sq_ft_range: e.target.value,
-                                                                        })
+                                                                            quantity: 0, // temporary placeholder — or consider using `null`
+                                                                        });
+                                                                        return;
                                                                     }
-                                                                />
 
-                                                            )}
-                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`] && (
-                                                                <p className="text-red-500 text-[10px] mt-1">
-                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`][0]}
-                                                                </p>
-                                                            )}
-                                                            {opt.isSqFtRate && (
-                                                                <Input
-                                                                    type="text"
-                                                                    placeholder="Sq. Ft. Rate"
-                                                                    value={opt.sq_ft_rate || ''}
-                                                                    className="w-[192px] h-[42px] col-start-2"
-                                                                    onChange={(e) =>
+                                                                    const parsed = parseInt(val, 10);
+
+                                                                    if (!isNaN(parsed) && parsed > 0) {
                                                                         updateOption(idx, {
                                                                             ...opt,
-                                                                            sq_ft_rate: e.target.value,
-                                                                        })
+                                                                            quantity: parsed,
+                                                                        });
                                                                     }
-                                                                />
-                                                            )}
-                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`] && (
+                                                                }}
+                                                            />
+                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`] && (
                                                                 <p className="text-red-500 text-[10px] mt-1">
-                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`][0]}
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.quantity`][0]}
                                                                 </p>
                                                             )}
-                                                            <div className=" flex flex-col gap-0">
-                                                                <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                        </TableCell>
+                                                    }
+                                                    {categoryObject?.type == 'area' &&
+                                                        <TableCell className="">
+                                                            {/* Input section: col 1, spans both rows */}
+                                                            {/* <Label className="font-bold col-start-1">SQ. FT.</Label> */}
+                                                            <div className=" flex flex-row justify-start gap-[10px] h-[42px] mt-[10px]">
+                                                                {opt.isSqFtRange && (
                                                                     <Input
-                                                                        type="radio"
-                                                                        name={`sq_ft_type_${idx}`}
-                                                                        checked={opt.isSqFtRange}
-                                                                        className="w-[16px] h-[16px]"
-                                                                        onChange={() =>
+                                                                        type="text"
+                                                                        placeholder="Sq. Ft. Range"
+                                                                        value={opt.sq_ft_range || ''}
+                                                                        className="w-[192px] h-[42px] col-start-2"
+                                                                        onChange={(e) =>
                                                                             updateOption(idx, {
                                                                                 ...opt,
-                                                                                isSqFtRange: true,
-                                                                                isSqFtRate: false,
+                                                                                sq_ft_range: e.target.value,
                                                                             })
                                                                         }
                                                                     />
-                                                                    SQ. FT. RANGE
-                                                                </label>
-                                                                <label className="flex items-center gap-1 text-[14px] font-[700]">
+
+                                                                )}
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`] && (
+                                                                    <p className="text-red-500 text-[10px] mt-1">
+                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_range`][0]}
+                                                                    </p>
+                                                                )}
+                                                                {opt.isSqFtRate && (
                                                                     <Input
-                                                                        type="radio"
-                                                                        name={`sq_ft_type_${idx}`}
-                                                                        checked={opt.isSqFtRate}
-                                                                        className="w-[16px] h-[16px]"
-                                                                        onChange={() =>
+                                                                        type="text"
+                                                                        placeholder="Sq. Ft. Rate"
+                                                                        value={opt.sq_ft_rate || ''}
+                                                                        className="w-[192px] h-[42px] col-start-2"
+                                                                        onChange={(e) =>
                                                                             updateOption(idx, {
                                                                                 ...opt,
-                                                                                isSqFtRange: false,
-                                                                                isSqFtRate: true,
+                                                                                sq_ft_rate: e.target.value,
                                                                             })
                                                                         }
                                                                     />
-                                                                    SQ. FT. RATE
-                                                                </label>
+                                                                )}
+                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`] && (
+                                                                    <p className="text-red-500 text-[10px] mt-1">
+                                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.sq_ft_rate`][0]}
+                                                                    </p>
+                                                                )}
+                                                                <div className=" flex flex-col gap-0">
+                                                                    <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                        <Input
+                                                                            type="radio"
+                                                                            name={`sq_ft_type_${idx}`}
+                                                                            checked={opt.isSqFtRange}
+                                                                            className="w-[16px] h-[16px]"
+                                                                            onChange={() =>
+                                                                                updateOption(idx, {
+                                                                                    ...opt,
+                                                                                    isSqFtRange: true,
+                                                                                    isSqFtRate: false,
+                                                                                })
+                                                                            }
+                                                                        />
+                                                                        SQ. FT. RANGE
+                                                                    </label>
+                                                                    <label className="flex items-center gap-1 text-[14px] font-[700]">
+                                                                        <Input
+                                                                            type="radio"
+                                                                            name={`sq_ft_type_${idx}`}
+                                                                            checked={opt.isSqFtRate}
+                                                                            className="w-[16px] h-[16px]"
+                                                                            onChange={() =>
+                                                                                updateOption(idx, {
+                                                                                    ...opt,
+                                                                                    isSqFtRange: false,
+                                                                                    isSqFtRate: true,
+                                                                                })
+                                                                            }
+                                                                        />
+                                                                        SQ. FT. RATE
+                                                                    </label>
+                                                                </div>
                                                             </div>
-                                                        </div>
 
-                                                        {/* Radio buttons section: col 2, row 2 only */}
 
-                                                    </TableCell>
+                                                            {/* Radio buttons section: col 2, row 2 only */}
+                                                        </TableCell>
+                                                    }
 
-                                                    <TableCell>
+                                                    {categoryObject?.duration &&
+                                                        <TableCell>
 
-                                                        {/* <Label className='font-bold'>SERVICE DURATION</Label> */}
-                                                        <Input
-                                                            type="number"
-                                                            min={-1} // allows clearing the input without defaulting to 0
-                                                            placeholder="Duration"
-                                                            className="mt-[10px]"
-                                                            value={opt.service_duration <= 0 ? "" : opt.service_duration}
-                                                            onChange={(e) => {
-                                                                const val = e.target.value;
+                                                            {/* <Label className='font-bold'>SERVICE DURATION</Label> */}
+                                                            <Input
+                                                                type="number"
+                                                                min={-1} // allows clearing the input without defaulting to 0
+                                                                placeholder="Duration"
+                                                                className="mt-[10px]"
+                                                                value={opt.service_duration <= 0 ? "" : opt.service_duration}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
 
-                                                                if (val === "") {
-                                                                    updateOption(idx, {
-                                                                        ...opt,
-                                                                        service_duration: 0, // or null, depending on your app logic
-                                                                    });
-                                                                    return;
-                                                                }
+                                                                    if (val === "") {
+                                                                        updateOption(idx, {
+                                                                            ...opt,
+                                                                            service_duration: 0, // or null, depending on your app logic
+                                                                        });
+                                                                        return;
+                                                                    }
 
-                                                                const parsed = parseInt(val, 10);
-                                                                if (!isNaN(parsed) && parsed > 0) {
-                                                                    updateOption(idx, {
-                                                                        ...opt,
-                                                                        service_duration: parsed,
-                                                                    });
-                                                                }
-                                                            }}
-                                                        />
+                                                                    const parsed = parseInt(val, 10);
+                                                                    if (!isNaN(parsed) && parsed > 0) {
+                                                                        updateOption(idx, {
+                                                                            ...opt,
+                                                                            service_duration: parsed,
+                                                                        });
+                                                                    }
+                                                                }}
+                                                            />
 
-                                                        {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
-                                                            <p className="text-red-500 text-[10px] mt-1">
-                                                                {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
-                                                            </p>
-                                                        )}
-                                                    </TableCell>
+                                                            {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`] && (
+                                                                <p className="text-red-500 text-[10px] mt-1">
+                                                                    {fieldErrors[`product_options.${(currentService?.product_options?.length ?? 0) > 0 ? currentService?.product_options?.length ?? 0 : idx}.service_duration`][0]}
+                                                                </p>
+                                                            )}
+                                                        </TableCell>
+                                                    }
                                                     <TableCell className='flex justify-between items-center'>
                                                         {/* <Label className='font-bold'>AMOUNT</Label> */}
                                                         <Input

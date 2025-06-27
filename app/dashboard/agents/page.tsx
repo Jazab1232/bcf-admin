@@ -10,7 +10,7 @@ export interface AgentData {
     first_name: string;
     last_name: string;
     notes: string;
-    payment_status: boolean
+    payment_status: string;
     email: string;
     created_at: string;
     status?: boolean;

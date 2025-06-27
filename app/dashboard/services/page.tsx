@@ -7,35 +7,37 @@ import { CleanedProductOption, GetServices } from './services';
 
 
 export interface Services {
+ uuid: string;
+ name?: string;
+ category?: { name: string };
+ background_color?: string;
+ border_color?: string;
+ thumbnail?: string
+ thumbnail_url?: string
+ status?: boolean;
+ type?:string;
+ duration?: boolean;
+ product_options: CleanedProductOption[];
+ vendor_services: {
   uuid: string;
-  name?: string;
-  category?: { name: string };
-  background_color?: string;
-  border_color?: string;
-  thumbnail?: string
-  thumbnail_url?: string
-  status?: boolean;
-  product_options: CleanedProductOption[];
-  vendor_services: {
-    uuid: string;
-    name: string;
-    status: boolean;
-    time_needed: number;
-    hourly_rate: string;
-    vendor: {
-      first_name: string;
-      last_name: string;
-      uuid: string;
-      email: string;
-      primary_phone: string;
-      homebase_address: {
-        city: string;
-        state: string;
-        country: string;
-        address_line_1: string;
-      }
-    }
-  }[]
+  name: string;
+  status: boolean;
+  time_needed: number;
+  hourly_rate: string;
+  vendor: {
+   first_name: string;
+   last_name: string;
+   uuid: string;
+   email: string;
+   primary_phone: string;
+   homebase_address: {
+    city: string;
+    state: string;
+    country: string;
+    address_line_1: string;
+   }
+  }
+ }[]
 }
 
 const Page = () => {

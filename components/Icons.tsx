@@ -133,3 +133,17 @@ export const ChevronDownIcon = () => (
   </svg>
 
 )
+export const EditIcon3 = () => (
+  <svg width="56" height="42" viewBox="0 0 56 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" fill="#EEEEEE" />
+    <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" stroke="#BBBBBB" strokeWidth="0.917647" />
+    <g clipPath="url(#clip0_43_40609)">
+      <path d="M19 26.2496V29.9996H22.75L33.81 18.9396L30.06 15.1896L19 26.2496ZM36.71 16.0396C37.1 15.6496 37.1 15.0196 36.71 14.6296L34.37 12.2896C33.98 11.8996 33.35 11.8996 32.96 12.2896L31.13 14.1196L34.88 17.8696L36.71 16.0396Z" fill="#7D7D7D" />
+    </g>
+    <defs>
+      <clipPath id="clip0_43_40609">
+        <rect width="24" height="24" fill="white" transform="translate(16 9)" />
+      </clipPath>
+    </defs>
+  </svg>
+);

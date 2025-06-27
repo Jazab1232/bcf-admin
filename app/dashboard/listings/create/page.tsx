@@ -28,6 +28,8 @@ import { Listings } from "../page";
 import { SaveModal } from "@/components/SaveModal";
 import { Country, State } from "country-state-city";
 import DynamicMap from "@/components/DYnamicMap";
+import { Get } from "../../agents/agents";
+import { ArrowDown, ArrowUp } from "@/components/Icons";
 
 const ListingsFrom = () => {
   const [currentListing, setCurrentListing] = useState<Listings | null>(null);
@@ -49,7 +51,7 @@ const ListingsFrom = () => {
   const [province, setProvince] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [country, setCountry] = useState("CA");
-
+  const [connectedAgent, setConnectedAgent] = useState("");
   const [tourActivated, setTourActivated] = useState(false);
   const [publishDate, setPublishDate] = useState("");
   const [propertyWebsite, setPropertyWebsite] = useState("");
@@ -59,7 +61,8 @@ const ListingsFrom = () => {
   const [instructions, setInstructions] = useState("");
   const [animalsOnProperty, setAnimalsOnProperty] = useState(false);
   const [coAgents, setCoAgents] = useState<string[]>([]);
-
+  type Agent = { uuid: string; first_name: string; last_name: string; email: string; created_at: string };
+  const [agent, setAgent] = useState<Agent[]>([]);
   const [Isstaticmail, setIsStaticmail] = useState(false);
   const [emailFrequency, setEmailFrequency] = useState<string>("");
   const [staticEmail, setstaticEmail] = useState<string[]>([]);
@@ -89,7 +92,22 @@ const ListingsFrom = () => {
   const router = useRouter();
   const params = useParams();
   const listingId = params?.id as string;
+  useEffect(() => {
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+      console.log('Token not found.')
+      return;
+    }
+
+    if (token) {
+      Get(token)
+        .then(data => setAgent(data.data))
+        .catch(err => console.log(err.message));
+    } else {
+      console.log('User ID is undefined.');
+    }
+  }, []);
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -106,6 +124,7 @@ const ListingsFrom = () => {
 
           if (data) {
             setCurrentListing(data);
+            setConnectedAgent(data.agent.uuid);
             setListingPrice(data.listing_price?.toString() || "");
             setMls(data.mls_number || "");
             setBedrooms(data.bedrooms ?? "");
@@ -176,6 +195,7 @@ const ListingsFrom = () => {
         listing_price: Number(listingPrice),
         mls_number: mls,
         bedrooms: Number(bedrooms),
+        agent_id: connectedAgent,
         bathrooms: Number(bathrooms),
         square_footage: Number(squareFootage),
         lot_size: lotSize,
@@ -357,12 +377,29 @@ const ListingsFrom = () => {
                   <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
                     <p>Add all requires details for listing</p>
                     <div className="grid grid-cols-2 gap-[16px]">
+                      <div className='col-span-2'>
+                        <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
+                        <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
+                          <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                            <SelectValue placeholder="Select Agent" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {agent.map((ag) => (
+                              <SelectItem key={ag.uuid} value={ag.uuid}>
+                                {ag.first_name} {ag.last_name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        {fieldErrors.agent_id && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.agent_id[0]}</p>}
+                      </div>
                       <div>
                         <label htmlFor="">Listing Price (CAD)</label>
                         <Input
                           value={listingPrice}
                           onChange={(e) => setListingPrice(e.target.value)}
-                          placeholder="e.g $844,500"
+                          placeholder="e.g 844,500"
                           className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           type="text"
                         />
@@ -383,37 +420,67 @@ const ListingsFrom = () => {
                           </p>
                         )}
                       </div>
-                      <div>
-                        <label htmlFor="">Bedrooms</label>
+                      <div className="relative w-full">
+                        <label htmlFor="bedroom" className="block text-sm font-normal">
+                          Bedrooms
+                        </label>
                         <Input
-                          value={bedrooms}
-                          onChange={(e) =>
-                            setBedrooms(
-                              e.target.value === ""
-                                ? ""
-                                : Number(e.target.value)
-                            )
-                          }
-                          placeholder="e.g 3"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                          id="bedroom"
                           type="number"
+                          placeholder="3"
+                          min={0}
+                          value={bedrooms === '' ? '' : bedrooms}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            if (value === '') {
+                              setBedrooms(''); // Allow clearing the input
+                              return;
+                            }
+
+                            const numeric = Number(value);
+                            if (!isNaN(numeric) && numeric >= 0) {
+                              setBedrooms(numeric); // Only valid numbers >= 0
+                            }
+                          }}
+                          className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
+
+                        <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                        </div>
                       </div>
-                      <div>
-                        <label htmlFor="">Bathrooms</label>
+                      <div className="relative w-full">
+                        <label htmlFor="bathroom" className="block text-sm font-normal">
+                          Bathrooms
+                        </label>
                         <Input
-                          value={bathrooms}
-                          onChange={(e) =>
-                            setBathrooms(
-                              e.target.value === ""
-                                ? ""
-                                : Number(e.target.value)
-                            )
-                          }
-                          placeholder="e.g 3"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                          id="bathroom"
                           type="number"
+                          placeholder="3"
+                          min={0}
+                          value={bathrooms === '' ? '' : bathrooms}
+                          onChange={(e) => {
+                            const value = e.target.value;
+
+                            if (value === '') {
+                              setBathrooms(''); // Allow clearing the input
+                              return;
+                            }
+
+                            const numeric = Number(value);
+                            if (!isNaN(numeric) && numeric >= 0) {
+                              setBathrooms(numeric); // Only valid numbers >= 0
+                            }
+                          }}
+                          className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
+
+                        <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                        </div>
                       </div>
                       <div>
                         <label htmlFor="">Square Footage</label>
@@ -538,7 +605,7 @@ const ListingsFrom = () => {
                         )}
                       </div>
                       <div className="col-span-2">
-                        <label htmlFor="">Description</label>
+                        <label htmlFor="">Description <span className="text-red-500">*</span></label>
                         {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
                         <Textarea
                           value={description}
@@ -757,6 +824,11 @@ const ListingsFrom = () => {
                             strokeWidth={1}
                           />
                         </div>
+                        {fieldErrors.publish_date && (
+                          <p className="text-red-500 text-[10px]">
+                            {fieldErrors.publish_date[0]}
+                          </p>
+                        )}
                       </div>
                       <div className=" w-full">
                         <Label>Property Website</Label>
@@ -773,6 +845,11 @@ const ListingsFrom = () => {
                             strokeWidth={1}
                           /> */}
                         </div>
+                        {fieldErrors.property_website && (
+                          <p className="text-red-500 text-[10px]">
+                            {fieldErrors.property_website[0]}
+                          </p>
+                        )}
                       </div>
                       <div className=" w-full">
                         <Label>MLS Property</Label>
@@ -789,6 +866,11 @@ const ListingsFrom = () => {
                             strokeWidth={1}
                           /> */}
                         </div>
+                        {fieldErrors.mls_property && (
+                          <p className="text-red-500 text-[10px]">
+                            {fieldErrors.mls_property[0]}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <hr className="border-[#BBBBBB]" />

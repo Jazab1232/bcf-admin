@@ -1,9 +1,10 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import QuickViewCard from "@/components/QuickViewCard";
+import QuickViewCard, { AgentData } from "@/components/QuickViewCard";
 import ListingsTable from "@/components/ListingsTable";
 import Link from "next/link";
-import { GetListing } from "./listing";
+import { DeleteListing, GetListing } from "./listing";
+import { toast } from "sonner";
 
 export interface Listings {
   uuid: string;
@@ -18,6 +19,7 @@ export interface Listings {
   parking_spots: string;
   property_type: string;
   lot_size: string;
+  agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
   property_status: string;
   stats: {
     photos: number;
@@ -30,7 +32,6 @@ export interface Listings {
   province?: string;
   city?: string;
   country?: string;
-  agent?: { full_name: string };
   created_at?: Date;
   status?: boolean;
   orders?: string[];
@@ -43,7 +44,7 @@ const Page = () => {
   console.log(type);
   const [listingsData, setListingsData] = useState<Listings[]>([]);
   const [selectedData, setSelectedData] = useState<Listings | null>(null);
-
+  const [selectedData1, setSelectedData1] = useState<AgentData>();
   console.log("listingsData", listingsData);
 
   useEffect(() => {
@@ -61,7 +62,22 @@ const Page = () => {
       })
       .catch((err) => console.log(err.message));
   }, []);
-
+  const handleDelete = async (userId: string) => {
+    try {
+      const token = localStorage.getItem('token') || '';
+      await DeleteListing(userId, token);
+      toast.success('Sub-Account deleted successfully');
+      setListingsData(prev => prev.filter(listingsData => listingsData.uuid !== userId));
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error('Delete failed:', error.message);
+        toast.error(error.message || 'Failed to delete Listing');
+      } else {
+        console.error('Delete failed:', error);
+        toast.error('Failed to delete Listing');
+      }
+    }
+  };
   return (
     <div>
       <div
@@ -89,36 +105,27 @@ const Page = () => {
               setType(selectedType);
               setSelectedData(data);
             }}
+            onQuickView1={(selectedType, data) => {
+              setShowCard(true);
+              setType(selectedType);
+              setSelectedData1(data);
+            }}
+            onDelete={handleDelete}
           />
-          {
-            showCard &&
-              // (type === 'agent' ? (
-              //     <QuickViewCard
-              //         type="agent"
-              //         data={{
-              //             avatar_url: "/kira.jpg",
-              //             full_name: "Kira Kiravarga",
-              //             company: "Kira Realtor Services",
-              //             address: "1254 Burrard Street",
-              //             email: "kirak@mail.com",
-              //             mobile: "604-778-1247",
-              //             office: "604-484-5585",
-              //             notes:
-              //                 "Top rated, pays on time, treat with extra care. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-              //             activity: "No records"
-              //         }}
-              //         onClose={() => setShowCard(false)}
-              //     />
-              // ) : (
-              selectedData && (
-                <QuickViewCard
-                  type="listing"
-                  data={selectedData}
-                  onClose={() => setShowCard(false)}
-                />
-              )
-            // ))
-          }
+          {(type === "agent") && showCard && selectedData1 && (
+            <QuickViewCard
+              type="agent"
+              data={selectedData1}
+              onClose={() => setShowCard(false)}
+            />
+          )}
+          {(type === "listing") && showCard && selectedData && (
+            <QuickViewCard
+              type="listing"
+              data={selectedData}
+              onClose={() => setShowCard(false)}
+            />
+          )}
         </div>
       </>
     </div>

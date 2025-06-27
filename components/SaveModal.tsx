@@ -11,8 +11,8 @@ interface SaveModalProps {
     onClose: () => void;
     isLoading: boolean;
     isSuccess: boolean;
-    backLink: string;
-    title: string
+    backLink?: string;
+    title?: string
 }
 
 export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink, title }: SaveModalProps) {
@@ -52,18 +52,22 @@ export function SaveModal({ isOpen, onClose, isLoading, isSuccess, backLink, tit
                 </div>
 
                 <hr />
-                <Button
-                    disabled={isLoading}
-                    className="w-full bg-[#4290E9] hover:bg-[#397fcf]"
-                    onClick={onClose}
-                    asChild={isSuccess}
-                >
-                    {isSuccess ? (
-                        <Link href={backLink} className="w-full block text-center ">Back to {title}</Link>
-                    ) : (
-                        <span className="opacity-50 bg-[#4290E9] hover:bg-[#397fcf] cursor-pointer">Back To {title} Page</span>
-                    )}
-                </Button>
+                {backLink && (
+                    <Button
+                        disabled={isLoading}
+                        className="w-full bg-[#4290E9] hover:bg-[#397fcf]"
+                        onClick={onClose}
+                        asChild={isSuccess}
+                    >
+                        {isSuccess ? (
+                            <Link href={backLink ?? '/'} className="w-full block text-center ">Back to {title}</Link>
+                        ) : (
+                            <span className="opacity-50 bg-[#4290E9] hover:bg-[#397fcf] cursor-pointer">Back To {title} Page</span>
+                        )}
+                    </Button>
+                )
+                }
+
             </AlertDialogContent>
         </AlertDialog>
     );

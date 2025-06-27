@@ -41,7 +41,7 @@ export type SubAccount = {
     status?: boolean;
     permissions?: { id: number, name: string }[]
     role?: { id: number, name: string },
-    agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: boolean, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
+    agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
     address?: string
     primary_phone?: string;
     secondary_phone?: string;
