@@ -206,12 +206,64 @@ const Property = () => {
                         </div>
                     )}
                 </div>
-                <div className='flex flex-col gap-y-6'>
-                    <p className='text-[14px] font-[400] text-[#424242]'>Listing Order History</p>
-                    <div className='border border-[#BBBBBB] bg-[#EEEEEE] rounded-[6px]'>
+                <p className="text-[14px] font-[400] text-[#424242]">Listing Order History</p>
+                <div className="flex flex-col bg-[#EEEEEE] rounded-[6px] gap-y-1.5 border border-[#BBBBBB]">
 
-                    </div>
+                    {selectedListing?.orders?.map((order, idx) => {
+                        let statusColor = "";
+                        switch (order.order_status) {
+                            case "Cancelled":
+                                statusColor = "bg-[#E06D5E]";
+                                break;
+                            case "Processing":
+                                statusColor = "bg-[#DC9600]";
+                                break;
+                            case "Completed":
+                                statusColor = "bg-[#6BAE41]";
+                                break;
+                            default:
+                                statusColor = "bg-[#BBBBBB]";
+                        }
+                        return (
+                            <div
+                                key={order.id ?? idx}
+                                className="px-4 py-3 flex items-center justify-between text-[#666666] gap-[30px]"
+                            >
+                                <div className="flex flex-col ">
+                                    <p className="text-[#4290E9] text-sm font-medium">
+                                        Order #{order.id} -
+                                    </p>
+                                    <p className="text-[#A8A8A8] text-[10px] font-normal">
+                                        {new Date(order.created_at).toLocaleDateString("en-US", {
+                                            year: "2-digit",
+                                            month: "2-digit",
+                                            day: "2-digit",
+                                        })}
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-col gap-[2px] text-[14px] font-normal">
+                                    <p>Standard Photography (20)</p>
+                                    <p>Drone Photography (10)</p>
+                                    <p>Floor Plan</p>
+                                </div>
+
+                                <div className="text-[16px] font-medium">
+                                    <p>Total:</p>
+                                    <p>${parseFloat(order.amount).toFixed(2)}</p>
+                                </div>
+                                <div
+                                    className={`text-white flex items-center justify-center text-[10px] font-semibold px-3 py-[2px] rounded-[12px] uppercase ${statusColor}`}
+                                >
+                                    {order.order_status}
+                                </div>
+
+                            </div>
+                        );
+                    })}
                 </div>
+
+
             </div>
         </div>
     )

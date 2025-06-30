@@ -15,6 +15,10 @@ export type Order = {
     vendor_id: number;
     agent_id: number;
     amount: string;
+    property_address: string;
+    property_location: string;
+    vendor_address: string;
+    vendor_location: string;
     order_status: string;
     payment_status: string;
     created_at: string;
@@ -155,15 +159,15 @@ const Page = () => {
         try {
             const token = localStorage.getItem('token') || '';
             await Delete(userId, token);
-            toast.success('Sub-Account deleted successfully');
-            setOrderData(prev => prev.filter(subaccount => subaccount.uuid !== userId));
+            toast.success('Order deleted successfully');
+            setOrderData(prev => prev.filter(order => order.uuid !== userId));
         } catch (error) {
             if (error instanceof Error) {
                 console.error('Delete failed:', error.message);
-                toast.error(error.message || 'Failed to delete Sub-Account');
+                toast.error(error.message || 'Failed to delete Order');
             } else {
                 console.error('Delete failed:', error);
-                toast.error('Failed to delete Sub-Account');
+                toast.error('Failed to delete Order');
             }
         }
     };

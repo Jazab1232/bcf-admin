@@ -47,10 +47,15 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
             header: "ORDER",
             cell: ({ row }) => {
                 const id = row.original.id;
-                return ( // Add return statement here
-
+                return (
                     <div
-                        className="text-[#666666] ml-[5px]"
+                        className="text-[#4290E9] ml-[5px] cursor-pointer"
+                        onClick={() => {
+                            const uuid = row.original.uuid;
+                            if (uuid) {
+                                router.push(`/dashboard/orders/${uuid}`);
+                            }
+                        }}
                     >
                         {id}
                     </div>
@@ -61,7 +66,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
             accessorKey: "location",
             header: "LOCATION",
             cell: ({ row }) => {
-                const location = row.original.property.city + ", " + row.original.property.province;
+                const location = row.original.property_location;
                 return (
 
                     <div
@@ -76,7 +81,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
             accessorKey: "address",
             header: "ADDRESS",
             cell: ({ row }) => {
-                const address = row.original.property.address;
+                const address = row.original.property_address;
                 return ( // Add return statement here
 
                     <div
@@ -187,8 +192,10 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                             {
                                 label: "Quick View",
                                 onClick: () => {
-                                    // const data = row.original;
-                                    // onQuickView("Order", data);
+                                    const uuid = row.original.uuid;
+                                    if (uuid) {
+                                        router.push(`/dashboard/orders/${uuid}`);
+                                    }
                                 },
                             },
                             {

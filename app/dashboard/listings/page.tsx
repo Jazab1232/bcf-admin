@@ -6,35 +6,51 @@ import Link from "next/link";
 import { DeleteListing, GetListing } from "./listing";
 import { toast } from "sonner";
 
+interface Order {
+ id: number;
+ uuid: string;
+ amount: string;
+ distance: string;
+ km_price: string;
+ est_time: string;
+ order_status: 'Processing' | 'In Progress' | 'Pending' | 'Completed' | 'Cancelled' | 'On Hold';
+ payment_status: 'PAID' | 'UNPAID';
+ property_address: string;
+ property_location: string;
+ vendor_address: string;
+ vendor_location: string;
+ created_at: string;
+ updated_at: string;
+}
 export interface Listings {
-  uuid: string;
-  full_name?: string;
-  company?: string;
-  address: string;
-  listing_price: number;
-  bedrooms: number;
-  bathrooms: number;
-  square_footage: number;
-  year_constructed: number;
-  parking_spots: string;
-  property_type: string;
-  lot_size: string;
-  agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
-  property_status: string;
-  stats: {
-    photos: number;
-    tours: number;
-    visitors: number;
-    imageViews: number;
-  };
-  activity?: string;
-  postal_code?: string;
-  province?: string;
-  city?: string;
-  country?: string;
-  created_at?: Date;
-  status?: boolean;
-  orders?: string[];
+ uuid: string;
+ full_name?: string;
+ company?: string;
+ address: string;
+ listing_price: number;
+ bedrooms: number;
+ bathrooms: number;
+ square_footage: number;
+ year_constructed: number;
+ parking_spots: string;
+ property_type: string;
+ lot_size: string;
+ agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
+ property_status: string;
+ stats: {
+  photos: number;
+  tours: number;
+  visitors: number;
+  imageViews: number;
+ };
+ activity?: string;
+ postal_code?: string;
+ province?: string;
+ city?: string;
+ country?: string;
+ created_at?: Date;
+ status?: boolean;
+ orders?: Order[];
 }
 
 const Page = () => {

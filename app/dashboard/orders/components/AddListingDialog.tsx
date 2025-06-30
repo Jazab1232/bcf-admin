@@ -295,7 +295,7 @@ const AddListingDialog: React.FC<Props> = ({
                                         <SelectValue placeholder="Select Agent" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {agent.map((ag) => (
+                                        {agent?.map((ag) => (
                                             <SelectItem key={ag.uuid} value={ag.uuid}>
                                                 {ag.first_name} {ag.last_name}
                                             </SelectItem>

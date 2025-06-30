@@ -245,3 +245,83 @@ export async function ResetPasswordSubAccount(
 
   return data;
 }
+export async function GetVendors(token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/vendors`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const SubAccountData = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        SubAccountData.message ||
+          `Request failed with status ${response.status}`
+      );
+    }
+
+    return SubAccountData;
+  } catch (error) {
+    console.error("Failed to fetch vendor data:", error);
+    throw error;
+  }
+}
+
+export async function GetOneOrder(token: string, uuid: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/orders/${uuid}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const adminData = await response.json();
+    return adminData;
+  } catch (error) {
+    console.error("Failed to fetch Sub-account data:", error);
+    throw error;
+  }
+}
+export async function GetServices(token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/services`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const adminData = await response.json();
+    return adminData;
+  } catch (error) {
+    console.error("Failed to fetch admin data:", error);
+    throw error;
+  }
+}
