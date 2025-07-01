@@ -2,13 +2,17 @@
 export interface CategoryPayload {
     title?: string | null;
     description?: string | null;
+    type: string[]
+    duration: number;
 }
+
 export interface FetchErrors {
     status?: boolean,
     message?: string,
     errors?: string[]
 
 }
+
 interface ProductOption {
     title?: string;
     quantity?: number;
@@ -17,6 +21,7 @@ interface ProductOption {
     service_duration?: number;
     amount?: number;
 }
+
 interface ProductOption {
     title?: string;
     quantity?: number;
@@ -56,8 +61,8 @@ function payloadToFormData(payload: ServicePayload): FormData {
         if (
             value === undefined ||
             value === null ||
-            value === '' || 
-            (Array.isArray(value) && value.length === 0) 
+            value === '' ||
+            (Array.isArray(value) && value.length === 0)
         ) {
             continue;
         }
@@ -82,6 +87,30 @@ function payloadToFormData(payload: ServicePayload): FormData {
     return formData;
 }
 
+export function categoryPayloadToFormData(payload: CategoryPayload): FormData {
+    const formData = new FormData();
+
+    for (const [key, value] of Object.entries(payload)) {
+        if (
+            value === undefined ||
+            value === null ||
+            value === '' ||
+            (Array.isArray(value) && value.length === 0)
+        ) {
+            continue;
+        }
+
+        if (Array.isArray(value)) {
+            value.forEach((item, index) => {
+                formData.append(`${key}[${index}]`, item);
+            });
+        } else {
+            formData.append(key, String(value));
+        }
+    }
+
+    return formData;
+}
 export async function GetServices(token: string) {
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -136,14 +165,13 @@ export async function GetCategories(token: string) {
 
 export async function CreateCategory(payload: CategoryPayload, token: string) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+    const formData = categoryPayloadToFormData(payload)
     const response = await fetch(`${API_URL}/service-categories`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: formData,
     });
 
     const data = await response.json();

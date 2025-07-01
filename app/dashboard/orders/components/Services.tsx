@@ -4,17 +4,23 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Services } from '../../services/page'
 import { GetServices } from '../orders'
+import { useOrderContext } from '../context/OrderContext'
 
 export interface SelectedService {
     title?: string;
     uuid?: string;
     price?: number;
+    custom_name?: string;
 }
 const Services = () => {
+    const {
+        selectedServices,
+        setSelectedServices,
+    } = useOrderContext();
     const [selected, setSelected] = React.useState('Alphabetically')
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [accordionDefaults, setAccordionDefaults] = useState<string[]>([]);
-    const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
+    //const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -57,7 +63,7 @@ const Services = () => {
 
     console.log('servicesData', servicesData);
     console.log('groupedByCategory', groupedByCategory);
-
+    //console.log('selectedServices', selectedServices);
     return (
         <div className='px-[10px] flex flex-col gap-[15px] font-alexandria'>
 
@@ -106,6 +112,7 @@ const Services = () => {
                                                     key={service.uuid}
                                                     pricingOptions={service.product_options}
                                                     title={service.name ?? ''}
+                                                    selectedServices={selectedServices}
                                                     setSelectedServices={setSelectedServices}
                                                     service={service}
                                                 />

@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Check, Plus } from 'lucide-react'
 import { friendlyTimeZoneNames } from '@/components/GlobalSettings'
 import ServiceItem from '@/components/ServiceItem'
+import TravelTable from '@/components/TravelTable'
 interface VendorCompany {
     company_name: string;
     company_website: string;
@@ -93,7 +94,7 @@ const VendorForm = () => {
     const [secondaryPhone, setSecondaryPhone] = useState("");
     const [companyName, setCompanyName] = useState("");
     const [companyWebsite, setCompanyWebsite] = useState("");
-    // const [active, setActive] = useState("details");
+    const [active, setActive] = useState("details");
     const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
     const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
     const [companyAddress, setCompanyAddress] = useState("");
@@ -590,7 +591,7 @@ const VendorForm = () => {
 
                 setFieldErrors(normalizedErrors);
 
-                // const firstError = Object.values(normalizedErrors).flat()[0];
+                //const firstError = Object.values(normalizedErrors).flat()[0];
                 // toast.error(firstError || 'Validation error');
             } else if (error instanceof Error) {
                 toast.error(error.message);
@@ -672,10 +673,6 @@ const VendorForm = () => {
         'Repeat every month',
         'Repeat every year'
     ];
-    // const serviceOptions = [
-    //     '2D Floor Plans',
-    //     '3D Floor Plans',
-    // ];
     const commuteTimeOptions = [
         '5 Minutes',
         '10 Minutes',
@@ -708,7 +705,25 @@ const VendorForm = () => {
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Vendor
                     {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Create'}</p>
-                <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+                <div className='flex gap-[10px] items-center'>
+                    {(active === "travel") && (
+                        <Button
+                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-white text-[#4290E9] hover:bg-[#f0f0f0] text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center'
+                        >
+                            Payout Period
+                        </Button>
+                    )}
+                    {(active === "travel") && (
+                        <Button
+                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'
+                        >
+                            Payments
+                        </Button>
+                    )}
+                    {(active === "details") && (
+                        <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+                    )}
+                </div>
             </div>
             <SaveModal
                 isOpen={openSaveDialog}
@@ -718,7 +733,7 @@ const VendorForm = () => {
                 backLink="/dashboard/vendors"
                 title={'Vendors'}
             />
-            {/* <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
+            <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <div className="flex gap-2">
                     <button
                         onClick={() => setActive("details")}
@@ -727,921 +742,923 @@ const VendorForm = () => {
                     >
                         DETAILS
                     </button>
-                    <button
+                    {/* <button
                         onClick={() => setActive("history")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                 ${active === "history" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         HISTORY
-                    </button>
-                    <button
-                        onClick={() => setActive("travel")}
-                        className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-          ${active === "travel" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
-                    >
-                        TRAVEL
-                    </button>
+                    </button> */}
+                    {currentUser?.uuid && (
+                        <button
+                            onClick={() => setActive("travel")}
+                            className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
+                             ${active === "travel" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+                        >
+                            TRAVEL
+                        </button>
+                    )}
                 </div>
-            </div> */}
+            </div>
             <div>
-                {/* {(active === "details") && ( */}
-                <form >
-                    <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service"]} className="w-full space-y-4">
-                        <AccordionItem value="profile">
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>PROFILE</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='grid grid-cols-2 gap-[16px]'>
-                                            <div>
-                                                <label htmlFor="">First Name <span className="text-red-500">*</span></label>
-                                                <Input
-                                                    required
-                                                    value={firstName}
-                                                    onChange={(e) => setFirstName(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                                {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">Last Name <span className="text-red-500">*</span></label>
-                                                <Input
-                                                    value={lastName}
-                                                    onChange={(e) => setLastName(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                                {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Email <span className="text-red-500">*</span></label>
-                                                <Input value={email}
-                                                    onChange={(e) => setEmail(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
-
-                                                {fieldErrors.email && <p className='text-red-500 text-[10px]'>{fieldErrors.email[0]}</p>}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Email Secondary</label>
-                                                <Input value={secondaryEmail}
-                                                    onChange={(e) => setSecondaryEmail(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
-                                            </div>
-                                            <div className='flex items-center gap-[10px]'>
-                                                <div className='flex items-center gap-[10px]'>
+                {(active === "details") && (
+                    <form >
+                        <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service"]} className="w-full space-y-4">
+                            <AccordionItem value="profile">
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>PROFILE</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='grid grid-cols-2 gap-[16px]'>
+                                                <div>
+                                                    <label htmlFor="">First Name <span className="text-red-500">*</span></label>
                                                     <Input
-                                                        type='checkbox'
-                                                        checked={notificationEmail}
-                                                        onChange={(e) => setNotificationEmail(e.target.checked)}
-                                                        className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                                    />
-                                                    <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                                        Notification Email
-                                                    </p>
+                                                        required
+                                                        value={firstName}
+                                                        onChange={(e) => setFirstName(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                                 </div>
-
-                                            </div>
-                                            <div className=''>
-                                                <Select value={emailType} onValueChange={setEmailType}>
-                                                    <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                        <SelectValue placeholder="Select Email Type" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="primary">Primary Email</SelectItem>
-                                                        <SelectItem value="secondary">Secondary Email</SelectItem>
-                                                        <SelectItem value="both">Both</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">Primary Phone <span className="text-red-500">*</span></label>
-                                                <Input value={primaryPhone}
-                                                    onChange={(e) => setPrimaryPhone(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                                {fieldErrors.primary_phone && <p className='text-red-500 text-[10px]'>{fieldErrors.primary_phone[0]}</p>}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">Secondary Phone</label>
-                                                <Input value={secondaryPhone}
-                                                    onChange={(e) => setSecondaryPhone(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                            </div>
-
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Company Name</label>
-                                                <Input value={companyName}
-                                                    onChange={(e) => setCompanyName(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Company Website</label>
-                                                <Input value={companyWebsite}
-                                                    onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Address <span className="text-red-500">*</span></label>
-                                                <Input value={companyAddress}
-                                                    onChange={(e) => setCompanyAddress(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-
-                                                {fieldErrors[`addresses.${1}.address_line_1`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${1}.address_line_1`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">City <span className="text-red-500">*</span></label>
-                                                <Input value={companyCity}
-                                                    onChange={(e) => setCompanyCity(e.target.value)}
-                                                    className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                                {fieldErrors[`addresses.${1}.city`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${1}.city`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">Province <span className="text-red-500">*</span></label>
-                                                <Select
-                                                    value={companyProvince}
-                                                    onValueChange={(val) => setCompanyProvince(val)}
-                                                    disabled={!states.length}
-                                                >
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                                                        <SelectValue placeholder="Select Province" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {states.map((s, i) => (
-                                                            <SelectItem key={i} value={s.isoCode}>
-                                                                {s.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors[`addresses.${1}.province`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${1}.province`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Country</label>
-                                                <Select value={companyCountry} onValueChange={(val) => setCompanyCountry(val)}>
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                                                        <SelectValue placeholder="Select Country" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {countries.map((c, i) => (
-                                                            <SelectItem key={i} value={c.isoCode}>
-                                                                {c.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className='col-span-2 h-[200px]'>
-                                                <DynamicMap
-                                                    address={companyAddress}
-                                                    city={companyCity}
-                                                    province={companyProvince}
-                                                    country={companyCountry}
-                                                />
-                                            </div>
-                                            {!currentUser && (
+                                                <div>
+                                                    <label htmlFor="">Last Name <span className="text-red-500">*</span></label>
+                                                    <Input
+                                                        value={lastName}
+                                                        onChange={(e) => setLastName(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
+                                                </div>
                                                 <div className='col-span-2'>
-                                                    <label htmlFor="">Password <span className="text-red-500">*</span></label>
-                                                    <Input
-                                                        value={password}
-                                                        onChange={(e) => setPassword(e.target.value)}
-                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                                        type="password"
+                                                    <label htmlFor="">Email <span className="text-red-500">*</span></label>
+                                                    <Input value={email}
+                                                        onChange={(e) => setEmail(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
+
+                                                    {fieldErrors.email && <p className='text-red-500 text-[10px]'>{fieldErrors.email[0]}</p>}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Email Secondary</label>
+                                                    <Input value={secondaryEmail}
+                                                        onChange={(e) => setSecondaryEmail(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
+                                                </div>
+                                                <div className='flex items-center gap-[10px]'>
+                                                    <div className='flex items-center gap-[10px]'>
+                                                        <Input
+                                                            type='checkbox'
+                                                            checked={notificationEmail}
+                                                            onChange={(e) => setNotificationEmail(e.target.checked)}
+                                                            className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                                        />
+                                                        <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                                                            Notification Email
+                                                        </p>
+                                                    </div>
+
+                                                </div>
+                                                <div className=''>
+                                                    <Select value={emailType} onValueChange={setEmailType}>
+                                                        <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                                                            <SelectValue placeholder="Select Email Type" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="primary">Primary Email</SelectItem>
+                                                            <SelectItem value="secondary">Secondary Email</SelectItem>
+                                                            <SelectItem value="both">Both</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Primary Phone <span className="text-red-500">*</span></label>
+                                                    <Input value={primaryPhone}
+                                                        onChange={(e) => setPrimaryPhone(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors.primary_phone && <p className='text-red-500 text-[10px]'>{fieldErrors.primary_phone[0]}</p>}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Secondary Phone</label>
+                                                    <Input value={secondaryPhone}
+                                                        onChange={(e) => setSecondaryPhone(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                </div>
+
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Company Name</label>
+                                                    <Input value={companyName}
+                                                        onChange={(e) => setCompanyName(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Company Website</label>
+                                                    <Input value={companyWebsite}
+                                                        onChange={(e) => setCompanyWebsite(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Address <span className="text-red-500">*</span></label>
+                                                    <Input value={companyAddress}
+                                                        onChange={(e) => setCompanyAddress(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+
+                                                    {fieldErrors[`addresses.${1}.address_line_1`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${1}.address_line_1`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">City <span className="text-red-500">*</span></label>
+                                                    <Input value={companyCity}
+                                                        onChange={(e) => setCompanyCity(e.target.value)}
+                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors[`addresses.${1}.city`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${1}.city`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Province <span className="text-red-500">*</span></label>
+                                                    <Select
+                                                        value={companyProvince}
+                                                        onValueChange={(val) => setCompanyProvince(val)}
+                                                        disabled={!states.length}
+                                                    >
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                            <SelectValue placeholder="Select Province" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {states.map((s, i) => (
+                                                                <SelectItem key={i} value={s.isoCode}>
+                                                                    {s.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors[`addresses.${1}.province`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${1}.province`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Country</label>
+                                                    <Select value={companyCountry} onValueChange={(val) => setCompanyCountry(val)}>
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                            <SelectValue placeholder="Select Country" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {countries.map((c, i) => (
+                                                                <SelectItem key={i} value={c.isoCode}>
+                                                                    {c.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className='col-span-2 h-[200px]'>
+                                                    <DynamicMap
+                                                        address={companyAddress}
+                                                        city={companyCity}
+                                                        province={companyProvince}
+                                                        country={companyCountry}
                                                     />
-                                                    {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
                                                 </div>
-                                            )}
-                                            {currentUser && (<p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>)}
-                                            <div className='col-span-2'>
-                                                <div className='flex items-center justify-between'>
-                                                    <p >Show Vendor Name When Booking</p>
-                                                    <Switch checked={showVendorName}
-                                                        onCheckedChange={setShowVendorName} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
-                                                    {fieldErrors.review_files && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.review_files[0]}</p>}
+                                                {!currentUser && (
+                                                    <div className='col-span-2'>
+                                                        <label htmlFor="">Password <span className="text-red-500">*</span></label>
+                                                        <Input
+                                                            value={password}
+                                                            onChange={(e) => setPassword(e.target.value)}
+                                                            className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                                            type="password"
+                                                        />
+                                                        {fieldErrors.password && <p className='text-red-500 text-[10px]'>{fieldErrors.password[0]}</p>}
+                                                    </div>
+                                                )}
+                                                {currentUser && (<p className='text-[16px] font-normal text-[#666666]'>Reset Password</p>)}
+                                                <div className='col-span-2'>
+                                                    <div className='flex items-center justify-between'>
+                                                        <p >Show Vendor Name When Booking</p>
+                                                        <Switch checked={showVendorName}
+                                                            onCheckedChange={setShowVendorName} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
+                                                        {fieldErrors.review_files && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.review_files[0]}</p>}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <div className='flex items-center justify-between'>
-                                                    <p >Review Files before Submitting to Clients</p>
-                                                    <Switch checked={adminReviewRequired}
-                                                        onCheckedChange={setAdminReviewRequired} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
-                                                    {fieldErrors.review_files && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.review_files[0]}</p>}
+                                                <div className='col-span-2'>
+                                                    <div className='flex items-center justify-between'>
+                                                        <p >Review Files before Submitting to Clients</p>
+                                                        <Switch checked={adminReviewRequired}
+                                                            onCheckedChange={setAdminReviewRequired} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
+                                                        {fieldErrors.review_files && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.review_files[0]}</p>}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="location" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>LOCATION</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='grid grid-cols-2 gap-[16px] text-sm font-normal text-[#424242]'>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Start Location <span className="text-red-500">*</span></label>
-                                                <Input value={startLocation}
-                                                    onChange={(e) => setStartLocation(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
-                                                {fieldErrors[`addresses.${1}.address_line_1`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${1}.address_line_1`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Address <span className="text-red-500">*</span></label>
-                                                <Input value={billingAddress}
-                                                    onChange={(e) => setBillingAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
-                                                {fieldErrors[`addresses.${2}.address_line_1`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${2}.address_line_1`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">City <span className="text-red-500">*</span></label>
-                                                <Input value={billingCity}
-                                                    onChange={(e) => setBillingCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
-                                                {fieldErrors[`addresses.${2}.city`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${2}.city`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div>
-                                                <label htmlFor="">Province <span className="text-red-500">*</span></label>
-                                                <Select
-                                                    value={billingProvince}
-                                                    onValueChange={(val) => setBillingProvince(val)}
-                                                    disabled={!states.length}
-                                                >
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
-                                                        <SelectValue placeholder="Select Province" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {states.map((s, i) => (
-                                                            <SelectItem key={i} value={s.isoCode}>
-                                                                {s.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors[`addresses.${2}.province`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${2}.province`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Country</label>
-                                                <Select value={billingCountry} onValueChange={(val) => setBillingCountry(val)}>
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
-                                                        <SelectValue placeholder="Select Country" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {countries.map((c, i) => (
-                                                            <SelectItem key={i} value={c.isoCode}>
-                                                                {c.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Billing Address Line 1 <span className="text-red-500">*</span></label>
-                                                <Input value={billingAddress1}
-                                                    onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
-                                                {fieldErrors[`addresses.${1}.address_line_1`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`addresses.${1}.address_line_1`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Billing Address Line 2</label>
-                                                <Input value={billingAddress2}
-                                                    onChange={(e) => setBillingAddress2(e.target.value)} className='h-[42px] bg-[#EEEEEE] placeholder:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
-                                                {fieldErrors.billing_street_2 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_2[0]}</p>}
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="location" className='border-none'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>LOCATION</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='grid grid-cols-2 gap-[16px] text-sm font-normal text-[#424242]'>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Start Location <span className="text-red-500">*</span></label>
+                                                    <Input value={startLocation}
+                                                        onChange={(e) => setStartLocation(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                                    {fieldErrors[`addresses.${1}.address_line_1`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${1}.address_line_1`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Address <span className="text-red-500">*</span></label>
+                                                    <Input value={billingAddress}
+                                                        onChange={(e) => setBillingAddress(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                                    {fieldErrors[`addresses.${2}.address_line_1`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${2}.address_line_1`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">City <span className="text-red-500">*</span></label>
+                                                    <Input value={billingCity}
+                                                        onChange={(e) => setBillingCity(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='Burnaby' />
+                                                    {fieldErrors[`addresses.${2}.city`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${2}.city`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Province <span className="text-red-500">*</span></label>
+                                                    <Select
+                                                        value={billingProvince}
+                                                        onValueChange={(val) => setBillingProvince(val)}
+                                                        disabled={!states.length}
+                                                    >
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
+                                                            <SelectValue placeholder="Select Province" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {states.map((s, i) => (
+                                                                <SelectItem key={i} value={s.isoCode}>
+                                                                    {s.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors[`addresses.${2}.province`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${2}.province`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Country</label>
+                                                    <Select value={billingCountry} onValueChange={(val) => setBillingCountry(val)}>
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] data-[placeholder]:text-[#9ca3af]">
+                                                            <SelectValue placeholder="Select Country" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {countries.map((c, i) => (
+                                                                <SelectItem key={i} value={c.isoCode}>
+                                                                    {c.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors.country && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.country[0]}</p>}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Billing Address Line 1 <span className="text-red-500">*</span></label>
+                                                    <Input value={billingAddress1}
+                                                        onChange={(e) => setBillingAddress1(e.target.value)} className='h-[42px] bg-[#EEEEEE] border-[1px] placeholder:text-[#9ca3af] border-[#BBBBBB] mt-[12px]' type="text" placeholder='7458 Burrard Street' />
+                                                    {fieldErrors[`addresses.${1}.address_line_1`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`addresses.${1}.address_line_1`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Billing Address Line 2</label>
+                                                    <Input value={billingAddress2}
+                                                        onChange={(e) => setBillingAddress2(e.target.value)} className='h-[42px] bg-[#EEEEEE] placeholder:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
+                                                    {fieldErrors.billing_street_2 && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.billing_street_2[0]}</p>}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="branding">
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Branding Assets</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px]'>
-                                                {avatarUrl ?
-                                                    <Image
-                                                        unoptimized
-                                                        src={avatarUrl}
-                                                        alt="Avatar"
-                                                        width={64}
-                                                        height={64}
-                                                        className="h-16 w-16 object-cover border"
-                                                    />
-                                                    : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
-                                                }
-                                                <div className="flex-1">
-                                                    <Label className="text-sm  text-gray-600">Avatar</Label>
-                                                    <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
-                                                        <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">{AvatarfileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput}
-                                                            className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                                                        >
-                                                            Replace
-                                                        </button>
-                                                    </div>
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={AvatarfileInputRef}
-                                                        onChange={handleFileChange}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#6BAE41] ">
-                                                Avatar 96 x 96, PNG or JPG
-                                            </p>
-
-                                        </div>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px]'>
-                                                {CompanyLogoUrl ?
-                                                    <Image
-                                                        unoptimized
-                                                        src={CompanyLogoUrl}
-                                                        alt="Avatar"
-                                                        width={64}
-                                                        height={64}
-                                                        className="h-16 w-16 object-cover border"
-                                                    />
-                                                    : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
-                                                }
-                                                <div className="flex-1">
-                                                    <Label className="text-sm  text-gray-600">Company Logo</Label>
-                                                    <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
-                                                        <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">{CompanyLogofileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput1}
-                                                            className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                                                        >
-                                                            Replace
-                                                        </button>
-                                                    </div>
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={CompanyLogofileInputRef}
-                                                        onChange={handleFileChange1}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#6BAE41] ">
-                                                Company logo 512 x 512, PNG or JPG
-                                            </p>
-
-                                        </div>
-                                        <div className='flex flex-col gap-y-[6px]'>
-                                            <div className='flex items-end gap-x-[6px] flex-1'>
-                                                {CompanyBannerUrl ?
-                                                    <Image
-                                                        unoptimized
-                                                        src={CompanyBannerUrl}
-                                                        alt="Avatar"
-                                                        width={64}
-                                                        height={64}
-                                                        className="h-16 w-16 object-cover border"
-                                                    />
-                                                    : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
-                                                }
-                                                <div className="flex-1">
-                                                    <Label className="text-sm font-normal">Company Banner</Label>
-                                                    <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
-                                                        <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">
-                                                            {CompanyBannerfileName}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={triggerFileInput2}
-                                                            className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                                                        >
-                                                            Browse
-                                                        </button>
-                                                    </div>
-
-
-                                                    <input
-                                                        type="file"
-                                                        accept="image/png, image/jpeg"
-                                                        ref={CompanyBannerfileInputRef}
-                                                        onChange={handleFileChange2}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p className="text-[10px] text-[#4290E9] ">
-                                                Company banner 1600 x 720, PNG or JPG
-                                            </p>
-                                        </div>
-                                        <p className='text-[#666666] text-sm font-normal pt-4'>Explanation of where these assets are used and leveraged, recommended/specify dimensions, color variations, etc.</p>
-                                    </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="hours" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>WORK HOURS</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='grid grid-cols-2 gap-[16px]'>
-                                            <div className='col-span-2'>
-                                                <p>Scheduling settings have impact on ordering from all customers - addresses, last job location, working hours, duration of services, travel time, all contribute to your availability.</p>
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <p>Set your working hours that clients can book your services.</p>
-                                            </div>
-                                            <div className="relative">
-                                                <label htmlFor="time" className="block text-sm font-normal">
-                                                    Start Time
-                                                </label>
-                                                <Input
-                                                    id="starttime"
-                                                    type="text"
-                                                    value={startTime}
-                                                    placeholder='8:00 AM'
-                                                    onChange={(e) => setStartTime(e.target.value)}
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
-                                                />
-                                                {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
-                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                    <button type="button" onClick={handleIncrement}>
-                                                        <ArrowUp />
-                                                    </button>
-                                                    <button type="button" onClick={handleDecrement}>
-                                                        <ArrowDown />
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            <div className="relative">
-                                                <label htmlFor="time" className="block text-sm font-normal">
-                                                    End Time
-                                                </label>
-                                                <Input
-                                                    id="endtime"
-                                                    type="text"
-                                                    value={endTime}
-                                                    placeholder='8:00 AM'
-                                                    onChange={(e) => setEndTime(e.target.value)}
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
-                                                />
-                                                {fieldErrors[`work_hours.end_time`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`work_hours.end_time`][0]}
-                                                    </p>
-                                                )}
-                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                    <button type="button" onClick={handleIncrement1}>
-                                                        <ArrowUp />
-                                                    </button>
-                                                    <button type="button" onClick={handleDecrement1}>
-                                                        <ArrowDown />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div className="col-span-2">
-                                                <label >Work Week <span className="text-red-500">*</span></label>
-                                                <Popover open={open} onOpenChange={setOpen}>
-                                                    <PopoverTrigger asChild>
-                                                        <Button
-                                                            variant="outline"
-                                                            className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 text-[#666666]"
-                                                        >
-                                                            <span className={workWeek.length === 0 ? "text-[#9ca3af]" : ""}>
-                                                                {workWeek.length > 0 ? workWeek.join(', ') : "Select Work Week"}
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="branding">
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Branding Assets</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='flex flex-col gap-y-[6px]'>
+                                                <div className='flex items-end gap-x-[6px]'>
+                                                    {avatarUrl ?
+                                                        <Image
+                                                            unoptimized
+                                                            src={avatarUrl}
+                                                            alt="Avatar"
+                                                            width={64}
+                                                            height={64}
+                                                            className="h-16 w-16 object-cover border"
+                                                        />
+                                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                                    }
+                                                    <div className="flex-1">
+                                                        <Label className="text-sm  text-gray-600">Avatar</Label>
+                                                        <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
+                                                            <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">{AvatarfileName}
                                                             </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={triggerFileInput}
+                                                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
+                                                            >
+                                                                Replace
+                                                            </button>
+                                                        </div>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/png, image/jpeg"
+                                                            ref={AvatarfileInputRef}
+                                                            onChange={handleFileChange}
+                                                            className="hidden"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-[#6BAE41] ">
+                                                    Avatar 96 x 96, PNG or JPG
+                                                </p>
+
+                                            </div>
+                                            <div className='flex flex-col gap-y-[6px]'>
+                                                <div className='flex items-end gap-x-[6px]'>
+                                                    {CompanyLogoUrl ?
+                                                        <Image
+                                                            unoptimized
+                                                            src={CompanyLogoUrl}
+                                                            alt="Avatar"
+                                                            width={64}
+                                                            height={64}
+                                                            className="h-16 w-16 object-cover border"
+                                                        />
+                                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                                    }
+                                                    <div className="flex-1">
+                                                        <Label className="text-sm  text-gray-600">Company Logo</Label>
+                                                        <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
+                                                            <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">{CompanyLogofileName}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={triggerFileInput1}
+                                                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
+                                                            >
+                                                                Replace
+                                                            </button>
+                                                        </div>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/png, image/jpeg"
+                                                            ref={CompanyLogofileInputRef}
+                                                            onChange={handleFileChange1}
+                                                            className="hidden"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-[#6BAE41] ">
+                                                    Company logo 512 x 512, PNG or JPG
+                                                </p>
+
+                                            </div>
+                                            <div className='flex flex-col gap-y-[6px]'>
+                                                <div className='flex items-end gap-x-[6px] flex-1'>
+                                                    {CompanyBannerUrl ?
+                                                        <Image
+                                                            unoptimized
+                                                            src={CompanyBannerUrl}
+                                                            alt="Avatar"
+                                                            width={64}
+                                                            height={64}
+                                                            className="h-16 w-16 object-cover border"
+                                                        />
+                                                        : <div className='w-[64px] h-[64px] bg-[#E4E4E4] rounded-[6px]'></div>
+                                                    }
+                                                    <div className="flex-1">
+                                                        <Label className="text-sm font-normal">Company Banner</Label>
+                                                        <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
+                                                            <span className="bg-[#EEEEEE] max-w-[246px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">
+                                                                {CompanyBannerfileName}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={triggerFileInput2}
+                                                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
+                                                            >
+                                                                Browse
+                                                            </button>
+                                                        </div>
+
+
+                                                        <input
+                                                            type="file"
+                                                            accept="image/png, image/jpeg"
+                                                            ref={CompanyBannerfileInputRef}
+                                                            onChange={handleFileChange2}
+                                                            className="hidden"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p className="text-[10px] text-[#4290E9] ">
+                                                    Company banner 1600 x 720, PNG or JPG
+                                                </p>
+                                            </div>
+                                            <p className='text-[#666666] text-sm font-normal pt-4'>Explanation of where these assets are used and leveraged, recommended/specify dimensions, color variations, etc.</p>
+                                        </div>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="hours" className='border-none'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>WORK HOURS</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='grid grid-cols-2 gap-[16px]'>
+                                                <div className='col-span-2'>
+                                                    <p>Scheduling settings have impact on ordering from all customers - addresses, last job location, working hours, duration of services, travel time, all contribute to your availability.</p>
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <p>Set your working hours that clients can book your services.</p>
+                                                </div>
+                                                <div className="relative">
+                                                    <label htmlFor="time" className="block text-sm font-normal">
+                                                        Start Time
+                                                    </label>
+                                                    <Input
+                                                        id="starttime"
+                                                        type="text"
+                                                        value={startTime}
+                                                        placeholder='8:00 AM'
+                                                        onChange={(e) => setStartTime(e.target.value)}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
+                                                    />
+                                                    {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={handleIncrement}>
+                                                            <ArrowUp />
+                                                        </button>
+                                                        <button type="button" onClick={handleDecrement}>
+                                                            <ArrowDown />
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div className="relative">
+                                                    <label htmlFor="time" className="block text-sm font-normal">
+                                                        End Time
+                                                    </label>
+                                                    <Input
+                                                        id="endtime"
+                                                        type="text"
+                                                        value={endTime}
+                                                        placeholder='8:00 AM'
+                                                        onChange={(e) => setEndTime(e.target.value)}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
+                                                    />
+                                                    {fieldErrors[`work_hours.end_time`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`work_hours.end_time`][0]}
+                                                        </p>
+                                                    )}
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={handleIncrement1}>
+                                                            <ArrowUp />
+                                                        </button>
+                                                        <button type="button" onClick={handleDecrement1}>
+                                                            <ArrowDown />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div className="col-span-2">
+                                                    <label >Work Week <span className="text-red-500">*</span></label>
+                                                    <Popover open={open} onOpenChange={setOpen}>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="outline"
+                                                                className="w-full h-[42px] bg-[#EEEEEE] border-[1px] hover:bg-[#EEEEEE] hover:text-[#666666] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 text-[#666666]"
+                                                            >
+                                                                <span className={workWeek.length === 0 ? "text-[#9ca3af]" : ""}>
+                                                                    {workWeek.length > 0 ? workWeek.join(', ') : "Select Work Week"}
+                                                                </span>
+                                                                <span className="custom-arrow">
+                                                                    <DropDownArrow />
+                                                                </span>
+                                                            </Button>
+                                                        </PopoverTrigger>
+
+                                                        <PopoverContent
+                                                            className="w-[410px] p-2 border border-[#BBBBBB] bg-white 
+                            "
+                                                            align="start"
+                                                        >
+                                                            <div className="grid gap-2">
+                                                                {daysOfWeek.map((day) => {
+                                                                    const checked = workWeek.includes(day);
+                                                                    return (
+                                                                        <button
+                                                                            key={day}
+                                                                            onClick={() => toggleDay(day)}
+                                                                            className="flex items-center gap-2 cursor-pointer text-[#666666] text-sm"
+                                                                        >
+                                                                            <span
+                                                                                className={`h-4 w-4 flex items-center justify-center border rounded-sm border-[#BBBBBB] ${checked ? "bg-[#4290E9]" : "bg-white"
+                                                                                    }`}
+                                                                            >
+                                                                                {checked && <Check size={12} color="white" />}
+                                                                            </span>
+                                                                            {day}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                    {fieldErrors[`work_hours.work_days`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`work_hours.work_days`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Repeat</label>
+                                                    <Select value={repeat} onValueChange={(value) => setRepeat(value)}>
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                            <SelectValue placeholder="Select Repeat Options Here" />
                                                             <span className="custom-arrow">
                                                                 <DropDownArrow />
                                                             </span>
-                                                        </Button>
-                                                    </PopoverTrigger>
+                                                        </SelectTrigger>
 
-                                                    <PopoverContent
-                                                        className="w-[410px] p-2 border border-[#BBBBBB] bg-white 
-                            "
-                                                        align="start"
-                                                    >
-                                                        <div className="grid gap-2">
-                                                            {daysOfWeek.map((day) => {
-                                                                const checked = workWeek.includes(day);
-                                                                return (
-                                                                    <button
-                                                                        key={day}
-                                                                        onClick={() => toggleDay(day)}
-                                                                        className="flex items-center gap-2 cursor-pointer text-[#666666] text-sm"
-                                                                    >
-                                                                        <span
-                                                                            className={`h-4 w-4 flex items-center justify-center border rounded-sm border-[#BBBBBB] ${checked ? "bg-[#4290E9]" : "bg-white"
-                                                                                }`}
-                                                                        >
-                                                                            {checked && <Check size={12} color="white" />}
-                                                                        </span>
-                                                                        {day}
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </PopoverContent>
-                                                </Popover>
-                                                {fieldErrors[`work_hours.work_days`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`work_hours.work_days`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Repeat</label>
-                                                <Select value={repeat} onValueChange={(value) => setRepeat(value)}>
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                        <SelectValue placeholder="Select Repeat Options Here" />
-                                                        <span className="custom-arrow">
-                                                            <DropDownArrow />
-                                                        </span>
-                                                    </SelectTrigger>
-
-                                                    <SelectContent>
-                                                        {repeatOptions.map((option, index) => (
-                                                            <SelectItem key={index} value={option}>
-                                                                {option}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors[`work_hours.repeat_weekly`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`work_hours.repeat_weekly`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="timezone">Time Zone</label>
-                                                <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                        <SelectValue placeholder="Select Time Zone Here" />
-                                                        <span className="custom-arrow">
-                                                            <DropDownArrow />
-                                                        </span>
-                                                    </SelectTrigger>
-
-                                                    <SelectContent>
-                                                        {timeZoneOptions.map((option, index) => (
-                                                            <SelectItem key={index} value={option.value}>
-                                                                {option.label}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-
-                                                    {fieldErrors?.timezone && (
-                                                        <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.timezone[0]}</p>
+                                                        <SelectContent>
+                                                            {repeatOptions.map((option, index) => (
+                                                                <SelectItem key={index} value={option}>
+                                                                    {option}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors[`work_hours.repeat_weekly`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`work_hours.repeat_weekly`][0]}
+                                                        </p>
                                                     )}
-                                                </Select>
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <label htmlFor="">Commute Time Baseline</label>
-                                                <Select
-                                                    value={commuteTime}
-                                                    onValueChange={(value) => setCommuteTime(value)}
-                                                >
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                        <SelectValue placeholder="Select Time Baseline" />
-                                                        <span className="custom-arrow">
-                                                            <DropDownArrow />
-                                                        </span>
-                                                    </SelectTrigger>
-
-                                                    <SelectContent>
-                                                        {commuteTimeOptions.map((option, index) => (
-                                                            <SelectItem key={index} value={option}>
-                                                                {option}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors[`work_hours.commute_minutes`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`work_hours.commute_minutes`][0]}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <label htmlFor="" className='col-span-2'>Reoccuring break</label>
-                                            <div className="relative">
-                                                <label htmlFor="time" className="block text-sm font-normal">
-                                                    Start Time
-                                                </label>
-                                                <Input
-                                                    type="text"
-                                                    value={breakStartTime}
-                                                    placeholder='8:00 AM'
-                                                    onChange={(e) => setBreakStartTime(e.target.value)}
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
-                                                />
-                                                {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
-                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                    <button type="button" onClick={handleIncrement2}>
-                                                        <ArrowUpOrange />
-                                                    </button>
-                                                    <button type="button" onClick={handleDecrement2}>
-                                                        <ArrowDownOrange />
-                                                    </button>
                                                 </div>
-                                            </div>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="timezone">Time Zone</label>
+                                                    <Select value={timeZone} onValueChange={(value) => setTimeZone(value)}>
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                            <SelectValue placeholder="Select Time Zone Here" />
+                                                            <span className="custom-arrow">
+                                                                <DropDownArrow />
+                                                            </span>
+                                                        </SelectTrigger>
 
-                                            <div className="relative">
-                                                <label htmlFor="time" className="block text-sm font-normal">
-                                                    End Time
-                                                </label>
-                                                <Input
-                                                    type="text"
-                                                    value={breakEndTime}
-                                                    placeholder='8:00 AM'
-                                                    onChange={(e) => setBreakEndTime(e.target.value)}
-                                                    className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
-                                                />
-                                                {fieldErrors[`work_hours.break_end`] && (
-                                                    <p className="text-red-500 text-[10px] mt-1">
-                                                        {fieldErrors[`work_hours.break_end`][0]}
-                                                    </p>
-                                                )}
-                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                    <button type="button" onClick={handleIncrement3}>
-                                                        <ArrowUpOrange />
-                                                    </button>
-                                                    <button type="button" onClick={handleDecrement3}>
-                                                        <ArrowDownOrange />
-                                                    </button>
+                                                        <SelectContent>
+                                                            {timeZoneOptions.map((option, index) => (
+                                                                <SelectItem key={index} value={option.value}>
+                                                                    {option.label}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+
+                                                        {fieldErrors?.timezone && (
+                                                            <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.timezone[0]}</p>
+                                                        )}
+                                                    </Select>
                                                 </div>
-                                            </div>
-                                            <div className='col-span-2'>
+                                                <div className='col-span-2'>
+                                                    <label htmlFor="">Commute Time Baseline</label>
+                                                    <Select
+                                                        value={commuteTime}
+                                                        onValueChange={(value) => setCommuteTime(value)}
+                                                    >
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                            <SelectValue placeholder="Select Time Baseline" />
+                                                            <span className="custom-arrow">
+                                                                <DropDownArrow />
+                                                            </span>
+                                                        </SelectTrigger>
+
+                                                        <SelectContent>
+                                                            {commuteTimeOptions.map((option, index) => (
+                                                                <SelectItem key={index} value={option}>
+                                                                    {option}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors[`work_hours.commute_minutes`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`work_hours.commute_minutes`][0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <label htmlFor="" className='col-span-2'>Reoccuring break</label>
+                                                <div className="relative">
+                                                    <label htmlFor="time" className="block text-sm font-normal">
+                                                        Start Time
+                                                    </label>
+                                                    <Input
+                                                        type="text"
+                                                        value={breakStartTime}
+                                                        placeholder='8:00 AM'
+                                                        onChange={(e) => setBreakStartTime(e.target.value)}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
+                                                    />
+                                                    {fieldErrors.start_time && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.start_time[0]}</p>}
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={handleIncrement2}>
+                                                            <ArrowUpOrange />
+                                                        </button>
+                                                        <button type="button" onClick={handleDecrement2}>
+                                                            <ArrowDownOrange />
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div className="relative">
+                                                    <label htmlFor="time" className="block text-sm font-normal">
+                                                        End Time
+                                                    </label>
+                                                    <Input
+                                                        type="text"
+                                                        value={breakEndTime}
+                                                        placeholder='8:00 AM'
+                                                        onChange={(e) => setBreakEndTime(e.target.value)}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] placeholder:text-[#9ca3af]"
+                                                    />
+                                                    {fieldErrors[`work_hours.break_end`] && (
+                                                        <p className="text-red-500 text-[10px] mt-1">
+                                                            {fieldErrors[`work_hours.break_end`][0]}
+                                                        </p>
+                                                    )}
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={handleIncrement3}>
+                                                            <ArrowUpOrange />
+                                                        </button>
+                                                        <button type="button" onClick={handleDecrement3}>
+                                                            <ArrowDownOrange />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <div className='flex items-center gap-[10px]'>
+                                                        <Input checked={isEnableGoogle}
+                                                            onChange={(e) => setIsEnableGoogle(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
+                                                        <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Enable Google Calendar Sync</p>
+                                                    </div>
+                                                    {fieldErrors.enable_breaks && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.enable_breaks[0]}</p>}
+                                                </div>
                                                 <div className='flex items-center gap-[10px]'>
-                                                    <Input checked={isEnableGoogle}
-                                                        onChange={(e) => setIsEnableGoogle(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
-                                                    <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Enable Google Calendar Sync</p>
+                                                    <Input checked={isSyncToGoogle}
+                                                        onChange={(e) => setIsSyncToGoogle(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
+                                                    <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Sync to Google</p>
+                                                    {fieldErrors.sync_google && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_google[0]}</p>}
                                                 </div>
-                                                {fieldErrors.enable_breaks && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.enable_breaks[0]}</p>}
-                                            </div>
-                                            <div className='flex items-center gap-[10px]'>
-                                                <Input checked={isSyncToGoogle}
-                                                    onChange={(e) => setIsSyncToGoogle(e.target.checked)} type='checkbox' className='h-[20px] w-[20px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' />
-                                                <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>Sync to Google</p>
-                                                {fieldErrors.sync_google && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_google[0]}</p>}
-                                            </div>
-                                            <div className=''>
-                                                <Select onValueChange={(value) => setSyncEmailType(value)} value={syncEmailType} >
-                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                        <SelectValue placeholder="Select Email" />
-                                                        <span className="custom-arrow">
-                                                            <DropDownArrow />
-                                                        </span>
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="primary">Primary Email</SelectItem>
-                                                        <SelectItem value="secondary">Secondary Email</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                                {fieldErrors.sync_email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_email[0]}</p>}
+                                                <div className=''>
+                                                    <Select onValueChange={(value) => setSyncEmailType(value)} value={syncEmailType} >
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[3px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                            <SelectValue placeholder="Select Email" />
+                                                            <span className="custom-arrow">
+                                                                <DropDownArrow />
+                                                            </span>
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="primary">Primary Email</SelectItem>
+                                                            <SelectItem value="secondary">Secondary Email</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors.sync_email && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.sync_email[0]}</p>}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="service" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICES</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='grid grid-cols-2 gap-[16px]'>
-                                            <div className="col-span-2">
-                                                <div className='flex items-center justify-between'>
-                                                    <p className='font-normal text-base text-[#666666]'>Services</p>
-                                                    <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={handleAddService}>
-                                                        <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
-                                                        <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="service" className='border-none'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICES</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='grid grid-cols-2 gap-[16px]'>
+                                                <div className="col-span-2">
+                                                    <div className='flex items-center justify-between'>
+                                                        <p className='font-normal text-base text-[#666666]'>Services</p>
+                                                        <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={handleAddService}>
+                                                            <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                            <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            {(!currentUser || isAddingService) && (
-                                                <>
-                                                    <div className="col-span-2">
-                                                        <label htmlFor="serviceName" className="block text-sm font-normal">
-                                                            Service Name <span className="text-red-500">*</span>
-                                                        </label>
-                                                        <div className="flex items-center gap-x-[20px]">
-                                                            <Select
-                                                                value={serviceId}
-                                                                onValueChange={(value) => setServiceId(value)}
-                                                            >
-                                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                                    <SelectValue placeholder="Select Service Option Here" />
-                                                                    <span className="custom-arrow">
-                                                                        <DropDownArrow />
-                                                                    </span>
-                                                                </SelectTrigger>
-
-                                                                <SelectContent>
-                                                                    {servicesData.map((option) => (
-                                                                        <SelectItem key={option.uuid} value={option.uuid}>
-                                                                            {option.name}
-                                                                        </SelectItem>
-                                                                    ))}
-                                                                </SelectContent>
-                                                            </Select>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setShowTimeFields(!showTimeFields)}
-                                                                className="mt-[12px]"
-                                                            >
-                                                                {showTimeFields ? <ChevronDownIcon /> : <DropDownArrow />}
-                                                            </button>
-                                                        </div>
-                                                        {fieldErrors.services && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.services[0]}</p>}
-                                                    </div>
-
-                                                    {showTimeFields && (
-                                                        <div className="flex items-center gap-x-3 w-[376px]">
-                                                            <div className="relative w-full">
-                                                                <label htmlFor="hourlyRate" className="block text-sm font-normal">
-                                                                    Hourly Rate <span className="text-red-500">*</span>
-                                                                </label>
-                                                                <Input
-                                                                    id="hourlyRate"
-                                                                    type="number"
-                                                                    min={0}
-                                                                    step="0.01"
-                                                                    inputMode="decimal"
-                                                                    value={hourlyRate === '' ? '' : hourlyRate}
-                                                                    onChange={(e) => {
-                                                                        const value = e.target.value;
-
-                                                                        if (value === '') {
-                                                                            setHourlyRate(''); // Allow clearing the input
-                                                                            return;
-                                                                        }
-
-                                                                        const numeric = Number(value);
-                                                                        if (!isNaN(numeric) && numeric >= 0) {
-                                                                            setHourlyRate(numeric); // Only valid numbers >= 0
-                                                                        }
-                                                                    }}
-                                                                    className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                                                />
-
-                                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                                    <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
-                                                                    <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="relative w-full">
-                                                                <label htmlFor="timeNeeded" className="block text-sm font-normal">
-                                                                    Time Needed <span className="text-red-500">*</span>
-                                                                </label>
+                                                {(!currentUser || isAddingService) && (
+                                                    <>
+                                                        <div className="col-span-2">
+                                                            <label htmlFor="serviceName" className="block text-sm font-normal">
+                                                                Service Name <span className="text-red-500">*</span>
+                                                            </label>
+                                                            <div className="flex items-center gap-x-[20px]">
                                                                 <Select
-                                                                    value={timeNeeded}
-                                                                    onValueChange={(value) => setTimeNeeded(value)}
+                                                                    value={serviceId}
+                                                                    onValueChange={(value) => setServiceId(value)}
                                                                 >
-                                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                                        <SelectValue placeholder="Select Time" />
+                                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                                        <SelectValue placeholder="Select Service Option Here" />
+                                                                        <span className="custom-arrow">
+                                                                            <DropDownArrow />
+                                                                        </span>
                                                                     </SelectTrigger>
 
                                                                     <SelectContent>
-                                                                        {timeNeededOptions.map((option, index) => (
-                                                                            <SelectItem key={index} value={option}>
-                                                                                {option}
+                                                                        {servicesData.map((option) => (
+                                                                            <SelectItem key={option.uuid} value={option.uuid}>
+                                                                                {option.name}
                                                                             </SelectItem>
                                                                         ))}
                                                                     </SelectContent>
                                                                 </Select>
-                                                                <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                                                    <button type="button"><ArrowUp /></button>
-                                                                    <button type="button"><ArrowDown /></button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setShowTimeFields(!showTimeFields)}
+                                                                    className="mt-[12px]"
+                                                                >
+                                                                    {showTimeFields ? <ChevronDownIcon /> : <DropDownArrow />}
+                                                                </button>
+                                                            </div>
+                                                            {fieldErrors.services && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.services[0]}</p>}
+                                                        </div>
+
+                                                        {showTimeFields && (
+                                                            <div className="flex items-center gap-x-3 w-[376px]">
+                                                                <div className="relative w-full">
+                                                                    <label htmlFor="hourlyRate" className="block text-sm font-normal">
+                                                                        Hourly Rate <span className="text-red-500">*</span>
+                                                                    </label>
+                                                                    <Input
+                                                                        id="hourlyRate"
+                                                                        type="number"
+                                                                        min={0}
+                                                                        step="0.01"
+                                                                        inputMode="decimal"
+                                                                        value={hourlyRate === '' ? '' : hourlyRate}
+                                                                        onChange={(e) => {
+                                                                            const value = e.target.value;
+
+                                                                            if (value === '') {
+                                                                                setHourlyRate(''); // Allow clearing the input
+                                                                                return;
+                                                                            }
+
+                                                                            const numeric = Number(value);
+                                                                            if (!isNaN(numeric) && numeric >= 0) {
+                                                                                setHourlyRate(numeric); // Only valid numbers >= 0
+                                                                            }
+                                                                        }}
+                                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                                                    />
+
+                                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                                        <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                                                                        <button type="button" onClick={() => setHourlyRate(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="relative w-full">
+                                                                    <label htmlFor="timeNeeded" className="block text-sm font-normal">
+                                                                        Time Needed <span className="text-red-500">*</span>
+                                                                    </label>
+                                                                    <Select
+                                                                        value={timeNeeded}
+                                                                        onValueChange={(value) => setTimeNeeded(value)}
+                                                                    >
+                                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
+                                                                            <SelectValue placeholder="Select Time" />
+                                                                        </SelectTrigger>
+
+                                                                        <SelectContent>
+                                                                            {timeNeededOptions.map((option, index) => (
+                                                                                <SelectItem key={index} value={option}>
+                                                                                    {option}
+                                                                                </SelectItem>
+                                                                            ))}
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                                        <button type="button"><ArrowUp /></button>
+                                                                        <button type="button"><ArrowDown /></button>
+                                                                    </div>
                                                                 </div>
                                                             </div>
+                                                        )}
+                                                    </>
+                                                )}
+                                                <div className='col-span-2'>
+                                                    {services.length > 0 && (
+                                                        <div>
+                                                            {services.map((service, index) => (
+                                                                <ServiceItem
+                                                                    key={index}
+                                                                    index={index}
+                                                                    service={service}
+                                                                    servicesData={servicesData} // Pass the service list
+                                                                    onChange={handleServiceChange}
+                                                                />
+                                                            ))}
                                                         </div>
                                                     )}
-                                                </>
-                                            )}
-                                            <div className='col-span-2'>
-                                                {services.length > 0 && (
-                                                    <div>
-                                                        {services.map((service, index) => (
-                                                            <ServiceItem
-                                                                key={index}
-                                                                index={index}
-                                                                service={service}
-                                                                servicesData={servicesData} // Pass the service list
-                                                                onChange={handleServiceChange}
-                                                            />
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="vendor" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>VENDOR RATE SETTINGS</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='w-full flex flex-col items-center'>
-                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                        <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
-                                            <div className='col-span-2'>
-                                                <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
-                                            </div>
-                                            <div className='col-span-2'>
-                                                <div>
-                                                    <Label htmlFor="">Payment per kilometer</Label>
-                                                    <Input
-                                                        type="number"
-                                                        value={paymentPerKm === '' ? '' : paymentPerKm}
-                                                        min={0}
-                                                        step="any"
-                                                        onChange={(e) => {
-                                                            const value = e.target.value;
-
-                                                            // Allow empty string to let user clear the input
-                                                            if (value === '') {
-                                                                setPaymentPerKm('');
-                                                            } else {
-                                                                const numeric = Number(value);
-                                                                if (!isNaN(numeric) && numeric >= 0) {
-                                                                    setPaymentPerKm(numeric);
-                                                                }
-                                                            }
-                                                        }}
-                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                                    />
-
-                                                    {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="service-area" className='border-none'>
-                            <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICE AREA</AccordionTrigger>
-                            <AccordionContent className="grid gap-4">
-                                <div className='flex flex-col gap-y-4 py-[16px]'>
-                                    <div className='pl-[18px] flex items-center gap-[10px]'>
-                                        <Input
-                                            type='checkbox'
-                                            checked={enableServiceArea}
-                                            onChange={(e) => setEnableServiceArea(e.target.checked)}
-                                            className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                        />
-                                        <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                            Enable Service Area
-                                        </p>
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="vendor" className='border-none'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>VENDOR RATE SETTINGS</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
+                                                <div className='col-span-2'>
+                                                    <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
+                                                </div>
+                                                <div className='col-span-2'>
+                                                    <div>
+                                                        <Label htmlFor="">Payment per kilometer</Label>
+                                                        <Input
+                                                            type="number"
+                                                            value={paymentPerKm === '' ? '' : paymentPerKm}
+                                                            min={0}
+                                                            step="any"
+                                                            onChange={(e) => {
+                                                                const value = e.target.value;
+
+                                                                // Allow empty string to let user clear the input
+                                                                if (value === '') {
+                                                                    setPaymentPerKm('');
+                                                                } else {
+                                                                    const numeric = Number(value);
+                                                                    if (!isNaN(numeric) && numeric >= 0) {
+                                                                        setPaymentPerKm(numeric);
+                                                                    }
+                                                                }
+                                                            }}
+                                                            className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                                        />
+
+                                                        {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className='pl-[18px] flex items-center gap-[10px]'>
-                                        <Input
-                                            type='checkbox'
-                                            checked={forceServiceArea}
-                                            onChange={(e) => setForceServiceArea(e.target.checked)}
-                                            className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                        />
-                                        <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                            Force Service Area
-                                        </p>
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="service-area" className='border-none'>
+                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICE AREA</AccordionTrigger>
+                                <AccordionContent className="grid gap-4">
+                                    <div className='flex flex-col gap-y-4 py-[16px]'>
+                                        <div className='pl-[18px] flex items-center gap-[10px]'>
+                                            <Input
+                                                type='checkbox'
+                                                checked={enableServiceArea}
+                                                onChange={(e) => setEnableServiceArea(e.target.checked)}
+                                                className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                            />
+                                            <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                                                Enable Service Area
+                                            </p>
+                                        </div>
+                                        <div className='pl-[18px] flex items-center gap-[10px]'>
+                                            <Input
+                                                type='checkbox'
+                                                checked={forceServiceArea}
+                                                onChange={(e) => setForceServiceArea(e.target.checked)}
+                                                className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                            />
+                                            <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                                                Force Service Area
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                                {/* <div className='w-full flex flex-col items-center'>
+                                    {/* <div className='w-full flex flex-col items-center'>
                                         <div className='w-full flex justify-center flex-col'>
                                             <div className='w-full h-[200px] md:h-[560px]'>
                                                 <DynamicMap
@@ -1653,47 +1670,47 @@ const VendorForm = () => {
                                             </div>
                                         </div>
                                     </div> */}
-                            </AccordionContent>
-                        </AccordionItem>
-                        {currentUser && (
-                            <AccordionItem value="account" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>ACCOUNT MANAGEMENT</AccordionTrigger>
-                                <AccordionContent className="grid gap-4">
-                                    <div className='w-full flex flex-col items-center'>
-                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                            <div className='grid grid-cols-2 gap-[16px]'>
-                                                <div className='col-span-2'>
-                                                    <label htmlFor="">Password Change</label>
-                                                    <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden mt-[12px]">
-                                                        <input
-                                                            type="password"
-                                                            id="password"
-                                                            value={password}
-                                                            disabled
-                                                            onChange={(e) => setPassword(e.target.value)}
-                                                            className="bg-[#EEEEEE] text-[16px] font-medium w-full h-full px-4 focus:outline-none"
-                                                        />
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                handleReset();
-                                                                setOpenChangePasswordDialog(true);
-                                                            }}
-                                                            className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                                                        >
-                                                            Reset
-                                                        </button>
-                                                        <ChangePasswordDialog
-                                                            userId={currentUser.uuid}
-                                                            open={openChangePasswordDialog}
-                                                            setOpen={setOpenChangePasswordDialog}
-                                                            type="vendor"
-                                                        />
+                                </AccordionContent>
+                            </AccordionItem>
+                            {currentUser && (
+                                <AccordionItem value="account" className='border-none'>
+                                    <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>ACCOUNT MANAGEMENT</AccordionTrigger>
+                                    <AccordionContent className="grid gap-4">
+                                        <div className='w-full flex flex-col items-center'>
+                                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                                <div className='grid grid-cols-2 gap-[16px]'>
+                                                    <div className='col-span-2'>
+                                                        <label htmlFor="">Password Change</label>
+                                                        <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden mt-[12px]">
+                                                            <input
+                                                                type="password"
+                                                                id="password"
+                                                                value={password}
+                                                                disabled
+                                                                onChange={(e) => setPassword(e.target.value)}
+                                                                className="bg-[#EEEEEE] text-[16px] font-medium w-full h-full px-4 focus:outline-none"
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    handleReset();
+                                                                    setOpenChangePasswordDialog(true);
+                                                                }}
+                                                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
+                                                            >
+                                                                Reset
+                                                            </button>
+                                                            <ChangePasswordDialog
+                                                                userId={currentUser.uuid}
+                                                                open={openChangePasswordDialog}
+                                                                setOpen={setOpenChangePasswordDialog}
+                                                                type="vendor"
+                                                            />
+                                                        </div>
                                                     </div>
+                                                    <hr className='bg-[#666666] col-span-2' />
                                                 </div>
-                                                <hr className='bg-[#666666] col-span-2' />
-                                            </div>
-                                            {/* <div className='flex items-center justify-center'>
+                                                {/* <div className='flex items-center justify-center'>
                                                     <button
                                                         type="button"
                                                         onClick={() => setOpenCloseDialog(true)}
@@ -1707,20 +1724,19 @@ const VendorForm = () => {
                                                         onConfirm={confirmAndExecute}
                                                     />
                                                 </div> */}
+                                            </div>
                                         </div>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        )}
-                    </Accordion>
-                </form>
-                {/* )
+                                    </AccordionContent>
+                                </AccordionItem>
+                            )}
+                        </Accordion>
+                    </form>
+                )
                 }
                 {(active === "travel") && (
-                    <div> Travel </div>
+                    <TravelTable userId={currentUser?.uuid} />
                 )
-
-                } */}
+                }
 
             </div>
         </div >

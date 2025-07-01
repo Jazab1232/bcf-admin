@@ -3,7 +3,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Check, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CleanedProductOption } from "../../services/services";
 import { SelectedService } from "./Services";
 import { Services } from "../../services/page";
@@ -12,14 +12,18 @@ interface PricingCardProps {
   title: string;
   pricingOptions?: CleanedProductOption[];
   setSelectedServices?: React.Dispatch<React.SetStateAction<SelectedService[]>>;
+  selectedServices?: SelectedService[];
   service: Services
 }
 
-export default function PricingCard({ title, pricingOptions, setSelectedServices, service }: PricingCardProps) {
-  const [isSelected, setIsSelected] = useState(false);
+export default function PricingCard({ title, pricingOptions, setSelectedServices, service, selectedServices }: PricingCardProps) {
+  const [customPrice, setCustomPrice] = useState<string>("");
+  const [customServiceName, setCustomServiceName] = useState('');
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-
+  const isSelected = useMemo(() => {
+    return (selectedServices ?? []).some((s) => s.uuid === service.uuid);
+  }, [selectedServices, service.uuid]);
 
   useEffect(() => {
     if (pricingOptions && pricingOptions.length > 0 && selectedOption === null) {
@@ -28,7 +32,35 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
       setSelectedPrice(firstOption.amount ?? null);
     }
   }, [pricingOptions, selectedOption]);
+  const handleSelectService = (optionValue?: string, customVal?: string) => {
+    const currentOption = optionValue ?? selectedOption;
+    const currentCustom = customVal ?? customPrice;
 
+    if (!currentOption) return;
+
+    let price: number | undefined = undefined;
+    if (currentOption === "custom") {
+      price = currentCustom ? Number(currentCustom) : undefined;
+    } else {
+      price = pricingOptions?.find(opt => opt.title === currentOption)?.amount ?? undefined;
+    }
+
+    if (setSelectedServices) {
+      setSelectedServices(prev => {
+        const alreadySelected = prev.some(item => item.uuid === service.uuid);
+        if (alreadySelected) {
+          // Only update price for the selected service
+          return prev.map(item =>
+            item.uuid === service.uuid ? { ...item, price } : item
+          );
+        }
+        // If not already selected, do nothing
+        return prev;
+      });
+    }
+  };
+  console.log("seeeee", selectedPrice)
+  console.log('selectedService', selectedServices)
   return (
     <Card
       className={`!w-[250px] h-fit ${isSelected ? "border-[#6BAE41]" : "border-[#BBBBBB]"
@@ -41,8 +73,12 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
               onClick={() => {
                 if (!selectedOption) return;
 
-                const newPrice = pricingOptions?.find(opt => opt.title === selectedOption)?.amount ?? null;
-                setSelectedPrice(newPrice);
+                let price: number | undefined = undefined;
+                if (selectedOption === "custom") {
+                  price = customPrice ? Number(customPrice) : undefined;
+                } else {
+                  price = pricingOptions?.find(opt => opt.title === selectedOption)?.amount ?? undefined;
+                }
 
                 if (setSelectedServices) {
                   setSelectedServices(prev => {
@@ -50,12 +86,10 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                     if (alreadySelected) {
                       return prev.filter(item => item.uuid !== service.uuid);
                     } else {
-                      return [...prev, { title, uuid: service.uuid, price: newPrice ?? undefined }];
+                      return [...prev, { title, uuid: service.uuid, price }];
                     }
                   });
                 }
-
-                setIsSelected(prev => !prev);
               }}
 
               className={`
@@ -72,7 +106,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
             </div>
             <div className="text-[16px] text-[#424242] text-center"><p>{title}</p></div>
             <div className={`text-[20px] font-[500] ${isSelected ? "text-[#6BAE41]" : "text-[#424242]"}`}>
-              ${selectedPrice ? Number(selectedPrice).toFixed(0) : ''}
+              ${selectedPrice ? Number(selectedPrice).toFixed(2) : ''}
             </div>
 
           </div>
@@ -89,8 +123,13 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                   value={selectedOption || ''}
                   onValueChange={(value) => {
                     setSelectedOption(value);
-                    const matched = pricingOptions.find((opt) => opt.title === value);
-                    if (matched) setSelectedPrice(matched.amount ?? null);
+                    if (value === "custom") {
+                      setSelectedPrice(customPrice ? Number(customPrice) : null);
+                    } else {
+                      const matched = pricingOptions.find((opt) => opt.title === value);
+                      if (matched) setSelectedPrice(matched.amount ?? null);
+                    }
+                    handleSelectService(value);
                   }}
                   className="flex flex-col ">
                   <div className="flex flex-col items-center justify-between gap-[10px]">
@@ -115,7 +154,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                         <label htmlFor={`option-${idx}`} className="">
                           {option?.title ?? ''}
                         </label>
-                        <span className="">${Number(option?.amount).toFixed(0)}</span>
+                        <span className="">${Number(option?.amount).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -141,18 +180,30 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                           data-[state=checked]:before:rounded-[2px]"
                       />
                       <Input
-                        placeholder=""
+                        placeholder="Service Name"
                         className="h-[26px] px-[5px] bg-white text-[10px] col-span-5"
+                        value={customServiceName}
+                        onChange={(e) => {
+                          setCustomServiceName(e.target.value);
+                          // Do NOT auto-select custom radio here
+                        }}
                       />
                       <Input
                         type="number"
                         min={0}
                         placeholder="$__"
                         className="h-[26px] px-[3px] bg-white text-[10px] col-span-2"
+                        value={customPrice}
+                        onChange={e => {
+                          setCustomPrice(e.target.value);
+                          if (selectedOption === "custom") {
+                            setSelectedPrice(e.target.value ? Number(e.target.value) : null);
+                            handleSelectService("custom", e.target.value);
+                          }
+
+                        }}
                       />
-
                     </div>
-
                   </div>
                 </RadioGroup>
 

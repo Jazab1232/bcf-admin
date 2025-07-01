@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { SaveModal } from '@/components/SaveModal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import CategoryDialog from '@/components/CategoryDialoge'
+import CategoryDialog from '@/components/CategoryDialog'
 import { CleanedProductOption, CreateService, DeleteVendorService, GetCategories, GetOneService, UpdateService, UpdateVendorServiceStatus } from '../services'
 import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch'
 import { HexColorPicker } from "react-colorful";
 
 interface ProductOption {
+    uuid?: string;
     title: string;
     quantity: number;
     sq_ft_range?: string;
@@ -259,6 +260,7 @@ const ServicesFrom = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         try {
+            //setIsLoading(true)
             const token = localStorage.getItem("token") || "";
 
             const isOptionValid = (opt: ProductOption) => {
@@ -282,16 +284,16 @@ const ServicesFrom = () => {
                     amount: option.amount,
                 };
 
-                if (categoryObject?.type === "area") {
+                if (categoryObject?.type.includes('area')) {
                     baseOption.sq_ft_rate = option.sq_ft_rate?.toString();
                     baseOption.sq_ft_range = option.sq_ft_range?.toString();
                 }
 
-                if (categoryObject?.type === "quantity") {
+                if (categoryObject?.type.includes('quantity')) {
                     baseOption.quantity = option.quantity;
                 }
 
-                if (categoryObject?.duration) {
+                if (Number(categoryObject?.duration) == 1) {
                     baseOption.service_duration = option.service_duration;
                 }
 
@@ -456,6 +458,7 @@ const ServicesFrom = () => {
                                     </label>
 
                                     <div className="relative w-full mt-2">
+                                        {/* Left-side # symbol */}
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
 
                                         <Input
@@ -467,10 +470,17 @@ const ServicesFrom = () => {
                                                 const value = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
                                                 setBackground(value);
                                             }}
-                                            className="pl-12 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
+                                            className="pl-6 pr-10 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
                                             maxLength={6}
                                         />
+
+                                        {/* Right-side color circle */}
+                                        <div
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-gray-400"
+                                            style={{ backgroundColor: `#${background || "ffffff"}` }}
+                                        />
                                     </div>
+
 
                                     {openColorPicker && (
                                         <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
@@ -491,7 +501,10 @@ const ServicesFrom = () => {
                                 <div ref={wrapperRef1} className="relative w-full max-w-xs">
                                     <label htmlFor="brcolor" className="block text-sm font-medium text-gray-700">Color: Border <span className="text-red-500">*</span></label>
                                     <div className="relative w-full mt-2">
+                                        {/* Left-side # symbol */}
                                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700">#</span>
+
+                                        {/* Input field */}
                                         <Input
                                             id="brcolor"
                                             value={border}
@@ -501,10 +514,17 @@ const ServicesFrom = () => {
                                                 const value = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
                                                 setBorder(value);
                                             }}
-                                            className="pl-12 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
+                                            className="pl-6 pr-10 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
                                             maxLength={6}
                                         />
+
+                                        {/* Right-side color preview circle */}
+                                        <div
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-gray-400"
+                                            style={{ backgroundColor: `#${border || "ffffff"}` }}
+                                        />
                                     </div>
+
                                     {openColorPicker1 && (
                                         <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
                                             <HexColorPicker
@@ -608,11 +628,11 @@ const ServicesFrom = () => {
                                         <TableHeader className='bg-[#E4E4E4]'>
                                             <TableRow className='text-[14px] !font-[700]'>
                                                 <TableHead className="text-[14px] font-bold pl-[15px]">TITLE <span className="text-red-500">*</span></TableHead>
-                                                {categoryObject?.type == 'quantity' &&
+                                                {categoryObject?.type.includes('quantity') &&
                                                     <TableHead className="text-[14px] font-bold">QUANTITY <span className="text-red-500">*</span></TableHead>}
-                                                {categoryObject?.type == 'area' &&
+                                                {categoryObject?.type.includes('area') &&
                                                     <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>}
-                                                {categoryObject?.duration &&
+                                                {Number(Number(categoryObject?.duration) == 1) == 1 &&
                                                     <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>}
                                                 <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
                                             </TableRow>
@@ -624,42 +644,76 @@ const ServicesFrom = () => {
                                                         <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
 
                                                     </TableCell>
-                                                    {categoryObject?.type == 'quantity' &&
+                                                    {categoryObject?.type.includes('quantity') &&
                                                         <TableCell>
                                                             <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
                                                         </TableCell>}
-                                                    {categoryObject?.type == 'area' &&
+                                                    {categoryObject?.type.includes('area') &&
                                                         <TableCell className='h-full flex justify-start items-center'>
-                                                            <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : opt.sq_ft_rate}</Label>
+                                                            <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : (opt.sq_ft_rate !== undefined ? Number(opt.sq_ft_rate).toFixed(0) : '')}</Label>
                                                             <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
                                                         </TableCell>}
 
-                                                    {categoryObject?.duration &&
+                                                    {Number(categoryObject?.duration) == 1 &&
                                                         <TableCell>
                                                             <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
                                                         </TableCell>}
                                                     <TableCell className='flex justify-between'>
                                                         <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
                                                         <DropdownActions options={[
-                                                            // {
-                                                            //     label: "Edit",
-                                                            //     onClick: () => {
-                                                            //         const { ...rest } = opt;
-                                                            //         setOptions([{
-                                                            //             ...rest,
-                                                            //             quantity: opt.quantity ?? 0,
-                                                            //             amount: opt.amount ?? 0,
-                                                            //             service_duration: opt.service_duration ?? 0,
-                                                            //             sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
-                                                            //             sq_ft_range: opt.sq_ft_range?.toString() ?? "",
-                                                            //             isSqFtRate: !!opt.sq_ft_rate,
-                                                            //             isSqFtRange: !!opt.sq_ft_range,
-                                                            //         }]);
-                                                            //         // setEditingRow(opt.uuid);
-                                                            //     }
+                                                            {
+                                                                label: "Edit",
+                                                                onClick: () => {
+                                                                    const { ...rest } = opt;
+                                                                    setOptions((prev) => {
+                                                                        const emptyIndex = prev.findIndex(
+                                                                            (row) =>
+                                                                                !row.title &&
+                                                                                (!row.quantity || row.quantity === 0) &&
+                                                                                (!row.amount || row.amount === 0) &&
+                                                                                (!row.service_duration || row.service_duration === 0) &&
+                                                                                (!row.sq_ft_rate || row.sq_ft_rate === '') &&
+                                                                                (!row.sq_ft_range || row.sq_ft_range === '')
+                                                                        );
+
+                                                                        const newOption = {
+                                                                            ...rest,
+                                                                            title: opt.title ?? "",
+                                                                            quantity: opt.quantity ?? 0,
+                                                                            amount: opt.amount ?? 0,
+                                                                            service_duration: opt.service_duration ?? 0,
+                                                                            sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
+                                                                            sq_ft_range: opt.sq_ft_range?.toString() ?? "",
+                                                                            isSqFtRate: !!opt.sq_ft_rate,
+                                                                            isSqFtRange: !!opt.sq_ft_range,
+                                                                        };
+
+                                                                        // If an empty row is found, replace it
+                                                                        if (emptyIndex !== -1) {
+                                                                            const updated = [...prev];
+                                                                            updated[emptyIndex] = newOption;
+                                                                            return updated;
+                                                                        }
+
+                                                                        // Else, add new row
+                                                                        return [...prev, newOption];
+                                                                    });
 
 
-                                                            // },
+                                                                    const updatedOptions = (currentService.product_options || []).filter(option => {
+                                                                        return !(opt.uuid && option.uuid === opt.uuid);
+                                                                    });
+
+                                                                    setCurrentService(prev => {
+                                                                        if (!prev) return prev;
+                                                                        return {
+                                                                            ...prev,
+                                                                            product_options: updatedOptions,
+                                                                        };
+                                                                    });
+                                                                }
+
+                                                            },
                                                             {
                                                                 label: "Delete",
                                                                 onClick: () => handleDeleteOption(opt.uuid),
@@ -686,7 +740,7 @@ const ServicesFrom = () => {
                                                             </p>
                                                         )}
                                                     </TableCell>
-                                                    {categoryObject?.type == 'quantity' &&
+                                                    {categoryObject?.type.includes('quantity') &&
                                                         <TableCell>
                                                             {/* <Label className='font-bold'>QUANTITY</Label> */}
                                                             <Input
@@ -722,7 +776,7 @@ const ServicesFrom = () => {
                                                             )}
                                                         </TableCell>
                                                     }
-                                                    {categoryObject?.type == 'area' &&
+                                                    {categoryObject?.type.includes('area') &&
                                                         <TableCell className="">
                                                             {/* Input section: col 1, spans both rows */}
                                                             {/* <Label className="font-bold col-start-1">SQ. FT.</Label> */}
@@ -807,7 +861,7 @@ const ServicesFrom = () => {
                                                         </TableCell>
                                                     }
 
-                                                    {categoryObject?.duration &&
+                                                    {Number(categoryObject?.duration) == 1 &&
                                                         <TableCell>
 
                                                             {/* <Label className='font-bold'>SERVICE DURATION</Label> */}
@@ -875,7 +929,7 @@ const ServicesFrom = () => {
                                                                 }
                                                             }}
                                                         />
-                                                        {options.length > 1 && (
+                                                        {options.length > 1 && !opt.uuid && (
                                                             <DropdownActions
                                                                 options={[{
                                                                     label: "Delete",
@@ -886,6 +940,9 @@ const ServicesFrom = () => {
                                                                 }]}
                                                             />
                                                         )}
+                                                        {/* {opt.uuid && (
+                                                            <Button className='bg-[#4290E9] hover:bg-[#4a96ec]'>Save</Button>
+                                                        )} */}
 
 
 

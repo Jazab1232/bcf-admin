@@ -93,7 +93,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
             {data.length === 0 ? (
               <TableRow className="flex justify-center w-full">
                 <TableCell className="flex justify-center" colSpan={5}>
-                  No services available.
+                  Loading Services ....
                 </TableCell>
               </TableRow>
             ) : (

@@ -50,12 +50,12 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 return (
                     <div
                         className="text-[#4290E9] ml-[5px] cursor-pointer"
-                        onClick={() => {
-                            const uuid = row.original.uuid;
-                            if (uuid) {
-                                router.push(`/dashboard/orders/${uuid}`);
-                            }
-                        }}
+                        // onClick={() => {
+                        //     const uuid = row.original.uuid;
+                        //     if (uuid) {
+                        //         router.push(`/dashboard/orders/${uuid}`);
+                        //     }
+                        // }}
                     >
                         {id}
                     </div>
@@ -189,15 +189,15 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                                     }
                                 },
                             },
-                            {
-                                label: "Quick View",
-                                onClick: () => {
-                                    const uuid = row.original.uuid;
-                                    if (uuid) {
-                                        router.push(`/dashboard/orders/${uuid}`);
-                                    }
-                                },
-                            },
+                            // {
+                            //     label: "Quick View",
+                            //     onClick: () => {
+                            //         const uuid = row.original.uuid;
+                            //         if (uuid) {
+                            //             router.push(`/dashboard/orders/${uuid}`);
+                            //         }
+                            //     },
+                            // },
                             {
                                 label: "Delete",
                                 onClick: () => onDelete(row.original.uuid ?? ""),
@@ -283,7 +283,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                                         colSpan={columns.length}
                                         className="h-24 text-center"
                                     >
-                                        No results.
+                                        Loading orders...
                                     </TableCell>
                                 </TableRow>
                             )}
