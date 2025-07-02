@@ -13,6 +13,9 @@ const Page = () => {
     const [showHeader, setShowHeader] = useState(true)
     const [adminData, setAdminData] = useState<Admin[]>([]);
 
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<boolean>(false);
+
     const [selectedData, setSelectedData] = useState<AdminData | null>(null);
 
     console.log('type', type)
@@ -28,7 +31,13 @@ const Page = () => {
 
         Get(token)
             .then(data => setAdminData(Array.isArray(data.data) ? data.data : []))
-            .catch(err => console.log(err.message));
+            .catch(err => {
+                console.log(err.message);
+                setError(true);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     const handleDelete = async (userId: string) => {
@@ -73,6 +82,8 @@ const Page = () => {
                         setSelectedData(data);
                     }}
                     onDelete={handleDelete}
+                    loading={loading}
+                    error={error}
                 />
                 {showCard && selectedData && (
                     <QuickViewCard

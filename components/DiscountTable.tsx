@@ -45,9 +45,11 @@ type DiscountTableProps = {
     discounts: Discount[];
     fetchDiscounts: () => void;
     setDiscounts: React.Dispatch<React.SetStateAction<Discount[]>>;
+    loading: boolean;
+    error: boolean;
 };
 
-export default function DiscountTable({ discounts, fetchDiscounts, setDiscounts, }: DiscountTableProps) {
+export default function DiscountTable({ discounts, fetchDiscounts, setDiscounts, loading, error }: DiscountTableProps) {
     const [selectedDiscount, setSelectedDiscount] = React.useState<SelectedDiscount | null>(null);
     const [openAddDiscountDialog, setOpenAddDiscountDialog] = React.useState(false);
     const handleDelete = async (uuid: string) => {
@@ -263,14 +265,19 @@ export default function DiscountTable({ discounts, fetchDiscounts, setDiscounts,
                                 </TableRow>
                             ))
                         ) : (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={columns.length}
-                                    className="h-24 text-center"
-                                >
-                                    No results.
-                                </TableCell>
-                            </TableRow>
+                            loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                                        Loading Discounts ...
+                                    </TableCell>
+                                </TableRow>
+                            ) : error ? (
+                                <TableRow>
+                                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                                        No Discount Found.
+                                    </TableCell>
+                                </TableRow>
+                            ) : null
                         )}
                     </TableBody>
                 </Table>

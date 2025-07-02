@@ -52,9 +52,11 @@ interface AdminTableProps {
   setAdminData?: React.Dispatch<React.SetStateAction<Admin[]>>;
   adminData: Admin[];
   onDelete: (userId: string) => void;
+  loading: boolean;
+  error: boolean;
 }
 
-export default function AdminTable({ setAdminData, onQuickView, adminData, onDelete }: AdminTableProps) {
+export default function AdminTable({ setAdminData, onQuickView, adminData, onDelete, loading, error }: AdminTableProps) {
 
   // const [Admins, setAdmins] = React.useState<Admin[]>(adminData);
   // const [rowSelection, setRowSelection] = React.useState({});
@@ -104,24 +106,24 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
       enableHiding: false,
     },
     {
-  accessorKey: "first_name",
-  header: "NAME",
-  cell: ({ row }) => (
-    <div
-      className="text-[#4290E9] cursor-pointer"
-      onClick={() => {
-        const { roles, ...rest } = row.original;
-        const mappedRoles =
-          roles && roles.length > 0
-            ? [{ id: String(roles[0].id), name: roles[0].name }] as [{ id: string; name: string | undefined }]
-            : undefined;
-        onQuickView("admin", { ...rest, roles: mappedRoles });
-      }}
-    >
-      {row.getValue("first_name")}
-    </div>
-  ),
-},
+      accessorKey: "first_name",
+      header: "NAME",
+      cell: ({ row }) => (
+        <div
+          className="text-[#4290E9] cursor-pointer"
+          onClick={() => {
+            const { roles, ...rest } = row.original;
+            const mappedRoles =
+              roles && roles.length > 0
+                ? [{ id: String(roles[0].id), name: roles[0].name }] as [{ id: string; name: string | undefined }]
+                : undefined;
+            onQuickView("admin", { ...rest, roles: mappedRoles });
+          }}
+        >
+          {row.getValue("first_name")}
+        </div>
+      ),
+    },
 
     {
       accessorKey: "role",
@@ -326,14 +328,19 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
-                    No results.
-                  </TableCell>
-                </TableRow>
+                loading ? (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                      Loading Admins ...
+                    </TableCell>
+                  </TableRow>
+                ) : error ? (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                      No Admin Found.
+                    </TableCell>
+                  </TableRow>
+                ) : null
               )}
             </TableBody>
           </Table>

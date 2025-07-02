@@ -26,6 +26,8 @@ type ListingsTableProps = {
   onConfirmAction1?: () => void;
   setListingsData?: React.Dispatch<React.SetStateAction<Listings[]>>;
   onDelete: (userId: string) => void;
+  loading: boolean;
+  error: boolean;
 };
 
 const ListingsTable: React.FC<ListingsTableProps> = ({
@@ -33,6 +35,8 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
   onQuickView,
   onQuickView1,
   setListingsData,
+  loading,
+  error
 }) => {
 
   const router = useRouter()
@@ -94,9 +98,19 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
-              <TableRow className="flex justify-center w-full">
-                <TableCell className="flex justify-center" colSpan={5}>No listings available.</TableCell>
-              </TableRow>
+              loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    Loading Listings ...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    No Listing Found.
+                  </TableCell>
+                </TableRow>
+              ) : null
             ) : (
 
               data.map((listing, i) => {

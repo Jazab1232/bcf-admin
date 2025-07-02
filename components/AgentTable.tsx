@@ -57,9 +57,11 @@ interface AgentTableProps {
     setAgentData?: React.Dispatch<React.SetStateAction<Agent[]>>;
     agentData: Agent[];
     onDelete: (uuid: string) => void;
+    loading: boolean;
+    error: boolean;
 }
 
-export default function AgentTable({ setAgentData, onQuickView, agentData, onDelete }: AgentTableProps) {
+export default function AgentTable({ setAgentData, onQuickView, agentData, onDelete, loading, error }: AgentTableProps) {
     const router = useRouter();
     console.log("agent data", agentData)
     const handleUpdateStatus = async (uuid: string, status: boolean) => {
@@ -154,12 +156,12 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                 const bgColor = status === "GOOD" ? "#6BAE41" : "#E06D5E";
 
                 return (
-                <div
-                    className="text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit"
-                    style={{ backgroundColor: bgColor }}
-                >
-                    {status}
-                </div>
+                    <div
+                        className="text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit"
+                        style={{ backgroundColor: bgColor }}
+                    >
+                        {status}
+                    </div>
                 );
             },
         },
@@ -326,14 +328,19 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                                     </TableRow>
                                 ))
                             ) : (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={columns.length}
-                                        className="h-24 text-center"
-                                    >
-                                        No results.
-                                    </TableCell>
-                                </TableRow>
+                                loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            Loading Agents ...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : error ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            No Agent Found.
+                                        </TableCell>
+                                    </TableRow>
+                                ) : null
                             )}
                         </TableBody>
                     </Table>

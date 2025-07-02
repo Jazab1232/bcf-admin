@@ -29,6 +29,8 @@ const Page = () => {
     const [type, setType] = React.useState('');
     const [showHeader, setShowHeader] = useState(true)
     const [agentData, setAgentData] = useState<Agent[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<boolean>(false);
 
     const [selectedData, setSelectedData] = useState<AgentData | null>(null);
 
@@ -40,12 +42,23 @@ const Page = () => {
 
         if (!token) {
             console.log('Token not found.')
+            setLoading(false);
+            setError(true);
             return;
         }
 
+        setLoading(true);
+        setError(false);
+
         Get(token)
             .then(data => setAgentData(Array.isArray(data.data) ? data.data : []))
-            .catch(err => console.log(err.message));
+            .catch(err => {
+                console.log(err.message);
+                setError(true);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     const handleDelete = async (uuid: string) => {
@@ -88,6 +101,8 @@ const Page = () => {
                         setSelectedData(data);
                     }}
                     onDelete={handleDelete}
+                    loading={loading}
+                    error={error}
                 />
                 {showCard && selectedData && (
                     <QuickViewCard

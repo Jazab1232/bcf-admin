@@ -134,9 +134,11 @@ interface VendorTableProps {
     setVendorData?: React.Dispatch<React.SetStateAction<Vendor[]>>;
     vendorData: Vendor[];
     onDelete: (userId: string) => void;
+    loading?: boolean;
+    error?: boolean;
 }
 
-export default function VendorTable({ setVendorData, onQuickView, vendorData, onDelete }: VendorTableProps) {
+export default function VendorTable({ setVendorData, onQuickView, vendorData, onDelete, loading, error }: VendorTableProps) {
     const router = useRouter();
     const handleUpdateStatus = async (userId: string, status: boolean) => {
         try {
@@ -371,14 +373,19 @@ export default function VendorTable({ setVendorData, onQuickView, vendorData, on
                                     </TableRow>
                                 ))
                             ) : (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={columns.length}
-                                        className="h-24 text-center"
-                                    >
-                                        No results.
-                                    </TableCell>
-                                </TableRow>
+                                loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            Loading Vendors ...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : error ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            No Vendor Found.
+                                        </TableCell>
+                                    </TableRow>
+                                ) : null
                             )}
                         </TableBody>
                     </Table>

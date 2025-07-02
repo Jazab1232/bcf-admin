@@ -136,10 +136,12 @@ const Page = () => {
     const [showHeader, setShowHeader] = useState(true)
     const [orderData, setOrderData] = useState<Order[]>([]);
 
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<boolean>(false);
+
     const [selectedData, setSelectedData] = useState<VendorData | null>(null);
     const [selectedData1, setSelectedData1] = useState<AgentData | null>(null);
 
-    console.log('type', type)
     console.log(showForm);
 
     useEffect(() => {
@@ -147,12 +149,27 @@ const Page = () => {
 
         if (!token) {
             console.log('Token not found.')
+            setLoading(false);
+            setError(true);
             return;
         }
 
+        setLoading(true);
+        setError(false);
+
+
         Get(token)
-            .then(data => setOrderData(Array.isArray(data.data) ? data.data : []))
-            .catch(err => console.log(err.message));
+            .then(data => {
+                setOrderData(Array.isArray(data.data) ? data.data : [])
+
+            })
+            .catch(err => {
+                console.log(err.message)
+                setError(true);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     const handleDelete = async (userId: string) => {
@@ -200,6 +217,8 @@ const Page = () => {
                         setSelectedData1(data);
                     }}
                     onDelete={handleDelete}
+                    loading={loading}
+                    error={error}
                 />
                 {(type === "agent") && showCard && selectedData1 && (
                     <QuickViewCard

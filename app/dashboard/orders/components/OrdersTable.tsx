@@ -36,9 +36,12 @@ interface OrderTableProps {
     setOrderData?: React.Dispatch<React.SetStateAction<Order[]>>;
     OrderData: Order[];
     onDelete: (userId: string) => void;
+    loading?: boolean;
+    error?: boolean;
+
 }
 
-export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1 }: OrderTableProps) {
+export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
     const router = useRouter();
     console.log("Order", OrderData)
     const columns: ColumnDef<Order>[] = [
@@ -50,12 +53,12 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 return (
                     <div
                         className="text-[#666666] ml-[5px]"
-                        // onClick={() => {
-                        //     const uuid = row.original.uuid;
-                        //     if (uuid) {
-                        //         router.push(`/dashboard/orders/${uuid}`);
-                        //     }
-                        // }}
+                    // onClick={() => {
+                    //     const uuid = row.original.uuid;
+                    //     if (uuid) {
+                    //         router.push(`/dashboard/orders/${uuid}`);
+                    //     }
+                    // }}
                     >
                         {id}
                     </div>
@@ -278,14 +281,19 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                                     </TableRow>
                                 ))
                             ) : (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={columns.length}
-                                        className="h-24 text-center"
-                                    >
-                                        Loading orders...
-                                    </TableCell>
-                                </TableRow>
+                                loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            Loading Orders ...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : error ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            No Order Found.
+                                        </TableCell>
+                                    </TableRow>
+                                ) : null
                             )}
                         </TableBody>
                     </Table>

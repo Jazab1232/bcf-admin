@@ -7,50 +7,50 @@ import { DeleteListing, GetListing } from "./listing";
 import { toast } from "sonner";
 
 interface Order {
- id: number;
- uuid: string;
- amount: string;
- distance: string;
- km_price: string;
- est_time: string;
- order_status: 'Processing' | 'In Progress' | 'Pending' | 'Completed' | 'Cancelled' | 'On Hold';
- payment_status: 'PAID' | 'UNPAID';
- property_address: string;
- property_location: string;
- vendor_address: string;
- vendor_location: string;
- created_at: string;
- updated_at: string;
+  id: number;
+  uuid: string;
+  amount: string;
+  distance: string;
+  km_price: string;
+  est_time: string;
+  order_status: 'Processing' | 'In Progress' | 'Pending' | 'Completed' | 'Cancelled' | 'On Hold';
+  payment_status: 'PAID' | 'UNPAID';
+  property_address: string;
+  property_location: string;
+  vendor_address: string;
+  vendor_location: string;
+  created_at: string;
+  updated_at: string;
 }
 export interface Listings {
- uuid: string;
- full_name?: string;
- company?: string;
- address: string;
- listing_price: number;
- bedrooms: number;
- bathrooms: number;
- square_footage: number;
- year_constructed: number;
- parking_spots: string;
- property_type: string;
- lot_size: string;
- agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
- property_status: string;
- stats: {
-  photos: number;
-  tours: number;
-  visitors: number;
-  imageViews: number;
- };
- activity?: string;
- postal_code?: string;
- province?: string;
- city?: string;
- country?: string;
- created_at?: Date;
- status?: boolean;
- orders?: Order[];
+  uuid: string;
+  full_name?: string;
+  company?: string;
+  address: string;
+  listing_price: number;
+  bedrooms: number;
+  bathrooms: number;
+  square_footage: number;
+  year_constructed: number;
+  parking_spots: string;
+  property_type: string;
+  lot_size: string;
+  agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
+  property_status: string;
+  stats: {
+    photos: number;
+    tours: number;
+    visitors: number;
+    imageViews: number;
+  };
+  activity?: string;
+  postal_code?: string;
+  province?: string;
+  city?: string;
+  country?: string;
+  created_at?: Date;
+  status?: boolean;
+  orders?: Order[];
 }
 
 const Page = () => {
@@ -61,6 +61,9 @@ const Page = () => {
   const [listingsData, setListingsData] = useState<Listings[]>([]);
   const [selectedData, setSelectedData] = useState<Listings | null>(null);
   const [selectedData1, setSelectedData1] = useState<AgentData>();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<boolean>(false);
+
   console.log("listingsData", listingsData);
 
   useEffect(() => {
@@ -68,15 +71,24 @@ const Page = () => {
 
     if (!token) {
       console.log("Token not found.");
+      setLoading(false);
+      setError(true);
       return;
     }
-
+    setLoading(true);
+    setError(false);
     GetListing(token)
       .then((data) => {
         setListingsData(Array.isArray(data.data) ? data.data : []);
         setCountListing(data.data.length);
       })
-      .catch((err) => console.log(err.message));
+      .catch(err => {
+        console.log(err.message);
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
   const handleDelete = async (userId: string) => {
     try {
@@ -127,6 +139,8 @@ const Page = () => {
               setSelectedData1(data);
             }}
             onDelete={handleDelete}
+            loading={loading}
+            error={error}
           />
           {(type === "agent") && showCard && selectedData1 && (
             <QuickViewCard

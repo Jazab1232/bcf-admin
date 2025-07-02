@@ -21,11 +21,14 @@ import ImagePopup from "./ImagePopup";
 type ServicesTableProps = {
   data: Services[];
   setServicesData?: React.Dispatch<React.SetStateAction<Services[]>>;
+  loading: boolean;
+  error: boolean
 };
 
 const ServicesTable: React.FC<ServicesTableProps> = ({
   data,
   setServicesData,
+  loading, error
 }) => {
   const [imagePopupOpen, setImagePopupOpen] = React.useState(false);
   const [selectedImageUrl, setSelectedImageUrl] = React.useState<string | undefined>(undefined);
@@ -91,11 +94,19 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
-              <TableRow className="flex justify-center w-full">
-                <TableCell className="flex justify-center" colSpan={5}>
-                  Loading Services ....
-                </TableCell>
-              </TableRow>
+              loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    Loading Services ...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    No Service Found.
+                  </TableCell>
+                </TableRow>
+              ) : null
             ) : (
               data.map((service, i) => {
                 const options = [

@@ -235,6 +235,9 @@ const GlobalSettings = () => {
     const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
     const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
 
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<boolean>(false);
+
     const router = useRouter()
 
     const commuteTimeOptions = [
@@ -248,8 +251,12 @@ const GlobalSettings = () => {
         const token = localStorage.getItem("token");
         if (!token) {
             console.log("Token not found.");
+            setLoading(false);
+            setError(true);
             return;
         }
+        setLoading(true);
+        setError(false);
         GetCompany(token)
             .then((res) => {
                 console.log("Company Data:", res);
@@ -284,7 +291,13 @@ const GlobalSettings = () => {
                 if (data.logo_path) setCompanyLogoFileName(data.logo_path);
                 if (data.banner_path) setCompanyBannerFileName(data.banner_path);
             })
-            .catch((err) => console.log("Error fetching Code:", err.message));
+            .catch(err => {
+                console.log(err.message);
+                setError(true);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
     console.log("province", province)
     useEffect(() => {
@@ -634,6 +647,8 @@ const GlobalSettings = () => {
                             <DiscountTable discounts={discounts}
                                 fetchDiscounts={fetchDiscounts}
                                 setDiscounts={setDiscounts}
+                                loading={loading}
+                                error={error}
                             />
                         </AccordionContent>
                     </AccordionItem>
