@@ -60,9 +60,11 @@ interface SubAccountTableProps {
     setSubAccountData?: React.Dispatch<React.SetStateAction<SubAccount[]>>;
     subAccountData: SubAccount[];
     onDelete: (userId: string) => void;
+    loading: boolean;
+    error: boolean;
 }
 
-export default function SubAccountTable({ setSubAccountData, onQuickView, subAccountData, onDelete, onQuickView1 }: SubAccountTableProps) {
+export default function SubAccountTable({ setSubAccountData, onQuickView, subAccountData, onDelete, onQuickView1, loading, error }: SubAccountTableProps) {
     const router = useRouter();
     console.log("subaccount", subAccountData)
     const handleUpdateStatus = async (userId: string, status: boolean) => {
@@ -318,14 +320,19 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
                                     </TableRow>
                                 ))
                             ) : (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={columns.length}
-                                        className="h-24 text-center"
-                                    >
-                                        No results.
-                                    </TableCell>
-                                </TableRow>
+                                loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            Loading Sub Accounts ...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : error ? (
+                                    <TableRow>
+                                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                                            No Sub Account Found.
+                                        </TableCell>
+                                    </TableRow>
+                                ) : null
                             )}
                         </TableBody>
                     </Table>
