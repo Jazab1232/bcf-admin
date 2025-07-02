@@ -368,7 +368,7 @@ const ServicesFrom = () => {
     console.log("categoriesData", categoriesData)
     console.log("categoryObject", categoryObject)
     return (
-        <div className='font-alexandria'>
+        <div className='font-alexandria pb-[80px]'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Services › {ServiceId ? `Edit ${currentService?.name}` : `Create`}</p>
                 <div className='flex gap-[18px]'>
@@ -378,7 +378,7 @@ const ServicesFrom = () => {
                         onClick={(e) => {
                             handleSubmit(e)
                         }}
-                        className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>
+                        className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9] cursor-pointer'>
                         {isLoading ? (
                             <div role="status">
                                 <svg
@@ -549,7 +549,7 @@ const ServicesFrom = () => {
                             setCategoriesData={setCategoriesData}
                         />
                     </div>
-                    <Accordion type="multiple" defaultValue={["property", "additional", "statistics"]} className="w-full space-y-4">
+                    <Accordion type="multiple" defaultValue={["property", "statistics", `${ServiceId && 'options'}`]} className="w-full space-y-4">
                         <AccordionItem value="property">
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Service Detail</AccordionTrigger>
                             <AccordionContent className="grid gap-4">
@@ -619,7 +619,7 @@ const ServicesFrom = () => {
                             </AccordionContent>
                         </AccordionItem>
 
-                        <AccordionItem value="additional" className='relative group !mt-0'>
+                        <AccordionItem value="options" className='relative group !mt-0'>
                             <p onClick={addOption} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center absolute right-[75px] top-[20px] group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
                             <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Product Options </AccordionTrigger>
                             <AccordionContent className="grid gap-4 !pb-0 overflow-x-auto">
@@ -629,10 +629,10 @@ const ServicesFrom = () => {
                                             <TableRow className='text-[14px] !font-[700]'>
                                                 <TableHead className="text-[14px] font-bold pl-[15px]">TITLE <span className="text-red-500">*</span></TableHead>
                                                 {categoryObject?.type.includes('quantity') &&
-                                                    <TableHead className="text-[14px] font-bold">QUANTITY <span className="text-red-500">*</span></TableHead>}
+                                                    <TableHead className="text-[14px] font-bold">QUANTITY</TableHead>}
                                                 {categoryObject?.type.includes('area') &&
                                                     <TableHead className="text-[14px] font-bold">SQ. FT.</TableHead>}
-                                                {Number(Number(categoryObject?.duration) == 1) == 1 &&
+                                                {(Number(categoryObject?.duration) == 1) &&
                                                     <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>}
                                                 <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
                                             </TableRow>
@@ -646,80 +646,85 @@ const ServicesFrom = () => {
                                                     </TableCell>
                                                     {categoryObject?.type.includes('quantity') &&
                                                         <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity}</Label>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.quantity == 0 ? '-' : opt?.quantity}</Label>
                                                         </TableCell>}
                                                     {categoryObject?.type.includes('area') &&
-                                                        <TableCell className='h-full flex justify-start items-center'>
-                                                            <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : (opt.sq_ft_rate !== undefined ? Number(opt.sq_ft_rate).toFixed(0) : '')}</Label>
-                                                            <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
+                                                        <TableCell className=''>
+                                                            <div className='flex justify-start items-center'>
+                                                                <Label className=' flex text-[15px] font-[400] text-[#666666] w-1/2'>{opt.sq_ft_range ? opt.sq_ft_range : (opt.sq_ft_rate !== undefined ? Number(opt.sq_ft_rate).toFixed(0) : '')}</Label>
+                                                                <Label className=' flex text-[15px] font-[400] text-[#666666]'>{opt.sq_ft_range ? 'Sq. ft. Range' : 'Sq. ft. Rate'}</Label>
+
+                                                            </div>
                                                         </TableCell>}
 
                                                     {Number(categoryObject?.duration) == 1 &&
                                                         <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration} Min</Label>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration != 0 ? opt.service_duration + " Min" : '-'}</Label>
                                                         </TableCell>}
-                                                    <TableCell className='flex justify-between'>
-                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>${opt.amount}</Label>
-                                                        <DropdownActions options={[
-                                                            {
-                                                                label: "Edit",
-                                                                onClick: () => {
-                                                                    const { ...rest } = opt;
-                                                                    setOptions((prev) => {
-                                                                        const emptyIndex = prev.findIndex(
-                                                                            (row) =>
-                                                                                !row.title &&
-                                                                                (!row.quantity || row.quantity === 0) &&
-                                                                                (!row.amount || row.amount === 0) &&
-                                                                                (!row.service_duration || row.service_duration === 0) &&
-                                                                                (!row.sq_ft_rate || row.sq_ft_rate === '') &&
-                                                                                (!row.sq_ft_range || row.sq_ft_range === '')
-                                                                        );
+                                                    <TableCell className=''>
+                                                        <div className='flex justify-between'>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666] flex items-center'>${opt.amount}</Label>
+                                                            <DropdownActions options={[
+                                                                {
+                                                                    label: "Edit",
+                                                                    onClick: () => {
+                                                                        const { ...rest } = opt;
+                                                                        setOptions((prev) => {
+                                                                            const emptyIndex = prev.findIndex(
+                                                                                (row) =>
+                                                                                    !row.title &&
+                                                                                    (!row.quantity || row.quantity === 0) &&
+                                                                                    (!row.amount || row.amount === 0) &&
+                                                                                    (!row.service_duration || row.service_duration === 0) &&
+                                                                                    (!row.sq_ft_rate || row.sq_ft_rate === '') &&
+                                                                                    (!row.sq_ft_range || row.sq_ft_range === '')
+                                                                            );
 
-                                                                        const newOption = {
-                                                                            ...rest,
-                                                                            title: opt.title ?? "",
-                                                                            quantity: opt.quantity ?? 0,
-                                                                            amount: opt.amount ?? 0,
-                                                                            service_duration: opt.service_duration ?? 0,
-                                                                            sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
-                                                                            sq_ft_range: opt.sq_ft_range?.toString() ?? "",
-                                                                            isSqFtRate: !!opt.sq_ft_rate,
-                                                                            isSqFtRange: !!opt.sq_ft_range,
-                                                                        };
+                                                                            const newOption = {
+                                                                                ...rest,
+                                                                                title: opt.title ?? "",
+                                                                                quantity: opt.quantity ?? 0,
+                                                                                amount: opt.amount ?? 0,
+                                                                                service_duration: opt.service_duration ?? 0,
+                                                                                sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
+                                                                                sq_ft_range: opt.sq_ft_range?.toString() ?? "",
+                                                                                isSqFtRate: !!opt.sq_ft_rate,
+                                                                                isSqFtRange: !!opt.sq_ft_range,
+                                                                            };
 
-                                                                        // If an empty row is found, replace it
-                                                                        if (emptyIndex !== -1) {
-                                                                            const updated = [...prev];
-                                                                            updated[emptyIndex] = newOption;
-                                                                            return updated;
-                                                                        }
+                                                                            // If an empty row is found, replace it
+                                                                            if (emptyIndex !== -1) {
+                                                                                const updated = [...prev];
+                                                                                updated[emptyIndex] = newOption;
+                                                                                return updated;
+                                                                            }
 
-                                                                        // Else, add new row
-                                                                        return [...prev, newOption];
-                                                                    });
+                                                                            // Else, add new row
+                                                                            return [...prev, newOption];
+                                                                        });
 
 
-                                                                    const updatedOptions = (currentService.product_options || []).filter(option => {
-                                                                        return !(opt.uuid && option.uuid === opt.uuid);
-                                                                    });
+                                                                        const updatedOptions = (currentService.product_options || []).filter(option => {
+                                                                            return !(opt.uuid && option.uuid === opt.uuid);
+                                                                        });
 
-                                                                    setCurrentService(prev => {
-                                                                        if (!prev) return prev;
-                                                                        return {
-                                                                            ...prev,
-                                                                            product_options: updatedOptions,
-                                                                        };
-                                                                    });
-                                                                }
+                                                                        setCurrentService(prev => {
+                                                                            if (!prev) return prev;
+                                                                            return {
+                                                                                ...prev,
+                                                                                product_options: updatedOptions,
+                                                                            };
+                                                                        });
+                                                                    }
 
-                                                            },
-                                                            {
-                                                                label: "Delete",
-                                                                onClick: () => handleDeleteOption(opt.uuid),
-                                                            },
-                                                        ]
-                                                        } />
+                                                                },
+                                                                {
+                                                                    label: "Delete",
+                                                                    onClick: () => handleDeleteOption(opt.uuid),
+                                                                },
+                                                            ]
+                                                            } />
+                                                        </div>
                                                     </TableCell>
                                                 </TableRow>
                                             ))}
