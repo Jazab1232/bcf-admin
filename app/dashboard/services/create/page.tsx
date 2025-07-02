@@ -449,7 +449,7 @@ const ServicesFrom = () => {
                                         </div>
                                     </div>
                                     <div className='col-span-2 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
-                                        <p onClick={() => setOpenCaegoryDialog(true)} className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Category </p>
+                                        {/* <p onClick={() => setOpenCaegoryDialog(true)} className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Category </p> */}
                                     </div>
                                 </div>
                                 <div ref={wrapperRef} className="relative w-full max-w-xs">
