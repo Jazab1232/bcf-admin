@@ -49,7 +49,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 const id = row.original.id;
                 return (
                     <div
-                        className="text-[#4290E9] ml-[5px] cursor-pointer"
+                        className="text-[#666666] ml-[5px]"
                         // onClick={() => {
                         //     const uuid = row.original.uuid;
                         //     if (uuid) {

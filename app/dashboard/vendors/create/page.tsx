@@ -706,7 +706,7 @@ const VendorForm = () => {
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Vendor
                     {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Create'}</p>
                 <div className='flex gap-[10px] items-center'>
-                    {(active === "travel") && (
+                    {/* {(active === "travel") && (
                         <Button
                             className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-white text-[#4290E9] hover:bg-[#f0f0f0] text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center'
                         >
@@ -719,7 +719,7 @@ const VendorForm = () => {
                         >
                             Payments
                         </Button>
-                    )}
+                    )} */}
                     {(active === "details") && (
                         <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
                     )}

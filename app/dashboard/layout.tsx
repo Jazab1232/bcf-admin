@@ -4,6 +4,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { OrderProvider } from "./orders/context/OrderContext";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -26,6 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen w-full">
+       <OrderProvider>
       <SidebarProvider>
         {/* Sidebar */}
         <AppSidebar variant="inset" />
@@ -37,6 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <ScrollToTop />
         </div>
       </SidebarProvider>
+       </OrderProvider>
     </div>
   );
 }

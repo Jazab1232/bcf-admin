@@ -42,9 +42,9 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
     const [orderData, setOrderData] = useState<Order[]>([]);
     const [totalPayout, setTotalPayout] = useState<string>('');
     const [date, setDate] = React.useState<DateRange | undefined>({
-        from: new Date(),
-        to: addDays(new Date(), 20),
-    })
+        from: new Date(new Date().getFullYear(), 5, 1),
+        to: addDays(new Date(new Date().getFullYear(), 6, 1), 10),
+    });
     const filteredOrders = orderData.filter((order) => {
         if (!date?.from || !date?.to) return true;
 
