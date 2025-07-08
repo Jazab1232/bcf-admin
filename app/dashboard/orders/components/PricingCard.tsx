@@ -3,10 +3,11 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Check, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { CleanedProductOption } from "../../services/services";
 import { SelectedService } from "./Services";
 import { Services } from "../../services/page";
+import { useOrderContext } from "../context/OrderContext";
 
 interface PricingCardProps {
   title: string;
@@ -17,30 +18,63 @@ interface PricingCardProps {
 }
 
 export default function PricingCard({ title, pricingOptions, setSelectedServices, service, selectedServices }: PricingCardProps) {
-  const [customPrice, setCustomPrice] = useState<string>("");
-  const [customServiceName, setCustomServiceName] = useState('');
-  const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const {
+    selectedOptions,
+    setSelectedOptions,
+    customPrices,
+    setCustomPrices,
+    customServiceNames,
+    setCustomServiceNames,
+
+  } = useOrderContext();
+  const selectedOption = selectedOptions[service.uuid] || null;
+  const customPrice = customPrices[service.uuid] || '';
+  const customServiceName = customServiceNames[service.uuid] || '';
+  //const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const isSelected = useMemo(() => {
     return (selectedServices ?? []).some((s) => s.uuid === service.uuid);
   }, [selectedServices, service.uuid]);
+  const selectedPrice = useMemo(() => {
+    const option = selectedOptions[service.uuid];
+    if (!option) return null;
+
+    if (option === "custom") {
+      return customPrices[service.uuid] ? Number(customPrices[service.uuid]) : null;
+    }
+
+    const found = pricingOptions?.find(opt => opt.title === option);
+    return found?.amount ?? null;
+  }, [selectedOptions, customPrices, pricingOptions, service.uuid]);
+
+  console.log('selected option', selectedOption);
+  console.log('pricingoption', pricingOptions)
 
   useEffect(() => {
-    if (pricingOptions && pricingOptions.length > 0 && selectedOption === null) {
+    if (pricingOptions && pricingOptions.length > 0 && !selectedOption) {
       const firstOption = pricingOptions[0];
-      setSelectedOption(firstOption?.title ?? '');
-      setSelectedPrice(firstOption.amount ?? null);
+      const defaultVal = firstOption?.title ?? '';
+      setSelectedOptions(prev => ({
+        ...prev,
+        [service.uuid]: defaultVal,
+      }));
+      //setSelectedPrice(firstOption.amount ?? null);
     }
-  }, [pricingOptions, selectedOption]);
+  }, [pricingOptions, selectedOption, setSelectedOptions, service.uuid]);
   const handleSelectService = (optionValue?: string, customVal?: string) => {
     const currentOption = optionValue ?? selectedOption;
     const currentCustom = customVal ?? customPrice;
 
     if (!currentOption) return;
-
+    const selectedOptionData = pricingOptions?.find(opt => opt.title === currentOption);
     let price: number | undefined = undefined;
+    let quantity: number | undefined = selectedOptionData?.quantity ?? 1;
+    let option_id: string | undefined = selectedOptionData?.uuid ?? undefined;
+    let custom: string | undefined = undefined;
     if (currentOption === "custom") {
       price = currentCustom ? Number(currentCustom) : undefined;
+      quantity = 1;
+      option_id = undefined;
+      custom = customServiceName;
     } else {
       price = pricingOptions?.find(opt => opt.title === currentOption)?.amount ?? undefined;
     }
@@ -51,7 +85,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
         if (alreadySelected) {
           // Only update price for the selected service
           return prev.map(item =>
-            item.uuid === service.uuid ? { ...item, price } : item
+            item.uuid === service.uuid ? { ...item, price, quantity, option_id, custom } : item
           );
         }
         // If not already selected, do nothing
@@ -61,6 +95,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
   };
   console.log("seeeee", selectedPrice)
   console.log('selectedService', selectedServices)
+  console.log('selected option', selectedOption)
   return (
     <Card
       className={`!w-[250px] h-fit ${isSelected ? "border-[#6BAE41]" : "border-[#BBBBBB]"
@@ -74,10 +109,19 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                 if (!selectedOption) return;
 
                 let price: number | undefined = undefined;
+                let quantity: number | undefined = 1;
+                let option_id: string | undefined = undefined;
+                let custom: string | undefined = undefined;
                 if (selectedOption === "custom") {
                   price = customPrice ? Number(customPrice) : undefined;
+                  quantity = 1;
+                  option_id = undefined;
+                  custom = customServiceName;
                 } else {
+                  const selectedOptionData = pricingOptions?.find(opt => opt.title === selectedOption);
                   price = pricingOptions?.find(opt => opt.title === selectedOption)?.amount ?? undefined;
+                  quantity = selectedOptionData?.quantity ?? 1;
+                  option_id = selectedOptionData?.uuid;
                 }
 
                 if (setSelectedServices) {
@@ -86,7 +130,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                     if (alreadySelected) {
                       return prev.filter(item => item.uuid !== service.uuid);
                     } else {
-                      return [...prev, { title, uuid: service.uuid, price }];
+                      return [...prev, { title, uuid: service.uuid, price, quantity, option_id, custom }];
                     }
                   });
                 }
@@ -120,14 +164,17 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
               </AccordionTrigger>
               <AccordionContent className="text-[#666666] text-[11px] font-[400]">
                 <RadioGroup
-                  value={selectedOption || ''}
+                  value={selectedOptions[service.uuid] || ''}
                   onValueChange={(value) => {
-                    setSelectedOption(value);
+                    setSelectedOptions(prev => ({
+                      ...prev,
+                      [service.uuid]: value,
+                    }));
                     if (value === "custom") {
-                      setSelectedPrice(customPrice ? Number(customPrice) : null);
+                      //setSelectedPrice(customPrice ? Number(customPrice) : null);
                     } else {
-                      const matched = pricingOptions.find((opt) => opt.title === value);
-                      if (matched) setSelectedPrice(matched.amount ?? null);
+                      //const matched = pricingOptions.find((opt) => opt.title === value);
+                      //if (matched) setSelectedPrice(matched.amount ?? null);
                     }
                     handleSelectService(value);
                   }}
@@ -184,8 +231,10 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                         className="h-[26px] px-[5px] bg-white text-[10px] col-span-5"
                         value={customServiceName}
                         onChange={(e) => {
-                          setCustomServiceName(e.target.value);
-                          // Do NOT auto-select custom radio here
+                          setCustomServiceNames(prev => ({
+                            ...prev,
+                            [service.uuid]: e.target.value,
+                          }));
                         }}
                       />
                       <Input
@@ -195,9 +244,12 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                         className="h-[26px] px-[3px] bg-white text-[10px] col-span-2"
                         value={customPrice}
                         onChange={e => {
-                          setCustomPrice(e.target.value);
+                          setCustomPrices(prev => ({
+                            ...prev,
+                            [service.uuid]: e.target.value,
+                          }));
                           if (selectedOption === "custom") {
-                            setSelectedPrice(e.target.value ? Number(e.target.value) : null);
+                            //setSelectedPrice(e.target.value ? Number(e.target.value) : null);
                             handleSelectService("custom", e.target.value);
                           }
 

@@ -10,16 +10,23 @@ import React, { useEffect } from 'react'
 import { GetOneOrder, GetVendors } from '../orders';
 import { useParams } from 'next/navigation';
 
+
 export interface VendorData {
     uuid: string;
     first_name: string;
     last_name: string;
     email: string;
+    work_hours: {
+        start_time: string
+        end_time: string
+        break_start: string
+        break_end: string
+    }
 }
 export interface OrderData {
     uuid: string;
     agent: {
-        first_name: string; 
+        first_name: string;
         last_name: string;
         company_name: string;
         email: string;

@@ -1,26 +1,41 @@
-export interface SubAccountPayload {
-  first_name: string;
-  last_name: string;
-  primary_email: string;
-  secondary_email?: string;
-  primary_phone?: string;
-  secondary_phone?: string;
+export interface OrderPayload {
   agent_id: string;
-  company_name?: string;
-  notification_email?: number;
-  email_type?: string;
-  website?: string;
-  address?: string;
-  city?: string;
-  province?: string;
-  country?: string;
-  password?: string;
-  avatar?: File;
-  company_logo?: File;
-  company_banner?: File;
-  role_id?: number;
-  roles?: number[];
-  permissions?: number[];
+  property_id: string;
+  amount: number;
+  order_status: "Processing" | "Completed" | "Cancelled" | string;
+  payment_status: "UNPAID" | "PAID" | string;
+  split_invoice: number;
+  co_agents: {
+    name: string;
+    email: string;
+  }[];
+  notes: string[];
+  services: {
+    service_id: string;
+    option_id?: string;
+    amount: number;
+    custom?: string;
+  }[];
+  discounts: {
+    discount_id: string;
+    type: "code" | "quantity" | "manual" | string;
+    value: number;
+    service_id?: string;
+  }[];
+  slots: {
+    service_id: string;
+    vendor_id: string;
+    show_all_vendors?: number;
+    schedule_override?: number;
+    recommend_time?: number;
+    travel?: string;
+    start_time: string;
+    end_time: string;
+    est_time: string;
+    distance?: string;
+    km_price?: string;
+    date: string;
+  }[];
 }
 
 export interface FetchErrors {
@@ -41,30 +56,47 @@ export interface ResetPassword {
   password_confirmation: string;
   current_password: string;
 }
-function payloadToFormData(payload: SubAccountPayload): FormData {
+function payloadToFormData(payload: OrderPayload): FormData {
   const formData = new FormData();
 
   Object.entries(payload).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      if (value instanceof File) {
-        formData.append(key, value);
-      } else if (Array.isArray(value)) {
-        value.forEach((val) => {
-          formData.append(key + "[]", val);
-        });
-      } else if (typeof value === "object") {
-        // serialize object values
-        formData.append(key, JSON.stringify(value));
-      } else {
-        formData.append(key, value);
-      }
+    if (value === undefined || value === null) return;
+
+    if (value instanceof File) {
+      formData.append(key, value);
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        if (
+          key === "co_agents" ||
+          key === "services" ||
+          key === "discounts" ||
+          key === "slots"
+        ) {
+          Object.entries(item).forEach(([subKey, subVal]) => {
+            if (subVal !== undefined && subVal !== null) {
+              formData.append(`${key}[${index}][${subKey}]`, String(subVal));
+            }
+          });
+        } else {
+          // ✅ Handles notes and any other string array like notes[0], notes[1]
+          formData.append(`${key}[${index}]`, String(item));
+        }
+      });
+    } else if (typeof value === "object") {
+      Object.entries(value).forEach(([subKey, subVal]) => {
+        if (subVal !== undefined && subVal !== null) {
+          formData.append(`${key}[${subKey}]`, String(subVal));
+        }
+      });
+    } else {
+      formData.append(key, String(value));
     }
   });
 
   return formData;
 }
 
-export async function Create(payload: SubAccountPayload, token: string) {
+export async function Create(payload: OrderPayload, token: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
 
@@ -88,14 +120,14 @@ export async function Create(payload: SubAccountPayload, token: string) {
 }
 
 export async function Edit(
-  userId: string,
-  payload: SubAccountPayload,
+  orderId: string,
+  payload: OrderPayload,
   token: string
 ) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
 
-  const response = await fetch(`${API_URL}/orders/${userId}`, {
+  const response = await fetch(`${API_URL}/orders/${orderId}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -126,18 +158,17 @@ export async function Get(token: string) {
       },
     });
 
-    const SubAccountData = await response.json();
+    const OrderData = await response.json();
 
     if (!response.ok) {
       throw new Error(
-        SubAccountData.message ||
-          `Request failed with status ${response.status}`
+        OrderData.message || `Request failed with status ${response.status}`
       );
     }
 
-    return SubAccountData;
+    return OrderData;
   } catch (error) {
-    console.error("Failed to fetch sub-account data:", error);
+    console.error("Failed to fetch Order data:", error);
     throw error;
   }
 }
@@ -146,11 +177,11 @@ export interface UpdateSubAccountPayload {
   status?: boolean;
 }
 
-export async function GetOne(token: string, userId: string) {
+export async function GetOne(token: string, orderId: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/orders/${userId}`, {
+    const response = await fetch(`${API_URL}/orders/${orderId}`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -168,14 +199,14 @@ export async function GetOne(token: string, userId: string) {
     const adminData = await response.json();
     return adminData;
   } catch (error) {
-    console.error("Failed to fetch Sub-account data:", error);
+    console.error("Failed to fetch Order data:", error);
     throw error;
   }
 }
-export async function Delete(userId: string, token: string) {
+export async function Delete(orderId: string, token: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/orders/${userId}`, {
+  const response = await fetch(`${API_URL}/orders/${orderId}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -187,7 +218,7 @@ export async function Delete(userId: string, token: string) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Failed to delete user");
+    throw new Error(data.message || "Failed to delete order");
   }
 
   return data;
@@ -223,12 +254,12 @@ export async function GetRole(token: string) {
 }
 export async function ResetPasswordSubAccount(
   payload: ResetPassword,
-  userId: string,
+  orderId: string,
   token: string
 ) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/orders/${userId}/password`, {
+  const response = await fetch(`${API_URL}/orders/${orderId}/password`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -257,16 +288,15 @@ export async function GetVendors(token: string) {
       },
     });
 
-    const SubAccountData = await response.json();
+    const OrderData = await response.json();
 
     if (!response.ok) {
       throw new Error(
-        SubAccountData.message ||
-          `Request failed with status ${response.status}`
+        OrderData.message || `Request failed with status ${response.status}`
       );
     }
 
-    return SubAccountData;
+    return OrderData;
   } catch (error) {
     console.error("Failed to fetch vendor data:", error);
     throw error;
@@ -295,7 +325,7 @@ export async function GetOneOrder(token: string, uuid: string) {
     const adminData = await response.json();
     return adminData;
   } catch (error) {
-    console.error("Failed to fetch Sub-account data:", error);
+    console.error("Failed to fetch Order data:", error);
     throw error;
   }
 }

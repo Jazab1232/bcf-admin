@@ -45,6 +45,12 @@ export type Agent = {
     company_name: string;
     notes: string;
     activity?: string;
+    co_agents?: {
+        name: string;
+        email: string;
+        primary_phone?: string;
+        split?: string;
+    }[];
 };
 
 

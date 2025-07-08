@@ -1,9 +1,5 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-// import Image from 'next/image'
-// import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-// import { Input } from '@/components/ui/input'
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { GetOne } from '../orders';
 import { useParams } from 'next/navigation';
@@ -13,28 +9,6 @@ import Schedule from '@/app/dashboard/orders/components/Schedule';
 import Contact from '@/app/dashboard/orders/components/Contact';
 import Confirmation from '@/app/dashboard/orders/components/Confirmation';
 import { useOrderContext } from '../context/OrderContext';
-// import { Switch } from '@/components/ui/switch'
-// import { Country, State } from 'country-state-city';
-//import ToggleButtons from '@/components/ui/toogle'
-// import { toast } from 'sonner'
-// import { Label } from '@/components/ui/label'
-// import { useParams, useRouter } from 'next/navigation'
-//import { Plus, X } from 'lucide-react'
-//import PaymentDialog from '@/components/PaymentDialog'
-// import CloseDialog from '@/components/CloseDialog'
-// import ChangePasswordDialog from '@/components/ChangePasswordDialog'
-// import { Create, Edit, GetOne, GetPermissions, GetRole, SubAccountPayload } from '../subaccounts'
-// import { SaveModal } from '@/components/SaveModal'
-// import { Get } from '../../agents/agents'
-// import DynamicMap from '@/components/DYnamicMap'
-// interface PaymentCard {
-//     uuid: string;
-//     type: 'visa' | 'mastercard' | 'amex';
-//     last_four: string;
-//     cardholder_name: string;
-//     is_primary?: boolean;
-//     expiry_date: string;
-// }
 const OrderForm = () => {
     type CurrentUser = {
         uuid: string;
@@ -296,35 +270,35 @@ const OrderForm = () => {
             <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <div className="flex gap-2">
                     <button
-                        // onClick={() => setActive("property")}
+                        onClick={() => setActive("property")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "property" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         PROPERTY
                     </button>
                     <button
-                        // onClick={() => setActive("services")}
+                        onClick={() => setActive("services")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                 ${active === "services" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SERVICES
                     </button>
                     <button
-                        // onClick={() => setActive("schedule")}
+                        onClick={() => setActive("schedule")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "schedule" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SCHEDULE
                     </button>
                     <button
-                        // onClick={() => setActive("contact")}
+                        onClick={() => setActive("contact")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "contact" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         CONTACT
                     </button>
                     <button
-                        // onClick={() => setActive("order")}
+                        onClick={() => setActive("order")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[230px] h-[35px]
           ${active === "order" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >

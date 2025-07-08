@@ -9,7 +9,6 @@ import { Switch } from '@/components/ui/switch'
 import { Check, Plus, X } from 'lucide-react'
 import DiscountTable, { Discount } from './DiscountTable'
 import { toast } from "sonner";
-import { Toaster } from 'sonner';
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, DropDownArrow } from './Icons'
 //import CloseDialog from './CloseDialog'
@@ -620,7 +619,6 @@ const GlobalSettings = () => {
                 open={openSaveDialog}
                 setOpen={setOpenSaveDialog}
             /> */}
-            <Toaster position="top-right" />
             <form>
                 <Accordion type="multiple" defaultValue={["discounts", "profile", "branding", "hours", "vendor", "service", "order", "payment", "account"]} className="w-full space-y-4 ">
                     <AccordionItem value="discounts" className='border-none'>

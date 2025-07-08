@@ -4,7 +4,29 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { SelectedService } from '../components/Services';
 import { Dispatch, SetStateAction } from 'react';
+import { Discount } from '../components/Confirmation';
+type CoAgent = {
+    name: string;
+    email: string;
+    primary_phone?: string;
+    split?: string;
+};
 
+type Slot = {
+    service_id: string;
+    vendor_id: string;
+    show_all_vendors: number;
+    schedule_override: number;
+    recommend_time: number;
+    travel: null;
+    start_time: string;
+    end_time: string;
+    est_time: null;
+    distance: null;
+    km_price: null;
+    date: string
+};
+type SelectedOptionsMap = Record<string, string>;
 type OrderContextType = {
     selectedAgentId: string | null;
     setSelectedAgentId: (id: string | null) => void;
@@ -14,6 +36,39 @@ type OrderContextType = {
 
     selectedServices: SelectedService[];
     setSelectedServices: Dispatch<SetStateAction<SelectedService[]>>;
+
+    isSplitInvoice: boolean;
+    setIsSplitInvoice: (value: boolean) => void;
+
+    agentNotes: string[];
+    setAgentNotes: (notes: string[]) => void;
+
+    selectedSlots: Slot[];
+    setSelectedSlots: Dispatch<SetStateAction<Slot[]>>;
+
+    coAgents: CoAgent[];
+    setCoAgents: Dispatch<SetStateAction<CoAgent[]>>;
+
+    selectedOptions: Record<string, string>; // service.uuid -> selected option title
+    setSelectedOptions: Dispatch<SetStateAction<Record<string, string>>>;
+
+    customPrices: Record<string, string>; // service.uuid -> price
+    setCustomPrices: Dispatch<SetStateAction<Record<string, string>>>;
+
+    customServiceNames: Record<string, string>; // service.uuid -> name
+    setCustomServiceNames: Dispatch<SetStateAction<Record<string, string>>>;
+
+    discountCode: string;
+    setDiscountCode: (notes: string) => void;
+
+    appliedCodeDiscount: Discount | null;
+    setAppliedCodeDiscount: (d: Discount | null) => void;
+
+    appliedQuantityDiscounts: Discount[];
+    setAppliedQuantityDiscounts: (d: Discount[]) => void;
+
+    total: number;
+    setTotal: (total: number) => void;
 };
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
@@ -22,6 +77,18 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
     const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
+    const [agentNotes, setAgentNotes] = useState<string[]>([]);
+    const [coAgents, setCoAgents] = useState<CoAgent[]>([]);
+    const [selectedOptions, setSelectedOptions] = useState<SelectedOptionsMap>({});
+    const [customPrices, setCustomPrices] = useState<Record<string, string>>({});
+    const [customServiceNames, setCustomServiceNames] = useState<Record<string, string>>({});
+    const [discountCode, setDiscountCode] = useState('');
+    const [appliedCodeDiscount, setAppliedCodeDiscount] = useState<Discount | null>(null);
+    const [appliedQuantityDiscounts, setAppliedQuantityDiscounts] = useState<Discount[]>([]);
+    const [total, setTotal] = useState(0);
+    const [isSplitInvoice, setIsSplitInvoice] = useState(false);
+    const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
+
     return (
         <OrderContext.Provider
             value={{
@@ -31,6 +98,28 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 setSelectedListingId,
                 selectedServices,
                 setSelectedServices,
+                agentNotes,
+                setAgentNotes,
+                coAgents,
+                setCoAgents,
+                selectedOptions,
+                setSelectedOptions,
+                customPrices,
+                setCustomPrices,
+                customServiceNames,
+                setCustomServiceNames,
+                discountCode,
+                setDiscountCode,
+                appliedCodeDiscount,
+                setAppliedCodeDiscount,
+                appliedQuantityDiscounts,
+                setAppliedQuantityDiscounts,
+                total,
+                setTotal,
+                isSplitInvoice,
+                setIsSplitInvoice,
+                selectedSlots,
+                setSelectedSlots
             }}
         >
             {children}

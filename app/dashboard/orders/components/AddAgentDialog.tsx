@@ -310,7 +310,7 @@ const AddAgentDialog: React.FC<Props> = ({
     };
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
-            <AlertDialogContent className="w-[320px] md:w-[685px] max-w-none bg-[#E4E4E4] h-[650px] rounded-[8px] p-4 md:px-6 md:py-4 gap-[10px] font-alexandria overflow-y-auto">
+            <AlertDialogContent className="w-[320px] md:w-[685px] max-w-none bg-[#E4E4E4] h-[650px] rounded-[8px] sidebar-scroll p-4 md:px-6 md:py-4 gap-[10px] font-alexandria overflow-y-auto">
                 <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center  border-b border-[#BBBBBB] uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
                         {uuid ? "Edit Agent" : "New Agent"}

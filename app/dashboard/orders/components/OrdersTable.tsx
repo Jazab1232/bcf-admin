@@ -24,7 +24,7 @@ import DropdownActions from "../../../../components/DropdownActions";
 import { useRouter } from "next/navigation";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
-import { Order } from "../page";
+import { Order, Slot } from "../page";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -99,21 +99,43 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
             accessorKey: "vendor",
             header: "VENDOR",
             cell: ({ row }) => {
-                const vendor = row.original.vendor;
-                const first_name = vendor?.first_name ?? "";
-                const last_name = vendor?.last_name ?? "";
+                const slots: Slot[] = row.original.slots ?? [];
+
+                // Use Map to ensure unique vendors by UUID
+                const uniqueVendorsMap = new Map<string, Slot["vendor"]>();
+
+                slots.forEach((slot) => {
+                    const vendor = slot.vendor;
+                    if (vendor?.uuid) {
+                        uniqueVendorsMap.set(vendor.uuid, vendor);
+                    }
+                });
+
+                const uniqueVendors = Array.from(uniqueVendorsMap.values());
+
                 return (
-                    <div
-                        className="text-[#4290E9] cursor-pointer"
-                        onClick={() => {
-                            onQuickView("vendor", vendor);
-                        }}
-                    >
-                        {first_name} {last_name}
+                    <div className="flex flex-wrap gap-x-1 text-[#4290E9]">
+                        {uniqueVendors.map((vendor, index) => {
+                            const fullName = `${vendor.first_name ?? ""} ${vendor.last_name ?? ""}`.trim();
+                            return (
+                                <span
+                                    key={vendor.uuid}
+                                    className="cursor-pointer hover:underline"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onQuickView("vendor", vendor);
+                                    }}
+                                >
+                                    {fullName}
+                                    {index < uniqueVendors.length - 1 && ', '}
+                                </span>
+                            );
+                        })}
                     </div>
                 );
             }
-        },
+        }
+        ,
         {
             accessorKey: "agent",
             header: "AGENT",

@@ -10,7 +10,9 @@ export interface SelectedService {
     title?: string;
     uuid?: string;
     price?: number;
-    custom_name?: string;
+    custom?: string;
+    quantity?: number;
+    option_id?: string;
 }
 const Services = () => {
     const {
@@ -20,7 +22,6 @@ const Services = () => {
     const [selected, setSelected] = React.useState('Alphabetically')
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [accordionDefaults, setAccordionDefaults] = useState<string[]>([]);
-    //const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -230,7 +231,7 @@ const Services = () => {
                                     <hr className="my-2 w-[70px] h-[2px] bg-[#202020] justify-self-end" />
                                     <div className="flex justify-between font-[500]">
                                         <span>Sub Total:</span>
-                                        <span>$ {totalPrice}</span>
+                                        <span>$ {totalPrice.toFixed(2)}</span>
                                     </div>
 
                                     <div className="flex justify-between text-[11px]">
@@ -240,7 +241,7 @@ const Services = () => {
 
                                     <div className="flex justify-between font-[400] text-[15px] my-10">
                                         <span>Total:</span>
-                                        <span>${totalPrice}</span>
+                                        <span>${totalPrice.toFixed(2)}</span>
                                     </div>
                                 </div>
                             </div>

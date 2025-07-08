@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import OrderTable from './components/OrdersTable';
 import { Delete, Get } from './orders';
 import { Address } from '@/components/VendorTable';
+import { useOrderContext } from './context/OrderContext';
 export type Order = {
     id: number;
     uuid: string;
@@ -24,10 +25,31 @@ export type Order = {
     created_at: string;
     updated_at: string;
     agent: Agent;
-    vendor: Vendor;
     property: Property;
+    slots: Slot[];
 };
-
+export type Slot = {
+    id: number;
+    uuid: string;
+    order_id: number;
+    service_id: number;
+    vendor_id: number;
+    vendor: Vendor;
+    address: string;
+    location: string;
+    date: string; // Format: YYYY-MM-DD
+    start_time: string; // Format: HH:MM:SS
+    end_time: string;   // Format: HH:MM:SS
+    est_time: string | null;
+    distance: number | null;
+    km_price: number | null;
+    travel: number | null;
+    recommend_time: boolean;
+    schedule_override: boolean;
+    show_all_vendors: boolean;
+    created_at: string; // ISO 8601 date-time
+    updated_at: string;
+};
 type Agent = {
     uuid: string;
     first_name: string;
@@ -141,7 +163,40 @@ const Page = () => {
 
     const [selectedData, setSelectedData] = useState<VendorData | null>(null);
     const [selectedData1, setSelectedData1] = useState<AgentData | null>(null);
-
+    const {
+        setSelectedAgentId,
+        setSelectedListingId,
+        setSelectedServices,
+        setAgentNotes,
+        setAppliedCodeDiscount,
+        setAppliedQuantityDiscounts,
+        setTotal,
+        setDiscountCode,
+        setCoAgents,
+        setIsSplitInvoice,
+        setSelectedSlots,
+        setCustomPrices,
+        setCustomServiceNames,
+        setSelectedOptions,
+    } = useOrderContext();
+    const handleClick = () => {
+        setSelectedAgentId(null);
+        setSelectedListingId(null);
+        setDiscountCode("");
+        setSelectedServices([]);
+        setAgentNotes([]);
+        setCoAgents([]);
+        setAppliedCodeDiscount(null);
+        setAppliedQuantityDiscounts([]);
+        setIsSplitInvoice(false);
+        setSelectedSlots([]);
+        setCustomPrices({});
+        setCustomServiceNames({});
+        setSelectedOptions({});
+        setTotal(0);
+        setShowHeader(false);
+        setShowForm(true);
+    };
     console.log(showForm);
 
     useEffect(() => {
@@ -195,10 +250,7 @@ const Page = () => {
 
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Orders ({length})</p>
-                <Link href={'/dashboard/orders/create'} onClick={() => {
-                    setShowHeader(false)
-                    setShowForm(true)
-                }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Order</Link>
+                <Link href={'/dashboard/orders/create'} onClick={handleClick} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Order</Link>
             </div>
 
             <div className="w-full">
