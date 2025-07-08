@@ -33,6 +33,11 @@ interface ProductOption {
     isSqFtRate?: boolean;
     uuid?: string;
 }
+interface AddOns {
+    title?: string;
+    amount?: number;
+    uuid?: string;
+}
 
 export type CleanedProductOption = Omit<ProductOption, 'isSqFtRange' | 'isSqFtRate'>;
 
@@ -48,6 +53,7 @@ interface ServicePayload {
     status?: boolean;
     id?: number;
     updated_at?: string;
+    add_ons?: AddOns[]
 }
 export interface UpdateServicePayload {
     status?: boolean,
@@ -72,9 +78,25 @@ function payloadToFormData(payload: ServicePayload): FormData {
         } else if (Array.isArray(value)) {
             value.forEach((item, index) => {
                 if (typeof item === 'object' && item !== null) {
-                    for (const [subKey, subValue] of Object.entries(item)) {
-                        if (subValue !== undefined && subValue !== null && subValue !== '') {
-                            formData.append(`product_options[${index}][${subKey}]`, subValue as string | Blob);
+                    if (key === 'product_options') {
+                        for (const [subKey, subValue] of Object.entries(item)) {
+                            if (subValue !== undefined && subValue !== null && subValue !== '') {
+                                formData.append(`product_options[${index}][${subKey}]`, subValue as string | Blob);
+                            }
+                        }
+                    } else if (key === 'add_ons') {
+                        const { title, amount } = item as { title?: string; amount?: string | number };
+
+                        const isTitleFilled = title?.trim() !== '';
+                        const isAmountFilled = amount !== undefined && amount !== null && amount !== 0 && amount.toString().trim() !== '';
+
+                        if (isTitleFilled || isAmountFilled) {
+                            if (isTitleFilled) {
+                                formData.append(`add_ons[${index}][title]`, title!);
+                            }
+                            if (isAmountFilled) {
+                                formData.append(`add_ons[${index}][amount]`, String(amount));
+                            }
                         }
                     }
                 }
@@ -86,6 +108,7 @@ function payloadToFormData(payload: ServicePayload): FormData {
 
     return formData;
 }
+
 
 export function categoryPayloadToFormData(payload: CategoryPayload): FormData {
     const formData = new FormData();
@@ -111,6 +134,8 @@ export function categoryPayloadToFormData(payload: CategoryPayload): FormData {
 
     return formData;
 }
+
+
 export async function GetServices(token: string) {
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL;

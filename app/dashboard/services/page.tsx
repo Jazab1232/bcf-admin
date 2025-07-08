@@ -17,6 +17,11 @@ export interface Services {
   status?: boolean;
   type?: string;
   duration?: boolean;
+  service_add_ons: {
+    title?: string;
+    amount?: number;
+    uuid?: string;
+  }[];
   product_options: CleanedProductOption[];
   vendor_services: {
     uuid: string;
