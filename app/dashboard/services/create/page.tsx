@@ -28,6 +28,7 @@ interface ProductOption {
     isSqFtRate: boolean;
     service_duration: number;
     amount: number;
+    min_price: number
 }
 interface AddOns {
     uuid?: string;
@@ -40,6 +41,8 @@ export interface CategoriesData {
     type: string;
     uuid: string;
     duration: boolean;
+    add_ons: boolean;
+
 }
 
 const ServicesFrom = () => {
@@ -67,7 +70,8 @@ const ServicesFrom = () => {
             service_duration: 0,
             amount: 0,
             isSqFtRange: true,
-            isSqFtRate: false
+            isSqFtRate: false,
+            min_price: 0
         },
     ]);
     const [addOns, setAddOns] = useState<AddOns[]>([
@@ -92,6 +96,7 @@ const ServicesFrom = () => {
                 isSqFtRate: false,
                 service_duration: 0,
                 amount: 0,
+                min_price: 0
             },
         ]);
     };
@@ -302,8 +307,12 @@ const ServicesFrom = () => {
                 const baseOption: CleanedProductOption = {
                     title: option.title,
                     amount: option.amount,
-                };
+                    min_price: option.min_price
 
+                };
+                if (option.min_price !== undefined && option.min_price !== null && Number(option.min_price) !== 0) {
+                    baseOption.min_price = option.min_price;
+                }
                 if (categoryObject?.type.includes('area')) {
                     baseOption.sq_ft_rate = option.sq_ft_rate?.toString();
                     baseOption.sq_ft_range = option.sq_ft_range?.toString();
@@ -662,6 +671,7 @@ const ServicesFrom = () => {
                                                 {(Number(categoryObject?.duration) == 1) &&
                                                     <TableHead className="text-[14px] font-bold">SERVICE DURATION</TableHead>}
                                                 {/* <TableHead className="text-[14px] font-bold">MIN PRICE</TableHead> */}
+                                                <TableHead className="text-[14px] font-bold">MIN PRICE</TableHead>
                                                 <TableHead className="text-[14px] font-bold">AMOUNT</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -689,6 +699,10 @@ const ServicesFrom = () => {
                                                         <TableCell>
                                                             <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration != 0 ? opt.service_duration + " Min" : '-'}</Label>
                                                         </TableCell>}
+
+                                                    <TableCell>
+                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.min_price && opt.min_price ? "$" + opt.min_price : '-'}</Label>
+                                                    </TableCell>
                                                     <TableCell className=''>
                                                         <div className='flex justify-between'>
                                                             <Label className=' text-[15px] font-[400] text-[#666666] flex items-center'>${opt.amount}</Label>
@@ -704,6 +718,7 @@ const ServicesFrom = () => {
                                                                                     (!row.quantity || row.quantity === 0) &&
                                                                                     (!row.amount || row.amount === 0) &&
                                                                                     (!row.service_duration || row.service_duration === 0) &&
+                                                                                    (!row.min_price || row.min_price === 0) &&
                                                                                     (!row.sq_ft_rate || row.sq_ft_rate === '') &&
                                                                                     (!row.sq_ft_range || row.sq_ft_range === '')
                                                                             );
@@ -713,6 +728,7 @@ const ServicesFrom = () => {
                                                                                 title: opt.title ?? "",
                                                                                 quantity: opt.quantity ?? 0,
                                                                                 amount: opt.amount ?? 0,
+                                                                                min_price: opt.min_price ?? 0,
                                                                                 service_duration: opt.service_duration ?? 0,
                                                                                 sq_ft_rate: opt.sq_ft_rate?.toString() ?? "",
                                                                                 sq_ft_range: opt.sq_ft_range?.toString() ?? "",
@@ -933,12 +949,34 @@ const ServicesFrom = () => {
                                                             )}
                                                         </TableCell>
                                                     }
-                                                    {/* <TableCell>
+                                                    <TableCell>
                                                         <Input
-                                                            className='w-[100px]'
+                                                            type="number"
+                                                            min={-1}
+                                                            value={opt.min_price <= 0 ? "" : opt.min_price}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (val === "") {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        min_price: 0,
+                                                                    });
+                                                                    return;
+                                                                }
+
+                                                                const parsed = parseInt(val, 10);
+                                                                if (!isNaN(parsed) && parsed > 0) {
+                                                                    updateOption(idx, {
+                                                                        ...opt,
+                                                                        min_price: parsed,
+                                                                    });
+                                                                }
+                                                            }}
+                                                            className='w-[100px] mt-[10px]'
                                                             placeholder='Min Price'
                                                         />
-                                                    </TableCell> */}
+                                                    </TableCell>
 
                                                     <TableCell className='flex justify-between items-center'>
                                                         {/* <Label className='font-bold'>AMOUNT</Label> */}
@@ -1003,140 +1041,155 @@ const ServicesFrom = () => {
                                             )}
                                         </TableBody>
                                     </Table>
+                                    {categoryObject?.add_ons &&
+                                        <div className='w-full'>
+                                            <hr />
+                                            <div className='flex justify-between items-center px-[20px]'>
+                                                <h1 className='flex text-center text-[#4290E9] text-[18px] my-[20px]'>ADD ONS</h1>
+                                                <p onClick={handleAddRow} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center  group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
+                                            </div>
+                                            <Table>
+                                                <TableHeader className='bg-[#E4E4E4] text-[#666666]'>
+                                                    <TableRow>
+                                                        <TableCell className='text-[14px] font-bold pl-[15px]'>TITLE</TableCell>
+                                                        <TableCell className='text-[14px] font-bold pl-[15px]'>AMOUNT</TableCell>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                {currentService?.service_add_ons.map((opt, idx) => (
+                                                    <TableRow className='py-4' key={idx}>
+                                                        <TableCell>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
 
-                                    <div className='w-full'>
-                                        <hr />
-                                        <div className='flex justify-between items-center px-[20px]'>
-                                            <h1 className='flex text-center text-[#4290E9] text-[18px] my-[20px]'>ADD ONS</h1>
-                                            <p onClick={handleAddRow} className='text-[#4290E9] flex gap-[10px] cursor-pointer items-center  group-data-[state=closed]:hidden'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
-                                        </div>
-                                        <Table>
-                                            <TableHeader className='bg-[#E4E4E4] text-[#666666]'>
-                                                <TableRow>
-                                                    <TableCell className='text-[14px] font-bold pl-[15px]'>TITLE</TableCell>
-                                                    <TableCell className='text-[14px] font-bold pl-[15px]'>AMOUNT</TableCell>
-                                                </TableRow>
-                                            </TableHeader>
-                                            {currentService?.service_add_ons.map((opt, idx) => (
-                                                <TableRow className='py-4' key={idx}>
-                                                    <TableCell>
-                                                        <Label className=' text-[15px] font-[400] text-[#666666] pl-[7px]'>{opt?.title}</Label>
+                                                        </TableCell>
 
-                                                    </TableCell>
+                                                        <TableCell className='flex justify-between items-center px-[20px]'>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.amount}</Label>
+                                                            <DropdownActions options={[
+                                                                {
+                                                                    label: "Edit",
+                                                                    onClick: () => {
+                                                                        const { ...rest } = opt;
+                                                                        setAddOns((prev) => {
+                                                                            const emptyIndex = prev.findIndex(
+                                                                                (row) =>
+                                                                                    !row.title &&
+                                                                                    (!row.amount || row.amount === 0)
+                                                                            );
 
-                                                    <TableCell className='flex justify-between items-center px-[20px]'>
-                                                        <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.amount}</Label>
-                                                        <DropdownActions options={[
-                                                            {
-                                                                label: "Edit",
-                                                                onClick: () => {
-                                                                    const { ...rest } = opt;
-                                                                    setAddOns((prev) => {
-                                                                        const emptyIndex = prev.findIndex(
-                                                                            (row) =>
-                                                                                !row.title &&
-                                                                                (!row.amount || row.amount === 0)
-                                                                        );
+                                                                            const newOption = {
+                                                                                ...rest,
+                                                                                title: opt.title ?? "",
+                                                                                amount: opt.amount ?? 0,
+                                                                            };
 
-                                                                        const newOption = {
-                                                                            ...rest,
-                                                                            title: opt.title ?? "",
-                                                                            amount: opt.amount ?? 0,
-                                                                        };
+                                                                            // If an empty row is found, replace it
+                                                                            if (emptyIndex !== -1) {
+                                                                                const updated = [...prev];
+                                                                                updated[emptyIndex] = newOption;
+                                                                                return updated;
+                                                                            }
 
-                                                                        // If an empty row is found, replace it
-                                                                        if (emptyIndex !== -1) {
-                                                                            const updated = [...prev];
-                                                                            updated[emptyIndex] = newOption;
-                                                                            return updated;
+                                                                            // Else, add new row
+                                                                            return [...prev, newOption];
+                                                                        });
+
+
+                                                                        const updatedOptions = (currentService.service_add_ons || []).filter(option => {
+                                                                            return !(opt.uuid && option.uuid === opt.uuid);
+                                                                        });
+
+                                                                        setCurrentService(prev => {
+                                                                            if (!prev) return prev;
+                                                                            return {
+                                                                                ...prev,
+                                                                                service_add_ons: updatedOptions,
+                                                                            };
+                                                                        });
+                                                                    }
+
+                                                                },
+                                                                {
+                                                                    label: "Delete",
+                                                                    onClick: () => handleDeleteAddOn(opt.uuid),
+                                                                },
+                                                            ]
+                                                            } />
+                                                        </TableCell>
+
+
+                                                    </TableRow>
+                                                ))}
+                                                {addOns.map((addOn, index) => (
+                                                    <TableRow key={index}>
+                                                        <TableCell>
+                                                            <Input
+                                                                className='h-[42px]'
+                                                                placeholder='Enter Add On title'
+                                                                value={addOn.title}
+                                                                onChange={(e) => {
+                                                                    const newAddOns = [...addOns];
+                                                                    newAddOns[index].title = e.target.value;
+                                                                    setAddOns(newAddOns);
+                                                                }}
+                                                            />
+                                                            {fieldErrors[`add_ons.${(currentService?.service_add_ons?.length ?? 0) > 0 ? currentService?.service_add_ons?.length ?? 0 : index}.title`] && (
+                                                                <p className="text-red-500 text-[10px] mt-1">
+                                                                    {fieldErrors[`add_ons.${(currentService?.service_add_ons?.length ?? 0) > 0 ? currentService?.service_add_ons?.length ?? 0 : index}.title`][0]}
+                                                                </p>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell className=''>
+                                                            <div className='w-full flex justify-between items-center'>
+                                                                <Input
+                                                                    className='h-[42px]'
+                                                                    type='number'
+                                                                    placeholder='Enter Amount'
+                                                                    value={addOn.amount === 0 ? "" : addOn.amount}
+                                                                    onChange={(e) => {
+                                                                        const val = e.target.value;
+
+                                                                        if (val === "") {
+                                                                            const newAddOns = [...addOns];
+                                                                            newAddOns[index].amount = 0;
+                                                                            setAddOns(newAddOns);
+                                                                            return;
                                                                         }
 
-                                                                        // Else, add new row
-                                                                        return [...prev, newOption];
-                                                                    });
+                                                                        const parsed = parseFloat(val);
+
+                                                                        if (!isNaN(parsed) && parsed >= 0) {
+                                                                            const newAddOns = [...addOns];
+                                                                            newAddOns[index].amount = parsed;
+                                                                            setAddOns(newAddOns);
+                                                                        }
+                                                                    }}
+
+                                                                />
+                                                                {addOns.length > 1 && !addOn.uuid && (
+                                                                    <DropdownActions
+                                                                        options={[{
+                                                                            label: "Delete",
+                                                                            onClick: () => {
+                                                                                const updatedAddons = addOns?.filter((_, i) => i !== index);
+                                                                                setAddOns(updatedAddons);
+                                                                            }
+                                                                        }]}
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                            {fieldErrors[`add_ons.${(currentService?.service_add_ons?.length ?? 0) > 0 ? currentService?.service_add_ons?.length ?? 0 : index}.amount`] && (
+                                                                <p className="text-red-500 text-[10px] mt-1">
+                                                                    {fieldErrors[`add_ons.${(currentService?.service_add_ons?.length ?? 0) > 0 ? currentService?.service_add_ons?.length ?? 0 : index}.amount`][0]}
+                                                                </p>
+                                                            )}
 
 
-                                                                    const updatedOptions = (currentService.service_add_ons || []).filter(option => {
-                                                                        return !(opt.uuid && option.uuid === opt.uuid);
-                                                                    });
-
-                                                                    setCurrentService(prev => {
-                                                                        if (!prev) return prev;
-                                                                        return {
-                                                                            ...prev,
-                                                                            service_add_ons: updatedOptions,
-                                                                        };
-                                                                    });
-                                                                }
-
-                                                            },
-                                                            {
-                                                                label: "Delete",
-                                                                onClick: () => handleDeleteAddOn(opt.uuid),
-                                                            },
-                                                        ]
-                                                        } />
-                                                    </TableCell>
-
-
-                                                </TableRow>
-                                            ))}
-                                            {addOns.map((addOn, index) => (
-                                                <TableRow key={index}>
-                                                    <TableCell>
-                                                        <Input
-                                                            className='h-[42px]'
-                                                            placeholder='Enter Add On title'
-                                                            value={addOn.title}
-                                                            onChange={(e) => {
-                                                                const newAddOns = [...addOns];
-                                                                newAddOns[index].title = e.target.value;
-                                                                setAddOns(newAddOns);
-                                                            }}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className='flex justify-between items-center'>
-                                                        <Input
-                                                            className='h-[42px]'
-                                                            type='number'
-                                                            placeholder='Enter Amount'
-                                                            value={addOn.amount === 0 ? "" : addOn.amount}
-                                                            onChange={(e) => {
-                                                                const val = e.target.value;
-
-                                                                if (val === "") {
-                                                                    const newAddOns = [...addOns];
-                                                                    newAddOns[index].amount = 0;
-                                                                    setAddOns(newAddOns);
-                                                                    return;
-                                                                }
-
-                                                                const parsed = parseFloat(val);
-
-                                                                if (!isNaN(parsed) && parsed >= 0) {
-                                                                    const newAddOns = [...addOns];
-                                                                    newAddOns[index].amount = parsed;
-                                                                    setAddOns(newAddOns);
-                                                                }
-                                                            }}
-
-                                                        />
-                                                        {addOns.length > 1 && !addOn.uuid && (
-                                                            <DropdownActions
-                                                                options={[{
-                                                                    label: "Delete",
-                                                                    onClick: () => {
-                                                                        const updatedAddons = addOns?.filter((_, i) => i !== index);
-                                                                        setAddOns(updatedAddons);
-                                                                    }
-                                                                }]}
-                                                            />
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </Table>
-                                    </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </Table>
+                                        </div>
+                                    }
                                 </div>
                                 {/* </div>
                                 </div> */}

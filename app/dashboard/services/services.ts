@@ -32,6 +32,7 @@ interface ProductOption {
     isSqFtRange?: boolean;
     isSqFtRate?: boolean;
     uuid?: string;
+    min_price: number
 }
 interface AddOns {
     title?: string;
@@ -80,7 +81,7 @@ function payloadToFormData(payload: ServicePayload): FormData {
                 if (typeof item === 'object' && item !== null) {
                     if (key === 'product_options') {
                         for (const [subKey, subValue] of Object.entries(item)) {
-                            if (subValue !== undefined && subValue !== null && subValue !== '') {
+                            if (subValue !== undefined && subValue !== null && subValue !== '' && subValue != 0) {
                                 formData.append(`product_options[${index}][${subKey}]`, subValue as string | Blob);
                             }
                         }

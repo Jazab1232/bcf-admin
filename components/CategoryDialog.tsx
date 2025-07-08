@@ -24,7 +24,7 @@ type Props = {
     open: boolean
     setOpen: (value: boolean) => void
     onSuccess?: () => void;
-    setCategoriesData: React.Dispatch<React.SetStateAction<CategoriesData[] | null>>;
+    setCategoriesData?: React.Dispatch<React.SetStateAction<CategoriesData[] | null>>;
 }
 const CategoryDialog: React.FC<Props> = ({
     open,
@@ -47,6 +47,7 @@ const CategoryDialog: React.FC<Props> = ({
         }));
     }
     const [duration, setDuration] = useState(false);
+    const [addOns, setAddOns] = useState(false);
     const handleSubmit = async () => {
         try {
             setIsLoading(true);
@@ -55,14 +56,17 @@ const CategoryDialog: React.FC<Props> = ({
                 description,
                 name,
                 type: Object.keys(types).filter((key) => types[key]),
-                duration: duration ? 1 : 0
+                duration: duration ? 1 : 0,
+                add_ons: addOns ? 1 : 0
             };
             const result = await CreateCategory(payload, token);
             if (result.status) {
                 toast.success("Category created successfully");
                 console.log("Category created successfully:", result);
                 setOpen(false)
-                setCategoriesData((prev) => [...(prev || []), result.data]);
+                if (setCategoriesData) {
+                    setCategoriesData((prev) => [...(prev || []), result.data]);
+                }
                 setName("");
                 setDescription("");
                 setTypes({
@@ -105,6 +109,8 @@ const CategoryDialog: React.FC<Props> = ({
             }
         }
     };
+    console.log('addOns',addOns);
+    
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[416px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
@@ -177,6 +183,13 @@ const CategoryDialog: React.FC<Props> = ({
                             <Switch
                                 checked={duration}
                                 onCheckedChange={setDuration}
+                                className=' data-[state=checked]:bg-[#6BAE41]' />
+                        </div>
+                        <div className='flex items-center justify-between'>
+                            <p>Add On</p>
+                            <Switch
+                                checked={addOns}
+                                onCheckedChange={setAddOns}
                                 className=' data-[state=checked]:bg-[#6BAE41]' />
                         </div>
                         {/* </div> */}
