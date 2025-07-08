@@ -2,13 +2,14 @@
 import { AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { AlertDialog } from '@radix-ui/react-alert-dialog';
 import { Minus, Plus, X } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useOrderContext } from '../context/OrderContext';
 import { Get } from '../../agents/agents';
 import { Agent } from '@/components/AgentTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropDownArrow } from '@/components/Icons';
 import { toast } from 'sonner';
+import { GetUser } from '../orders';
 
 const Contact = () => {
     const {
@@ -26,12 +27,14 @@ const Contact = () => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
     }, [agentData, selectedAgentId]);
     const [draftCoAgents, setDraftCoAgents] = useState<typeof coAgents>([]);
+    const [userName, setUserName] = useState<string>("");
     const [tempNotes, setTempNotes] = useState('');
     const [inputValue, setInputValue] = useState("");
     const [adminEmail, setAdminEmail] = useState("");
     const [openAddCoAgentDialog, setOpenAddCoAgentDialog] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(false);
     const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const removeAdmin = () => setAdminEmail("");
     const handleAdd = () => {
         const email = inputValue.trim();
@@ -80,6 +83,44 @@ const Contact = () => {
     //         setTempNotes(agentNotes);
     //     }
     // }, [agentNotes, openAddNotesDialog]);
+    // useEffect(() => {
+    //     const el = textareaRef.current;
+    //     if (el) {
+    //         el.style.height = "auto";
+    //         const height = el.scrollHeight;
+    //         el.style.height = `${Math.min(height, 150)}px`;
+
+    //         // ✅ Only show scrollbar if content exceeds 150px
+    //         el.style.overflowY = height > 150 ? "auto" : "hidden";
+    //     }
+    // }, [note]);
+
+    useEffect(() => {
+        const el = textareaRef.current;
+        if (el) {
+            el.style.height = "auto"; // Reset
+            el.style.height = el.scrollHeight + "px"; // Fit exact content
+            el.style.overflowY = "hidden"; // Prevent scroll
+        }
+    }, [agentNotes]);
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetUser(token)
+            .then((res) => {
+                const firstName = res?.data?.first_name || "";
+                const lastName = res?.data?.last_name || "";
+                setUserName(`${firstName} ${lastName}`.trim());
+            })
+            .catch((err) => console.log("Error fetching data:", err.message));
+    }, []);
+
+
     const fetchAgents = useCallback(() => {
         const token = localStorage.getItem("token");
 
@@ -351,7 +392,14 @@ const Contact = () => {
                                                         <form onSubmit={(e) => {
                                                             e.preventDefault();
                                                             if (tempNotes.trim()) {
-                                                                setAgentNotes([...agentNotes, tempNotes.trim()]);
+                                                                setAgentNotes(prev => [
+                                                                    ...prev,
+                                                                    {
+                                                                        note: tempNotes.trim(),
+                                                                        name: userName,
+                                                                        date: new Date()
+                                                                    }
+                                                                ]);
                                                                 setTempNotes('');
                                                                 setOpenAddNotesDialog(false);
                                                             }
@@ -361,7 +409,7 @@ const Contact = () => {
                                                                     type="text"
                                                                     disabled
                                                                     className="w-[370px] h-[42px] p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] text-[#666666] font-medium"
-                                                                    placeholder="Name"
+                                                                    value={userName}
                                                                 />
                                                                 <textarea
                                                                     className="h-[180px] w-[370px] p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] text-[#666666]"
@@ -408,12 +456,23 @@ const Contact = () => {
                                         />
                                     ) : (
                                         agentNotes.map((note, index) => (
-                                            <textarea
+                                            <div
                                                 key={index}
-                                                className="w-full min-h-[150px] p-3 rounded-[6px] bg-[#E4E4E4] border-[1px] sidebar-scroll border-[#BBBBBB] resize-none overflow-y-auto"
-                                                disabled
-                                                value={note}
-                                            />
+                                                className="w-full p-3 rounded-[6px] bg-[#E4E4E4] border border-[#BBBBBB] relative whitespace-pre-wrap break-words"
+                                            >
+                                                {/* Note content */}
+                                                <p className="text-sm text-[#333]">{note.note}</p>
+
+                                                {/* Username and Date aligned to bottom right */}
+                                                <div className="mt-2 text-right text-[#8E8E8E] text-[13px] font-[400] leading-tight">
+                                                    <p>{new Date(note.date).toLocaleDateString("en-US", {
+                                                        year: "numeric",
+                                                        month: "short",
+                                                        day: "numeric",
+                                                    })}</p>
+                                                    <p>{note.name}</p>
+                                                </div>
+                                            </div>
                                         ))
                                     )}
                                 </div>

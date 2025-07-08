@@ -11,7 +11,11 @@ type CoAgent = {
     primary_phone?: string;
     split?: string;
 };
-
+type AgentNote = {
+    note: string;
+    name: string;
+    date: Date; // ← using JavaScript Date object
+};
 type Slot = {
     service_id: string;
     vendor_id: string;
@@ -37,11 +41,14 @@ type OrderContextType = {
     selectedServices: SelectedService[];
     setSelectedServices: Dispatch<SetStateAction<SelectedService[]>>;
 
+    isSubmitted: boolean;
+    setIsSubmitted: (value: boolean) => void;
+
     isSplitInvoice: boolean;
     setIsSplitInvoice: (value: boolean) => void;
 
-    agentNotes: string[];
-    setAgentNotes: (notes: string[]) => void;
+    agentNotes: AgentNote[];
+    setAgentNotes: React.Dispatch<React.SetStateAction<AgentNote[]>>;
 
     selectedSlots: Slot[];
     setSelectedSlots: Dispatch<SetStateAction<Slot[]>>;
@@ -77,7 +84,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
     const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
-    const [agentNotes, setAgentNotes] = useState<string[]>([]);
+    const [agentNotes, setAgentNotes] = useState<AgentNote[]>([]);
     const [coAgents, setCoAgents] = useState<CoAgent[]>([]);
     const [selectedOptions, setSelectedOptions] = useState<SelectedOptionsMap>({});
     const [customPrices, setCustomPrices] = useState<Record<string, string>>({});
@@ -88,6 +95,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [total, setTotal] = useState(0);
     const [isSplitInvoice, setIsSplitInvoice] = useState(false);
     const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     return (
         <OrderContext.Provider
@@ -119,7 +127,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 isSplitInvoice,
                 setIsSplitInvoice,
                 selectedSlots,
-                setSelectedSlots
+                setSelectedSlots,
+                isSubmitted,
+                setIsSubmitted
             }}
         >
             {children}

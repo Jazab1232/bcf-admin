@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { GetOne } from '../orders';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Property from '@/app/dashboard/orders/components/Property';
 import Services from '@/app/dashboard/orders/components/Services';
 import Schedule from '@/app/dashboard/orders/components/Schedule';
@@ -10,6 +10,9 @@ import Contact from '@/app/dashboard/orders/components/Contact';
 import Confirmation from '@/app/dashboard/orders/components/Confirmation';
 import { useOrderContext } from '../context/OrderContext';
 const OrderForm = () => {
+    const router = useRouter();
+
+
     type CurrentUser = {
         uuid: string;
         first_name?: string;
@@ -46,6 +49,9 @@ const OrderForm = () => {
         selectedServices,
         selectedAgentId,
         selectedListingId,
+        selectedSlots,
+        isSubmitted,
+        setIsSubmitted
     } = useOrderContext();
     // type Agent = { uuid: string; first_name: string; last_name: string; email: string; created_at: string };
     // const [agent, setAgent] = useState<Agent[]>([]);
@@ -175,8 +181,12 @@ const OrderForm = () => {
     //         }
     //     }
     // };
+    const handleDoneClick = () => {
+        router.push('/dashboard/orders');
+    };
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsSubmitted(true);
     }
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -198,15 +208,18 @@ const OrderForm = () => {
     const handleNext = () => {
         const currentIndex = tabs.indexOf(active);
         const nextIndex = currentIndex + 1;
-        // if (nextIndex < tabs.length) {
+        if (isValid() && nextIndex < tabs.length) {
+            setActive(tabs[nextIndex]);
+        }
+        // // if (nextIndex < tabs.length) {
+        // //     setActive(tabs[nextIndex]);
+        // // }
+        // if (currentIndex == 0 && selectedAgentId && selectedListingId) {
         //     setActive(tabs[nextIndex]);
         // }
-        if (currentIndex == 0 && selectedAgentId && selectedListingId) {
-            setActive(tabs[nextIndex]);
-        }
-        if (currentIndex == 1 && selectedServices.length !== 0) {
-            setActive(tabs[nextIndex]);
-        }
+        // if (currentIndex == 1 && selectedServices.length !== 0) {
+        //     setActive(tabs[nextIndex]);
+        // }
     };
 
     const handleBack = () => {
@@ -222,11 +235,20 @@ const OrderForm = () => {
         } else if (active === 'services' && selectedServices.length > 0) {
             return true
         } else if (active === 'schedule') {
-            return false;
+            const selectedServiceIds = selectedServices
+                .map(s => typeof s === 'string' ? s : s.uuid)
+                .filter((id): id is string => typeof id === 'string');
+            const scheduledServiceIds = selectedSlots.map(slot => slot.service_id);
+
+            const allScheduled = selectedServiceIds.every(serviceId =>
+                scheduledServiceIds.includes(serviceId)
+            );
+
+            return allScheduled;
         } else if (active === 'contact') {
-            return false;
+            return true;
         } else if (active === 'order') {
-            return false;
+            return true;
         }
         return false;
     };
@@ -240,7 +262,7 @@ const OrderForm = () => {
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Orders
                     {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Add New Order'}</p>
                 <div className='flex gap-2'>
-                    {active !== "property" && (
+                    {active !== "property" && !isSubmitted && (
                         <Button
                             onClick={handleBack}
                             className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-white text-[#4290E9] hover:bg-[#f0f0f0] text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center'
@@ -248,6 +270,7 @@ const OrderForm = () => {
                             Back
                         </Button>
                     )}
+
                     {active !== "order" ? (
                         <Button
                             onClick={handleNext}
@@ -255,6 +278,13 @@ const OrderForm = () => {
                             className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-white hover:bg-[#57a4fc]'
                         >
                             Next
+                        </Button>
+                    ) : isSubmitted ? (
+                        <Button
+                            onClick={handleDoneClick}
+                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-white text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center hover:bg-[#4290E9]'
+                        >
+                            Done
                         </Button>
                     ) : (
                         <Button
@@ -266,39 +296,40 @@ const OrderForm = () => {
                     )}
                 </div>
 
+
             </div>
             <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <div className="flex gap-2">
                     <button
-                        onClick={() => setActive("property")}
+                        //onClick={() => setActive("property")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "property" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         PROPERTY
                     </button>
                     <button
-                        onClick={() => setActive("services")}
+                        //onClick={() => setActive("services")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                 ${active === "services" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SERVICES
                     </button>
                     <button
-                        onClick={() => setActive("schedule")}
+                        //onClick={() => setActive("schedule")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "schedule" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SCHEDULE
                     </button>
                     <button
-                        onClick={() => setActive("contact")}
+                        //onClick={() => setActive("contact")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "contact" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         CONTACT
                     </button>
                     <button
-                        onClick={() => setActive("order")}
+                        //onClick={() => setActive("order")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[230px] h-[35px]
           ${active === "order" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >

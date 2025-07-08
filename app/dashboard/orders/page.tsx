@@ -25,8 +25,10 @@ export type Order = {
     created_at: string;
     updated_at: string;
     agent: Agent;
+    services: OrderService[];
     property: Property;
     slots: Slot[];
+    totals: OrderDiscount[];
 };
 export type Slot = {
     id: number;
@@ -78,7 +80,19 @@ type Agent = {
     company_logo_url: string;
     company_banner_url: string;
 };
-
+export interface OrderDiscount {
+    id: number;
+    uuid: string;
+    order_id: number;
+    order_service_id: number;
+    discount_id: number;
+    discount_type: string; // e.g., "code", "manual", etc.
+    discount_value: string; // stored as string (e.g., "58.00")
+    amount: string; // amount after applying discount (e.g., "87.00")
+    sort_order: number;
+    created_at: string | null;
+    updated_at: string | null;
+}
 type CoAgent = {
     name: string;
     email: string;
@@ -109,6 +123,27 @@ type Vendor = {
     status: boolean;
     created_at: string;
     updated_at: string;
+};
+export type OrderService = {
+    id: number;
+    order_id: number;
+    option_id: number;
+    amount: string;
+    custom: string | null;
+    created_at: string;
+    option: {
+        id: number;
+        uuid: string;
+        service_id: number;
+        title: string;
+        quantity: number;
+        amount: string;
+        service_duration: string;
+        sq_ft_range: string;
+        sq_ft_rate: string | null;
+        created_at: string;
+        updated_at: string;
+    };
 };
 
 type Property = {
@@ -178,6 +213,7 @@ const Page = () => {
         setCustomPrices,
         setCustomServiceNames,
         setSelectedOptions,
+        setIsSubmitted,
     } = useOrderContext();
     const handleClick = () => {
         setSelectedAgentId(null);
@@ -196,6 +232,7 @@ const Page = () => {
         setTotal(0);
         setShowHeader(false);
         setShowForm(true);
+        setIsSubmitted(false);
     };
     console.log(showForm);
 

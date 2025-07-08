@@ -9,7 +9,7 @@ export interface OrderPayload {
     name: string;
     email: string;
   }[];
-  notes: string[];
+  notes: AgentNote[];
   services: {
     service_id: string;
     option_id?: string;
@@ -37,7 +37,11 @@ export interface OrderPayload {
     date: string;
   }[];
 }
-
+type AgentNote = {
+  note: string;
+  name: string;
+  date: string; // ← using JavaScript Date object
+};
 export interface FetchErrors {
   status?: boolean;
   message?: string;
@@ -70,6 +74,7 @@ function payloadToFormData(payload: OrderPayload): FormData {
           key === "co_agents" ||
           key === "services" ||
           key === "discounts" ||
+          key === "notes" ||
           key === "slots"
         ) {
           Object.entries(item).forEach(([subKey, subVal]) => {
@@ -169,6 +174,33 @@ export async function Get(token: string) {
     return OrderData;
   } catch (error) {
     console.error("Failed to fetch Order data:", error);
+    throw error;
+  }
+}
+
+export async function GetUser(token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/profile`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const UserData = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        UserData.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    return UserData;
+  } catch (error) {
+    console.error("Failed to fetch User data:", error);
     throw error;
   }
 }

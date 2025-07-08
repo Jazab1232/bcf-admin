@@ -21,7 +21,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import DropdownActions from "../../../../components/DropdownActions";
-import { useRouter } from "next/navigation";
+//import { useRouter } from "next/navigation";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
 import { Order, Slot } from "../page";
@@ -42,7 +42,7 @@ interface OrderTableProps {
 }
 
 export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
-    const router = useRouter();
+    //const router = useRouter();
     console.log("Order", OrderData)
     const columns: ColumnDef<Order>[] = [
         {
@@ -205,15 +205,15 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 return (
                     <DropdownActions
                         options={[
-                            {
-                                label: "Edit",
-                                onClick: () => {
-                                    const uuid = row.original.uuid;
-                                    if (uuid) {
-                                        router.push(`/dashboard/orders/create/${uuid}`);
-                                    }
-                                },
-                            },
+                            // {
+                            //     label: "Edit",
+                            //     onClick: () => {
+                            //         const uuid = row.original.uuid;
+                            //         if (uuid) {
+                            //             router.push(`/dashboard/orders/create/${uuid}`);
+                            //         }
+                            //     },
+                            // },
                             // {
                             //     label: "Quick View",
                             //     onClick: () => {

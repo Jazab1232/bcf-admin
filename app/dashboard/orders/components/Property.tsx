@@ -521,6 +521,108 @@ const Property = () => {
                             <h1 className='text-[#4290E9] font-[500] text-[25px] py-4'>{currentListing?.uuid ? "Edit Listing" : "Create New Listing"}</h1>
                             <div className='w-full  py-[16px] px-0 md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                 <div className='grid grid-cols-4 gap-[16px]'>
+                                    <div className="col-span-2 grid grid-cols-5 gap-x-[16px]">
+                                        <div>
+                                            <label htmlFor="">Suite</label>
+                                            <Input
+                                                value={suite}
+                                                onChange={(e) => setSuite(e.target.value)}
+                                                placeholder=""
+                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                type="text"
+                                            />
+                                        </div>
+                                        <div className="col-span-4">
+                                            <label htmlFor="">Address <span className="text-red-500">*</span></label>
+                                            <Input
+                                                value={address}
+                                                onChange={(e) => setAddress(e.target.value)}
+                                                placeholder="e.g 4445 Parker St"
+                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                type="text"
+                                            />
+                                            {fieldErrors.address && (
+                                                <p className="text-red-500 text-[10px]">
+                                                    {fieldErrors.address[0]}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="">City <span className="text-red-500">*</span></label>
+                                        <Input
+                                            value={city}
+                                            onChange={(e) => setCity(e.target.value)}
+                                            placeholder="e.g Burnaby"
+                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                            type="text"
+                                        />
+                                        {fieldErrors.city && (
+                                            <p className="text-red-500 text-[10px]">
+                                                {fieldErrors.city[0]}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="">
+                                        <label htmlFor="">Province <span className="text-red-500">*</span></label>
+                                        <Select
+                                            value={province}
+                                            onValueChange={(val) => setProvince(val)}
+                                            disabled={!states.length}
+                                        >
+                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                <SelectValue placeholder="Select Province" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {states.map((s, i) => (
+                                                    <SelectItem key={i} value={s.isoCode}>
+                                                        {s.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {fieldErrors.province && (
+                                            <p className="text-red-500 text-[10px]">
+                                                {fieldErrors.province[0]}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="">Postal Code <span className="text-red-500">*</span></label>
+                                        <Input
+                                            value={postalCode}
+                                            onChange={(e) => setPostalCode(e.target.value)}
+                                            placeholder="e.g V5H 0H4"
+                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                            type="text"
+                                        />
+
+                                        {fieldErrors.postal_code && (
+                                            <p className="text-red-500 text-[10px]">
+                                                {fieldErrors.postal_code[0]}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="" className="whitespace-nowrap">
+                                            Country (default Canada)
+                                        </label>
+                                        <Select
+                                            value={country}
+                                            onValueChange={(val) => setCountry(val)}
+                                        >
+                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                <SelectValue placeholder="Select Country" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {countries.map((c, i) => (
+                                                    <SelectItem key={i} value={c.isoCode}>
+                                                        {c.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>{" "}
+                                    </div>
                                     <div className='col-span-2'>
                                         <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
                                         <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
@@ -626,108 +728,7 @@ const Property = () => {
                                             <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
                                         </div>
                                     </div>
-                                    <div className="col-span-2 grid grid-cols-5 gap-x-[16px]">
-                                        <div>
-                                            <label htmlFor="">Suite</label>
-                                            <Input
-                                                value={suite}
-                                                onChange={(e) => setSuite(e.target.value)}
-                                                placeholder=""
-                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                                type="text"
-                                            />
-                                        </div>
-                                        <div className="col-span-4">
-                                            <label htmlFor="">Address <span className="text-red-500">*</span></label>
-                                            <Input
-                                                value={address}
-                                                onChange={(e) => setAddress(e.target.value)}
-                                                placeholder="e.g 4445 Parker St"
-                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                                type="text"
-                                            />
-                                            {fieldErrors.address && (
-                                                <p className="text-red-500 text-[10px]">
-                                                    {fieldErrors.address[0]}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">City <span className="text-red-500">*</span></label>
-                                        <Input
-                                            value={city}
-                                            onChange={(e) => setCity(e.target.value)}
-                                            placeholder="e.g Burnaby"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        {fieldErrors.city && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.city[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="">
-                                        <label htmlFor="">Province <span className="text-red-500">*</span></label>
-                                        <Select
-                                            value={province}
-                                            onValueChange={(val) => setProvince(val)}
-                                            disabled={!states.length}
-                                        >
-                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                                                <SelectValue placeholder="Select Province" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {states.map((s, i) => (
-                                                    <SelectItem key={i} value={s.isoCode}>
-                                                        {s.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        {fieldErrors.province && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.province[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">Postal Code <span className="text-red-500">*</span></label>
-                                        <Input
-                                            value={postalCode}
-                                            onChange={(e) => setPostalCode(e.target.value)}
-                                            placeholder="e.g V5H 0H4"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
 
-                                        {fieldErrors.postal_code && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.postal_code[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label htmlFor="" className="whitespace-nowrap">
-                                            Country (default Canada)
-                                        </label>
-                                        <Select
-                                            value={country}
-                                            onValueChange={(val) => setCountry(val)}
-                                        >
-                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                                                <SelectValue placeholder="Select Country" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {countries.map((c, i) => (
-                                                    <SelectItem key={i} value={c.isoCode}>
-                                                        {c.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>{" "}
-                                    </div>
                                     <div>
                                         <label htmlFor="">Square Footage</label>
                                         <Input
