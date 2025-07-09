@@ -14,10 +14,11 @@ interface PricingCardProps {
   pricingOptions?: CleanedProductOption[];
   setSelectedServices?: React.Dispatch<React.SetStateAction<SelectedService[]>>;
   selectedServices?: SelectedService[];
-  service: Services
+  service: Services;
+  squareFootage: number
 }
 
-export default function PricingCard({ title, pricingOptions, setSelectedServices, service, selectedServices }: PricingCardProps) {
+export default function PricingCard({ title, pricingOptions, setSelectedServices, service, selectedServices, squareFootage }: PricingCardProps) {
   const {
     selectedOptions,
     setSelectedOptions,
@@ -25,7 +26,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
     setCustomPrices,
     customServiceNames,
     setCustomServiceNames,
-
+    selectedListingId
   } = useOrderContext();
   const selectedOption = selectedOptions[service.uuid] || null;
   const customPrice = customPrices[service.uuid] || '';
@@ -50,16 +51,29 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
   console.log('pricingoption', pricingOptions)
 
   useEffect(() => {
-    if (pricingOptions && pricingOptions.length > 0 && !selectedOption) {
-      const firstOption = pricingOptions[0];
-      const defaultVal = firstOption?.title ?? '';
+    if (selectedOption === "custom") return;
+
+    const FilteredOptions = pricingOptions?.filter((option) => {
+      if (!option?.sq_ft_range || typeof option.sq_ft_range !== "string") return false;
+      const [minStr, maxStr] = option.sq_ft_range.split("-").map(s => s.trim());
+      const min = parseInt(minStr, 10);
+      const max = parseInt(maxStr, 10);
+      if (isNaN(min) || isNaN(max)) return false;
+      return squareFootage >= min && squareFootage <= max;
+    }) ?? [];
+
+    const isValid = FilteredOptions.some(opt => opt.title === selectedOption);
+
+    if (!isValid && FilteredOptions.length > 0) {
+      const defaultVal = FilteredOptions[0].title ?? '';
       setSelectedOptions(prev => ({
         ...prev,
         [service.uuid]: defaultVal,
       }));
-      //setSelectedPrice(firstOption.amount ?? null);
     }
-  }, [pricingOptions, selectedOption, setSelectedOptions, service.uuid]);
+  }, [pricingOptions, selectedOption, service.uuid, setSelectedOptions, selectedListingId, squareFootage]);
+
+
   const handleSelectService = (optionValue?: string, customVal?: string) => {
     const currentOption = optionValue ?? selectedOption;
     const currentCustom = customVal ?? customPrice;
@@ -180,7 +194,17 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                   }}
                   className="flex flex-col ">
                   <div className="flex flex-col items-center justify-between gap-[10px]">
-                    {pricingOptions?.map((option, idx) => (
+                    {pricingOptions?.filter((option) => {
+                      if (!option.sq_ft_range || typeof option.sq_ft_range !== "string") return false;
+
+                      const [minStr, maxStr] = option.sq_ft_range.split("-").map(s => s.trim());
+                      const min = parseInt(minStr, 10);
+                      const max = parseInt(maxStr, 10);
+
+                      if (isNaN(min) || isNaN(max)) return false;
+
+                      return squareFootage >= min && squareFootage <= max;
+                    }).map((option, idx) => (
                       <div key={idx} className="w-full flex items-center justify-between">
                         <RadioGroupItem
                           value={option?.title ?? ""}

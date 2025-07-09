@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 type Listing = {
     uuid: string;
     mls_number: string;
@@ -346,26 +346,28 @@ const Property = () => {
                                     <Command>
                                         <CommandInput placeholder="Search agent..." className="h-9 font-normal text-base text-[#666666]" />
                                         <CommandEmpty>No agent found.</CommandEmpty>
-                                        <CommandGroup>
-                                            {agentData.map((agent) => (
-                                                <CommandItem
-                                                    key={agent.uuid}
-                                                    onSelect={() => {
-                                                        setSelectedAgentId(agent.uuid ?? null)
-                                                        setOpenAgent(false)
-                                                    }}
-                                                    className="cursor-pointer "
-                                                >
-                                                    <Check
-                                                        className={cn(
-                                                            "h-4 w-4",
-                                                            selectedAgentId === agent.uuid ? "opacity-100" : "opacity-0"
-                                                        )}
-                                                    />
-                                                    {agent.first_name} {agent.last_name} – {agent.company_name}
-                                                </CommandItem>
-                                            ))}
-                                        </CommandGroup>
+                                        <CommandList>
+                                            <CommandGroup>
+                                                {agentData.map((agent) => (
+                                                    <CommandItem
+                                                        key={agent.uuid}
+                                                        onSelect={() => {
+                                                            setSelectedAgentId(agent.uuid ?? null)
+                                                            setOpenAgent(false)
+                                                        }}
+                                                        className="cursor-pointer "
+                                                    >
+                                                        <Check
+                                                            className={cn(
+                                                                "h-4 w-4",
+                                                                selectedAgentId === agent.uuid ? "opacity-100" : "opacity-0"
+                                                            )}
+                                                        />
+                                                        {agent.first_name} {agent.last_name} – {agent.company_name}
+                                                    </CommandItem>
+                                                ))}
+                                            </CommandGroup>
+                                        </CommandList>
                                     </Command>
                                 </PopoverContent>
                             </Popover>
@@ -440,26 +442,28 @@ const Property = () => {
                                     <Command>
                                         <CommandInput placeholder="Search listing..." className="h-9" />
                                         <CommandEmpty>No listing found.</CommandEmpty>
-                                        <CommandGroup>
-                                            {listingData.map((listing) => (
-                                                <CommandItem
-                                                    key={listing.uuid}
-                                                    onSelect={() => {
-                                                        setSelectedListingId(listing.uuid)
-                                                        setOpenListing(false)
-                                                    }}
-                                                    className="cursor-pointer"
-                                                >
-                                                    <Check
-                                                        className={cn(
-                                                            "mr-2 h-4 w-4",
-                                                            selectedListingId === listing.uuid ? "opacity-100" : "opacity-0"
-                                                        )}
-                                                    />
-                                                    {listing.address}, {listing.city}
-                                                </CommandItem>
-                                            ))}
-                                        </CommandGroup>
+                                        <CommandList>
+                                            <CommandGroup>
+                                                {listingData.map((listing) => (
+                                                    <CommandItem
+                                                        key={listing.uuid}
+                                                        onSelect={() => {
+                                                            setSelectedListingId(listing.uuid)
+                                                            setOpenListing(false)
+                                                        }}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        <Check
+                                                            className={cn(
+                                                                "mr-2 h-4 w-4",
+                                                                selectedListingId === listing.uuid ? "opacity-100" : "opacity-0"
+                                                            )}
+                                                        />
+                                                        {listing.address}, {listing.city}
+                                                    </CommandItem>
+                                                ))}
+                                            </CommandGroup>
+                                        </CommandList>
                                     </Command>
                                 </PopoverContent>
                             </Popover>

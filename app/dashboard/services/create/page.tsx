@@ -697,7 +697,7 @@ const ServicesFrom = () => {
 
                                                     {Number(categoryObject?.duration) == 1 &&
                                                         <TableCell>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration != 0 ? opt.service_duration + " Min" : '-'}</Label>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt.service_duration && opt.service_duration != 0 ? opt.service_duration + " Min" : '-'}</Label>
                                                         </TableCell>}
 
                                                     <TableCell>
@@ -1063,7 +1063,7 @@ const ServicesFrom = () => {
                                                         </TableCell>
 
                                                         <TableCell className='flex justify-between items-center px-[20px]'>
-                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>{opt?.amount}</Label>
+                                                            <Label className=' text-[15px] font-[400] text-[#666666]'>$ {opt?.amount}</Label>
                                                             <DropdownActions options={[
                                                                 {
                                                                     label: "Edit",

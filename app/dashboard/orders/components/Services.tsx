@@ -5,6 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Services } from '../../services/page'
 import { GetServices } from '../orders'
 import { useOrderContext } from '../context/OrderContext'
+import { Listings } from '../../listings/page'
+import { GetListing } from '../../listings/listing'
 
 export interface SelectedService {
     title?: string;
@@ -18,10 +20,14 @@ const Services = () => {
     const {
         selectedServices,
         setSelectedServices,
+        selectedListingId,
     } = useOrderContext();
     const [selected, setSelected] = React.useState('Alphabetically')
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [accordionDefaults, setAccordionDefaults] = useState<string[]>([]);
+    const [listingData, setListingData] = useState<Listings>();
+console.log(listingData?.square_footage);
+
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -33,8 +39,34 @@ const Services = () => {
         GetServices(token)
             .then((data) => {
                 const fetched = Array.isArray(data.data) ? data.data : [];
-                setServicesData(fetched);
-                const grouped = fetched.reduce((acc: Record<string, Services[]>, service: Services) => {
+
+                // const filteredServices = fetched.filter((service: Services) => service.status !== false);
+
+                const filteredServices = fetched.filter((service: Services) => {
+                    if (service.status === false) return false;
+                    const hasMatchingOption = service.product_options?.some((option) => {
+                        if (!option.sq_ft_range || typeof option.sq_ft_range !== "string") return false;
+
+                        const [minStr, maxStr] = option.sq_ft_range.split("-").map((s) => s.trim());
+
+                        const min = parseInt(minStr, 10);
+                        const max = parseInt(maxStr, 10);
+
+
+                        if (isNaN(min) || isNaN(max)) return false;
+
+                        return (
+                            listingData && listingData?.square_footage >= min &&
+                            listingData?.square_footage <= max
+                        );
+                    });
+
+                    return hasMatchingOption;
+                });
+
+                setServicesData(filteredServices);
+
+                const grouped = filteredServices.reduce((acc: Record<string, Services[]>, service: Services) => {
                     const category = service.category?.name ?? "";
                     if (!acc[category]) {
                         acc[category] = [];
@@ -47,7 +79,29 @@ const Services = () => {
                 setAccordionDefaults(defaults);
             })
             .catch((err) => console.log(err.message));
-    }, []);
+    }, [listingData]);
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetListing(token)
+            .then((data) => {
+                const allListings = Array.isArray(data.data) ? data.data : [];
+                const filteredListings = allListings.find(
+                    (listing: Listings) => listing.status !== false && listing.uuid === selectedListingId
+                );
+
+                setListingData(filteredListings);
+            })
+            .catch((err) => console.log(err.message));
+    }, [selectedListingId]);
+
+
 
     const groupedByCategory = servicesData?.reduce((acc, service) => {
         const category = service.category?.name ?? "";
@@ -63,8 +117,6 @@ const Services = () => {
     }, 0);
 
     console.log('servicesData', servicesData);
-    console.log('groupedByCategory', groupedByCategory);
-    //console.log('selectedServices', selectedServices);
     return (
         <div className='px-[10px] flex flex-col gap-[15px] font-alexandria'>
 
@@ -116,6 +168,7 @@ const Services = () => {
                                                     selectedServices={selectedServices}
                                                     setSelectedServices={setSelectedServices}
                                                     service={service}
+                                                    squareFootage={listingData?.square_footage ?? 0}
                                                 />
                                             ))}
                                         </div>
