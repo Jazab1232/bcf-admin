@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { useOrderContext } from '../context/OrderContext';
 import ConfirmationCard from './ConfirmationCard';
 import { Services } from '../../services/page';
@@ -33,8 +33,10 @@ export type Discount = {
         // Add more fields if needed from service
     }[];
 };
-
-const Confirmation = () => {
+export type OrderConfirmationHandle = {
+    handleSubmitOrder: (e: React.MouseEvent<HTMLButtonElement>) => Promise<void>;
+};
+const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
     const {
         isSplitInvoice,
         selectedAgentId,
@@ -52,6 +54,9 @@ const Confirmation = () => {
         setTotal,
         selectedSlots,
         isSubmitted,
+        setIsSubmitted,
+        isLoading,
+        setIsLoading
     } = useOrderContext();
     const [services, setServices] = useState<Services[]>([]);
     const [discounts, setDiscounts] = React.useState<Discount[]>([]);
@@ -144,7 +149,7 @@ const Confirmation = () => {
         setAppliedQuantityDiscounts(validQuantityDiscounts);
     }, [selectedServices, discounts, setAppliedQuantityDiscounts]);
     useEffect(() => {
-        if (!selectedServices.length || !services.length) return;
+        if (!selectedServices?.length || !services?.length) return;
 
         let newTotal = 0;
 
@@ -212,7 +217,7 @@ const Confirmation = () => {
         const discountPayload: {
             discount_id: string;
             type: 'code' | 'quantity' | 'manual';
-            value: number; // actual discount in dollars
+            value: number;
             service_id?: string;
         }[] = [];
 
@@ -243,7 +248,7 @@ const Confirmation = () => {
                 discountPayload.push({
                     discount_id: bestDiscount.uuid,
                     type: bestDiscount.type,
-                    value: Number(discountAmount.toFixed(2)), // rounded to 2 decimals
+                    value: Number(discountAmount.toFixed(2)),
                     service_id: sel.uuid,
                 });
             }
@@ -292,28 +297,38 @@ const Confirmation = () => {
                 co_agents: coAgents,
                 notes: agentNotes.map((note) => ({
                     ...note,
-                    date: new Date(note.date).toISOString().split("T")[0], // 👉 ensures 'YYYY-MM-DD'
+                    date: new Date(note.date).toISOString().split("T")[0],
                 })),
                 services: servicesPayload,
                 discounts: discounts,
                 slots: slotsPayload
             };
+
             let response;
+
             if (userId) {
-                // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
                 response = await Edit(userId, updatedPayload, token);
-                toast.success('Order updated successfully');
             } else {
                 response = await Create(payload, token);
-                toast.success('Order created successfully');
             }
-            const uuid = response?.data?.uuid;
-            if (uuid) {
-                setCreatedOrderUuid(uuid); // or store in localStorage
-                console.log("Saved UUID:", uuid);
+
+            // ✅ Check success flag before proceeding
+            if (response?.success) {
+                toast.success(userId ? 'Order updated successfully' : 'Order created successfully');
+                setIsLoading(true);
+                const uuid = response?.data?.uuid;
+                if (uuid) {
+                    setCreatedOrderUuid(uuid);
+                    setIsSubmitted(true); // ✅ Set your state here
+                    console.log("Saved UUID:", uuid);
+                }
+            } else {
+                setIsLoading(false);
+                toast.error("Something went wrong");
             }
         } catch (error) {
+            setIsLoading(false);
             console.log('Raw error:', error);
 
             setFieldErrors({});
@@ -365,6 +380,9 @@ const Confirmation = () => {
     }
 
     const uniqueVendors = Array.from(uniqueVendorsMap.values());
+    useImperativeHandle(ref, () => ({
+        handleSubmitOrder,
+    }));
     console.log('field Errors', fieldErrors)
     console.log('orderdata', orderData)
     console.log('agentnotes', agentNotes)
@@ -387,8 +405,8 @@ const Confirmation = () => {
                                 </div>
                                 <div className='text-[#666666] flex gap-x-[20px]'>
                                     <div className='flex flex-col gap-y-[20px] w-1/2 text-wrap'>
-                                        <p>{uniqueVendors.length > 1 ? "Vendors" : "Vendor"}</p>
-                                        {uniqueVendors.map((vendor) => (
+                                        <p>{uniqueVendors?.length > 1 ? "Vendors" : "Vendor"}</p>
+                                        {uniqueVendors?.map((vendor) => (
                                             <div key={vendor.uuid} >
                                                 <p>{vendor.first_name} {vendor.last_name}</p>
                                                 <p>{vendor.company?.company_name ?? "N/A"}</p>
@@ -417,12 +435,12 @@ const Confirmation = () => {
 
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>Items</span>
-                                        <span className='col-span-1'>{orderData?.services.length}</span>
+                                        <span className='col-span-1'>{orderData?.services?.length}</span>
                                     </p>
                                     <div className="grid gap-[15px]">
                                         {orderData?.services?.map((service) => (
                                             <p key={service.id} className="grid grid-cols-4 gap-[15px]">
-                                                <span className="col-span-3">{service.option?.title ?? "Unnamed Service"}</span>
+                                                <span className="col-span-3">{service.service?.name ?? ""}</span>
                                                 <span className="col-span-1">${parseFloat(service.amount).toFixed(2)}</span>
                                             </p>
                                         ))}
@@ -563,7 +581,7 @@ const Confirmation = () => {
                                     allDiscounts.push(...quantityDiscounts);
 
                                     // ✅ skip rendering if no discounts for this service
-                                    if (allDiscounts.length === 0) return null;
+                                    if (allDiscounts?.length === 0) return null;
 
                                     return (
                                         <div key={fullService.uuid} className="col-span-2 space-y-5">
@@ -601,6 +619,7 @@ const Confirmation = () => {
                                 </div>
                                 <div className='col-span-2'>
                                     <button
+                                        disabled={isLoading}
                                         type="button"
                                         onClick={handleSubmitOrder}
                                         className="bg-[#4290E9] font-raleway text-white rounded-[3px] hover:bg-[#005fb8] w-full h-[30px] font-[600] text-[14px]"
@@ -616,6 +635,6 @@ const Confirmation = () => {
             </div>
         </div>
     )
-}
-
+});
+Confirmation.displayName = "Confirmation";
 export default Confirmation

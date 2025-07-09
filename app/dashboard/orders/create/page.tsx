@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { GetOne } from '../orders';
 import { useParams, useRouter } from 'next/navigation';
@@ -7,12 +7,11 @@ import Property from '@/app/dashboard/orders/components/Property';
 import Services from '@/app/dashboard/orders/components/Services';
 import Schedule from '@/app/dashboard/orders/components/Schedule';
 import Contact from '@/app/dashboard/orders/components/Contact';
-import Confirmation from '@/app/dashboard/orders/components/Confirmation';
+import Confirmation, { OrderConfirmationHandle } from '@/app/dashboard/orders/components/Confirmation';
 import { useOrderContext } from '../context/OrderContext';
 const OrderForm = () => {
+    const confirmationRef = useRef<OrderConfirmationHandle>(null);
     const router = useRouter();
-
-
     type CurrentUser = {
         uuid: string;
         first_name?: string;
@@ -51,143 +50,12 @@ const OrderForm = () => {
         selectedListingId,
         selectedSlots,
         isSubmitted,
-        setIsSubmitted
+        setIsSubmitted,
+        isLoading
     } = useOrderContext();
-    // type Agent = { uuid: string; first_name: string; last_name: string; email: string; created_at: string };
-    // const [agent, setAgent] = useState<Agent[]>([]);
-    // const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
-    // const [connectedAgent, setConnectedAgent] = useState("");
-    // const [active, setActive] = useState("property");
-    // const [openSaveDialog, setOpenSaveDialog] = useState(false);
-    // const tabs = ["property", "services", "schedule", "contact", "order"];
-    // const [openCloseDialog, setOpenCloseDialog] = useState(false);
-    // const [firstName, setFirstName] = useState("");
-    // const [lastName, setLastName] = useState("");
-    // const [role, setRole] = useState("");
-    // const [email, setEmail] = useState("");
-    // const [secondaryEmail, setSecondaryEmail] = useState("");
-    // const [notificationEmail, setNotificationEmail] = useState(true);
-    // const [emailType, setEmailType] = useState("");
-    // const [primaryPhone, setPrimaryPhone] = useState("");
-    // const [secondaryPhone, setSecondaryPhone] = useState("");
-    // const [companyName, setCompanyName] = useState("");
-    // const [companyWebsite, setCompanyWebsite] = useState("");
-    // const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
-    // const [states, setStates] = useState<{ name: string, isoCode: string }[]>([]);
-    // const [address, setAddress] = useState("");
-    // const [city, setCity] = useState("");
-    // const [province, setProvince] = useState("");
-    // const [country, setCountry] = useState("CA");
-    // const [password, setPassword] = useState("");
-    // const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
-    // const CompanyLogofileInputRef = useRef(null)
-    // const AvatarfileInputRef = useRef(null)
-    // const CompanyBannerfileInputRef = useRef(null)
-    // type Permission = { id: string; name: string };
-    // const [permissions, setPermissions] = useState<Permission[]>([])
-    // const [avatarFile, setAvatarFile] = useState<File | null>(null);
-    // const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
-    // const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
-    // const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    // const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
-    // //const [cards, setCards] = useState<PaymentCard[]>([]);
-    // const handleReset = () => {
-    //     setPassword("");
-    // };
-    // const router = useRouter();
-    // console.log('emailType', emailType);
-    // console.log('current user', currentUser);
-    // const params = useParams();
-    // const userId = params?.id as string;
-
-
-
-
-    // const handleSubmit = async (e: React.FormEvent) => {
-    //     e.preventDefault();
-    //     setIsLoading(true)
-    //     setOpenSaveDialog(true)
-    //     try {
-    //         const token = localStorage.getItem('token') || '';
-
-    //         let formattedWebsite = companyWebsite?.trim();
-    //         if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
-    //             formattedWebsite = 'https://' + formattedWebsite;
-    //         }
-
-    //         const payload: SubAccountPayload = {
-    //             first_name: firstName,
-    //             last_name: lastName,
-    //             primary_email: email,
-    //             agent_id: connectedAgent,
-    //             secondary_email: secondaryEmail || undefined,
-    //             primary_phone: primaryPhone || undefined,
-    //             notification_email: notificationEmail ? 1 : 0 || undefined,
-    //             email_type: emailType || undefined,
-    //             secondary_phone: secondaryPhone || undefined,
-    //             company_name: companyName || undefined,
-    //             website: formattedWebsite || undefined,
-    //             address: address || undefined,
-    //             city: city || undefined,
-    //             province: province || undefined,
-    //             country: country || undefined,
-    //             password: password || undefined,
-    //             avatar: avatarFile || undefined,
-    //             company_logo: companyLogoFile || undefined,
-    //             company_banner: companyBannerFile || undefined,
-    //             role_id: role ? Number(role) : undefined,
-    //             permissions: selectedPermissions || [],
-    //         };
-
-    //         if (userId) {
-    //             // Add _method: 'PUT' to payload for method override
-    //             const updatedPayload = { ...payload, _method: 'PUT' };
-    //             await Edit(userId, updatedPayload, token);
-    //             toast.success('Sub-Account updated successfully');
-    //             router.push('/dashboard/sub-accounts');
-    //             setIsLoading(false)
-    //         } else {
-    //             await Create(payload, token);
-    //             toast.success('Sub-Account created successfully');
-    //             router.push('/dashboard/sub-accounts');
-    //             setIsLoading(false)
-    //         }
-
-    //     } catch (error) {
-    //         console.log('Raw error:', error);
-
-    //         setFieldErrors({});
-    //         const apiError = error as { message?: string; errors?: Record<string, string[]> };
-
-    //         if (apiError.errors && typeof apiError.errors === 'object') {
-    //             const normalizedErrors: Record<string, string[]> = {};
-
-    //             Object.entries(apiError.errors).forEach(([key, messages]) => {
-    //                 const normalizedKey = key.split('.')[0];
-    //                 if (!normalizedErrors[normalizedKey]) {
-    //                     normalizedErrors[normalizedKey] = [];
-    //                 }
-    //                 normalizedErrors[normalizedKey].push(...messages);
-    //             });
-
-    //             setFieldErrors(normalizedErrors);
-
-    //             const firstError = Object.values(normalizedErrors).flat()[0];
-    //             toast.error(firstError || 'Validation error');
-    //         } else if (error instanceof Error) {
-    //             toast.error(error.message);
-    //         } else {
-    //             toast.error('Failed to submit user data');
-    //         }
-    //     }
-    // };
     const handleDoneClick = () => {
         router.push('/dashboard/orders');
     };
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmitted(true);
-    }
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -211,15 +79,6 @@ const OrderForm = () => {
         if (isValid() && nextIndex < tabs.length) {
             setActive(tabs[nextIndex]);
         }
-        // // if (nextIndex < tabs.length) {
-        // //     setActive(tabs[nextIndex]);
-        // // }
-        // if (currentIndex == 0 && selectedAgentId && selectedListingId) {
-        //     setActive(tabs[nextIndex]);
-        // }
-        // if (currentIndex == 1 && selectedServices.length !== 0) {
-        //     setActive(tabs[nextIndex]);
-        // }
     };
 
     const handleBack = () => {
@@ -288,7 +147,11 @@ const OrderForm = () => {
                         </Button>
                     ) : (
                         <Button
-                            onClick={handleSubmit}
+                            disabled={isLoading}
+                            onClick={async (e) => {
+                                await confirmationRef.current?.handleSubmitOrder(e);
+                                setIsSubmitted(true);
+                            }}
                             className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-white flex gap-[5px] items-center hover:bg-[#4290E9]'
                         >
                             Submit
@@ -362,7 +225,7 @@ const OrderForm = () => {
                 )}
                 {active === "order" && (
                     <div>
-                        <Confirmation />
+                        <Confirmation ref={confirmationRef} />
                     </div>
                 )}
             </div>

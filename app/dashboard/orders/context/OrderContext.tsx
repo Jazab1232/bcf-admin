@@ -76,6 +76,9 @@ type OrderContextType = {
 
     total: number;
     setTotal: (total: number) => void;
+
+    isLoading: boolean;
+    setIsLoading: (value: boolean) => void;
 };
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
@@ -96,6 +99,8 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [isSplitInvoice, setIsSplitInvoice] = useState(false);
     const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
 
     return (
         <OrderContext.Provider
@@ -129,7 +134,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 selectedSlots,
                 setSelectedSlots,
                 isSubmitted,
-                setIsSubmitted
+                setIsSubmitted,
+                isLoading,
+                setIsLoading
             }}
         >
             {children}

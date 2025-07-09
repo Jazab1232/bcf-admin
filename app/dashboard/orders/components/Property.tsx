@@ -132,8 +132,6 @@ const Property = () => {
     const [heading, setHeading] = useState("");
     const [description, setDescription] = useState("");
     const [agent, setAgent] = useState<{ uuid: string; first_name: string; last_name: string; email: string; created_at: string }[]>([]);
-    // const [isLoading, setIsLoading] = useState(false);
-    // const [openSaveDialog, setOpenSaveDialog] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     useEffect(() => {
         if (states.length && currentListing && currentListing?.province) {
@@ -154,7 +152,6 @@ const Property = () => {
             setProvince("");
         }
     }, [country]);
-    // console.log("DEBUG effect deps:", uuid, open);
     useEffect(() => {
         if (openAddListingDialog && !currentListing?.uuid) {
             resetForm();

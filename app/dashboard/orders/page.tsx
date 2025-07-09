@@ -131,6 +131,8 @@ export type OrderService = {
     amount: string;
     custom: string | null;
     created_at: string;
+    updated_at: string;
+    uuid: string;
     option: {
         id: number;
         uuid: string;
@@ -141,10 +143,26 @@ export type OrderService = {
         service_duration: string;
         sq_ft_range: string;
         sq_ft_rate: string | null;
+        min_price: string | null;
+        created_at: string;
+        updated_at: string;
+    };
+    service: {
+        id: number;
+        uuid: string;
+        name: string;
+        description: string;
+        category_id: number;
+        status: boolean;
+        thumbnail: string;
+        thumbnail_url: string;
+        background_color: string;
+        border_color: string;
         created_at: string;
         updated_at: string;
     };
 };
+
 
 type Property = {
     id: number;
@@ -214,6 +232,7 @@ const Page = () => {
         setCustomServiceNames,
         setSelectedOptions,
         setIsSubmitted,
+        setIsLoading
     } = useOrderContext();
     const handleClick = () => {
         setSelectedAgentId(null);
@@ -233,6 +252,7 @@ const Page = () => {
         setShowHeader(false);
         setShowForm(true);
         setIsSubmitted(false);
+        setIsLoading(false);
     };
     console.log(showForm);
 
