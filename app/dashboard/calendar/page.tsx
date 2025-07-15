@@ -17,13 +17,17 @@ type Vendor = {
     created_at: string;
     status?: boolean;
     // vendor_services: VendorService[];
-    company?: { uuid: string, company_name: string, vendor_id:string }
+    company?: { uuid: string, company_name: string, vendor_id: string }
     address?: string
     primary_phone?: string;
     secondary_phone?: string;
     company_name: string;
     avatar_url?: string;
-    // addresses: Address[];
+    addresses: {
+        address_line_1: string;
+        country: string;
+        city: string;
+    }[]
     work_hours: {
         start_time: string;
         end_time: string;
@@ -136,6 +140,7 @@ const Page = () => {
             </div>
             <div className='py-[40px]'>
                 <BigCalendar orderData={orderData} vendorData={vendorData} selectedVendors={selectedVendors} selectedservice={selectedservice} visibleDays={Number(selectedDay[0])} />
+                {/* <FiveDayCalendar /> */}
             </div>
         </div>
     )

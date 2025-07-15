@@ -26,14 +26,12 @@ type Vendor = {
     email: string;
     created_at: string;
     status?: boolean;
-    // vendor_services: VendorService[];
     company?: { uuid: string, company_name: string }
     address?: string
     primary_phone?: string;
     secondary_phone?: string;
     company_name: string;
     avatar_url?: string;
-    // addresses: Address[];
     work_hours: {
         start_time: string;
         end_time: string;

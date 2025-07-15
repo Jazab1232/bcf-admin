@@ -1,7 +1,6 @@
 'use client';
-
 import React, { useEffect, useState } from 'react';
-import { Calendar, dayjsLocalizer, Views } from 'react-big-calendar';
+import { Calendar, dayjsLocalizer, View, Views } from 'react-big-calendar';
 import dayjs from 'dayjs';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -9,10 +8,12 @@ import { Order } from '../../orders/page';
 import '../calendar.css'
 import { Button } from '@/components/ui/button';
 import AddBreakPopup from './AddBreakPopup';
+import BreakQuickViewCard from './BreakQuickViewCard';
+import { ThreeDayView } from './ThreeDayView';
 
 const localizer = dayjsLocalizer(dayjs);
 
-type Vendor = {
+export type Vendor = {
     uuid?: string;
     id?: number;
     full_name: string;
@@ -22,7 +23,11 @@ type Vendor = {
     created_at: string;
     status?: boolean;
     company?: { uuid: string, company_name: string, vendor_id: string }
-    address?: string
+    addresses: {
+        address_line_1: string;
+        country: string;
+        city: string;
+    }[]
     primary_phone?: string;
     secondary_phone?: string;
     company_name: string;
@@ -43,6 +48,7 @@ interface BigCalendarProps {
     customEvents?: CalendarEvent[]
     onAddCustomEvent?: (event: CalendarEvent) => void
     vendorData: Vendor[]
+
 }
 interface CustomToolbarProps {
     date: Date;
@@ -55,10 +61,16 @@ type CalendarEvent = {
     allDay?: boolean;
     vendor_id?: string
     color_id?: number
+    service_id?: number;
 };
-
-
-const CustomDateHeader = ({ date }: { date: Date }) => {
+const customViews = {
+    month: true,
+    week: true,
+    day: true,
+    agenda: true,
+    custom_3day: ThreeDayView,
+};
+export const CustomDateHeader = ({ date }: { date: Date }) => {
     const day = dayjs(date).format('D');
     const weekday = dayjs(date).format('ddd');
 
@@ -71,12 +83,12 @@ const CustomDateHeader = ({ date }: { date: Date }) => {
 };
 
 const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): CalendarEvent[] => {
-    const startOfWeek = dayjs(referenceDate).startOf('week'); // Sunday
-    const daysInWeek = 7;
+    const startOfPrevWeek = dayjs(referenceDate).startOf('week').subtract(7, 'day'); // Sunday of previous week
+    const totalDays = 21; // 7 days before + 7 current + 7 after
     const events: CalendarEvent[] = [];
 
-    for (let day = 0; day < daysInWeek; day++) {
-        const date = startOfWeek.add(day, 'day');
+    for (let day = 0; day < totalDays; day++) {
+        const date = startOfPrevWeek.add(day, 'day');
 
         vendors.forEach((vendor) => {
             const { break_start, break_end } = vendor.work_hours;
@@ -99,8 +111,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
     return events;
 };
 
-
-const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }: BigCalendarProps) => {
+const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays }: BigCalendarProps) => {
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
     const [contextMenu, setContextMenu] = useState<{
@@ -110,6 +121,8 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }
     } | null>(null);
     const [customEvents, setCustomEvents] = useState<CalendarEvent[]>([]);
     const [vendorBreaks, setVendorBreaks] = useState<CalendarEvent[]>([]);
+    const [selectedBreakEvent, setSelectedBreakEvent] = useState<CalendarEvent | null>(null);
+
 
     useEffect(() => {
         const breaks = generateWeeklyBreakEvents(vendorData, date);
@@ -132,7 +145,6 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }
             color_id: number
         }[] = [];
 
-        // Group by order.uuid + service_id + vendor_id
         const groupedByOrderServiceVendor: Record<string, typeof sortedSlots> = {};
         for (const slot of sortedSlots) {
             const key = `${order.uuid}-${slot.service_id}-${slot.vendor_id}`;
@@ -142,7 +154,6 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }
             groupedByOrderServiceVendor[key].push(slot);
         }
 
-        // Combine consecutive time slots
         Object.values(groupedByOrderServiceVendor).forEach((slots) => {
             const sorted = [...slots].sort((a, b) => {
                 const aStart = dayjs(`${a.date} ${a.start_time}`);
@@ -210,12 +221,15 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }
         return matchService && matchVendor;
     });
 
-    console.log('orderData', orderData);
-    // console.log('events', events);
+    const filteredBreaks = vendorBreaks.filter((event) => {
+        return selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id));
+    });
+
+    console.log('selectedBreakEvent', selectedBreakEvent);
 
     const allEvents = [
         ...filteredEvents,
-        ...vendorBreaks,
+        ...filteredBreaks,
         ...(customEvents || [])
     ];
 
@@ -284,64 +298,193 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData }
         const lightness = 90;
         return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
     }
-  
+
     const handleAddBreak = (event: CalendarEvent) => {
         setCustomEvents((prev) => [...prev, event]);
     };
 
+
     return (
         <div style={{ height: 'auto' }}>
             <AddBreakPopup onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
-            <Calendar
-                localizer={localizer}
-                events={allEvents}
-                view={Views.WEEK}
-                views={['week']}
-                date={date}
-                onView={() => { }}
-                onNavigate={setDate}
-                startAccessor="start"
-                endAccessor="end"
-                toolbar={true}
-                components={{
-                    toolbar: CustomToolbar,
-                    event: CustomEvent,
-                    week: {
-                        header: CustomDateHeader,
-                    },
-                }}
-                style={{ height: '100%' }}
-                showMultiDayTimes={false}
-                dayLayoutAlgorithm="no-overlap"
-                eventPropGetter={(event) => {
-                    const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
-                    return {
-                        style: {
-                            backgroundColor,
-                            color: '#000',
+            {visibleDays == 7 &&
+                <Calendar
+                    localizer={localizer}
+                    events={allEvents}
+                    view={Views.WEEK}
+                    views={['week']}
+                    date={date}
+                    onView={() => { }}
+                    onNavigate={setDate}
+                    startAccessor="start"
+                    endAccessor="end"
+                    toolbar={true}
+                    components={{
+                        toolbar: CustomToolbar,
+                        event: CustomEvent,
+                        week: {
+                            header: CustomDateHeader,
+                        },
+                    }}
+                    style={{ height: '100%' }}
+                    showMultiDayTimes={false}
+                    dayLayoutAlgorithm="no-overlap"
+                    eventPropGetter={(event) => {
+                        const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
+                        return {
+                            style: {
+                                backgroundColor,
+                                color: '#000',
+                            }
+                        };
+                    }}
+                    onSelectEvent={(event: CalendarEvent) => {
+                        if (event.title === 'Break') {
+                            setSelectedBreakEvent(event);
                         }
-                    };
-                }}
-
-            />
+                    }}
+                />
+            }
             {contextMenu && (
                 <div
                     className="absolute z-50 bg-white border rounded shadow p-2"
                     style={{ top: contextMenu.mouseY, left: contextMenu.mouseX }}
                     onClick={() => setContextMenu(null)}
                 >
-                    {/* <DoubleClickActions
-                        // options={[
-                        //     { label: "Edit", value: "edit" },
-                        //     { label: "Delete", value: "delete" },
-                        // ]}
-                        onItemClick={(option) => console.log("Selected:", option)}
-                    /> */}
-
                     <p>Double click event</p>
 
                 </div>
             )}
+
+            {selectedBreakEvent && (
+                <BreakQuickViewCard data={selectedBreakEvent} vendorData={vendorData} onClose={() => { setSelectedBreakEvent(null) }} />
+            )}
+
+            <div>
+                {visibleDays == 5 &&
+                    <Calendar
+                        localizer={localizer}
+                        events={allEvents}
+                        date={date}
+                        onNavigate={setDate}
+                        view={Views.WORK_WEEK}
+                        defaultView={Views.WORK_WEEK}
+                        views={{ work_week: true }}
+                        startAccessor="start"
+                        endAccessor="end"
+                        step={30}
+                        timeslots={2}
+                        min={dayjs().startOf('day').toDate()}
+                        max={dayjs().endOf('day').toDate()}
+                        getNow={() => date}
+                        showMultiDayTimes={false}
+                        dayLayoutAlgorithm="no-overlap"
+                        toolbar={true}
+                        style={{ height: '100%' }}
+                        components={{
+                            toolbar: CustomToolbar,
+                            event: CustomEvent,
+                            week: {
+                                header: CustomDateHeader,
+                            },
+                            work_week: {
+                                header: CustomDateHeader,
+                            },
+                        }}
+                        eventPropGetter={(event) => {
+                            const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
+                            return {
+                                style: {
+                                    backgroundColor,
+                                    color: '#000',
+                                },
+                            };
+                        }}
+                        onSelectEvent={(event: CalendarEvent) => {
+                            if (event.title === 'Break') {
+                                setSelectedBreakEvent(event);
+                            }
+                        }}
+                    />
+                }
+                {visibleDays === 3 && (
+                    <Calendar
+                        localizer={localizer}
+                        date={date}
+                        onNavigate={setDate}
+                        events={allEvents}
+                        views={customViews}
+                        defaultView={"custom_3day" as View}
+                        defaultDate={new Date()}
+                        style={{ height: '100%' }}
+                        step={30}
+                        startAccessor="start"
+                        endAccessor="end"
+                        timeslots={2}
+                        min={dayjs().startOf('day').toDate()}
+                        max={dayjs().endOf('day').toDate()}
+                        eventPropGetter={(event) => {
+                            const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
+                            return {
+                                style: {
+                                    backgroundColor,
+                                    color: '#000',
+                                }
+                            };
+                        }}
+                        components={{
+                            toolbar: CustomToolbar,
+                            event: CustomEvent,
+                        }}
+                        dayLayoutAlgorithm="no-overlap"
+                    />
+
+                )}
+
+                {visibleDays == 1 && (
+                    <Calendar
+                        localizer={localizer}
+                        events={allEvents}
+                        date={date}
+                        onNavigate={setDate}
+                        view={Views.DAY}
+                        views={[Views.DAY]}
+                        startAccessor="start"
+                        endAccessor="end"
+                        step={30}
+                        timeslots={2}
+                        min={dayjs().startOf('day').toDate()}
+                        max={dayjs().endOf('day').toDate()}
+                        getNow={() => date}
+                        showMultiDayTimes={false}
+                        dayLayoutAlgorithm="no-overlap"
+                        toolbar={true}
+                        style={{ height: '100%' }}
+                        components={{
+                            toolbar: CustomToolbar,
+                            event: CustomEvent,
+                            day: {
+                                header: CustomDateHeader,
+                            },
+                        }}
+                        eventPropGetter={(event) => {
+                            const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
+                            return {
+                                style: {
+                                    backgroundColor,
+                                    color: '#000',
+                                },
+                            };
+                        }}
+                        onSelectEvent={(event: CalendarEvent) => {
+                            if (event.title === 'Break') {
+                                setSelectedBreakEvent(event);
+                            }
+                        }}
+                    />
+                )}
+
+            </div>
         </div>
     );
 };
