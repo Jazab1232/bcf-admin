@@ -10,6 +10,7 @@ type CoAgent = {
     email: string;
     primary_phone?: string;
     split?: string;
+    percentage?: number;
 };
 type AgentNote = {
     note: string;
