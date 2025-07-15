@@ -226,7 +226,7 @@
   justify-content: center;
   align-items: center;
   background-color: #4290e9;
-  width: 200px;
+  width: 160px;
   height: 44px;
   color: white;
   padding: 6px 12px;
@@ -302,7 +302,6 @@
   text-transform: uppercase;
   word-spacing: 4px;
 }
-
 .sidebar-scroll::-webkit-scrollbar {
   width: 6px; /* :point_left: Change this value for width */
 }

@@ -1,3 +1,5 @@
+import { ListingsPayload } from "../listings/listing";
+
 export interface OrderPayload {
   agent_id: string;
   property_id: string;
@@ -8,6 +10,7 @@ export interface OrderPayload {
   co_agents: {
     name: string;
     email: string;
+    percentage?: number;
   }[];
   notes: AgentNote[];
   services: {
@@ -386,4 +389,57 @@ export async function GetServices(token: string) {
     console.error("Failed to fetch admin data:", error);
     throw error;
   }
+}
+export async function CreateListings(payload: ListingsPayload, token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const response = await fetch(`${API_URL}/orders/add/properties`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
+}
+export async function EditListings(
+  uuid: string,
+  payload: ListingsPayload,
+  token: string
+) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const updatedPayload = {
+    ...payload,
+    _method: "PUT",
+  };
+
+  const response = await fetch(`${API_URL}/orders/edit/properties/${uuid}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(updatedPayload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
 }

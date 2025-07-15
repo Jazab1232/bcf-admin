@@ -5,7 +5,30 @@ import ListingsTable from "@/components/ListingsTable";
 import Link from "next/link";
 import { DeleteListing, GetListing } from "./listing";
 import { toast } from "sonner";
-
+type Service = {
+  id: number;
+  uuid: string;
+  name: string;
+  category_id: number;
+  thumbnail: string;
+  // Add more fields if there are others
+};
+type Option = {
+  quantity: number;
+}
+type OrderService = {
+  id: number;
+  uuid: string;
+  amount: string;
+  created_at: string;
+  updated_at: string;
+  custom: string; // Can be replaced with a better type if known
+  option_id: number;
+  order_id: number;
+  service_id: number;
+  service: Service;
+  option: Option;
+};
 interface Order {
   id: number;
   uuid: string;
@@ -21,6 +44,7 @@ interface Order {
   vendor_location: string;
   created_at: string;
   updated_at: string;
+  services: OrderService[];
 }
 export interface Listings {
   uuid: string;

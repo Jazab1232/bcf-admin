@@ -7,9 +7,9 @@ import { useOrderContext } from '../context/OrderContext';
 import { Get } from '../../agents/agents';
 import { Agent } from '@/components/AgentTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DropDownArrow } from '@/components/Icons';
-import { toast } from 'sonner';
+import { ArrowDown, ArrowUp, DropDownArrow } from '@/components/Icons';
 import { GetUser } from '../orders';
+import { Input } from '@/components/ui/input';
 
 const Contact = () => {
     const {
@@ -27,9 +27,11 @@ const Contact = () => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
     }, [agentData, selectedAgentId]);
     const [draftCoAgents, setDraftCoAgents] = useState<typeof coAgents>([]);
+    const [percentage, setPercentage] = useState<number | ''>('');
+
     const [userName, setUserName] = useState<string>("");
+    const [coAgentEmail, setCoAgentEmail] = useState("");
     const [tempNotes, setTempNotes] = useState('');
-    const [inputValue, setInputValue] = useState("");
     const [adminEmail, setAdminEmail] = useState("");
     const [openAddCoAgentDialog, setOpenAddCoAgentDialog] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(false);
@@ -37,40 +39,39 @@ const Contact = () => {
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const removeAdmin = () => setAdminEmail("");
     const handleAdd = () => {
-        const email = inputValue.trim();
-        const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (!coAgentEmail.trim()) return;
 
-        if (!isValidEmail) {
-            toast.error("Please enter a valid email address.");
-            return;
-        }
+        const extractedName = coAgentEmail.split('@')[0]; // extract name from email
 
-        if (email && !draftCoAgents.some(agent => agent.email === email)) {
-            // Extract name from email
-            const nameFromEmail = email
-                .split('@')[0]                           // Get the part before @
-                .replace(/[._-]/g, ' ')                  // Replace dots/underscores with space
-                .replace(/\b\w/g, char => char.toUpperCase()); // Capitalize words
+        const newAgent = {
+            email: coAgentEmail,
+            name: extractedName,
+            ...(isSplitInvoice && percentage !== '' && { percentage: Number(percentage) }),
+        };
 
-            setDraftCoAgents([...draftCoAgents, { email, name: nameFromEmail }]);
-            setInputValue("");
-        }
+        setDraftCoAgents((prev) => [...prev, newAgent]);
+        setCoAgentEmail('');
+        setPercentage('');
+    };
+
+
+    const handleRemove = (index: number) => {
+        setDraftCoAgents((prev) => prev.filter((_, i) => i !== index));
     };
     console.log(openAddNotesDialog)
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            handleAdd();
-        }
-    };
-    const handleRemove = (index: number) => {
-        const updated = [...draftCoAgents];
-        updated.splice(index, 1);
-        setDraftCoAgents(updated);
-    };
+    // const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    //     if (e.key === "Enter") {
+    //         e.preventDefault();
+    //         handleAdd();
+    //     }
+    // };
+    // const handleRemove = (index: number) => {
+    //     const updated = [...draftCoAgents];
+    //     updated.splice(index, 1);
+    //     setDraftCoAgents(updated);
+    // };
     const handleOpenAddCoAgentDialog = () => {
-        setDraftCoAgents(coAgents); // preload existing list
-        setInputValue("");          // clear input
+        setDraftCoAgents(coAgents);         // clear input
         setOpenAddCoAgentDialog(true);
     };
     const handleRemoveCoAgent = (index: number) => {
@@ -212,7 +213,24 @@ const Contact = () => {
                             )
 
                             }
+                            <div className='col-span-2 flex items-center justify-between'>
+                                <label className='flex items-center gap-x-[10px] cursor-pointer'>
+                                    <input
+                                        type="checkbox"
+                                        checked={isSplitInvoice}
+                                        onChange={(e) => {
+                                            setIsSplitInvoice(e.target.checked);
+                                            setDraftCoAgents([]);
+                                            setCoAgents([]);
+                                        }}
 
+                                        className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
+                                    />
+                                    <span className='text-base font-semibold font-raleway text-[#666666]'>
+                                        Split Invoice
+                                    </span>
+                                </label>
+                            </div>
                             <div className="col-span-2">
                                 <div className='flex items-center justify-between'>
                                     <p >Co Agents</p>
@@ -221,7 +239,7 @@ const Contact = () => {
                                         <Plus className='w-[18px] h-[18px] bg-[#4290E9] text-white rounded-sm ' />
                                     </div>
                                     <AlertDialog open={openAddCoAgentDialog} onOpenChange={setOpenAddCoAgentDialog}>
-                                        <AlertDialogContent className="w-[320px] md:w-[450px] h-[350px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
+                                        <AlertDialogContent className="w-[320px] md:w-[470px] h-[360px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
                                             <AlertDialogHeader>
                                                 <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
                                                     CC
@@ -266,11 +284,11 @@ const Contact = () => {
 
                                                             {/* Co Agents Section */}
                                                             <div className="flex flex-col gap-2">
-                                                                <div className='flex justify-between items-center'>
+                                                                <div className="flex justify-between items-center">
                                                                     <label className="text-base font-normal text-[#666666]">Co Agents</label>
                                                                     <button
                                                                         type="button"
-                                                                        className="flex items-center text-[#6BAE41] text-base font-semibold  mt-1 font-raleway"
+                                                                        className="flex items-center text-[#6BAE41] text-base font-semibold mt-1 font-raleway"
                                                                         onClick={handleAdd}
                                                                     >
                                                                         Add
@@ -278,44 +296,94 @@ const Contact = () => {
                                                                     </button>
                                                                 </div>
 
-                                                                {/* Pills */}
-                                                                <div className="flex flex-wrap gap-2 border border-[#BBBBBB] rounded px-3 py-2 bg-white min-h-[48px]">
-                                                                    {draftCoAgents.map((agent, index) => (
-                                                                        <div
-                                                                            key={index}
-                                                                            className="bg-[#E4E4E4] text-[#424242] flex items-center px-3 py-1 rounded-full text-sm"
-                                                                        >
-                                                                            {agent.email}
-                                                                            <button
-                                                                                type="button"
-                                                                                className="ml-2 text-red-500"
-                                                                                onClick={() => handleRemove(index)}
+                                                                {/* 👇 Render added co-agents above the form fields */}
+                                                                {draftCoAgents.length > 0 && (
+                                                                    <div className="flex flex-wrap gap-2 py-3">
+                                                                        {draftCoAgents.map((agent, index) => (
+                                                                            <div
+                                                                                key={index}
+                                                                                className="bg-[#E4E4E4] text-[#424242] flex items-center px-3 py-1 rounded-full text-sm"
                                                                             >
-                                                                                <X className="w-4 h-4" />
-                                                                            </button>
+                                                                                {agent.email} {agent.percentage !== undefined && `(${agent.percentage}%)`}
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="ml-2 text-red-500"
+                                                                                    onClick={() => handleRemove(index)}
+                                                                                >
+                                                                                    <X className="w-4 h-4" />
+                                                                                </button>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                )}
+
+                                                                <div className="grid grid-cols-2 w-full gap-x-2.5 text-[#666666]">
+                                                                    <div className={`relative w-full ${isSplitInvoice ? 'col-span-1' : 'col-span-2'}`}>
+                                                                        <label htmlFor="email" className="block text-sm font-normal">
+                                                                            Email <span className="text-red-500">*</span>
+                                                                        </label>
+                                                                        <Input
+                                                                            id="email"
+                                                                            type="email"
+                                                                            value={coAgentEmail}
+                                                                            onChange={(e) => {
+                                                                                setCoAgentEmail(e.target.value);
+                                                                            }}
+                                                                            className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px]"
+                                                                        />
+                                                                    </div>
+
+                                                                    {isSplitInvoice && (
+                                                                        <div className="relative w-full">
+                                                                            <label htmlFor="percentage" className="block text-sm font-normal">
+                                                                                Percentage <span className="text-red-500">*</span>
+                                                                            </label>
+                                                                            <Input
+                                                                                id="percentage"
+                                                                                type="number"
+                                                                                min={0}
+                                                                                step="0.01"
+                                                                                inputMode="decimal"
+                                                                                value={percentage === '' ? '' : percentage}
+                                                                                onChange={(e) => {
+                                                                                    const value = e.target.value;
+                                                                                    if (value === '') {
+                                                                                        setPercentage('');
+                                                                                        return;
+                                                                                    }
+                                                                                    const numeric = Number(value);
+                                                                                    if (!isNaN(numeric) && numeric >= 0) {
+                                                                                        setPercentage(numeric);
+                                                                                    }
+                                                                                }}
+                                                                                className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                                                            />
+                                                                            <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => setPercentage((prev) => Math.max(0, parseFloat((prev || 0).toString()) + 1))}
+                                                                                >
+                                                                                    <ArrowUp />
+                                                                                </button>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => setPercentage((prev) => Math.max(0, parseFloat((prev || 0).toString()) - 1))}
+                                                                                >
+                                                                                    <ArrowDown />
+                                                                                </button>
+                                                                            </div>
                                                                         </div>
-                                                                    ))}
-
-                                                                    {/* Input field inside pills container */}
-                                                                    <input
-                                                                        type="email"
-                                                                        className="outline-none text-sm px-1 py-0 min-w-[120px] grow"
-                                                                        value={inputValue}
-                                                                        onChange={(e) => setInputValue(e.target.value)}
-                                                                        onKeyDown={handleKeyDown}
-                                                                    />
+                                                                    )}
                                                                 </div>
-
-
                                                             </div>
+
                                                         </div>
                                                         <hr className="w-full h-[1px] text-[#BBBBBB] my-[16px]" />
                                                         <AlertDialogFooter className="flex flex-col md:flex-row md:justify-center gap-[5px]  mt-2 font-alexandria">
                                                             <AlertDialogCancel onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 setOpenAddCoAgentDialog(false);
-                                                                setDraftCoAgents([]); // discard temp changes
-                                                                setInputValue("");
+                                                                setDraftCoAgents([]);
                                                             }} className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
                                                                 Cancel
                                                             </AlertDialogCancel>
@@ -325,7 +393,6 @@ const Contact = () => {
                                                                     setCoAgents(draftCoAgents); // ✅ commit changes
                                                                     setOpenAddCoAgentDialog(false);
                                                                     setDraftCoAgents([]);
-                                                                    setInputValue("");
                                                                 }}
                                                                 className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
                                                             >
@@ -477,24 +544,11 @@ const Contact = () => {
                                     )}
                                 </div>
                             </div>
-                            <div className='col-span-2 flex items-center justify-between'>
-                                <label className='flex items-center gap-x-[10px] cursor-pointer'>
-                                    <input
-                                        type="checkbox"
-                                        checked={isSplitInvoice}
-                                        onChange={(e) => setIsSplitInvoice(e.target.checked)}
-                                        className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
-                                    />
-                                    <span className='text-base font-semibold font-raleway text-[#666666]'>
-                                        Split Invoice
-                                    </span>
-                                </label>
-                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
+                </div >
+            </div >
+        </div >
     )
 }
 

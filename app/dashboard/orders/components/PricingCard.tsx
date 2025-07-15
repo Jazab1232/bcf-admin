@@ -84,11 +84,13 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
     let quantity: number | undefined = selectedOptionData?.quantity ?? 1;
     let option_id: string | undefined = selectedOptionData?.uuid ?? undefined;
     let custom: string | undefined = undefined;
+    let optionName: string;
     if (currentOption === "custom") {
       price = currentCustom ? Number(currentCustom) : undefined;
       quantity = 1;
       option_id = undefined;
       custom = customServiceName;
+      optionName = customServiceName;
     } else {
       price = pricingOptions?.find(opt => opt.title === currentOption)?.amount ?? undefined;
     }
@@ -99,7 +101,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
         if (alreadySelected) {
           // Only update price for the selected service
           return prev.map(item =>
-            item.uuid === service.uuid ? { ...item, price, quantity, option_id, custom } : item
+            item.uuid === service.uuid ? { ...item, price, quantity, option_id, custom, optionName } : item
           );
         }
         // If not already selected, do nothing
@@ -126,16 +128,19 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                 let quantity: number | undefined = 1;
                 let option_id: string | undefined = undefined;
                 let custom: string | undefined = undefined;
+                let optionName: string;
                 if (selectedOption === "custom") {
                   price = customPrice ? Number(customPrice) : undefined;
                   quantity = 1;
                   option_id = undefined;
+                  optionName = customServiceName;
                   custom = customServiceName;
                 } else {
                   const selectedOptionData = pricingOptions?.find(opt => opt.title === selectedOption);
                   price = pricingOptions?.find(opt => opt.title === selectedOption)?.amount ?? undefined;
                   quantity = selectedOptionData?.quantity ?? 1;
                   option_id = selectedOptionData?.uuid;
+                  optionName = selectedOptionData?.title || "";
                 }
 
                 if (setSelectedServices) {
@@ -144,7 +149,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                     if (alreadySelected) {
                       return prev.filter(item => item.uuid !== service.uuid);
                     } else {
-                      return [...prev, { title, uuid: service.uuid, price, quantity, option_id, custom }];
+                      return [...prev, { title, uuid: service.uuid, price, quantity, option_id, custom, optionName }];
                     }
                   });
                 }

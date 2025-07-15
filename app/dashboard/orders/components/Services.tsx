@@ -15,6 +15,7 @@ export interface SelectedService {
     custom?: string;
     quantity?: number;
     option_id?: string;
+    optionName: string;
 }
 const Services = () => {
     const {
@@ -26,7 +27,7 @@ const Services = () => {
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [accordionDefaults, setAccordionDefaults] = useState<string[]>([]);
     const [listingData, setListingData] = useState<Listings>();
-console.log(listingData?.square_footage);
+    console.log(listingData?.square_footage);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -117,6 +118,7 @@ console.log(listingData?.square_footage);
     }, 0);
 
     console.log('servicesData', servicesData);
+    console.log('selected Service', selectedServices)
     return (
         <div className='px-[10px] flex flex-col gap-[15px] font-alexandria'>
 
@@ -250,7 +252,7 @@ console.log(listingData?.square_footage);
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion> */}
-                <div className="hidden lg:block w-full lg:w-[30%] mt-[85px] text-[#666666]">
+                <div className="hidden lg:block w-full lg:w-[40%] mt-[85px] text-[#666666]">
                     <div className="bg-white rounded-[8px] p-4 border border-[#BBBBBB] shadow-md py-[40px]">
                         <h2 className=" font-[600] text-[#333] mb-4 text-[24px]">Order</h2>
 
@@ -260,7 +262,7 @@ console.log(listingData?.square_footage);
                             </div>
                             {selectedServices.map((service, idx) => (
                                 <div key={idx} className="flex justify-between">
-                                    <span>{service.title}</span>
+                                    <span>{service.title} - <span className='text-xs'>{service.optionName}</span></span>
                                     <span>$ {service.price}</span>
                                 </div>
                             ))}

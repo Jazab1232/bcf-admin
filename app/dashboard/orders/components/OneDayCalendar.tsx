@@ -103,19 +103,16 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
   const [events, setEvents] = useState<Slots[]>([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
   const [currentDate, setCurrentDate] = useState<string>(dayjs().format('YYYY-MM-DD'));
-  console.log('selectedSlots', selectedSlots);
-
   const [showVendorModal, setShowVendorModal] = useState(false);
   const [clickedSlot, setClickedSlot] = useState<{ start: string; end: string } | null>(null);
   const [availableSlotVendors, setAvailableSlotVendors] = useState<VendorData[]>([]);
-  console.log('clickedSlot', clickedSlot, showAllVendorsMap, scheduleOverrideMap, recommendTimeMap);
 
+  console.log('selectedSlots', selectedSlots);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
 
     if (!token) {
-      console.log("Token not found.");
       return;
     }
 
@@ -125,8 +122,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       })
       .catch((err) => console.log(err.message));
   }, []);
-
-  console.log('selectedVendors', selectedVendors);
 
   useEffect(() => {
     const date = currentDate;
@@ -186,6 +181,26 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     setEvents(finalSlots);
   }, [vendors, currentDate, selectedVendors, selectedSlots, service.title, service.uuid]);
 
+  const prevVendorsRef = React.useRef<string[]>([]);
+  const prevDateRef = React.useRef<string>(currentDate);
+
+  useEffect(() => {
+    const vendorsChanged =
+      JSON.stringify(prevVendorsRef.current) !== JSON.stringify(selectedVendors);
+    const dateChanged = prevDateRef.current !== currentDate;
+
+    if (vendorsChanged || dateChanged) {
+      setSelectedSlots((prev) =>
+        prev.filter((slot) => slot.service_id !== service.uuid)
+      );
+
+      prevVendorsRef.current = selectedVendors;
+      prevDateRef.current = currentDate;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVendors, currentDate]);
+
+
 
 
   const onEventClick = async (info: import('@fullcalendar/core').EventClickArg) => {
@@ -227,7 +242,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
             slot.date === selectedDate
         );
 
-
         if (isAlreadySelected) {
           setSelectedSlots((prev) =>
             prev.filter(
@@ -241,7 +255,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
                 )
             )
           );
-
 
           const updatedEvents = events.map((event) => {
             if (
@@ -277,7 +290,7 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
 
           const newSlot = {
             service_id: service.uuid ?? '',
-            vendor_id: vendor.uuid ? vendor.uuid : '', // Ensure string, never undefined
+            vendor_id: vendor.uuid ? vendor.uuid : '',
             show_all_vendors: showAllVendorsMap[calendarIdx] ?? 0,
             schedule_override: scheduleOverrideMap[calendarIdx] ?? 0,
             recommend_time: recommendTimeMap[calendarIdx] ?? 0,
@@ -289,7 +302,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
             distance: null,
             km_price: null,
           };
-          console.log('newSlot', newSlot);
 
           setSelectedSlots((prev) => [...prev, newSlot]);
         }
@@ -299,6 +311,47 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
 
       return;
     }
+
+    const isAlreadySelected = selectedSlots.find(
+      (slot) =>
+        slot.service_id === service.uuid &&
+        slot.start_time === dayjs(clicked.start).format('HH:mm:ss') &&
+        slot.end_time === dayjs(clicked.end).format('HH:mm:ss') &&
+        slot.date === selectedDate
+    );
+
+    if (isAlreadySelected) {
+      setSelectedSlots((prev) =>
+        prev.filter(
+          (slot) =>
+            !(
+              slot.service_id === service.uuid &&
+              slot.start_time === dayjs(clicked.start).format('HH:mm:ss') &&
+              slot.end_time === dayjs(clicked.end).format('HH:mm:ss') &&
+              slot.date === selectedDate
+            )
+        )
+      );
+
+      const updatedEvents = events.map((event) => {
+        if (
+          dayjs(event.start).isSame(clicked.start) &&
+          dayjs(event.end).isSame(clicked.end)
+        ) {
+          return {
+            ...event,
+            title: '',
+            className: `slot-available`,
+          };
+        }
+        return event;
+      });
+
+      setEvents(updatedEvents);
+      return; // stop here — don't open vendor popup
+    }
+
+    // Else show vendor modal to assign one
 
     setClickedSlot(clicked);
 
@@ -320,22 +373,20 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       return isWithinWorkingHours && isNotDuringBreak;
     });
 
-    setAvailableSlotVendors(matching);
-    setShowVendorModal(true);
+    if (matching.length === 1) {
+      handleAssignVendor(matching[0], clicked);
+    } else {
+      setClickedSlot(clicked);
+      setAvailableSlotVendors(matching);
+      setShowVendorModal(true);
+    }
   };
 
-
-
-
-
-
-  const handleAssignVendor = (vendor: VendorData) => {
-    if (!clickedSlot) return;
-
+  const handleAssignVendor = (vendor: VendorData, slot: { start: string; end: string }) => {
     const updatedEvents = events.map((event) => {
       if (
-        dayjs(event.start).isSame(clickedSlot.start) &&
-        dayjs(event.end).isSame(clickedSlot.end)
+        dayjs(event.start).isSame(slot.start) &&
+        dayjs(event.end).isSame(slot.end)
       ) {
         return {
           ...event,
@@ -350,14 +401,14 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
 
     const newSlot = {
       service_id: service.uuid ?? '',
-      vendor_id: vendor.uuid ? vendor.uuid : '', 
+      vendor_id: vendor.uuid ? vendor.uuid : '',
       show_all_vendors: showAllVendorsMap[calendarIdx] ?? 0,
       schedule_override: scheduleOverrideMap[calendarIdx] ?? 0,
       recommend_time: recommendTimeMap[calendarIdx] ?? 0,
       travel: null,
-      start_time: dayjs(clickedSlot.start).format('HH:mm:ss'),
-      end_time: dayjs(clickedSlot.end).format('HH:mm:ss'),
-      date: dayjs(clickedSlot.start).format('YYYY-MM-DD'),
+      start_time: dayjs(slot.start).format('HH:mm:ss'),
+      end_time: dayjs(slot.end).format('HH:mm:ss'),
+      date: dayjs(slot.start).format('YYYY-MM-DD'),
       est_time: null,
       distance: null,
       km_price: null,
@@ -408,7 +459,9 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
         datesSet={(arg) => {
           const calendarDate = dayjs(arg.start).format('YYYY-MM-DD');
           setCurrentDate(calendarDate);
-          console.log("Calendar is showing:", calendarDate);
+        }}
+        validRange={{
+          start: dayjs().format("YYYY-MM-DD")
         }}
       />
       {showVendorModal && clickedSlot && (
@@ -430,7 +483,7 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
                     <li
                       key={vendor.uuid}
                       className="cursor-pointer p-2 flex items-center gap-1  hover:bg-gray-100"
-                      onClick={() => handleAssignVendor(vendor)}
+                      onClick={() => handleAssignVendor(vendor, clickedSlot)}
                     >
                       <span
                         style={{ backgroundColor: color }}

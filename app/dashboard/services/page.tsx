@@ -8,6 +8,7 @@ import { CleanedProductOption, GetServices } from './services';
 
 export interface Services {
   uuid: string;
+  id: number;
   name?: string;
   category?: { name: string };
   background_color?: string;

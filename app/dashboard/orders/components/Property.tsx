@@ -8,7 +8,7 @@ import AddAgentDialog from './AddAgentDialog';
 import { Listings } from '@/app/dashboard/listings/page';
 import { GetListing } from '@/app/dashboard/listings/listing';
 import { Country, State } from "country-state-city";
-import { CreateListings, EditListings, GetOneListing } from "../../listings/listing"
+import { GetOneListing } from "../../listings/listing"
 //import AddListingDialog from './AddListingDialog';
 import { useOrderContext } from '../context/OrderContext';
 import { toast } from 'sonner';
@@ -16,7 +16,30 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { CreateListings, EditListings } from '../orders';
+interface Order {
+    id: number;
+    uuid: string;
+    amount: string;
+    distance: string;
+    km_price: string;
+    est_time: string;
+    order_status: 'Processing' | 'In Progress' | 'Pending' | 'Completed' | 'Cancelled' | 'On Hold';
+    payment_status: 'PAID' | 'UNPAID';
+    property_address: string;
+    property_location: string;
+    vendor_address: string;
+    vendor_location: string;
+    created_at: string;
+    updated_at: string;
+    services?: {
+        amount: string;
+        service: {
+            name: string;
+        };
+    }[];
+}
 type Listing = {
     uuid: string;
     mls_number: string;
@@ -38,6 +61,7 @@ type Listing = {
     province: string;
     postal_code?: string;
     country?: string;
+    orders?: Order[];
 };
 const Property = () => {
     const {
@@ -49,6 +73,8 @@ const Property = () => {
     const [agentData, setAgentData] = useState<Agent[]>([]);
     const [listingData, setListingData] = useState<Listings[]>([]);
     const [isEditingAgent, setIsEditingAgent] = useState(false);
+    const [searchValue, setSearchValue] = useState("");
+    const [listingSearchValue, setListingSearchValue] = useState("");
     //const [isEditingListing, setIsEditingListing] = useState(false);
     const selectedAgent = useMemo(() => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
@@ -131,8 +157,10 @@ const Property = () => {
     const [propertyStatus, setPropertyStatus] = useState("");
     const [heading, setHeading] = useState("");
     const [description, setDescription] = useState("");
+    const [googleSuggestions, setGoogleSuggestions] = useState<google.maps.places.AutocompletePrediction[]>([]);
     const [agent, setAgent] = useState<{ uuid: string; first_name: string; last_name: string; email: string; created_at: string }[]>([]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
     useEffect(() => {
         if (states.length && currentListing && currentListing?.province) {
             const match = states.find((s) => s.isoCode === currentListing.province);
@@ -145,7 +173,9 @@ const Property = () => {
     useEffect(() => {
         setCountries(Country.getAllCountries());
     }, []);
-
+    useEffect(() => {
+        if (openListing) { setOpenAddListingDialog(false) }
+    }, [openListing])
     useEffect(() => {
         if (country) {
             setStates(State.getStatesOfCountry(country));
@@ -226,7 +256,7 @@ const Property = () => {
                 agent_id: connectedAgent,
                 square_footage: Number(squareFootage),
                 lot_size: lotSize,
-                year_constructed: Number(yearConstructed),
+                year_constructed: Number(yearConstructed || 1801),
                 parking_spots: Number(parkingSpots),
                 property_type: propertyType,
                 property_status: propertyStatus,
@@ -239,7 +269,10 @@ const Property = () => {
                 postal_code: postalCode,
                 country: country,
             };
-
+            // const cleanedPayload = {
+            //     ...payload,
+            //     ...(payload.year_constructed === 0 && { year_constructed: undefined }),
+            // };
             if (currentListing?.uuid) {
                 // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
@@ -315,8 +348,79 @@ const Property = () => {
         setPostalCode('');
         setCountry('CA');
     };
+    const filteredAgents = useMemo(() => {
+        const keyword = searchValue.trim().toLowerCase();
+
+        if (keyword === "") return agentData;
+
+        return agentData.filter((agent) => {
+            const fullName = `${agent.first_name} ${agent.last_name} – ${agent.company_name}`.toLowerCase();
+            return fullName.includes(keyword);
+        });
+    }, [searchValue, agentData]);
+    const filteredListings = useMemo(() => {
+        const keyword = listingSearchValue.trim().toLowerCase();
+
+        if (keyword === "") return listingData;
+
+        return listingData.filter((listing) => {
+            const label = `${listing.address}, ${listing.city}`.toLowerCase();
+            return label.includes(keyword);
+        });
+    }, [listingSearchValue, listingData]);
+    const fetchGoogleSuggestions = (input: string) => {
+        if (!input) return setGoogleSuggestions([]);
+
+        const service = new window.google.maps.places.AutocompleteService();
+        service.getPlacePredictions({ input }, (predictions, status) => {
+            if (status === window.google.maps.places.PlacesServiceStatus.OK) {
+                setGoogleSuggestions(predictions || []);
+            } else {
+                setGoogleSuggestions([]);
+            }
+        });
+    };
+
+    const handleGooglePlaceSelect = (placeId: string) => {
+        const geocoder = new window.google.maps.Geocoder();
+        geocoder.geocode({ placeId }, (results, status) => {
+            if (status === 'OK' && results && results.length > 0) {
+                const place = results[0];
+                const components = place.address_components;
+                console.log('components', components)
+                const getLong = (types: string[]) =>
+                    components.find((c) => types.some((t) => c.types.includes(t)))?.long_name || '';
+                const postalCode = components.find((c) =>
+                    c.types.includes('postal_code')
+                )?.long_name || '';
+                const getShort = (types: string[]) =>
+                    components.find((c) => types.some((t) => c.types.includes(t)))?.short_name || '';
+                const provinceComponent = components.find(c => c.types.includes('administrative_area_level_1'));
+                const provinceIsoCode = provinceComponent?.short_name || '';
+
+                console.log('Province ISO code:', provinceIsoCode);
+                setProvince(provinceIsoCode)
+                setAddress(place.formatted_address);
+                setPostalCode(postalCode);
+                setCity(getLong(['locality']) || getLong(['sublocality']));
+                //setProvince(getShort(['administrative_area_level_1'])); // ✅ ISO CODE HERE
+                setCountry(getShort(['country']) || 'CA');
+
+                setOpenListing(false);
+                setListingSearchValue("");
+            } else {
+                console.error('Geocoder failed:', status);
+            }
+        });
+    };
+
+
+
+
     console.log('listingData', listingData);
     console.log('agentData', agentData)
+    console.log('selected', selectedListing)
+    console.log('currentListing', currentListing)
     return (
         <div className='pt-7 pl-[257px] pr-[211px] pb-[80px] font-alexandria'>
             <div className='py-[10px] pl-[10px] flex flex-col gap-[30px]'>
@@ -343,31 +447,44 @@ const Property = () => {
                                     </button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[432px] p-0">
-                                    <Command>
-                                        <CommandInput placeholder="Search agent..." className="h-9 font-normal text-base text-[#666666]" />
-                                        <CommandEmpty>No agent found.</CommandEmpty>
+                                    <Command shouldFilter={false}>
+                                        <CommandInput
+                                            placeholder="Search agent..."
+                                            value={searchValue}
+                                            onValueChange={(value) => {
+                                                setSearchValue(value);
+                                            }}
+                                            className="h-9 font-normal text-base text-[#666666]"
+                                        />
+
                                         <CommandList>
                                             <CommandGroup>
-                                                {agentData.map((agent) => (
-                                                    <CommandItem
-                                                        key={agent.uuid}
-                                                        onSelect={() => {
-                                                            setSelectedAgentId(agent.uuid ?? null)
-                                                            setOpenAgent(false)
-                                                        }}
-                                                        className="cursor-pointer "
-                                                    >
-                                                        <Check
-                                                            className={cn(
-                                                                "h-4 w-4",
-                                                                selectedAgentId === agent.uuid ? "opacity-100" : "opacity-0"
-                                                            )}
-                                                        />
-                                                        {agent.first_name} {agent.last_name} – {agent.company_name}
-                                                    </CommandItem>
-                                                ))}
+                                                {filteredAgents.length > 0 ? (
+                                                    filteredAgents.map((agent) => (
+                                                        <CommandItem
+                                                            key={agent.uuid}
+                                                            onSelect={() => {
+                                                                setSelectedAgentId(agent.uuid || "");
+                                                                setOpenAgent(false);
+                                                                setSearchValue("");
+                                                            }}
+                                                        >
+                                                            <Check
+                                                                className={cn(
+                                                                    "h-4 w-4 mr-2",
+                                                                    selectedAgentId === agent.uuid ? "opacity-100" : "opacity-0"
+                                                                )}
+                                                            />
+                                                            {agent.first_name} {agent.last_name} – {agent.company_name}
+                                                        </CommandItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-sm text-muted-foreground">No agent found.</div>
+                                                )}
                                             </CommandGroup>
                                         </CommandList>
+
+
                                     </Command>
                                 </PopoverContent>
                             </Popover>
@@ -438,35 +555,70 @@ const Property = () => {
                                         <DropDownArrow />
                                     </button>
                                 </PopoverTrigger>
+
                                 <PopoverContent className="w-[432px] p-0">
-                                    <Command>
-                                        <CommandInput placeholder="Search listing..." className="h-9" />
-                                        <CommandEmpty>No listing found.</CommandEmpty>
+                                    <Command shouldFilter={false}>
+                                        <CommandInput
+                                            placeholder="Search listing..."
+                                            value={listingSearchValue}
+                                            onValueChange={(val) => {
+                                                setListingSearchValue(val);
+                                                fetchGoogleSuggestions(val); // Custom function
+                                            }}
+                                            className="h-9"
+                                        />
+
                                         <CommandList>
                                             <CommandGroup>
-                                                {listingData.map((listing) => (
-                                                    <CommandItem
-                                                        key={listing.uuid}
-                                                        onSelect={() => {
-                                                            setSelectedListingId(listing.uuid)
-                                                            setOpenListing(false)
-                                                        }}
-                                                        className="cursor-pointer"
-                                                    >
-                                                        <Check
-                                                            className={cn(
-                                                                "mr-2 h-4 w-4",
-                                                                selectedListingId === listing.uuid ? "opacity-100" : "opacity-0"
-                                                            )}
-                                                        />
-                                                        {listing.address}, {listing.city}
-                                                    </CommandItem>
-                                                ))}
+                                                {filteredListings.length > 0 ? (
+                                                    filteredListings.map((listing) => (
+                                                        <CommandItem
+                                                            key={listing.uuid}
+                                                            onSelect={() => {
+                                                                setSelectedListingId(listing.uuid);
+                                                                setOpenListing(false);
+                                                                setListingSearchValue("");
+                                                            }}
+                                                            className="cursor-pointer"
+                                                        >
+                                                            <Check
+                                                                className={cn(
+                                                                    "mr-2 h-4 w-4",
+                                                                    selectedListingId === listing.uuid ? "opacity-100" : "opacity-0"
+                                                                )}
+                                                            />
+                                                            {listing.address}, {listing.city}
+                                                        </CommandItem>
+                                                    ))
+                                                ) : (
+                                                    googleSuggestions.map((suggestion) => (
+                                                        <CommandItem
+                                                            key={suggestion.place_id}
+                                                            onSelect={() => {
+                                                                setSelectedListingId(null)
+                                                                handleGooglePlaceSelect(suggestion.place_id);
+                                                                setOpenAddListingDialog(true);
+                                                                setCurrentListing(null)
+                                                            }}
+
+                                                            className="cursor-pointer"
+                                                        >
+                                                            {/* Spacer where the checkmark would go, to align with internal listings */}
+                                                            <span className="mr-2 h-4 w-4 inline-block" />
+
+                                                            <span className="text-black font-normal text-sm">
+                                                                {suggestion.description}
+                                                            </span>
+                                                        </CommandItem>
+                                                    ))
+
+                                                )}
                                             </CommandGroup>
                                         </CommandList>
                                     </Command>
                                 </PopoverContent>
                             </Popover>
+
 
                             <div
                                 className={`cursor-pointer ${!selectedListingId ? 'pointer-events-none opacity-50' : ''}`}
@@ -625,7 +777,7 @@ const Property = () => {
                                         </Select>{" "}
                                     </div>
                                     <div className='col-span-2'>
-                                        <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Connected Agents</label>
                                         <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
                                             <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
                                                 <SelectValue placeholder="Select Agent" />
@@ -652,7 +804,7 @@ const Property = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label htmlFor="">MLS# <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">MLS#</label>
                                         <Input
                                             value={mls}
                                             onChange={(e) => setMls(e.target.value)}
@@ -741,7 +893,7 @@ const Property = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label htmlFor="">Lot Size (Acres) <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Lot Size (Acres)</label>
                                         <Input
                                             value={lotSize}
                                             onChange={(e) => setLotSize(e.target.value)}
@@ -756,7 +908,7 @@ const Property = () => {
                                         )}
                                     </div>
                                     <div>
-                                        <label htmlFor="">Year Contstructed <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Year Contstructed</label>
                                         <Input
                                             value={yearConstructed}
                                             onChange={(e) => setYearConstructed(e.target.value)}
@@ -781,7 +933,7 @@ const Property = () => {
                                         />
                                     </div>
                                     <div className="col-span-2">
-                                        <label htmlFor="">Property Type <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Property Type</label>
                                         <Select
                                             value={propertyType}
                                             onValueChange={(value) => setPropertyType(value)}
@@ -808,7 +960,7 @@ const Property = () => {
                                         )}
                                     </div>
                                     <div className="col-span-2">
-                                        <label htmlFor="">Property Status <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Property Status</label>
                                         <Select
                                             value={propertyStatus}
                                             onValueChange={(value) => setPropertyStatus(value)}
@@ -838,7 +990,7 @@ const Property = () => {
                                         )}
                                     </div>
                                     <div className="col-span-4">
-                                        <label htmlFor="">Heading <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Heading</label>
                                         <Input
                                             value={heading}
                                             onChange={(e) => setHeading(e.target.value)}
@@ -853,7 +1005,7 @@ const Property = () => {
                                         )}
                                     </div>
                                     <div className="col-span-4">
-                                        <label htmlFor="">Description <span className="text-red-500">*</span></label>
+                                        <label htmlFor="">Description</label>
                                         {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
                                         <Textarea
                                             value={description}
@@ -925,10 +1077,16 @@ const Property = () => {
                                         </div>
 
                                         <div className="flex flex-col gap-[2px] text-[14px] font-normal">
-                                            <p>Standard Photography (20)</p>
-                                            <p>Drone Photography (10)</p>
-                                            <p>Floor Plan</p>
+                                            {selectedListing?.orders?.map((order, orderIndex) =>
+                                                order.services?.map((s, i) => (
+                                                    <p key={`${orderIndex}-${i}`}>
+                                                        {s.service?.name}
+                                                        {s.option?.quantity ? ` (${(s.option.quantity)})` : ''}
+                                                    </p>
+                                                ))
+                                            )}
                                         </div>
+
 
                                         <div className="text-[16px] font-medium">
                                             <p>Total:</p>
