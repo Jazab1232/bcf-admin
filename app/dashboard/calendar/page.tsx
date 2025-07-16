@@ -5,7 +5,9 @@ import { MultiSelectDropdown } from './components/MultiSelectDropdown';
 import { Get, GetServices, GetVendors } from '../orders/orders';
 import { Order } from '../orders/page';
 import { Services } from '../services/page';
-
+import dayjs from 'dayjs';
+import { Agent } from '@/components/AgentTable';
+import { GetAgents } from './calendar';
 
 type Vendor = {
     uuid?: string;
@@ -16,7 +18,6 @@ type Vendor = {
     email: string;
     created_at: string;
     status?: boolean;
-    // vendor_services: VendorService[];
     company?: { uuid: string, company_name: string, vendor_id: string }
     address?: string
     primary_phone?: string;
@@ -43,6 +44,11 @@ const Page = () => {
     const [orderData, setOrderData] = useState<Order[]>([]);
     const [vendorData, setVendorData] = useState<Vendor[]>([]);
     const [serviceData, setServiceData] = useState<Services[]>([]);
+    const [agentData, setAgentData] = useState<Agent[]>([]);
+    const [currentMonthYear, setCurrentMonthYear] = useState({
+        month: dayjs().format('MMMM'),
+        year: dayjs().format('YYYY'),
+    });
 
 
     const Days = [
@@ -87,6 +93,7 @@ const Page = () => {
 
             })
     }, []);
+
     useEffect(() => {
         const token = localStorage.getItem("token")
 
@@ -104,13 +111,30 @@ const Page = () => {
             })
 
     }, []);
-    console.log('vendorData', vendorData);
-    console.log('selectedVendors', selectedVendors);
+
+    useEffect(() => {
+        const token = localStorage.getItem("token")
+
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetAgents(token)
+            .then((data) => {
+                const allAgents = Array.isArray(data.data) ? data.data : [];
+                const filteredAgents = allAgents.filter((agent: Agent) => agent.status === true);
+                setAgentData(filteredAgents);
+            })
+            .catch((err) => console.log("Error fetching data:", err.message));
+
+    }, []);
+
 
     return (
         <div>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  grid grid-cols-4 gap-[10px] grid-rows-1 justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[22px] font-[400]  text-[#4290E9]'>Calendar › March 2025 </p>
+                <p className='text-[16px] md:text-[22px] font-[400] capitalize  text-[#4290E9]'>Calendar › {currentMonthYear.month} {currentMonthYear.year}</p>
                 <MultiSelectDropdown
                     options={serviceData}
                     selected={selectedservice}
@@ -139,8 +163,7 @@ const Page = () => {
                 </div>
             </div>
             <div className='py-[40px]'>
-                <BigCalendar orderData={orderData} vendorData={vendorData} selectedVendors={selectedVendors} selectedservice={selectedservice} visibleDays={Number(selectedDay[0])} />
-                {/* <FiveDayCalendar /> */}
+                <BigCalendar orderData={orderData} agentData={agentData} serviceData={serviceData} setCurrentMonthYear={setCurrentMonthYear} vendorData={vendorData} selectedVendors={selectedVendors} selectedservice={selectedservice} visibleDays={Number(selectedDay[0])} />
             </div>
         </div>
     )

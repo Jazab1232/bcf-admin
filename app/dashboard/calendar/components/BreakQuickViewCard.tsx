@@ -2,7 +2,6 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Mail, MapPin, Smartphone, X } from "lucide-react";
 // import { MapPin, Mail, Phone, Smartphone, X } from "lucide-react";
 import React from "react";
-import Link from "next/link";
 import { Vendor } from "./BigCalendar";
 import { Button } from "@/components/ui/button";
 import dayjs from 'dayjs';
@@ -33,7 +32,7 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
     })
 
     return (
-        <Card className="w-full sm:w-[405px] font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[80px] right-0 z-50 bg-[#EEEEEE] min-h-[calc(100vh-80px)] flex flex-col justify-between">
+        <Card className="w-full sm:w-[405px] font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE] min-h-[100vh] overflow-y-auto flex flex-col justify-between">
             <CardContent className="flex flex-col gap-[12px] p-0">
                 <div className="flex justify-between items-center mb-2">
                     <h2 className="text-[24px] font-[400] text-[#666666] leading-8">
@@ -73,21 +72,6 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
                         <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
                         <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{breakVendor?.primary_phone}</span>
                     </div>
-                    {/* <div className="grid grid-cols-1 gap-y-[12px]">
-                        <div className="flex items-center space-x-[18px]">
-                            <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                            <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{data.secondary_phone || "N/A"}</span>
-                        </div>
-                    </div>
-
-                    {type === "agent" && (
-                        <>
-                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Notes</div>
-                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p>
-                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700] mt-2">Recent Activity</div>
-                            <p className="text-[15px] font-[400] text-[#666666]">{data.activity || "No records"}</p>
-                        </>
-                    )} */}
                 </div>
             </CardContent>
 
@@ -99,13 +83,13 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
                     >
                         Cancel
                     </Button>
-                    <Link
+                    {/* <Link
                         href={''}
                         // href={`/dashboard/${type === "agent" ? "agents" : "vendors"}/create/${data.uuid}`}
                         className="bg-transparent border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4290E9]"
                     >
                         Edit Break
-                    </Link>
+                    </Link> */}
                 </div>
             </CardFooter>
         </Card>

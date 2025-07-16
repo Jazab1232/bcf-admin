@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowDown, ArrowUp, DropDownArrow } from '@/components/Icons';
 import { GetUser } from '../orders';
 import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 
 const Contact = () => {
     const {
@@ -39,20 +40,34 @@ const Contact = () => {
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const removeAdmin = () => setAdminEmail("");
     const handleAdd = () => {
-        if (!coAgentEmail.trim()) return;
+        const email = coAgentEmail.trim();
 
-        const extractedName = coAgentEmail.split('@')[0]; // extract name from email
+        // ✅ Don't proceed if email is empty or invalid
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+            toast.error("Please enter a valid email.");
+            return;
+        }
+
+        // ✅ If split is enabled, percentage must be a number > 0
+        if (isSplitInvoice && (percentage === '' || isNaN(Number(percentage)) || Number(percentage) <= 0)) {
+            toast.error("Please enter a valid percentage.");
+            return;
+        }
+
+        const extractedName = email.split('@')[0];
 
         const newAgent = {
-            email: coAgentEmail,
+            email,
             name: extractedName,
-            ...(isSplitInvoice && percentage !== '' && { percentage: Number(percentage) }),
+            ...(isSplitInvoice && { percentage: Number(percentage) }),
         };
 
-        setDraftCoAgents((prev) => [...prev, newAgent]);
+        setDraftCoAgents(prev => [...prev, newAgent]);
         setCoAgentEmail('');
         setPercentage('');
     };
+
 
 
     const handleRemove = (index: number) => {
@@ -243,7 +258,13 @@ const Contact = () => {
                                             <AlertDialogHeader>
                                                 <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
                                                     CC
-                                                    <AlertDialogCancel className="border-none !shadow-none">
+                                                    <AlertDialogCancel onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setOpenAddCoAgentDialog(false);
+                                                        setCoAgentEmail("");
+                                                        setPercentage("");
+                                                        setDraftCoAgents([]);
+                                                    }} className="border-none !shadow-none">
                                                         <X className="!w-[20px] !h-[20px] cursor-pointer text-[#7D7D7D]" />
                                                     </AlertDialogCancel>
                                                 </AlertDialogTitle>
@@ -383,21 +404,55 @@ const Contact = () => {
                                                             <AlertDialogCancel onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 setOpenAddCoAgentDialog(false);
+                                                                setCoAgentEmail("");
+                                                                setPercentage("");
                                                                 setDraftCoAgents([]);
                                                             }} className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
                                                                 Cancel
                                                             </AlertDialogCancel>
-                                                            <AlertDialogAction
+                                                            <button
+                                                                type="button"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    setCoAgents(draftCoAgents); // ✅ commit changes
-                                                                    setOpenAddCoAgentDialog(false);
+
+                                                                    const email = coAgentEmail.trim();
+                                                                    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+                                                                    const needsToAdd = email !== '' || (isSplitInvoice && percentage !== '');
+
+                                                                    if (needsToAdd) {
+                                                                        if (!isValidEmail) {
+                                                                            toast.error('Please enter a valid email.');
+                                                                            return;
+                                                                        }
+
+                                                                        if (isSplitInvoice && (percentage === '' || isNaN(Number(percentage)) || Number(percentage) <= 0)) {
+                                                                            toast.error('Please enter a valid percentage.');
+                                                                            return;
+                                                                        }
+
+                                                                        const extractedName = email.split('@')[0];
+                                                                        const newAgent = {
+                                                                            email,
+                                                                            name: extractedName,
+                                                                            ...(isSplitInvoice && { percentage: Number(percentage) }),
+                                                                        };
+
+                                                                        draftCoAgents.push(newAgent);
+                                                                    }
+
+                                                                    // Only proceed after validation
+                                                                    setCoAgents(draftCoAgents);
+                                                                    setCoAgentEmail('');
+                                                                    setPercentage('');
                                                                     setDraftCoAgents([]);
+                                                                    setOpenAddCoAgentDialog(false);
                                                                 }}
-                                                                className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
+                                                                className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px] rounded-md"
                                                             >
                                                                 Add
-                                                            </AlertDialogAction>
+                                                            </button>
+
+
 
                                                         </AlertDialogFooter>
                                                     </form>
@@ -415,7 +470,7 @@ const Contact = () => {
                                             style={{ maxWidth: '100%' }}
                                         >
                                             <span className="text-sm font-normal text-[#7D7D7D] break-words whitespace-pre-wrap overflow-hidden text-ellipsis" onClick={() => setOpenAddCoAgentDialog(true)}>
-                                                {coagent.email || 'No Email Provided'}
+                                                {coagent.email || 'No Email Provided'} {coagent.percentage !== undefined && `(${coagent.percentage}%)`}
                                             </span>
                                             <button
                                                 onClick={() => handleRemoveCoAgent(index)}

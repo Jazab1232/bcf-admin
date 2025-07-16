@@ -10,6 +10,10 @@ import { Button } from '@/components/ui/button';
 import AddBreakPopup from './AddBreakPopup';
 import BreakQuickViewCard from './BreakQuickViewCard';
 import { ThreeDayView } from './ThreeDayView';
+import OrderQuickViewCard from './OrderQuickViewCard';
+import { Services } from '../../services/page';
+import { Agent } from '@/components/AgentTable';
+import Link from 'next/link';
 
 const localizer = dayjsLocalizer(dayjs);
 
@@ -48,7 +52,9 @@ interface BigCalendarProps {
     customEvents?: CalendarEvent[]
     onAddCustomEvent?: (event: CalendarEvent) => void
     vendorData: Vendor[]
-
+    setCurrentMonthYear: (value: { month: string; year: string }) => void;
+    serviceData: Services[]
+    agentData: Agent[]
 }
 interface CustomToolbarProps {
     date: Date;
@@ -62,6 +68,7 @@ type CalendarEvent = {
     vendor_id?: string
     color_id?: number
     service_id?: number;
+    order_id?: string
 };
 const customViews = {
     month: true,
@@ -98,7 +105,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
                 const endDate = dayjs(`${date.format('YYYY-MM-DD')}T${break_end}`).toDate();
 
                 events.push({
-                    title: 'Break',
+                    title: `${vendor.first_name} ${vendor.last_name}-Break`,
                     start: startDate,
                     end: endDate,
                     vendor_id: vendor.uuid,
@@ -111,7 +118,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
     return events;
 };
 
-const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays }: BigCalendarProps) => {
+const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
     const [contextMenu, setContextMenu] = useState<{
@@ -122,6 +129,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [customEvents, setCustomEvents] = useState<CalendarEvent[]>([]);
     const [vendorBreaks, setVendorBreaks] = useState<CalendarEvent[]>([]);
     const [selectedBreakEvent, setSelectedBreakEvent] = useState<CalendarEvent | null>(null);
+    const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
 
 
     useEffect(() => {
@@ -142,7 +150,9 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
             end: Date;
             vendor_id: string;
             service_id?: number;
-            color_id: number
+            color_id: number;
+            order_id?: string;
+
         }[] = [];
 
         const groupedByOrderServiceVendor: Record<string, typeof sortedSlots> = {};
@@ -184,6 +194,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                             end: dayjs(`${lastSlot.date} ${lastSlot.end_time}`).toDate(),
                             vendor_id: firstSlot.vendor.uuid,
                             service_id: firstSlot.service_id,
+                            order_id: order.uuid,
                             // @ts-expect-error skip
                             color_id: Number(firstSlot.vendor?.company?.vendor_id ?? 0)
                         });
@@ -202,6 +213,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     end: dayjs(`${lastSlot.date} ${lastSlot.end_time}`).toDate(),
                     vendor_id: firstSlot.vendor.uuid,
                     service_id: firstSlot.service_id,
+                    order_id: order.uuid,
                     // @ts-expect-error skip
                     color_id: firstSlot.vendor.company?.vendor_id
                 });
@@ -225,8 +237,6 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
         return selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id));
     });
 
-    console.log('selectedBreakEvent', selectedBreakEvent);
-
     const allEvents = [
         ...filteredEvents,
         ...filteredBreaks,
@@ -234,22 +244,39 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     ];
 
     const CustomEvent = ({ event }: { event: CalendarEvent }) => {
-        const handleContextMenu = (e: React.MouseEvent) => {
-            e.preventDefault();
-            setContextMenu({
-                mouseX: e.clientX,
-                mouseY: e.clientY,
-                eventData: event,
-            });
-        };
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setContextMenu({
+      mouseX: e.clientX,
+      mouseY: e.clientY,
+      eventData: event,
+    });
+  };
 
-        return (
-            <div onContextMenu={handleContextMenu} className="h-full w-full flex flex-col justify-center cursor-pointer">
-                <span className="">{event.title}</span>
-                <span className="mt-[2px]">{dayjs(event.start).format("hh:mm A")} - {dayjs(event.end).format("hh:mm A")}</span>
-            </div>
-        );
-    };
+  const isBreak = event.title.includes("Break");
+  const [vendorName, breakLabel] = event.title.split("-"); // assumes "FirstName Break"
+
+  return (
+    <div
+      onContextMenu={handleContextMenu}
+      className="h-full w-full flex flex-col justify-center cursor-pointer"
+    >
+      {isBreak ? (
+        <div className='flex flex-col'>
+          <span className="">{vendorName}</span>
+          <span className="">{breakLabel}</span>
+        </div>
+      ) : (
+        <>
+          <span className="">{event.title}</span>
+          <span className="mt-[2px]">
+            {dayjs(event.start).format("hh:mm A")} - {dayjs(event.end).format("hh:mm A")}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
 
     const CustomToolbar = ({ onNavigate }: CustomToolbarProps) => {
 
@@ -265,7 +292,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                 </div>
                 <div className='flex gap-[16px] w-auto pr-[20px]'>
                     <Button onClick={() => setOpen(true)} className='font-raleway text-[14px] font-[600] bg-[#4290E9] hover:bg-[#4d99f1] flex justify-center items-center px-[40px] h-[42px]'>Add Break</Button>
-                    <Button className='font-raleway text-[14px] font-[600] bg-[#4290E9] hover:bg-[#4d99f1] flex justify-center items-center px-[40px] h-[42px]'>Create New Booking</Button>
+                    <Link href={'/dashboard/orders/create'} className='font-raleway text-[14px] font-[600] bg-[#4290E9] hover:bg-[#4d99f1] rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px]'>Create New Booking</Link>
                 </div>
             </div>
         );
@@ -303,6 +330,13 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
         setCustomEvents((prev) => [...prev, event]);
     };
 
+    const handleNavigate = (newDate: Date) => {
+        setDate(newDate);
+        setCurrentMonthYear({
+            month: dayjs(newDate).format('MMMM'),
+            year: dayjs(newDate).format('YYYY'),
+        });
+    };
 
     return (
         <div style={{ height: 'auto' }}>
@@ -315,7 +349,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     views={['week']}
                     date={date}
                     onView={() => { }}
-                    onNavigate={setDate}
+                    onNavigate={handleNavigate}
                     startAccessor="start"
                     endAccessor="end"
                     toolbar={true}
@@ -339,8 +373,13 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                         };
                     }}
                     onSelectEvent={(event: CalendarEvent) => {
-                        if (event.title === 'Break') {
+                        if (event.title.includes('Break')) {
                             setSelectedBreakEvent(event);
+                            setSelectedOrder(null);
+                        }
+                        if (!event.title.includes('Break')) {
+                            setSelectedOrder(event);
+                            setSelectedBreakEvent(null);
                         }
                     }}
                 />
@@ -359,6 +398,9 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
             {selectedBreakEvent && (
                 <BreakQuickViewCard data={selectedBreakEvent} vendorData={vendorData} onClose={() => { setSelectedBreakEvent(null) }} />
             )}
+            {selectedOrder && (
+                <OrderQuickViewCard data={selectedOrder} orderData={orderData} serviceData={serviceData} agentData={agentData} vendorData={vendorData} onClose={() => { setSelectedOrder(null) }} />
+            )}
 
             <div>
                 {visibleDays == 5 &&
@@ -366,7 +408,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                         localizer={localizer}
                         events={allEvents}
                         date={date}
-                        onNavigate={setDate}
+                        onNavigate={handleNavigate}
                         view={Views.WORK_WEEK}
                         defaultView={Views.WORK_WEEK}
                         views={{ work_week: true }}
@@ -403,6 +445,11 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                         onSelectEvent={(event: CalendarEvent) => {
                             if (event.title === 'Break') {
                                 setSelectedBreakEvent(event);
+                                setSelectedOrder(null);
+                            }
+                            if (event.title !== 'Break') {
+                                setSelectedOrder(event);
+                                setSelectedBreakEvent(null);
                             }
                         }}
                     />
@@ -410,8 +457,8 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                 {visibleDays === 3 && (
                     <Calendar
                         localizer={localizer}
-                        date={date}
-                        onNavigate={setDate}
+                        date={dayjs(date).startOf('day').toDate()}
+                        onNavigate={handleNavigate}
                         events={allEvents}
                         views={customViews}
                         defaultView={"custom_3day" as View}
@@ -436,6 +483,16 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                             toolbar: CustomToolbar,
                             event: CustomEvent,
                         }}
+                        onSelectEvent={(event: CalendarEvent) => {
+                            if (event.title === 'Break') {
+                                setSelectedBreakEvent(event);
+                                setSelectedOrder(null);
+                            }
+                            if (event.title !== 'Break') {
+                                setSelectedOrder(event);
+                                setSelectedBreakEvent(null);
+                            }
+                        }}
                         dayLayoutAlgorithm="no-overlap"
                     />
 
@@ -446,7 +503,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                         localizer={localizer}
                         events={allEvents}
                         date={date}
-                        onNavigate={setDate}
+                        onNavigate={handleNavigate}
                         view={Views.DAY}
                         views={[Views.DAY]}
                         startAccessor="start"
@@ -479,6 +536,11 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                         onSelectEvent={(event: CalendarEvent) => {
                             if (event.title === 'Break') {
                                 setSelectedBreakEvent(event);
+                                setSelectedOrder(null);
+                            }
+                            if (event.title !== 'Break') {
+                                setSelectedOrder(event);
+                                setSelectedBreakEvent(null);
                             }
                         }}
                     />

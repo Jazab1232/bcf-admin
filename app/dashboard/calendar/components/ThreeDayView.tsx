@@ -34,21 +34,22 @@ export function ThreeDayView(props: ThreeDayViewProps) {
         ...rest
     } = props;
 
-    const range = useMemo(() => {
-        if (!date) return [];
+   const range = useMemo(() => {
+    if (!date) return [];
 
-        const start = new Date(date);
-        const end = dates.add(start, 2, 'day');
-        const days: Date[] = [];
+    const start = new Date(date);
+    const end = dates.add(start, 2, 'day');
+    const days: Date[] = [];
 
-        let current = start;
-        while (localizer.lte(current, end, 'day')) {
-            days.push(current);
-            current = dates.add(current, 1, 'day');
-        }
+    let current = new Date(start); // ensure independent date object
+    while (localizer.lte(current, end, 'day')) {
+        days.push(new Date(current)); // 🔁 always push a new copy
+        current = dates.add(current, 1, 'day');
+    }
 
-        return days;
-    }, [date, localizer]);
+    return days;
+}, [date, localizer]);
+
 
     return (
         // @ts-expect-error error
@@ -72,18 +73,19 @@ export function ThreeDayView(props: ThreeDayViewProps) {
 }
 
 ThreeDayView.range = (date: Date, { localizer }: { localizer: DateLocalizer }) => {
-    const start = date;
+    const start = new Date(date);
     const end = dates.add(start, 2, 'day');
     const range: Date[] = [];
 
-    let current = start;
+    let current = new Date(start);
     while (localizer.lte(current, end, 'day')) {
-        range.push(current);
+        range.push(new Date(current)); // 🔁 always push a new copy
         current = localizer.add(current, 1, 'day');
     }
 
     return range;
 };
+
 
 ThreeDayView.navigate = (date: Date, action: string, { localizer }: { localizer: DateLocalizer }) => {
     switch (action) {

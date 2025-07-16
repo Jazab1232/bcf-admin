@@ -29,6 +29,11 @@ export type Order = {
     property: Property;
     slots: Slot[];
     totals: OrderDiscount[];
+    notes: {
+        name: string;
+        note: string;
+        date: string
+    }[]
 };
 export type Slot = {
     id: number;

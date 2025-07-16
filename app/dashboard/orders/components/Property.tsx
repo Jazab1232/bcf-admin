@@ -1,5 +1,5 @@
 import { Get } from '@/app/dashboard/agents/agents';
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Agent } from '../../../../components/AgentTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
 import { ArrowDown, ArrowUp, DropDownArrow, EditIcon3 } from '../../../../components/Icons';
@@ -75,6 +75,7 @@ const Property = () => {
     const [isEditingAgent, setIsEditingAgent] = useState(false);
     const [searchValue, setSearchValue] = useState("");
     const [listingSearchValue, setListingSearchValue] = useState("");
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     //const [isEditingListing, setIsEditingListing] = useState(false);
     const selectedAgent = useMemo(() => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
@@ -413,6 +414,17 @@ const Property = () => {
             }
         });
     };
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
 
 
@@ -685,21 +697,49 @@ const Property = () => {
                                                 type="text"
                                             />
                                         </div>
-                                        <div className="col-span-4">
-                                            <label htmlFor="">Address <span className="text-red-500">*</span></label>
-                                            <Input
-                                                value={address}
-                                                onChange={(e) => setAddress(e.target.value)}
-                                                placeholder="e.g 4445 Parker St"
-                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                        <div className="col-span-4 relative" ref={wrapperRef}>
+                                            <label htmlFor="">
+                                                Address <span className="text-red-500">*</span>
+                                            </label>
+
+                                            {/* Address input */}
+                                            <input
                                                 type="text"
+                                                value={address}
+                                                onChange={(e) => {
+                                                    setAddress(e.target.value);
+                                                    fetchGoogleSuggestions(e.target.value);
+                                                    setIsDropdownOpen(true);
+                                                }}
+                                                placeholder="e.g 4445 Parker St"
+                                                className="h-[42px] w-full bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] px-3 rounded"
+                                                autoComplete="off"
                                             />
+
+                                            {/* Dropdown suggestions */}
+                                            {isDropdownOpen && googleSuggestions.length > 0 && (
+                                                <div className="absolute z-50 bg-white border border-gray-300 mt-1 w-full max-h-60 overflow-auto">
+                                                    {googleSuggestions.map((suggestion) => (
+                                                        <div
+                                                            key={suggestion.place_id}
+                                                            onClick={() => {
+                                                                handleGooglePlaceSelect(suggestion.place_id);
+                                                                setIsDropdownOpen(false);
+                                                            }}
+                                                            className="px-3 py-2 hover:bg-gray-100 cursor-pointer !text-black !font-normal !text-sm"
+                                                        >
+                                                            {suggestion.description}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {/* Error message */}
                                             {fieldErrors.address && (
-                                                <p className="text-red-500 text-[10px]">
-                                                    {fieldErrors.address[0]}
-                                                </p>
+                                                <p className="text-red-500 text-[10px]">{fieldErrors.address[0]}</p>
                                             )}
                                         </div>
+
                                     </div>
                                     <div>
                                         <label htmlFor="">City <span className="text-red-500">*</span></label>
@@ -1061,7 +1101,7 @@ const Property = () => {
                                 return (
                                     <div
                                         key={order.id ?? idx}
-                                        className="px-4 py-3 flex items-center justify-between text-[#666666] gap-[30px]"
+                                        className="px-4 py-3 grid grid-cols-5 text-[#666666] gap-[30px]"
                                     >
                                         <div className="flex flex-col ">
                                             <p className="text-[#4290E9] text-sm font-medium">
@@ -1075,25 +1115,20 @@ const Property = () => {
                                                 })}
                                             </p>
                                         </div>
-
-                                        <div className="flex flex-col gap-[2px] text-[14px] font-normal">
-                                            {selectedListing?.orders?.map((order, orderIndex) =>
-                                                order.services?.map((s, i) => (
-                                                    <p key={`${orderIndex}-${i}`}>
-                                                        {s.service?.name}
-                                                        {s.option?.quantity ? ` (${(s.option.quantity)})` : ''}
-                                                    </p>
-                                                ))
-                                            )}
+                                        <div className="flex flex-col gap-[2px] text-[14px] font-normal col-span-2">
+                                            {order.services?.map((s, i) => (
+                                                <p key={i}>
+                                                    {s.service?.name}
+                                                    {s.option?.quantity ? ` (${s.option.quantity})` : ""}
+                                                </p>
+                                            ))}
                                         </div>
-
-
                                         <div className="text-[16px] font-medium">
                                             <p>Total:</p>
                                             <p>${parseFloat(order.amount).toFixed(2)}</p>
                                         </div>
                                         <div
-                                            className={`text-white flex items-center justify-center text-[10px] font-normal px-3 py-[2px] rounded-[12px] uppercase ${statusColor}`}
+                                            className={`text-white place-self-center inline-flex items-center justify-center text-[10px] font-normal px-2.5 py-[2px] h-[18px] max-w-[120px] rounded-[12px] uppercase ${statusColor}`}
                                         >
                                             {order.order_status}
                                         </div>
