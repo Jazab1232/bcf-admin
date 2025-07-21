@@ -448,6 +448,7 @@ const GlobalSettings = () => {
 
                 // const firstError = Object.values(normalizedErrors).flat()[0];
                 // toast.error(firstError || 'Validation error');
+                toast.error('Validation error kindly re-check your form');
             }
             else if (error instanceof Error) {
                 toast.error(error.message);

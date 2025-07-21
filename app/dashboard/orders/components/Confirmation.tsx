@@ -276,14 +276,14 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
             travel: slot.travel ?? undefined,
             start_time: slot.start_time,
             end_time: slot.end_time,
-            est_time: slot.est_time ?? "",
-            distance: slot.distance ?? undefined,
-            km_price: slot.km_price ?? undefined,
+            est_time: slot.est_time ?? null,
+            distance: slot.distance ?? null,
+            km_price: slot.km_price ?? null,
             date: slot.date
         }));
-
+        console.log('slots payload', slotsPayload)
         console.log('discount', discounts)
-        console.log('payload servces', servicesPayload)
+        console.log('payload services', servicesPayload)
         try {
             const token = localStorage.getItem('token') || '';
 

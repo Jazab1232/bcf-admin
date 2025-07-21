@@ -40,7 +40,7 @@ const Services = () => {
         GetServices(token)
             .then((data) => {
                 const fetched = Array.isArray(data.data) ? data.data : [];
-
+                console.log('fetched services', fetched);
                 // const filteredServices = fetched.filter((service: Services) => service.status !== false);
 
                 const filteredServices = fetched.filter((service: Services) => {

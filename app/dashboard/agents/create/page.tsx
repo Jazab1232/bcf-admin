@@ -311,6 +311,7 @@ const AgentForm = () => {
 
                 // const firstError = Object.values(normalizedErrors).flat()[0];
                 // toast.error(firstError || 'Validation error');
+                toast.error('Validation error kindly re-check your form');
             } else if (error instanceof Error) {
                 toast.error(error.message);
             } else {
@@ -441,7 +442,7 @@ const AgentForm = () => {
                                                 {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
-                                                <label htmlFor="">Role</label>
+                                                <label htmlFor="">Role <span className="text-red-500">*</span></label>
                                                 <Select
                                                     value={String(role)}
                                                     onValueChange={(val) => setRole(val)}
@@ -458,7 +459,7 @@ const AgentForm = () => {
                                                     </SelectContent>
                                                 </Select>
 
-                                                {/* {fieldErrors.role_id && <p className='text-red-500 text-[10px]'>{fieldErrors.role_id[0]}</p>} */}
+                                                {fieldErrors.role_id && <p className='text-red-500 text-[10px]'>{fieldErrors.role_id[0]}</p>}
                                             </div>
                                             <div className='col-span-2'>
                                                 <label htmlFor="">Email <span className="text-red-500">*</span></label>

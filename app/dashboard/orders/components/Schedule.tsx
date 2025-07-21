@@ -88,6 +88,7 @@ const Schedule = () => {
     //         setSelectedVendors(value);
     //     }
     // };
+    console.log('selectedVendorMap', selectedVendorMap)
     return (
         <div className='font-alexandria'>
             {/* <div className='grid grid-cols-3 gap-16 text-[#7D7D7D] px-16 py-20 font-alexandria'>

@@ -1,15 +1,23 @@
 'use client';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+//import { Input } from '@/components/ui/input';
+//import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { TriangleAlert } from 'lucide-react';
-import Link from 'next/link';
+//import Link from 'next/link';
 import React, { useEffect } from 'react'
 import { GetOneOrder, GetVendors } from '../orders';
 import { useParams } from 'next/navigation';
-
+import { Order } from '../page';
+export interface VendorAddress {
+    type: "company" | "billing" | string;
+    address_line_1: string;
+    address_line_2?: string | null;
+    city: string;
+    province: string;
+    country: string;
+}
 
 export interface VendorData {
     uuid: string;
@@ -22,6 +30,7 @@ export interface VendorData {
         break_start: string
         break_end: string
     }
+    addresses?: VendorAddress[];
 }
 export interface OrderData {
     uuid: string;
@@ -42,13 +51,13 @@ export interface OrderData {
 }
 
 function Page() {
-    const [orderData, setOrderData] = React.useState<OrderData | null>(null);
-    const [order_status, setOrder_status] = React.useState('');
-    const [property_website, setProperty_website] = React.useState('');
-    const [mls_property, setMls_property] = React.useState('');
+    const [orderData, setOrderData] = React.useState<Order | null>(null);
+    // const [order_status, setOrder_status] = React.useState('');
+    //const [property_website, setProperty_website] = React.useState('');
+    //const [mls_property, setMls_property] = React.useState('');
     const [amount, setAmount] = React.useState('');
     const [vendors, setVendors] = React.useState<VendorData[]>([]);
-    const [selectedVendors, setselectedVendors] = React.useState('');
+    //const [selectedVendors, setselectedVendors] = React.useState('');
 
     // const router = useRouter();
     const params = useParams();
@@ -65,11 +74,11 @@ function Page() {
         GetOneOrder(token, orderId)
             .then((data) => {
                 setOrderData(data.data);
-                setOrder_status(data.data.order_status);
-                setProperty_website(data.data.property.property_website);
-                setMls_property(data.data.property.mls_property);
+                //setOrder_status(data.data.order_status);
+                //setProperty_website(data.data.property.property_website);
+                //setMls_property(data.data.property.mls_property);
                 setAmount(data.data.amount);
-                setselectedVendors(data.data.vendor.uuid);
+                //setselectedVendors(data.data.vendor.uuid);
             })
             .catch((err) => console.log(err.message));
     }, [orderId]);
@@ -87,7 +96,29 @@ function Page() {
             })
             .catch((err) => console.log(err.message));
     }, [orderId]);
+    const totalServiceAmount = orderData?.services?.reduce((sum, s) => {
+        return sum + parseFloat(s.amount || "0");
+    }, 0) ?? 0;
+    const totalDiscountValue = orderData?.totals?.reduce((sum, d) => {
+        return sum + parseFloat(d.discount_value || "0");
+    }, 0) ?? 0;
 
+    const discountPercent = totalServiceAmount > 0
+        ? ((totalDiscountValue / totalServiceAmount) * 100).toFixed(2)
+        : "0.00";
+
+    const uniqueVendorsMap = new Map();
+
+    if (Array.isArray(orderData?.slots)) {
+        orderData?.slots.forEach((slot) => {
+            const vendor = slot?.vendor;
+            if (vendor && !uniqueVendorsMap.has(vendor.uuid)) {
+                uniqueVendorsMap.set(vendor.uuid, vendor);
+            }
+        });
+    }
+
+    const uniqueVendors = Array.from(uniqueVendorsMap.values());
     console.log('orderData', orderData);
     console.log('vendors', vendors);
 
@@ -98,9 +129,9 @@ function Page() {
                 style={{ boxShadow: "0px 4px 4px #0000001F" }}
             >
                 <p className="text-[16px] md:text-[24px] font-[400]  text-[#4290E9]">
-                    Orders › <span className='hidden md:inline-block'> 0145 (123 Address Street, Burnaby BC)</span>
+                    Orders › <span className='hidden md:inline-block'> {orderData?.id} {`(${orderData?.property?.address})`}</span>
                 </p>
-                <div className="flex gap-[18px]">
+                {/* <div className="flex gap-[18px]">
                     <Link
                         href={"/dashboard/listings/create"}
                         className="w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]"
@@ -137,11 +168,11 @@ function Page() {
                             </div>
                         ) : (
                             ""
-                        )} */}
+                        )} 
                         Save Changes{" "}
                     </Button>
 
-                </div>
+                </div> */}
             </div>
             <div className=" relative w-full h-[160px] bg-[#4290E9] flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]">
                 <div
@@ -168,7 +199,7 @@ function Page() {
                 defaultValue={["property", "additional", "statistics"]}
                 className="w-full space-y-4"
             >
-                <AccordionItem value="property">
+                {/* <AccordionItem value="property">
                     <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
                         Order Details
                     </AccordionTrigger>
@@ -198,7 +229,7 @@ function Page() {
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.property_type[0]}
                                             </p>
-                                        )} */}
+                                        )}
                                     </div>
                                     <div className="col-span-2 flex flex-col gap-[16px]">
 
@@ -237,7 +268,6 @@ function Page() {
                                                         {`${vendor.first_name} ${vendor.last_name}`}
                                                     </SelectItem>
                                                 ))}
-                                                {/* Example static items, replace with dynamic data */}
 
                                             </SelectContent>
                                         </Select>
@@ -245,7 +275,7 @@ function Page() {
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.property_status[0]}
                                             </p>
-                                        )} */}
+                                        )} 
                                     </div>
                                     <div className="col-span-2">
                                         <label htmlFor="">Property Website <span className="text-red-500">*</span></label>
@@ -264,7 +294,7 @@ function Page() {
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.heading[0]}
                                             </p>
-                                        )} */}
+                                        )} 
                                     </div>
                                     <div className="col-span-2">
                                         <label htmlFor="">MLS Property <span className="text-red-500">*</span></label>
@@ -279,7 +309,7 @@ function Page() {
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.heading[0]}
                                             </p>
-                                        )} */}
+                                        )} 
                                     </div>
                                     <div className="col-span-2 flex flex-col gap-[16px]">
                                         <Button
@@ -303,7 +333,7 @@ function Page() {
 
                         </div>
                     </AccordionContent>
-                </AccordionItem>
+                </AccordionItem> */}
 
                 <AccordionItem value="additional">
                     <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
@@ -315,21 +345,23 @@ function Page() {
                                 <div className='flex justify-between gap-[12px]'>
                                     <div className='flex gap-[12px] items-center'>
                                         <TriangleAlert className='text-[#4290E9] h-[24px]w-[30px]  md:h-[36px] md:w-[40px]' />
-                                        <p className='text-[#4290E9] text-[24px] md:text-[36px] font-[400]'>Order 0001</p>
+                                        <p className='text-[#4290E9] text-[24px] md:text-[36px] font-[400]'>{orderData?.id}</p>
                                     </div>
                                     <div className='flex items-center gap-[12px]'>
                                         <Switch className=' data-[state=checked]:bg-[#6BAE41] ' />
                                         <p className='text-[#666666] text-[16px]'>Open</p>
                                     </div>
                                 </div>
-                                <div className='text-[#666666] flex gap-[10px]'>
-                                    <div className='w-1/2 text-wrap'>
-                                        <p className='mb-[20px]'>Vendor</p>
-                                        <p>Photographer</p>
-                                        <p>{orderData?.vendor?.first_name} {orderData?.vendor?.last_name}</p>
-                                        <p>Grayson Real Estate</p>
-                                        <p>Photography</p>
-                                        <p>{orderData?.vendor?.email}</p>
+                                <div className='text-[#666666] flex gap-x-[20px]'>
+                                    <div className='flex flex-col gap-y-[20px] w-1/2 text-wrap'>
+                                        <p>{uniqueVendors?.length > 1 ? "Vendors" : "Vendor"}</p>
+                                        {uniqueVendors?.map((vendor) => (
+                                            <div key={vendor.uuid} >
+                                                <p>{vendor.first_name} {vendor.last_name}</p>
+                                                <p>{vendor.company?.company_name ?? "N/A"}</p>
+                                                <p>{vendor.email}</p>
+                                            </div>
+                                        ))}
                                     </div>
                                     <div className='w-1/2 text-wrap'>
                                         <p className='mb-[20px]'>Customer</p>
@@ -343,39 +375,40 @@ function Page() {
                                     <p className='text-[20px] text-[#666666] font-[700]'>Order Details</p>
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>Package</span>
-                                        <span className='col-span-1'>$249.00</span>
+                                        <span className='col-span-1'>
+                                            ${orderData?.services?.reduce((total, service) => total + parseFloat(service.amount), 0).toFixed(2)}
+                                        </span>
                                     </p>
+
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>Items</span>
-                                        <span className='col-span-1'>1</span>
+                                        <span className='col-span-1'>{orderData?.services?.length}</span>
                                     </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Standard Photos (20)</span>
-                                        <span className='col-span-1'>$83.00</span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Virtual Tour</span>
-                                        <span className='col-span-1'>$83.00</span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Printed Brochures</span>
-                                        <span className='col-span-1'>$83.00</span>
-                                    </p>
+                                    <div className="grid gap-[15px]">
+                                        {orderData?.services?.map((service) => (
+                                            <p key={service.id} className="grid grid-cols-4 gap-[15px]">
+                                                <span className="col-span-3">{service.service?.name ?? ""}</span>
+                                                <span className="col-span-1">${parseFloat(service.amount).toFixed(2)}</span>
+                                            </p>
+                                        ))}
+                                    </div>
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>Discount</span>
-                                        <span className='col-span-1'>-$12.45 (5%)</span>
+                                        <span className='col-span-1'>
+                                            -${totalDiscountValue.toFixed(2)} ({discountPercent}%)
+                                        </span>
                                     </p>
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>GST/HST</span>
-                                        <span className='col-span-1'>$249.00</span>
+                                        <span className='col-span-1'>$0.00</span>
                                     </p>
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>PST/RST/QST</span>
-                                        <span className='col-span-1'>$249.00</span>
+                                        <span className='col-span-1'>$0.00</span>
                                     </p>
                                     <p className='grid grid-cols-4 gap-[15px]'>
                                         <span className='col-span-3'>Subtotal</span>
-                                        <span className='col-span-1'>$249.00</span>
+                                        <span className='col-span-1'>${amount}</span>
                                     </p>
                                     <p className='grid grid-cols-4 gap-[15px] text-[20px] md:text-[24px] font-[500]'>
                                         <span className='col-span-3'>Grand Total</span>

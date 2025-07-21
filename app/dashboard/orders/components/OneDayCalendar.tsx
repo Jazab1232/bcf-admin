@@ -8,7 +8,8 @@ import { SelectedService } from './Services';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { useOrderContext } from '../context/OrderContext';
-
+//import { GetOne } from '../../vendors/vendors';
+import { GetOneListing } from '../../listings/listing';
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
@@ -24,6 +25,7 @@ interface Slots {
   end: string;
   title: string;
   className: string;
+  vendor_id?: string;
 }
 interface CalendarProps {
   selectedVendors: string[];
@@ -98,7 +100,9 @@ function generateAllDaySlots(date: string, interval = 15): Slots[] {
 export default function OneDayCalendar({ selectedVendors, vendorColors, service, showAllVendorsMap, scheduleOverrideMap, recommendTimeMap, calendarIdx }: CalendarProps) {
   const {
     selectedSlots,
-    setSelectedSlots
+    setSelectedSlots,
+    selectedListingId,
+    selectedServices
   } = useOrderContext();
   const [events, setEvents] = useState<Slots[]>([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
@@ -106,8 +110,15 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
   const [showVendorModal, setShowVendorModal] = useState(false);
   const [clickedSlot, setClickedSlot] = useState<{ start: string; end: string } | null>(null);
   const [availableSlotVendors, setAvailableSlotVendors] = useState<VendorData[]>([]);
-
+  const [destinationAddress, setDestinationAddress] = useState<string>('');
   console.log('selectedSlots', selectedSlots);
+  console.log('selectedVendors', selectedVendors);
+  useEffect(() => {
+    const selectedServiceIds = selectedServices.map(s => s.uuid);
+    setSelectedSlots((prev) =>
+      prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
+    );
+  }, [selectedServices, setSelectedSlots]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -123,6 +134,38 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       .catch((err) => console.log(err.message));
   }, []);
 
+  // useEffect(() => {
+  //   const token = localStorage.getItem("token");
+
+  //   if (!token) {
+  //     console.log('Token not found.')
+  //     return;
+  //   }
+
+  //   if (selectedSlots.length > 0 && selectedSlots[0].vendor_id) {
+  //     GetOne(token, selectedSlots[0].vendor_id)
+  //       .then(data => setOriginAddress(data.data.addresses[1].address_line_1))
+  //       .catch(err => console.log(err.message));
+  //   } else {
+  //     console.log('Vendor ID is undefined.');
+  //   }
+  // }, [selectedSlots]);
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      console.log('Token not found.')
+      return;
+    }
+
+    if (selectedListingId) {
+      GetOneListing(token, selectedListingId)
+        .then(data => setDestinationAddress(data.data.address))
+        .catch(err => console.log(err.message));
+    } else {
+      console.log('Property ID is undefined.');
+    }
+  }, [selectedListingId]);
   useEffect(() => {
     const date = currentDate;
 
@@ -200,8 +243,106 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedVendors, currentDate]);
 
+  // const getDistanceAndTime = async (
+  //   originAddress: string,
+  //   destinationAddress: string
+  // ): Promise<{ distance: number; duration: number } | null> => {
+  //   try {
+  //     const response = await axios.get(
+  //       'https://maps.googleapis.com/maps/api/distancematrix/json',
+  //       {
+  //         params: {
+  //           origins: originAddress,
+  //           destinations: destinationAddress,
+  //           key: process.env.NEXT_PUBLIC_PLACES_API_KEY,
+  //         },
+  //       }
+  //     );
+  //     console.log('Google Maps response:', response.data);
+  //     const data = response.data;
 
+  //     if (
+  //       data.rows?.[0]?.elements?.[0]?.status === 'OK' &&
+  //       data.rows[0].elements[0].distance &&
+  //       data.rows[0].elements[0].duration
+  //     ) {
+  //       const element = data.rows[0].elements[0];
 
+  //       return {
+  //         distance: element.distance.value / 1000, // meters to km
+  //         duration: element.duration.value / 60, // seconds to minutes
+  //       };
+  //     }
+
+  //     return null;
+  //   } catch (error) {
+  //     console.error('Error fetching distance and time:', error);
+  //     return null;
+  //   }
+  // };
+  function geocodeAddress(address: string): Promise<string> {
+    const geocoder = new window.google.maps.Geocoder();
+
+    return new Promise((resolve, reject) => {
+      geocoder.geocode({ address }, (results, status) => {
+        if (status === "OK" && results && results[0]) {
+          const formattedAddress = results[0].formatted_address;
+          resolve(formattedAddress); // or use results[0].geometry.location for LatLng
+        } else {
+          reject(`Geocode failed: ${status}`);
+        }
+      });
+    });
+  }
+  function normalizeAddress(address: string): string {
+    return address?.trim() || "";
+  }
+  async function calculateDistance(originInput: string, destinationInput: string): Promise<{ est_time: number; distance: number } | null> {
+    try {
+      if (!originInput || !destinationInput) {
+        console.error("Origin or destination address is empty.");
+        return null;
+      }
+      const originResolved = await geocodeAddress(normalizeAddress(originInput));
+      const destinationResolved = await geocodeAddress(normalizeAddress(destinationInput));
+
+      const service = new window.google.maps.DistanceMatrixService();
+
+      return new Promise((resolve) => {
+        service.getDistanceMatrix(
+          {
+            origins: [originResolved],
+            destinations: [destinationResolved],
+            travelMode: window.google.maps.TravelMode.DRIVING,
+          },
+          (response, status) => {
+            if (status !== "OK") {
+              console.error("Distance Matrix failed:", status);
+              resolve(null);
+              return;
+            }
+
+            const result = response?.rows?.[0]?.elements?.[0];
+            if (!result || result.status !== "OK") {
+              console.error("Invalid element in Distance Matrix:", result);
+              resolve(null);
+              return;
+            }
+
+            const distance = result.distance.value / 1000;
+            const est_time = result.duration.value / 60;
+
+            console.log("Distance (km):", distance);
+            console.log("Estimated time (min):", est_time);
+            resolve({ est_time, distance });
+          }
+        );
+      });
+    } catch (err) {
+      console.error("Error:", err);
+      return null;
+    }
+  }
 
   const onEventClick = async (info: import('@fullcalendar/core').EventClickArg) => {
     if (!info.event.start || !info.event.end) return;
@@ -219,9 +360,9 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       const vendorUUID = selectedVendors[0];
       const vendor = vendors.find(v => v.uuid === vendorUUID);
       if (!vendor || !vendor.work_hours) return;
-
       const { start_time, end_time, break_start, break_end } = vendor.work_hours;
-
+      const origin = vendor?.addresses?.[1]?.address_line_1 || "";
+      //setOriginAddress(vendor?.addresses?.[1]?.address_line_1 || '');
       const eventStart = dayjs(`2000-01-01T${slotStart}`);
       const eventEnd = dayjs(`2000-01-01T${slotEnd}`);
       const workStart = dayjs(`2000-01-01T${start_time}`);
@@ -231,7 +372,7 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
 
       const isWithinWorkingHours = eventStart.isSameOrAfter(workStart) && eventEnd.isSameOrBefore(workEnd);
       const isNotDuringBreak = eventEnd.isSameOrBefore(breakStartTime) || eventStart.isSameOrAfter(breakEndTime);
-
+      const result = await calculateDistance(origin, destinationAddress);
       if (isWithinWorkingHours && isNotDuringBreak) {
         const isAlreadySelected = selectedSlots.some(
           (slot) =>
@@ -298,8 +439,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
             start_time: dayjs(clicked.start).format('HH:mm:ss'),
             end_time: dayjs(clicked.end).format('HH:mm:ss'),
             date: selectedDate,
-            est_time: null,
-            distance: null,
+            est_time: result?.est_time ?? null,
+            distance: result?.distance ?? null,
             km_price: null,
           };
 
@@ -359,7 +500,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       if (!vendor.work_hours) return false;
 
       const { start_time, end_time, break_start, break_end } = vendor.work_hours;
-
       const eventStart = dayjs(`2000-01-01T${slotStart}`);
       const eventEnd = dayjs(`2000-01-01T${slotEnd}`);
       const workStart = dayjs(`2000-01-01T${start_time}`);
@@ -374,6 +514,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     });
 
     if (matching.length === 1) {
+      console.log('single vendor match', matching[0]);
+
       handleAssignVendor(matching[0], clicked);
     } else {
       setClickedSlot(clicked);
@@ -381,8 +523,14 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       setShowVendorModal(true);
     }
   };
+  console.log('destination', destinationAddress);
+  const handleAssignVendor = async (vendor: VendorData, slot: { start: string; end: string }) => {
+    const origin = vendor?.addresses?.[1]?.address_line_1 || "";
+    // const destination = destinationAddress;
+    console.log('vendor function', vendor, slot);
 
-  const handleAssignVendor = (vendor: VendorData, slot: { start: string; end: string }) => {
+    const result = await calculateDistance(origin, destinationAddress);
+
     const updatedEvents = events.map((event) => {
       if (
         dayjs(event.start).isSame(slot.start) &&
@@ -409,8 +557,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
       start_time: dayjs(slot.start).format('HH:mm:ss'),
       end_time: dayjs(slot.end).format('HH:mm:ss'),
       date: dayjs(slot.start).format('YYYY-MM-DD'),
-      est_time: null,
-      distance: null,
+      est_time: result?.est_time ?? null,
+      distance: result?.distance ?? null,
       km_price: null,
     };
     setSelectedSlots((prev) => [...prev, newSlot]);

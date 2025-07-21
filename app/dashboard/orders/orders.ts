@@ -34,9 +34,9 @@ export interface OrderPayload {
     travel?: string;
     start_time: string;
     end_time: string;
-    est_time: string;
-    distance?: string;
-    km_price?: string;
+    est_time: number | null;
+    distance?: number | null;
+    km_price?: number | null;
     date: string;
   }[];
 }

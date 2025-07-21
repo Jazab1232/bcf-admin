@@ -25,6 +25,7 @@ import DropdownActions from "../../../../components/DropdownActions";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
 import { Order, Slot } from "../page";
+import { useRouter } from "next/navigation";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -42,7 +43,7 @@ interface OrderTableProps {
 }
 
 export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
-    //const router = useRouter();
+    const router = useRouter();
     console.log("Order", OrderData)
     const columns: ColumnDef<Order>[] = [
         {
@@ -52,13 +53,13 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 const id = row.original.id;
                 return (
                     <div
-                        className="text-[#666666] ml-[5px]"
-                    // onClick={() => {
-                    //     const uuid = row.original.uuid;
-                    //     if (uuid) {
-                    //         router.push(`/dashboard/orders/${uuid}`);
-                    //     }
-                    // }}
+                        className="text-[#4290E9] cursor-pointer ml-[5px]"
+                        onClick={() => {
+                            const uuid = row.original.uuid;
+                            if (uuid) {
+                                router.push(`/dashboard/orders/${uuid}`);
+                            }
+                        }}
                     >
                         {id}
                     </div>
@@ -214,15 +215,15 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                             //         }
                             //     },
                             // },
-                            // {
-                            //     label: "Quick View",
-                            //     onClick: () => {
-                            //         const uuid = row.original.uuid;
-                            //         if (uuid) {
-                            //             router.push(`/dashboard/orders/${uuid}`);
-                            //         }
-                            //     },
-                            // },
+                            {
+                                label: "Quick View",
+                                onClick: () => {
+                                    const uuid = row.original.uuid;
+                                    if (uuid) {
+                                        router.push(`/dashboard/orders/${uuid}`);
+                                    }
+                                },
+                            },
                             {
                                 label: "Delete",
                                 onClick: () => onDelete(row.original.uuid ?? ""),
@@ -293,7 +294,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                                         data-state={row.getIsSelected() && "selected"}
                                     >
                                         {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id}>
+                                            <TableCell key={cell.id} className="max-w-[200px]">
                                                 {flexRender(
                                                     cell.column.columnDef.cell,
                                                     cell.getContext()

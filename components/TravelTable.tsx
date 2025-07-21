@@ -14,46 +14,71 @@ import { X } from 'lucide-react'
 import { Card, CardContent, CardFooter } from './ui/card'
 import { Input } from './ui/input'
 import { GetOne } from '@/app/dashboard/vendors/vendors'
-type Order = {
+type OrderSlot = {
     id: number;
     uuid: string;
-    property_address: string;
-    property_location: string;
-    vendor_address: string;
-    vendor_location: string;
-    appoint_time: string;
-    est_time: string;
-    distance: string;
-    km_price: string;
-    amount: string;
-    order_status: 'Processing' | 'Pending' | 'Completed' | 'On Hold';
-    payment_status: 'PAID' | 'UNPAID';
+    start_time: string;
+    end_time: string;
+    distance: string | null;
+    est_time: string | null;
     created_at: string;
+    km_price: string | null;
+    vendor_id: number;
+    address: string;
+    location: string;
+    order: {
+        id: number;
+        uuid: string;
+        property_address: string;
+        property_location: string;
+        vendor_address: string;
+        vendor_location: string;
+        appoint_time: string;
+        est_time: string;
+        distance: string;
+        km_price: string;
+        amount: string;
+        order_status: 'Processing' | 'Pending' | 'Completed' | 'On Hold';
+        payment_status: 'PAID' | 'UNPAID';
+        created_at: string;
+    };
 };
+
 interface TravelTableProps {
     userId?: string;
 }
 const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
+    const [orderTimeRanges, setOrderTimeRanges] = useState<Map<number, { start: string, end: string }>>(new Map());
     const [vendorName, setVendorName] = useState<string>('');
     const [startPoint, setStartPoint] = useState<string>('');
     const [endPoint, setEndPoint] = useState<string>('');
     const [totalDistance, setTotalDistance] = useState<number | ''>("");
     const [paymentPerKm, setPaymentPerKm] = useState<number>(0);
-    const [orderData, setOrderData] = useState<Order[]>([]);
+    const [slotData, setSlotData] = useState<OrderSlot[]>([]);
     const [totalPayout, setTotalPayout] = useState<string>('');
     const [date, setDate] = React.useState<DateRange | undefined>({
         from: new Date(new Date().getFullYear(), 5, 1),
         to: addDays(new Date(new Date().getFullYear(), 6, 1), 10),
     });
-    const filteredOrders = orderData.filter((order) => {
+    const filteredSlots = slotData.filter((slot) => {
         if (!date?.from || !date?.to) return true;
 
-        const orderDate = new Date(order.created_at);
-        return orderDate >= date.from && orderDate <= date.to;
+        const slotDate = new Date(slot.created_at); // or slot.date
+        return slotDate >= date.from && slotDate <= date.to;
     });
-    const totalDistance1 = filteredOrders.reduce((sum, order) => sum + parseFloat(order.distance), 0).toFixed(1);
-    const totalCost = filteredOrders.reduce((sum, order) => sum + (parseFloat(order.distance) * paymentPerKm), 0).toFixed(2);
-    const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
+
+    const totalDistance1 = filteredSlots.reduce(
+        (sum, slot) => sum + (parseFloat(slot.distance ?? "0") || 0),
+        0
+    ).toFixed(1);
+
+    const totalCost = filteredSlots.reduce(
+        (sum, slot) => sum + ((parseFloat(slot.distance ?? "0") || 0) * paymentPerKm),
+        0
+    ).toFixed(2);
+
+    const [selectedSlot, setSelectedSlot] = React.useState<OrderSlot | null>(null);
+
     const [showQuickView, setShowQuickView] = React.useState(false);
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -70,9 +95,48 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
                     setVendorName(vendor.first_name + " " + vendor.last_name);
                 }
 
-                if (vendor?.orders) {
-                    setOrderData(vendor.orders);
+                if (vendor?.order_slots) {
+                    // Sort order_slots by order.id
+                    const allSlots = vendor.order_slots.sort((a: OrderSlot, b: OrderSlot) => {
+                        const aId = a.order?.id ?? 0;
+                        const bId = b.order?.id ?? 0;
+                        return bId - aId;
+                    });
+
+                    const timeRangeMap = new Map<number, { start: string, end: string }>();
+
+                    allSlots.forEach((slot: OrderSlot) => {
+                        const orderId = slot.order?.id;
+                        if (!orderId || !slot.start_time || !slot.end_time) return;
+
+                        const current = timeRangeMap.get(orderId);
+
+                        if (!current) {
+                            timeRangeMap.set(orderId, {
+                                start: slot.start_time,
+                                end: slot.end_time
+                            });
+                        } else {
+                            // Find earliest start and latest end
+                            if (slot.start_time < current.start) current.start = slot.start_time;
+                            if (slot.end_time > current.end) current.end = slot.end_time;
+                        }
+                    });
+
+                    setOrderTimeRanges(timeRangeMap);
+
+                    // Now filter to unique orders
+                    const seen = new Set();
+                    const uniqueSlots = allSlots.filter((slot: OrderSlot) => {
+                        const orderId = slot.order?.id;
+                        if (!orderId || seen.has(orderId)) return false;
+                        seen.add(orderId);
+                        return true;
+                    });
+
+                    setSlotData(uniqueSlots);
                 }
+
 
                 if (vendor?.settings?.payment_per_km) {
                     setPaymentPerKm(vendor.settings.payment_per_km); // ✅ store payment_per_km
@@ -80,19 +144,29 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
             })
             .catch(err => console.log(err.message));
     }, [userId]);
+    const formatToAmPm = (time: string): string => {
+        const [hourStr, minuteStr] = time.split(":");
+        let hour = parseInt(hourStr, 10);
+        const minute = parseInt(minuteStr, 10);
+        const ampm = hour >= 12 ? "pm" : "am";
+
+        hour = hour % 12 || 12; // Convert 0 or 12 -> 12
+        return `${hour}:${minute.toString().padStart(2, "0")}${ampm}`;
+    };
+
     useEffect(() => {
-        if (selectedOrder) {
+        if (selectedSlot) {
             const totalDist = parseFloat(totalDistance1);
             const payout = (totalDist * paymentPerKm).toFixed(2);
 
-            setStartPoint(selectedOrder.vendor_address);
-            setEndPoint(selectedOrder.property_address);
+            setStartPoint(selectedSlot.address);
+            setEndPoint(selectedSlot?.order?.property_address);
             setTotalDistance(totalDist);
             setTotalPayout(payout);
         }
-    }, [selectedOrder, totalDistance1, paymentPerKm]);
-    console.log("orderData", orderData);
-    console.log("date", selectedOrder);
+    }, [selectedSlot, totalDistance1, paymentPerKm]);
+    console.log("orderData", slotData);
+    // console.log("date", selectedOrder);
     return (
         <div>
             <div className='w-full h-[66px] bg-[#E4E4E4] font-alexandria border-b border-[#BBBBBB] z-10 relative  flex justify-center px-[20px] items-center gap-[20px]'
@@ -164,31 +238,46 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {filteredOrders.length === 0 ? (
+                        {filteredSlots.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-[14px] text-center font-[400] text-[#666666]">No History available for this range.</TableCell>
                             </TableRow>
                         ) : (
-                            filteredOrders.map((orders, i) => (
+                            filteredSlots.map((slot, i) => (
                                 <TableRow key={i}>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#4290E9] pl-[20px] cursor-pointer" onClick={() => {
-                                        setSelectedOrder(orders);
-                                        setShowQuickView(true);
-                                    }}>{orders.id}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{orders.vendor_address}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D] ">{orders.property_address}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{orders.appoint_time}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{orders.created_at
-                                        ? new Date(orders.created_at).toLocaleDateString("en-US", {
+                                    <TableCell
+                                        className="text-[15px] py-[19px] font-[400] text-[#4290E9] pl-[20px] cursor-pointer"
+                                        onClick={() => {
+                                            setSelectedSlot(slot);
+                                            setShowQuickView(true);
+                                        }}
+                                    >
+                                        {slot.order?.id ?? "-"}
+                                    </TableCell>
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{slot.address} {slot.location}</TableCell>
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{slot.order?.property_address} {slot.order?.property_location}</TableCell>
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                                        {(() => {
+                                            const range = orderTimeRanges.get(slot.order?.id || 0);
+                                            return range ? `${formatToAmPm(range.start)} - ${formatToAmPm(range.end)}` : "--";
+                                        })()}
+                                    </TableCell>
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                                        {new Date(slot.created_at).toLocaleDateString("en-US", {
                                             year: "numeric",
                                             month: "short",
                                             day: "2-digit",
-                                        })
-                                        : "N/A"}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{orders.est_time}</TableCell>
-                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">{orders.distance}</TableCell>
+                                        })}
+                                    </TableCell>
                                     <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                                        ${(parseFloat(orders.distance) * paymentPerKm).toFixed(2)}
+                                        {Math.ceil(parseFloat(slot.est_time ?? "0"))} min
+                                    </TableCell>
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                                        {parseFloat(slot.distance ?? "0").toFixed(1)} km
+                                    </TableCell>
+
+                                    <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                                        ${((parseFloat(slot.distance ?? "") || 0) * paymentPerKm).toFixed(2)}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -198,7 +287,7 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
                 </Table>
 
             </div>
-            {showQuickView && selectedOrder && (
+            {showQuickView && selectedSlot && (
                 <Card
                     className="w-full sidebar-scroll sm:w-[405px] h-[calc(100vh-80px)] overflow-y-auto flex flex-col justify-between font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none absolute top-[80px] right-0 z-50 bg-[#EEEEEE]"
                 >
@@ -294,7 +383,7 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
                     </CardContent>
                     <CardFooter className="p-0 !mt-[40px]">
                         <div className=" w-full flex justify-end gap-[10px] ">
-                            <Button
+                            <Button onClick={() => setShowQuickView(false)}
                                 className="bg-transparent border-[1px] rounded-[3px] flex justify-center bg-[#4290E9] items-center border-[#4290E9] text-[white]  w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
                             >
                                 Save

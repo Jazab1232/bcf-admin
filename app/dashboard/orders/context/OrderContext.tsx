@@ -26,9 +26,9 @@ type Slot = {
     travel: null;
     start_time: string;
     end_time: string;
-    est_time: null;
-    distance: null;
-    km_price: null;
+    est_time: number | null;
+    distance: number | null;
+    km_price: number | null;
     date: string
 };
 type SelectedOptionsMap = Record<string, string>;
