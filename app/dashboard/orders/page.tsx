@@ -21,6 +21,7 @@ export type Order = {
     vendor_address: string;
     vendor_location: string;
     order_status: string;
+    split_invoice: boolean;
     payment_status: string;
     created_at: string;
     updated_at: string;
@@ -30,30 +31,31 @@ export type Order = {
     slots: Slot[];
     totals: OrderDiscount[];
     notes: {
-        name: string;
         note: string;
-        date: string
-    }[]
+        name: string;
+        date: Date;
+    }[];
+    co_agents: CoAgent[];
 };
 export type Slot = {
     id: number;
     uuid: string;
     order_id: number;
     service_id: number;
-    vendor_id: number;
+    vendor_id: string;
     vendor: Vendor;
     address: string;
     location: string;
     date: string; // Format: YYYY-MM-DD
     start_time: string; // Format: HH:MM:SS
     end_time: string;   // Format: HH:MM:SS
-    est_time: string | null;
+    est_time: number | null;
     distance: number | null;
     km_price: number | null;
-    travel: number | null;
-    recommend_time: boolean;
-    schedule_override: boolean;
-    show_all_vendors: boolean;
+    travel: null;
+    recommend_time: number;
+    schedule_override: number;
+    show_all_vendors: number;
     created_at: string; // ISO 8601 date-time
     updated_at: string;
 };
@@ -101,9 +103,10 @@ export interface OrderDiscount {
 type CoAgent = {
     name: string;
     email: string;
-    primary_phone: string;
-    split: string;
-};
+    primary_phone?: string;
+    split?: string;
+    percentage?: number;
+}
 
 type Vendor = {
     uuid: string;
@@ -132,11 +135,13 @@ type Vendor = {
 export type OrderService = {
     id: number;
     order_id: number;
-    option_id: number;
+    option_id?: string;
     amount: string;
-    custom: string | null;
+    custom?: string;
     created_at: string;
     updated_at: string;
+    optionName: string;
+    service_id: number;
     uuid: string;
     option: {
         id: number;
@@ -277,8 +282,10 @@ const Page = () => {
 
         Get(token)
             .then(data => {
-                setOrderData(Array.isArray(data.data) ? data.data : [])
-
+                const sorted = Array.isArray(data.data)
+                    ? [...data.data].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                    : [];
+                setOrderData(sorted);
             })
             .catch(err => {
                 console.log(err.message)

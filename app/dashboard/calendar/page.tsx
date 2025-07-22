@@ -57,6 +57,7 @@ const Page = () => {
         { label: "3 Days", value: "3" },
         { label: "1 Days", value: "1" },
     ];
+    
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -75,6 +76,7 @@ const Page = () => {
 
             })
     }, []);
+
     useEffect(() => {
         const token = localStorage.getItem("token");
 

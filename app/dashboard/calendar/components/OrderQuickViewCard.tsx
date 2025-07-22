@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Calendar, File, Mail, MapPin, Phone, Smartphone, X } from "lucide-react";
 import React from "react";
 import { Vendor } from "./BigCalendar";
@@ -6,8 +6,9 @@ import dayjs from 'dayjs';
 import { Agent } from "@/components/AgentTable";
 import { Services } from "../../services/page";
 import { Order } from "../../orders/page";
+import { Button } from "@/components/ui/button";
 
-type CalendarEvent = {
+export type CalendarEvent = {
     title: string;
     start: Date;
     end: Date;
@@ -20,14 +21,15 @@ type CalendarEvent = {
 
 type QuickViewCardProps = {
     data: CalendarEvent
-    onClose?: () => void
+    onClose: () => void
+    setOpenDetails: (value: boolean) => void;
     vendorData: Vendor[]
     agentData: Agent[]
     serviceData: Services[]
     orderData: Order[]
 }
 
-export default function OrderQuickViewCard({ data, onClose, vendorData, serviceData, orderData }: QuickViewCardProps) {
+export default function OrderQuickViewCard({ data, onClose, vendorData, serviceData, orderData, setOpenDetails }: QuickViewCardProps) {
     const OrderVendor = vendorData?.find((vendor) => {
         return vendor.uuid == data.vendor_id
     })
@@ -45,10 +47,9 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
     const serviceOptions = CurrentOrder?.services.find((service) => {
         return service.service.uuid == CurrentService?.uuid
     })
-    console.log('serviceOptions', serviceOptions);
     return (
-        <Card className="w-full sm:w-[405px] font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE] min-h-[100vh] overflow-y-auto flex flex-col justify-between">
-            <CardContent className="flex flex-col gap-[12px] p-0">
+        <Card className="w-full sm:w-[405px] font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE] h-[100vh] overflow-y-auto flex flex-col justify-between">
+            <CardContent className="flex flex-col gap-[12px] p-0 custom-scrollbar">
                 <div className="flex justify-between items-center mb-2">
                     <h2 className="text-[24px] font-[400] text-[#666666] leading-8">
                         Appointment Quick View
@@ -65,7 +66,7 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     </div>
                 </div>
 
-                <div className="space-y-2 text-sm">
+                <div className="space-y-2 text-sm overflow-auto custom-scrollbar">
                     <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
                         <span className="text-[#666666]">Agent:</span>  {CurrentOrder?.agent?.first_name} {CurrentOrder?.agent?.last_name}
                     </p>
@@ -127,23 +128,24 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                 </div>
             </CardContent>
 
-            {/* <CardFooter className="p-0 mt-10">
+            <CardFooter className="p-0 mt-10">
                 <div className="w-full flex justify-end gap-[10px]">
                     <Button
-                        onClick={onClose}
-                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4e9af1]"
-                    >
-                        Cancel
-                    </Button>
-                    <Link
-                        href={''}
-                        // href={`/dashboard/${type === "agent" ? "agents" : "vendors"}/create/${data.uuid}`}
+                        onClick={() => {
+                            setOpenDetails(true)
+                        }}
+
                         className="bg-transparent border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4290E9]"
                     >
-                        Edit Break
-                    </Link>
+                        Detail View
+                    </Button>
+                    {/* <Button
+                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4e9af1]"
+                    >
+                        History
+                    </Button> */}
                 </div>
-            </CardFooter> */}
+            </CardFooter>
         </Card>
     );
 }

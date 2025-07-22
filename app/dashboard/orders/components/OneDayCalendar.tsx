@@ -1,6 +1,6 @@
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { GetVendors } from '../orders';
 import { VendorData } from '../[id]/page';
 import dayjs from "dayjs";
@@ -102,7 +102,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     selectedSlots,
     setSelectedSlots,
     selectedListingId,
-    selectedServices
+    selectedServices,
+    initComplete,
   } = useOrderContext();
   const [events, setEvents] = useState<Slots[]>([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
@@ -113,12 +114,31 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
   const [destinationAddress, setDestinationAddress] = useState<string>('');
   console.log('selectedSlots', selectedSlots);
   console.log('selectedVendors', selectedVendors);
+  // useEffect(() => {
+  //   if (!initComplete) return;
+
+  //   const selectedServiceIds = selectedServices.map(s => s.uuid);
+  //   setSelectedSlots((prev) =>
+  //     prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
+  //   );
+  // }, [initComplete, selectedServices, setSelectedSlots]);
+  const prevServiceIds = useRef<string[]>([]);
+
   useEffect(() => {
-    const selectedServiceIds = selectedServices.map(s => s.uuid);
-    setSelectedSlots((prev) =>
-      prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
-    );
-  }, [selectedServices, setSelectedSlots]);
+    if (!initComplete) return;
+
+    const selectedServiceIds = selectedServices.map(s => s.uuid).filter((uuid): uuid is string => uuid !== undefined);
+
+    const wasServiceRemoved = prevServiceIds.current.length > selectedServiceIds.length;
+
+    if (wasServiceRemoved) {
+      setSelectedSlots((prev) =>
+        prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
+      );
+    }
+
+    prevServiceIds.current = selectedServiceIds;
+  }, [initComplete, selectedServices, setSelectedSlots]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -573,7 +593,6 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     }
   `)
     .join('\n');
-
 
   return (
     <div className="mt-[20px] relative custom-scrollbar" style={{

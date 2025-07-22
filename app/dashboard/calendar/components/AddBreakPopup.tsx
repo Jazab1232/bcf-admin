@@ -26,7 +26,7 @@ type Vendor = {
     email: string;
     created_at: string;
     status?: boolean;
-    company?: { uuid: string, company_name: string, vendor_id?: string }
+    company?: { uuid: string, company_name: string }
     address?: string
     primary_phone?: string;
     secondary_phone?: string;
@@ -46,9 +46,7 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData }:
     const [startTime, setStartTime] = useState('09:00');
     const [endTime, setEndTime] = useState('10:00');
     const [selectedVendor, setSelectedVendor] = useState('');
-    const currentVendor = vendorData.find((vendor) => {
-        return vendor.uuid == selectedVendor
-    })
+
     const addBreak = () => {
         const [startHour, startMinute] = startTime.split(':');
         const [endHour, endMinute] = endTime.split(':');
@@ -60,11 +58,10 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData }:
         end.setHours(parseInt(endHour), parseInt(endMinute));
 
         const newEvent = {
-            title: `${currentVendor?.first_name} ${currentVendor?.last_name}-${title}`,
+            title,
             start,
             end,
-            vendor_id: selectedVendor,
-            color_id: currentVendor?.company?.vendor_id
+            vendor_id: selectedVendor
         };
 
         onAddBreak?.(newEvent);
@@ -74,8 +71,6 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData }:
         setStartTime('09:00')
         setEndTime('10:00')
     };
-    console.log('selectedVendor', selectedVendor);
-    console.log('currentVendor', currentVendor);
 
     return (
         <>
@@ -89,7 +84,6 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData }:
                         <div className='space-y-[10px]'>
                             <Label className=''>Title</Label>
                             <Input
-                                disabled
                                 className='bg-white h-[42px] border-[#BBBBBB]'
                                 value={title} onChange={(e) => setTitle(e.target.value)}
                                 placeholder='Enter Title' />

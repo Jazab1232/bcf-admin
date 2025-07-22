@@ -21,7 +21,6 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import DropdownActions from "../../../../components/DropdownActions";
-//import { useRouter } from "next/navigation";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
 import { Order, Slot } from "../page";
@@ -86,7 +85,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
             header: "ADDRESS",
             cell: ({ row }) => {
                 const address = row.original.property_address;
-                return ( // Add return statement here
+                return (
 
                     <div
                         className="text-[#666666]"
@@ -206,15 +205,15 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 return (
                     <DropdownActions
                         options={[
-                            // {
-                            //     label: "Edit",
-                            //     onClick: () => {
-                            //         const uuid = row.original.uuid;
-                            //         if (uuid) {
-                            //             router.push(`/dashboard/orders/create/${uuid}`);
-                            //         }
-                            //     },
-                            // },
+                            {
+                                label: "Edit",
+                                onClick: () => {
+                                    const uuid = row.original.uuid;
+                                    if (uuid) {
+                                        router.push(`/dashboard/orders/create/${uuid}`);
+                                    }
+                                },
+                            },
                             {
                                 label: "Quick View",
                                 onClick: () => {

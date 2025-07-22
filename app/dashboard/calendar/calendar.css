@@ -137,7 +137,33 @@
     border-radius: 6px;
 
 }
-.rbc-toolbar > span,
-.rbc-toolbar > strong {
-  display: none !important;
+
+.rbc-toolbar>span,
+.rbc-toolbar>strong {
+    display: none !important;
+}
+
+
+.custom-scrollbar {
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #7d7d7d #EEEEEE;
+}
+.custom-scrollbar::-webkit-scrollbar {
+    width: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #e4e4e4;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #7d7d7d;
+    border-radius: 10px;
 }

@@ -1,0 +1,380 @@
+import DynamicMap from '@/components/DYnamicMap';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Trash } from 'lucide-react';
+import React, { useEffect, useState } from 'react'
+import { Order } from '../../orders/page';
+import { Agent } from '@/components/AgentTable';
+
+// interface Notes {
+//     name: string;
+//     note: string;
+//     date: string
+// }
+// interface CoAgent {
+//     name: string;
+//     email?: string
+// }
+interface AppointmentTab {
+    currentOrder?: Order;
+    serviceId: number;
+    agentData: Agent[]
+}
+interface CoAgent {
+    name: string;
+    email?: string
+}
+interface Notes {
+    name: string;
+    note: string;
+    date: string
+}
+function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentTab) {
+    const [agent, setAgent] = useState(currentOrder?.agent.uuid ?? '');
+    const [contactNumber, setContactNumber] = useState("");
+    const [contactEmail, setContactEmail] = useState("");
+    const [coAgent, setCoAgent] = useState<CoAgent[]>([]);
+    // const [coAgentEmail, setCoAgentEmail] = useState("");
+    // const [agentNotes, setAgentNotes] = useState("");
+    // const [vendor, setVendor] = useState("");
+    // const [services, setServices] = useState("");
+    // const [serviceOption, setServiceOption] = useState("");
+    // const [date, setDate] = useState("");
+    // const [time, setTime] = useState("");
+    const [listing, setListing] = useState("");
+    const [squareFootage, setSquareFootage] = useState("");
+    const [notes, setNotes] = useState<Notes[]>([]);
+    console.log('notes', notes);
+
+    const currentAgent = agentData.find((ag) => ag.uuid === agent)
+
+
+    useEffect(() => {
+
+
+        setAgent(currentAgent?.uuid ?? '');
+        setContactNumber(currentAgent?.primary_phone ?? '')
+        setContactEmail(currentAgent?.email ?? '')
+        // setContactNumber(currentAgent?.primary_phone ?? '')
+        // const currentVendor = currentOrder?.slots.find((slots) => {
+        //     return slots.service_id == serviceId
+        // })
+        // const currentServiceSlots = currentOrder?.slots.filter((slots) => {
+        //     return slots.service_id == serviceId
+        // })
+        // if (currentServiceSlots && currentServiceSlots.length > 0) {
+        //     const formattedDate = dayjs(currentServiceSlots[0].date).format('dddd, MMMM D');
+        //     const sortedSlots = [...currentServiceSlots].sort((a, b) =>
+        //         a.start_time.localeCompare(b.start_time)
+        //     );
+
+        //     const startTime = dayjs(`${currentServiceSlots[0].date}T${sortedSlots[0].start_time}`).format('h:mm A');
+        //     const endTime = dayjs(`${currentServiceSlots[0].date}T${sortedSlots[sortedSlots.length - 1].end_time}`).format('h:mm A');
+        //     const timeRange = `${startTime} - ${endTime}`;
+
+        //     setTime(timeRange)
+        //     setDate(formattedDate)
+        // }
+        // const currentService = currentOrder?.services.find((service) => {
+        //     return service.service.id == serviceId
+        // })
+
+        // setServices(currentService?.service?.name ?? '')
+        // setVendor(currentVendor?.vendor?.first_name ?
+        //     `${currentVendor?.vendor?.first_name} ${currentVendor?.vendor?.last_name}`
+        //     : ''
+        // )
+        // setServiceOption(currentService?.option?.title ?? '')
+        setListing(currentOrder?.property ? `${currentOrder?.property.address}, ${currentOrder?.property.city}, ${currentOrder?.property.province}` : '')
+        setSquareFootage(String(currentOrder?.property?.square_footage))
+        // @ts-expect-error  error
+        setNotes(currentOrder?.notes ? JSON.parse(currentOrder?.notes) as Notes[] : []);
+
+        try {
+            const raw = currentOrder?.co_agents;
+
+            let parsed: CoAgent[] = [];
+
+            if (typeof raw === "string") {
+                parsed = JSON.parse(raw);
+            } else if (Array.isArray(raw)) {
+                parsed = raw;
+            }
+
+            if (Array.isArray(parsed)) {
+                setCoAgent(parsed);
+                // setFirstCoAgentName(parsed[0]?.name ?? "");
+            } else {
+                setCoAgent([]);
+                // setFirstCoAgentName("");
+            }
+        } catch (error) {
+            console.error("Invalid co_agents:", error);
+            setCoAgent([]);
+            // setFirstCoAgentName("");
+        }
+
+
+    }, [currentOrder, serviceId, agentData, currentAgent])
+
+    return (
+        <Accordion
+            type="multiple"
+            defaultValue={["property", "additional", "statistics"]}
+            className="w-full space-y-4"
+        >
+            <AccordionItem value="property">
+                <AccordionTrigger className="px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                    Agent Details
+                </AccordionTrigger>
+                <AccordionContent className="grid gap-4">
+                    <div className="w-full flex flex-col items-center">
+                        <div className="w-full md:w-full py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
+                            <p>Add all requires details for listing</p>
+                            <div className="grid grid-cols-5 gap-[16px]">
+
+                                <div className='col-span-2'>
+                                    <label htmlFor="">Agent Name</label>
+                                    <Select
+                                        value={agent || ''}
+                                        onValueChange={(value) => setAgent(value)}
+                                    >
+                                        <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                                            <SelectValue placeholder="Select Agent" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {agentData && agentData.map((agent, idx) =>
+
+                                                <SelectItem key={idx} value={agent?.uuid || ''}>{agent.first_name} {agent.last_name}</SelectItem>
+                                            )}
+
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className='col-span-1'>
+                                    <label htmlFor="">Contact Number</label>
+                                    <Input
+                                        readOnly
+                                        value={contactNumber}
+                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                        type="number"
+                                    />
+                                </div>
+
+                                <div className='col-span-2'>
+                                    <label htmlFor="">Agent Email</label>
+                                    <Input
+                                        readOnly
+                                        value={contactEmail}
+                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                        type="email"
+                                    />
+                                </div>
+                                {coAgent && coAgent?.map((agent, idx) => {
+                                    return <div key={idx} className='col-span-5 grid grid-cols-5 gap-[16px]'>
+                                        <div className='col-span-2'>
+                                            <label htmlFor="">Co-Agent Name</label>
+                                            <Input
+                                                readOnly
+                                                value={agent.name}
+                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                type="text"
+                                            />
+
+                                        </div>
+                                        <div className='col-span-1'>
+                                            <label htmlFor="">Contact Number</label>
+                                            <Input
+                                                readOnly
+                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                type="number"
+                                            />
+
+                                        </div>
+                                        <div className='col-span-2'>
+                                            <label htmlFor="">Co-agent Email</label>
+                                            <Input
+                                                readOnly
+                                                value={agent.email}
+                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                type="email"
+                                            />
+                                        </div></div>
+                                })}
+
+                                <div className='col-span-5 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
+                                    <p
+                                        className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Co-Agent</p>
+                                </div>
+                                <div className='col-span-5 flex items-center justify-start'>
+                                    <label className='flex items-center gap-x-[10px] cursor-pointer'>
+                                        <input
+                                            type="checkbox"
+                                            checked={currentOrder?.split_invoice ?? false}
+
+
+                                            className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
+                                        />
+                                        <span className='text-base font-semibold font-raleway text-[#666666]'>
+                                            Split Invoice
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="additional">
+                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                    Listing Details
+                </AccordionTrigger>
+                <AccordionContent className="grid grid-cols-1 gap-4">
+                    <div className="w-full grid grid-cols-3 gap-4 items-center">
+                        <div className="col-span-2">
+                            <Label className="text-[14px] text-[#424242] " htmlFor="">Listing</Label>
+                            <Input
+                                readOnly
+                                value={listing}
+                                // onChange={(e) => setAddress(e.target.value)}
+                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                type="text"
+                            />
+
+                        </div>
+                        <div className="col-span-1">
+                            <Label className="text-[14px] text-[#424242] " htmlFor="">Square Footage</Label>
+                            <Input
+                                readOnly
+                                value={squareFootage}
+                                // onChange={(e) => setAddress(e.target.value)}
+                                // placeholder="e.g 4445 Parker St"
+                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                type="text"
+                            />
+
+                        </div>
+                        <div className="w-full h-[300px] col-span-3">
+                            <DynamicMap
+                                address={'lahore'}
+                                city={'lahore'}
+                                province={'province'}
+                                country={'Pakistan'}
+                            />
+                        </div>
+                        <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
+                            <p
+                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Listing </p>
+                        </div>
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="statistics">
+                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                    Statistics
+                </AccordionTrigger>
+                <AccordionContent className="grid gap-4">
+                    <div className="w-full flex flex-col items-center mt-[17px]">
+                        {currentOrder?.services.map((service, idx) => {
+                            return <div key={idx} className='grid grid-cols-4 gap-x-4 mt-[10px]'>
+                                <div className='col-span-2'>
+                                    <label htmlFor="">Service</label>
+                                    {/* <Select
+                                // value={propertyType}
+                                // onValueChange={(value) => setPropertyType(value)}
+                                >
+                                    <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                                        <SelectValue placeholder="Select Property Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Detached Home">
+                                            Detached Home
+                                        </SelectItem>
+                                        <SelectItem value="Semi-Detached">
+                                            Semi-Detached
+                                        </SelectItem>
+                                        <SelectItem value="Townhouse">Townhouse</SelectItem>
+                                        <SelectItem value="Condo">Condo</SelectItem>
+                                        <SelectItem value="Apartment">Apartment</SelectItem>
+                                    </SelectContent>
+                                </Select> */}
+                                    <Input
+                                        readOnly
+                                        value={service.service.name}
+                                        // onChange={(e) => setAddress(e.target.value)}
+                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                        type="text"
+                                    />
+
+                                </div>
+                                <div className="col-span-1">
+                                    <Label className="text-[14px] text-[#424242] " htmlFor="">Service Options</Label>
+                                    <Input
+                                        readOnly
+                                        value={service.option.title}
+                                        // onChange={(e) => setAddress(e.target.value)}
+                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                        type="text"
+                                    />
+
+                                </div>
+                                <div className="col-span-1 flex justify-between gap-[16px]">
+                                    <div>
+                                        <Label className="text-[14px] text-[#424242] " htmlFor="">Price</Label>
+                                        <Input
+                                            readOnly
+                                            value={service.amount}
+                                            // onChange={(e) => setAddress(e.target.value)}
+                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                            type="text"
+                                        />
+
+                                    </div>
+                                    <div className=''>
+                                        <Label className="text-[14px] text-[#424242] " htmlFor="">Delete</Label>
+                                        <span className='cursor-pointer flex justify-center items-center h-[42px] w-[50px] rounded-[6px] bg-[#E06D5E] hover:bg-[#f57d6d] mt-[10px]'>
+                                            <Trash stroke="#fff" strokeWidth={1} />
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        })}
+                        <div className='col-span-4 h-[50%] grid-rows-2 grid-cols-2 self-start justify-self-end flex items-center mt-[15px]'>
+                            <p
+                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
+                        </div>
+                        <div>
+                            {/* <Schedule currentOrder={currentOrder} /> */}
+                            <div className='col-span-5 flex items-center justify-start'>
+                                <label className='flex items-center justify-end gap-x-[10px] cursor-pointer'>
+                                    <input
+                                        type="checkbox"
+                                        // checked={isSplitInvoice}
+                                        // onChange={(e) => {
+                                        //     setIsSplitInvoice(e.target.checked);
+                                        //     setDraftCoAgents([]);
+                                        //     setCoAgents([]);
+                                        // }}
+
+                                        className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
+                                    />
+                                    <span className='text-base font-semibold font-raleway text-[#666666]'>
+                                        Add $25 Change Fee to Agent
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+    )
+}
+
+export default EditAppointmentTab

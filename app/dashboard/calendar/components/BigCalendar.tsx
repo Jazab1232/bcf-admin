@@ -14,6 +14,7 @@ import OrderQuickViewCard from './OrderQuickViewCard';
 import { Services } from '../../services/page';
 import { Agent } from '@/components/AgentTable';
 import Link from 'next/link';
+import OrderDetailView from './OrderDetailView';
 
 const localizer = dayjsLocalizer(dayjs);
 
@@ -56,10 +57,12 @@ interface BigCalendarProps {
     serviceData: Services[]
     agentData: Agent[]
 }
+
 interface CustomToolbarProps {
     date: Date;
     onNavigate: (action: 'PREV' | 'NEXT' | 'TODAY' | 'DATE', newDate?: Date) => void;
 }
+
 type CalendarEvent = {
     title: string;
     start: Date;
@@ -70,6 +73,7 @@ type CalendarEvent = {
     service_id?: number;
     order_id?: string
 };
+
 const customViews = {
     month: true,
     week: true,
@@ -77,6 +81,7 @@ const customViews = {
     agenda: true,
     custom_3day: ThreeDayView,
 };
+
 export const CustomDateHeader = ({ date }: { date: Date }) => {
     const day = dayjs(date).format('D');
     const weekday = dayjs(date).format('ddd');
@@ -90,8 +95,8 @@ export const CustomDateHeader = ({ date }: { date: Date }) => {
 };
 
 const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): CalendarEvent[] => {
-    const startOfPrevWeek = dayjs(referenceDate).startOf('week').subtract(7, 'day'); // Sunday of previous week
-    const totalDays = 21; // 7 days before + 7 current + 7 after
+    const startOfPrevWeek = dayjs(referenceDate).startOf('week').subtract(7, 'day');
+    const totalDays = 21;
     const events: CalendarEvent[] = [];
 
     for (let day = 0; day < totalDays; day++) {
@@ -121,6 +126,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
 const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
+    const [openDetails, setOpenDetails] = useState(false);
     const [contextMenu, setContextMenu] = useState<{
         mouseX: number;
         mouseY: number;
@@ -136,6 +142,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
         const breaks = generateWeeklyBreakEvents(vendorData, date);
         setVendorBreaks(breaks);
     }, [vendorData, date]);
+
 
     const events = orderData?.flatMap((order) => {
         const sortedSlots = [...order.slots].sort((a, b) => {
@@ -244,39 +251,40 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     ];
 
     const CustomEvent = ({ event }: { event: CalendarEvent }) => {
-  const handleContextMenu = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setContextMenu({
-      mouseX: e.clientX,
-      mouseY: e.clientY,
-      eventData: event,
-    });
-  };
 
-  const isBreak = event.title.includes("Break");
-  const [vendorName, breakLabel] = event.title.split("-"); // assumes "FirstName Break"
+        const handleContextMenu = (e: React.MouseEvent) => {
+            e.preventDefault();
+            setContextMenu({
+                mouseX: e.clientX,
+                mouseY: e.clientY,
+                eventData: event,
+            });
+        };
 
-  return (
-    <div
-      onContextMenu={handleContextMenu}
-      className="h-full w-full flex flex-col justify-center cursor-pointer"
-    >
-      {isBreak ? (
-        <div className='flex flex-col'>
-          <span className="">{vendorName}</span>
-          <span className="">{breakLabel}</span>
-        </div>
-      ) : (
-        <>
-          <span className="">{event.title}</span>
-          <span className="mt-[2px]">
-            {dayjs(event.start).format("hh:mm A")} - {dayjs(event.end).format("hh:mm A")}
-          </span>
-        </>
-      )}
-    </div>
-  );
-};
+        const isBreak = event.title.includes("Break");
+        const [vendorName, breakLabel] = event.title.split("-"); // assumes "FirstName Break"
+
+        return (
+            <div
+                onContextMenu={handleContextMenu}
+                className="h-full w-full flex flex-col justify-center cursor-pointer"
+            >
+                {isBreak ? (
+                    <div className='flex flex-col'>
+                        <span className="">{vendorName}</span>
+                        <span className="">{breakLabel}</span>
+                    </div>
+                ) : (
+                    <>
+                        <span className="">{event.title}</span>
+                        <span className="mt-[2px]">
+                            {dayjs(event.start).format("hh:mm A")} - {dayjs(event.end).format("hh:mm A")}
+                        </span>
+                    </>
+                )}
+            </div>
+        );
+    };
 
     const CustomToolbar = ({ onNavigate }: CustomToolbarProps) => {
 
@@ -313,7 +321,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
     useEffect(() => {
         const handleContextMenu = (e: MouseEvent) => {
-            e.preventDefault(); // ✅ prevents default browser menu
+            e.preventDefault();
         };
         document.addEventListener('contextmenu', handleContextMenu);
         return () => document.removeEventListener('contextmenu', handleContextMenu);
@@ -399,8 +407,10 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                 <BreakQuickViewCard data={selectedBreakEvent} vendorData={vendorData} onClose={() => { setSelectedBreakEvent(null) }} />
             )}
             {selectedOrder && (
-                <OrderQuickViewCard data={selectedOrder} orderData={orderData} serviceData={serviceData} agentData={agentData} vendorData={vendorData} onClose={() => { setSelectedOrder(null) }} />
+                <OrderQuickViewCard setOpenDetails={setOpenDetails} data={selectedOrder} orderData={orderData} serviceData={serviceData} agentData={agentData} vendorData={vendorData} onClose={() => { setSelectedOrder(null) }} />
             )}
+
+            <OrderDetailView agentData={agentData} open={openDetails} onClose={() => { setOpenDetails(false) }} orderId={selectedOrder?.order_id ?? 'c5527273-88cb-414f-8f23-26c2bdd852d4'} serviceId={selectedOrder?.service_id ?? 22} orderData={orderData} />
 
             <div>
                 {visibleDays == 5 &&

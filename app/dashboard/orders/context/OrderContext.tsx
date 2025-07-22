@@ -54,6 +54,8 @@ type OrderContextType = {
     selectedSlots: Slot[];
     setSelectedSlots: Dispatch<SetStateAction<Slot[]>>;
 
+
+
     coAgents: CoAgent[];
     setCoAgents: Dispatch<SetStateAction<CoAgent[]>>;
 
@@ -80,11 +82,15 @@ type OrderContextType = {
 
     isLoading: boolean;
     setIsLoading: (value: boolean) => void;
+
+    initComplete: boolean;
+    setInitComplete: (value: boolean) => void;
 };
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
 
 export const OrderProvider = ({ children }: { children: ReactNode }) => {
+    const [initComplete, setInitComplete] = useState(false);
     const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
     const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
@@ -102,7 +108,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-
+    console.log('selectedOptions', selectedOptions);
     return (
         <OrderContext.Provider
             value={{
@@ -137,7 +143,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 isSubmitted,
                 setIsSubmitted,
                 isLoading,
-                setIsLoading
+                setIsLoading,
+                initComplete,
+                setInitComplete
             }}
         >
             {children}

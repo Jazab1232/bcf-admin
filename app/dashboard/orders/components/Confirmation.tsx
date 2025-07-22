@@ -320,8 +320,7 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
                 const uuid = response?.data?.uuid;
                 if (uuid) {
                     setCreatedOrderUuid(uuid);
-                    setIsSubmitted(true); // ✅ Set your state here
-                    console.log("Saved UUID:", uuid);
+                    setIsSubmitted(true);
                 }
             } else {
                 setIsLoading(false);
