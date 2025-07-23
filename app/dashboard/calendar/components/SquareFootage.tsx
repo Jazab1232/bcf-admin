@@ -1,9 +1,12 @@
 import React from 'react'
-
-function SquareFootage() {
+import { Order } from '../../orders/page'
+interface SquareFootageProps {
+    currentOrder: Order | undefined
+}
+function SquareFootage({ currentOrder }: SquareFootageProps) {
     return (
         <div className="bg-[#F5F5F5] p-4 rounded border border-gray-300 text-[14px] text-[#666666] font-alexandria space-y-2">
-            <div>123 77 Street SE Vancouver, BC</div>
+            <div>{currentOrder?.property_address}, {currentOrder?.property_location}</div>
             <div className="space-y-1">
                 <div>1st Level</div>
                 <div>2nd Level</div>
@@ -25,7 +28,7 @@ function SquareFootage() {
                 <div className="border-t  border-dashed border-[#666666] my-1"></div>
                 <div><strong>Total:</strong></div>
             </div>
-        
+
         </div>
     )
 }

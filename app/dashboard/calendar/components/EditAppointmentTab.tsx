@@ -11,6 +11,7 @@ import Schedule from './Schedule';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import AddNotesDialog from './AddNotesDialog';
+import { AddCoAgentDialog } from './AddCoAgnets';
 
 // interface Notes {
 //     name: string;
@@ -26,9 +27,10 @@ interface AppointmentTab {
     serviceId: number;
     agentData: Agent[]
 }
-interface CoAgent {
+export interface CoAgent {
     name: string;
     email?: string
+    contact?: string;
 }
 interface Notes {
     name: string;
@@ -41,7 +43,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
     const [contactEmail, setContactEmail] = useState("");
     const [coAgent, setCoAgent] = useState<CoAgent[]>([]);
     const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
-
+    const [openAddDialog, setOpenAddDialog] = useState(false);
     // const [coAgentEmail, setCoAgentEmail] = useState("");
     // const [agentNotes, setAgentNotes] = useState("");
     // const [vendor, setVendor] = useState("");
@@ -194,6 +196,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                             <label htmlFor="">Contact Number</label>
                                             <Input
                                                 readOnly
+                                                value={agent.contact ? agent.contact : ''}
                                                 className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                 type="number"
                                             />
@@ -212,8 +215,14 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
 
                                 <div className='col-span-5 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
                                     <p
+                                        onClick={() => setOpenAddDialog(true)}
                                         className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Co-Agent</p>
                                 </div>
+                                <AddCoAgentDialog
+                                    open={openAddDialog}
+                                    setOpen={setOpenAddDialog}
+                                    setCoAgents={setCoAgent}
+                                />
                                 <div className='col-span-5 flex items-center justify-start'>
                                     <label className='flex items-center gap-x-[10px] cursor-pointer'>
                                         <input
@@ -240,7 +249,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                     Listing Details
                 </AccordionTrigger>
                 <AccordionContent className="grid grid-cols-1 gap-4">
-                    <div className="w-full grid grid-cols-3 gap-4 items-center">
+                    <div className="w-full grid grid-cols-3 gap-4 items-center mt-4">
                         <div className="col-span-2">
                             <Label className="text-[14px] text-[#424242] " htmlFor="">Listing</Label>
                             <Input
@@ -264,6 +273,10 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                             />
 
                         </div>
+                        <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
+                            <p
+                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Listing </p>
+                        </div>
                         <div className="w-full h-[300px] col-span-3">
                             <DynamicMap
                                 address={currentOrder?.property.address}
@@ -272,10 +285,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                 country={currentOrder?.property.country ? currentOrder?.property.country : ""}
                             />
                         </div>
-                        <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
-                            <p
-                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Listing </p>
-                        </div>
+
                     </div>
                 </AccordionContent>
             </AccordionItem>
@@ -356,7 +366,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                         </div>
                         <div>
                             <Schedule currentOrder={currentOrder} />
-                            <div className='col-span-5 flex items-center justify-start'>
+                            <div className='col-span-5 flex items-center justify-end mt-[10px]'>
                                 <label className='flex items-center justify-end gap-x-[10px] cursor-pointer'>
                                     <input
                                         type="checkbox"
@@ -373,6 +383,11 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                         Add $25 Change Fee to Agent
                                     </span>
                                 </label>
+                            </div>
+                            <div className='flex justify-end mt-[10px]'>
+                                <Button
+                                    className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[250px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
+                                >Review and Submit Order</Button>
                             </div>
                         </div>
                     </div>

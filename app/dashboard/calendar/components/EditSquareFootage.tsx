@@ -4,6 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { X } from "lucide-react";
+import { Order } from '../../orders/page';
+import AddLevelDialog from './AddLevelDialog';
+import AddExtraDialog from './AddExtraDialog';
 
 interface Field {
   id: number;
@@ -11,10 +14,13 @@ interface Field {
   value: number;
   checked: boolean;
 }
+interface SquareFootageProps {
+  currentOrder: Order | undefined
+}
 
 let uniqueId = 0;
 
-export default function EditSquareFootage() {
+export default function EditSquareFootage({ currentOrder }: SquareFootageProps) {
   const [levels, setLevels] = useState<Field[]>([
     { id: uniqueId++, label: '1st Level', value: 0, checked: false },
     { id: uniqueId++, label: '2nd Level', value: 0, checked: false },
@@ -26,6 +32,8 @@ export default function EditSquareFootage() {
     { id: uniqueId++, label: 'Mechanical', value: 0, checked: false },
     { id: uniqueId++, label: 'Storage', value: 0, checked: false },
   ]);
+  const [openAddDialog, setOpenAddDialog] = useState(false);
+  const [openAddExtraDialog, setOpenAddExtraDialog] = useState(false);
 
   const handleChange = (id: number, list: Field[], setList: React.Dispatch<React.SetStateAction<Field[]>>, field: Partial<Field>) => {
     setList(list.map(item => item.id === id ? { ...item, ...field } : item));
@@ -35,36 +43,61 @@ export default function EditSquareFootage() {
     setList(list.filter(item => item.id !== id));
   };
 
-  const handleAdd = (setList: React.Dispatch<React.SetStateAction<Field[]>>, defaultLabel: string) => {
-    setList(prev => [
-      ...prev,
-      { id: uniqueId++, label: defaultLabel, value: 0, checked: false },
-    ]);
-  };
+  // const handleAdd = (setList: React.Dispatch<React.SetStateAction<Field[]>>, defaultLabel: string) => {
+  //   setList(prev => [
+  //     ...prev,
+  //     { id: uniqueId++, label: defaultLabel, value: 0, checked: false },
+  //   ]);
+  // };
 
   const total = (list: Field[]) =>
     list.reduce((sum, item) => item.checked ? sum + (Number(item.value) || 0) : sum, 0);
 
   return (
     <div className="bg-[#F5F5F5] p-4 rounded border border-gray-300 text-[14px] text-[#666666] font-alexandria space-y-6">
-      <div className="text-[16px] font-medium">123 77 Street SE Vancouver</div>
-
-      {/* Chargeable Levels */}
+      <div className="text-[24px] font-[400]">{currentOrder?.property_address}, {currentOrder?.property_location}</div>
       <div className="space-y-3">
         <div className="text-[14px] font-semibold">Chargeable</div>
         {levels.map(field => (
           <div key={field.id} className="flex items-center gap-2">
             <Checkbox
               checked={field.checked}
+              className="w-[18px] h-[18px] border border-gray-400 rounded-[3px] relative
+                                  appearance-none
+                                  after:hidden
+                                  data-[state=checked]:bg-transparent
+                                  data-[state=checked]:before:content-['']
+                                  data-[state=checked]:before:absolute
+                                  data-[state=checked]:before:inset-0
+                                  data-[state=checked]:before:m-auto
+                                  data-[state=checked]:before:w-[14px]
+                                  data-[state=checked]:before:h-[14px]
+                                  data-[state=checked]:before:bg-[#4290E9]
+                                  data-[state=checked]:before:rounded-[2px]"
+
               onCheckedChange={(val) => handleChange(field.id, levels, setLevels, { checked: !!val })}
             />
             <span className="w-[120px]">{field.label}</span>
             <Input
               type="number"
-              value={field.value}
-              onChange={(e) => handleChange(field.id, levels, setLevels, { value: Number(e.target.value) })}
-              className="w-[130px] h-[42px]"
+              min={1}
+              step="1"
+              inputMode="decimal"
+              value={field.value === 0 ? '' : field.value}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === '') {
+                  handleChange(field.id, levels, setLevels, { value: 0 });
+                  return;
+                }
+                const numeric = Number(value);
+                if (!isNaN(numeric) && numeric > 0) {
+                  handleChange(field.id, levels, setLevels, { value: numeric });
+                }
+              }}
+              className="w-[130px] h-[42px] border-[#7D7D7D] bg-[#EEEEEE] text-[16px] border appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
+
             <span>FT²</span>
             <Button
               variant="ghost"
@@ -77,15 +110,26 @@ export default function EditSquareFootage() {
           </div>
         ))}
 
-        <div className="border-t border-dashed border-gray-400 my-2"></div>
-        <div className="flex justify-start items-center gap-x-5">
-          <span>Total:</span>
-          <span>{total(levels)} FT²</span>
+        <div className="border-t border-dashed border-gray-400 my-2 w-1/2"></div>
+        <div className="flex justify-between items-center pr-[50px] w-1/2">
+          <span className='w-1/2 flex justify-start'>Total:</span>
+          <span className='w-1/2 flex justify-center'>{total(levels)} FT²</span>
         </div>
 
-        <Button className='bg-[#4290E9]' variant="default" onClick={() => handleAdd(setLevels, `Level ${levels.length + 1}`)}>
+        <Button className='bg-[#4290E9] hover:bg-[#4999f4]' variant="default" onClick={() => setOpenAddDialog(true)}>
           Add a Level
         </Button>
+        <AddLevelDialog
+          open={openAddDialog}
+          onOpenChange={setOpenAddDialog}
+          onAddLevel={(label, sqft) => {
+            setLevels(prev => [
+              ...prev,
+              { id: uniqueId++, label, value: sqft, checked: true },
+            ]);
+          }}
+        />
+
       </div>
 
       {/* Extra Fields */}
@@ -94,15 +138,41 @@ export default function EditSquareFootage() {
           <div key={field.id} className="flex items-center gap-2">
             <Checkbox
               checked={field.checked}
+              className="w-[18px] h-[18px] border border-gray-400 rounded-[3px] relative
+                                  appearance-none
+                                  after:hidden
+                                  data-[state=checked]:bg-transparent
+                                  data-[state=checked]:before:content-['']
+                                  data-[state=checked]:before:absolute
+                                  data-[state=checked]:before:inset-0
+                                  data-[state=checked]:before:m-auto
+                                  data-[state=checked]:before:w-[14px]
+                                  data-[state=checked]:before:h-[14px]
+                                  data-[state=checked]:before:bg-[#4290E9]
+                                  data-[state=checked]:before:rounded-[2px]"
               onCheckedChange={(val) => handleChange(field.id, extras, setExtras, { checked: !!val })}
             />
             <span className="w-[120px]">{field.label}</span>
             <Input
               type="number"
-              value={field.value}
-              onChange={(e) => handleChange(field.id, extras, setExtras, { value: Number(e.target.value) })}
-              className="w-[130px] h-[42px]"
+              min={1}
+              step="1"
+              inputMode="decimal"
+              value={field.value === 0 ? '' : field.value}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === '') {
+                  handleChange(field.id, extras, setExtras, { value: 0 });
+                  return;
+                }
+                const numeric = Number(value);
+                if (!isNaN(numeric) && numeric > 0) {
+                  handleChange(field.id, extras, setExtras, { value: numeric });
+                }
+              }}
+              className="w-[130px] h-[42px] bg-[#EEEEEE] text-[16px] border border-[#7D7D7D] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
+
             <span>FT²</span>
             <Button
               variant="ghost"
@@ -115,15 +185,26 @@ export default function EditSquareFootage() {
           </div>
         ))}
 
-        <div className="border-t border-dashed border-gray-400 my-2"></div>
-        <div className="flex justify-start items-center gap-x-5">
-          <span>Total:</span>
-          <span>{total(extras)} FT²</span>
+        <div className="border-t border-dashed border-gray-400 my-2 w-1/2"></div>
+        <div className="flex justify-between items-center pr-[50px] w-1/2">
+          <span className='w-1/2 flex justify-start'>Total:</span>
+          <span className='w-1/2 flex justify-center'>{total(extras)} FT²</span>
         </div>
-
-        <Button className='bg-[#4290E9]' variant="default" onClick={() => handleAdd(setExtras, `Custom`)}>
+        
+        <Button className='bg-[#4290E9] hover:bg-[#4999f4]' variant="default" onClick={() => setOpenAddExtraDialog(true)}>
           Add a Custom Field
         </Button>
+        <AddExtraDialog
+          open={openAddExtraDialog}
+          onOpenChange={setOpenAddExtraDialog}
+          onAddExtra={(label, sqft) => {
+            setExtras(prev => [
+              ...prev,
+              { id: uniqueId++, label, value: sqft, checked: true },
+            ]);
+          }}
+        />
+
       </div>
     </div>
   );

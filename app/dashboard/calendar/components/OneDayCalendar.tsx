@@ -1,6 +1,6 @@
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import dayjs from "dayjs";
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
@@ -179,6 +179,27 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
       console.log('Property ID is undefined.');
     }
   }, [selectedListingId]);
+
+  const calendarRef = useRef<FullCalendar>(null);
+  useEffect(() => {
+    const matchingSlot = selectedSlots.find(
+      (slot) => Number(slot.service_id) === service.service.id
+    );
+
+    if (matchingSlot) {
+      setCurrentDate(matchingSlot.date);
+    } else {
+      setCurrentDate(dayjs().format('YYYY-MM-DD'));
+    }
+  }, [selectedSlots, service.service.id]);
+  useEffect(() => {
+    if (calendarRef.current && currentDate) {
+      const calendarApi = calendarRef.current.getApi();
+      calendarApi.gotoDate(currentDate);
+    }
+  }, [currentDate]);
+  console.log(currentDate, 'currentDate');
+
   useEffect(() => {
     const date = currentDate;
 
@@ -466,7 +487,7 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
             distance: result?.distance ?? null,
             km_price: null,
           };
-         
+
           setSelectedSlots((prev) => [...prev, newSlot]);
         }
 
@@ -606,6 +627,8 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
       width: '100%',
     }}>
       <FullCalendar
+        ref={calendarRef}
+        initialDate={currentDate}
         plugins={[timeGridPlugin]}
         initialView="timeGridDay"
         slotDuration="00:15:00"
@@ -629,9 +652,9 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
           const calendarDate = dayjs(arg.start).format('YYYY-MM-DD');
           setCurrentDate(calendarDate);
         }}
-        validRange={{
-          start: dayjs().format("YYYY-MM-DD")
-        }}
+        // validRange={{
+        //   start: dayjs().format("YYYY-MM-DD")
+        // }}
       />
       {showVendorModal && clickedSlot && (
         <div

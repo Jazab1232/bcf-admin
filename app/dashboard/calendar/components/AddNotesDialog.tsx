@@ -56,7 +56,7 @@ const AddNotesDialog = ({ open, setOpen, notes, setNotes }: AddNotesDialogProps)
 
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
-            <AlertDialogContent className="w-[320px] md:w-[420px] h-[450px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
+            <AlertDialogContent className="w-[320px] md:w-[420px] h-[500px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
                 <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
                         ADD NEW NOTES

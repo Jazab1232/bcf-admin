@@ -98,6 +98,31 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
         setVendorColors(colorMap);
     }, [vendorsData]);
 
+    useEffect(() => {
+        if (!currentOrder?.slots || !currentOrder.services) return;
+
+        const newShowAllVendorsMap: Record<number, 0 | 1> = {};
+        const newScheduleOverrideMap: Record<number, 0 | 1> = {};
+        const newRecommendTimeMap: Record<number, 0 | 1> = {};
+
+        currentOrder.services.forEach((service, idx) => {
+            const slot = currentOrder.slots.find(
+                (s) => String(s.service_id) === String(service.service.id)
+            );
+
+            if (slot) {
+                newShowAllVendorsMap[idx] = (slot.show_all_vendors ?? 0) as 0 | 1;
+                newScheduleOverrideMap[idx] = (slot.schedule_override ?? 0) as 0 | 1;
+                newRecommendTimeMap[idx] = (slot.recommend_time ?? 0) as 0 | 1;
+            }
+        });
+
+        setShowAllVendorsMap(newShowAllVendorsMap);
+        setScheduleOverrideMap(newScheduleOverrideMap);
+        setRecommendTimeMap(newRecommendTimeMap);
+    }, [currentOrder]);
+
+
     return (
         <div className='font-alexandria'>
             <div className="grid grid-cols-2 gap-2 text-[#7D7D7D] px-16 py-20 auto-rows-max">
@@ -226,7 +251,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                                 </div>
                             </div>
 
-                            {idx === 2 && (
+                            {/* {idx === 2 && (
                                 <div className="col-span-3">
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-2 text-[9px] text-[#424242]">
@@ -256,7 +281,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                                     </div>
 
                                 </div>
-                            )}
+                            )} */}
                         </React.Fragment>
                     );
                 })}
