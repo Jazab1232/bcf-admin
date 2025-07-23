@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import AddNotesDialog from './AddNotesDialog';
 import { AddCoAgentDialog } from './AddCoAgnets';
+import { GetServices } from '../../orders/orders';
+import { Services } from '../../services/page';
 
 // interface Notes {
 //     name: string;
@@ -54,7 +56,32 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
     const [listing, setListing] = useState("");
     const [squareFootage, setSquareFootage] = useState("");
     const [notes, setNotes] = useState<Notes[]>([]);
-    console.log('notes', notes);
+    // const [isSplit, setIsSplit] = useState(currentOrder?.split_invoice ?? false);
+    const [servicesData, setServicesData] = useState<Services[]>([]);
+    const [additionalServices, setAdditionalServices] = useState<
+        { serviceId: number; optionId: string | null; price: string }[]
+    >([]);
+
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            return;
+        }
+
+        GetServices(token)
+            .then((data) => {
+                setServicesData(data.data);
+            })
+            .catch((err) => console.log(err.message));
+    }, []);
+
+    // const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const checked = e.target.checked;
+    //     setIsSplit(checked);
+    // };
+
 
     const currentAgent = agentData.find((ag) => ag.uuid === agent)
 
@@ -223,20 +250,19 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                     setOpen={setOpenAddDialog}
                                     setCoAgents={setCoAgent}
                                 />
-                                <div className='col-span-5 flex items-center justify-start'>
+                                {/* <div className='col-span-5 flex items-center justify-start'>
                                     <label className='flex items-center gap-x-[10px] cursor-pointer'>
                                         <input
                                             type="checkbox"
-                                            checked={currentOrder?.split_invoice ?? false}
-
-
+                                            checked={isSplit}
+                                            onChange={handleCheckboxChange}
                                             className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
                                         />
                                         <span className='text-base font-semibold font-raleway text-[#666666]'>
                                             Split Invoice
                                         </span>
                                     </label>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                     </div>
@@ -273,11 +299,11 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                             />
 
                         </div>
-                        <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
+                        {/* <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
                             <p
                                 className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Create New Listing </p>
-                        </div>
-                        <div className="w-full h-[300px] col-span-3">
+                        </div> */}
+                        <div className="w-full h-[300px] col-span-3 mt-[20px]">
                             <DynamicMap
                                 address={currentOrder?.property.address}
                                 city={currentOrder?.property.city}
@@ -360,13 +386,118 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                 </div>
                             </div>
                         })}
+                        <div className='w-full'>
+                            {additionalServices.map((item, index) => {
+                                const selectedService = servicesData.find(s => s.id === item.serviceId);
+                                return (
+                                    <div key={`new-${index}`} className='grid grid-cols-4 gap-x-4 mt-[10px]'>
+                                        {/* Service Dropdown */}
+                                        <div className='col-span-2'>
+                                            <label>Service</label>
+                                            <Select
+                                                value={item.serviceId.toString()}
+                                                onValueChange={(val) => {
+                                                    const newServiceId = parseInt(val);
+                                                    setAdditionalServices((prev) =>
+                                                        prev.map((srv, i) =>
+                                                            i === index ? { serviceId: newServiceId, optionId: null, price: '' } : srv
+                                                        )
+                                                    );
+                                                }}
+                                            >
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]">
+                                                    <SelectValue placeholder="Select Service" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {servicesData.map((srv) => (
+                                                        <SelectItem key={srv.id} value={srv.id.toString()}>
+                                                            {srv.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className='col-span-1'>
+                                            <label>Options</label>
+                                            <Select
+                                                value={item.optionId ?? ''}
+                                                onValueChange={(val) => {
+                                                    const selectedOption = selectedService?.product_options?.find(opt => opt.uuid === val);
+                                                    const newPrice = selectedOption?.amount?.toString() ?? '';
+
+                                                    setAdditionalServices((prev) =>
+                                                        prev.map((srv, i) =>
+                                                            i === index ? { ...srv, optionId: val, price: newPrice } : srv
+                                                        )
+                                                    );
+                                                }}
+
+                                                disabled={!selectedService}
+                                            >
+                                                <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]">
+                                                    <SelectValue placeholder="Select Option" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {selectedService?.product_options?.map((opt) => (
+                                                        <SelectItem key={opt.uuid} value={opt.uuid ?? ''}>
+                                                            {opt.title}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        <div className="col-span-1 flex justify-between gap-[16px]">
+                                            <div>
+                                                <Label className="text-[14px] text-[#424242] " htmlFor="">Price</Label>
+                                                <Input
+                                                    readOnly
+                                                    type="number"
+                                                    min={0}
+                                                    value={item.price}
+                                                    onChange={(e) => {
+                                                        const price = e.target.value;
+                                                        setAdditionalServices((prev) =>
+                                                            prev.map((srv, i) =>
+                                                                i === index ? { ...srv, price } : srv
+                                                            )
+                                                        );
+                                                    }}
+                                                    className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
+                                                />
+                                            </div>
+                                            <div className='col-span-1 flex justify-between gap-[16px] mt-[28px]'>
+                                                <span
+                                                    onClick={() =>
+                                                        setAdditionalServices((prev) => prev.filter((_, i) => i !== index))
+                                                    }
+                                                    className='cursor-pointer flex justify-center items-center h-[42px] w-[50px] rounded-[6px] bg-[#E06D5E] hover:bg-[#f57d6d]'
+                                                >
+                                                    <Trash stroke="#fff" strokeWidth={1} />
+                                                </span>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                );
+                            })}
+                        </div>
+
                         <div className='col-span-4 h-[50%] grid-rows-2 grid-cols-2 self-start justify-self-end flex items-center mt-[15px]'>
-                            <p
-                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
+                            {/* <p
+                                onClick={() =>
+                                    setAdditionalServices((prev) => [
+                                        ...prev,
+                                        { serviceId: 0, optionId: null, price: '' }
+                                    ])
+                                }
+                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p> */}
                         </div>
                         <div>
                             <Schedule currentOrder={currentOrder} />
-                            <div className='col-span-5 flex items-center justify-end mt-[10px]'>
+                            {/* <div className='col-span-5 flex items-center justify-end mt-[10px]'>
                                 <label className='flex items-center justify-end gap-x-[10px] cursor-pointer'>
                                     <input
                                         type="checkbox"
@@ -383,12 +514,12 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                         Add $25 Change Fee to Agent
                                     </span>
                                 </label>
-                            </div>
-                            <div className='flex justify-end mt-[10px]'>
+                            </div> */}
+                            {/* <div className='flex justify-end mt-[10px]'>
                                 <Button
                                     className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[250px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
                                 >Review and Submit Order</Button>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
 

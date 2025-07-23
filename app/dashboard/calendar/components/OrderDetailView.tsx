@@ -34,7 +34,6 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
         return order.uuid == orderId
     })
 
-    console.log('currentOrder detail', currentOrder);
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
@@ -117,6 +116,10 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                                 Close
                             </Button>
                             <Button
+                                onClick={() => {
+                                    onClose()
+                                    setIsEdit(false)
+                                }}
                                 // onClick={() => { setIsEdit(true) }}
                                 className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover:bg-[#4e9af1]"
                             >

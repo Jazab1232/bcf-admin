@@ -1,146 +1,163 @@
-'use client';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
+"use client";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 //import { Input } from '@/components/ui/input';
 //import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { TriangleAlert } from 'lucide-react';
+// import { Switch } from "@/components/ui/switch";
+import { TriangleAlert } from "lucide-react";
 //import Link from 'next/link';
-import React, { useEffect, useState } from 'react'
-import { GetOneOrder, GetVendors } from '../orders';
-import { useParams } from 'next/navigation';
-import { Order } from '../page';
-import { Country } from 'country-state-city';
+import React, { useEffect, useState } from "react";
+import { GetOneOrder, GetVendors } from "../orders";
+import { useParams } from "next/navigation";
+import { Order } from "../page";
+import { Country } from "country-state-city";
 export interface VendorAddress {
-    type: "company" | "billing" | string;
-    address_line_1: string;
-    address_line_2?: string | null;
-    city: string;
-    province: string;
-    country: string;
+  type: "company" | "billing" | string;
+  address_line_1: string;
+  address_line_2?: string | null;
+  city: string;
+  province: string;
+  country: string;
 }
 
 export interface VendorData {
+  uuid: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  work_hours: {
+    start_time: string;
+    end_time: string;
+    break_start: string;
+    break_end: string;
+  };
+  addresses?: VendorAddress[];
+}
+export interface OrderData {
+  uuid: string;
+  agent: {
+    first_name: string;
+    last_name: string;
+    company_name: string;
+    email: string;
     uuid: string;
+  };
+  vendor: {
     first_name: string;
     last_name: string;
     email: string;
-    work_hours: {
-        start_time: string
-        end_time: string
-        break_start: string
-        break_end: string
-    }
-    addresses?: VendorAddress[];
-}
-export interface OrderData {
     uuid: string;
-    agent: {
-        first_name: string;
-        last_name: string;
-        company_name: string;
-        email: string;
-        uuid: string;
-    };
-    vendor: {
-        first_name: string;
-        last_name: string;
-        email: string;
-        uuid: string;
-        company_name: string;
-    };
+    company_name: string;
+  };
 }
 
 function Page() {
-    const [orderData, setOrderData] = React.useState<Order | null>(null);
-    // const [order_status, setOrder_status] = React.useState('');
-    //const [property_website, setProperty_website] = React.useState('');
-    //const [mls_property, setMls_property] = React.useState('');
-    const [amount, setAmount] = React.useState('');
-    const [country, setCountry] = useState("");
-    const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
-    const [vendors, setVendors] = React.useState<VendorData[]>([]);
-    //const [selectedVendors, setselectedVendors] = React.useState('');
+  const [orderData, setOrderData] = React.useState<Order | null>(null);
+  // const [order_status, setOrder_status] = React.useState('');
+  //const [property_website, setProperty_website] = React.useState('');
+  //const [mls_property, setMls_property] = React.useState('');
+  const [amount, setAmount] = React.useState("");
+  const [country, setCountry] = useState("");
+  const [countries, setCountries] = useState<
+    { name: string; isoCode: string }[]
+  >([]);
+  const [vendors, setVendors] = React.useState<VendorData[]>([]);
+  //const [selectedVendors, setselectedVendors] = React.useState('');
 
-    // const router = useRouter();
-    const params = useParams();
-    const orderId = params?.id as string;
-    useEffect(() => {
-        setCountries(Country.getAllCountries());
-    }, []);
-    useEffect(() => {
-        const token = localStorage.getItem("token");
+  // const router = useRouter();
+  const params = useParams();
+  const orderId = params?.id as string;
+  useEffect(() => {
+    setCountries(Country.getAllCountries());
+  }, []);
+  useEffect(() => {
+    const token = localStorage.getItem("token");
 
-        if (!token) {
-            console.log("Token not found.");
-            return;
-        }
-
-        GetOneOrder(token, orderId)
-            .then((data) => {
-                setOrderData(data.data);
-                setCountry(data.data.property?.country || "CA");
-                //setOrder_status(data.data.order_status);
-                //setProperty_website(data.data.property.property_website);
-                //setMls_property(data.data.property.mls_property);
-                setAmount(data.data.amount);
-                //setselectedVendors(data.data.vendor.uuid);
-            })
-            .catch((err) => console.log(err.message));
-    }, [orderId]);
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            console.log("Token not found.");
-            return;
-        }
-
-        GetVendors(token)
-            .then((data) => {
-                setVendors(data.data);
-            })
-            .catch((err) => console.log(err.message));
-    }, [orderId]);
-    const totalServiceAmount = orderData?.services?.reduce((sum, s) => {
-        return sum + parseFloat(s.amount || "0");
-    }, 0) ?? 0;
-    const totalDiscountValue = orderData?.totals?.reduce((sum, d) => {
-        return sum + parseFloat(d.discount_value || "0");
-    }, 0) ?? 0;
-
-    const discountPercent = totalServiceAmount > 0
-        ? ((totalDiscountValue / totalServiceAmount) * 100).toFixed(2)
-        : "0.00";
-
-    const uniqueVendorsMap = new Map();
-
-    if (Array.isArray(orderData?.slots)) {
-        orderData?.slots.forEach((slot) => {
-            const vendor = slot?.vendor;
-            if (vendor && !uniqueVendorsMap.has(vendor.uuid)) {
-                uniqueVendorsMap.set(vendor.uuid, vendor);
-            }
-        });
+    if (!token) {
+      console.log("Token not found.");
+      return;
     }
-    function getCountryNameByIso(isoCode: string, countries: { name: string, isoCode: string }[]) {
-        const found = countries.find(c => c.isoCode === isoCode);
-        return found ? found.name : isoCode;
-    }
-    const uniqueVendors = Array.from(uniqueVendorsMap.values());
-    console.log('orderData', orderData);
-    console.log('vendors', vendors);
 
-    return (
-        <div className='font-alexandria'>
-            <div
-                className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
-                style={{ boxShadow: "0px 4px 4px #0000001F" }}
-            >
-                <p className="text-[16px] md:text-[24px] font-[400]  text-[#4290E9]">
-                    Orders › <span className='hidden md:inline-block'> {orderData?.id} {`(${orderData?.property?.address})`}</span>
-                </p>
-                {/* <div className="flex gap-[18px]">
+    GetOneOrder(token, orderId)
+      .then((data) => {
+        setOrderData(data.data);
+        setCountry(data.data.property?.country || "CA");
+        //setOrder_status(data.data.order_status);
+        //setProperty_website(data.data.property.property_website);
+        //setMls_property(data.data.property.mls_property);
+        setAmount(data.data.amount);
+        //setselectedVendors(data.data.vendor.uuid);
+      })
+      .catch((err) => console.log(err.message));
+  }, [orderId]);
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      console.log("Token not found.");
+      return;
+    }
+
+    GetVendors(token)
+      .then((data) => {
+        setVendors(data.data);
+      })
+      .catch((err) => console.log(err.message));
+  }, [orderId]);
+  const totalServiceAmount =
+    orderData?.services?.reduce((sum, s) => {
+      return sum + parseFloat(s.amount || "0");
+    }, 0) ?? 0;
+  const totalDiscountValue =
+    orderData?.totals?.reduce((sum, d) => {
+      return sum + parseFloat(d.discount_value || "0");
+    }, 0) ?? 0;
+
+  const discountPercent =
+    totalServiceAmount > 0
+      ? ((totalDiscountValue / totalServiceAmount) * 100).toFixed(2)
+      : "0.00";
+
+  const uniqueVendorsMap = new Map();
+
+  if (Array.isArray(orderData?.slots)) {
+    orderData?.slots.forEach((slot) => {
+      const vendor = slot?.vendor;
+      if (vendor && !uniqueVendorsMap.has(vendor.uuid)) {
+        uniqueVendorsMap.set(vendor.uuid, vendor);
+      }
+    });
+  }
+  function getCountryNameByIso(
+    isoCode: string,
+    countries: { name: string; isoCode: string }[]
+  ) {
+    const found = countries.find((c) => c.isoCode === isoCode);
+    return found ? found.name : isoCode;
+  }
+  const uniqueVendors = Array.from(uniqueVendorsMap.values());
+  console.log("orderData", orderData);
+  console.log("vendors", vendors);
+
+  return (
+    <div className="font-alexandria">
+      <div
+        className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
+        style={{ boxShadow: "0px 4px 4px #0000001F" }}
+      >
+        <p className="text-[16px] md:text-[24px] font-[400]  text-[#4290E9]">
+          Orders ›{" "}
+          <span className="hidden md:inline-block">
+            {" "}
+            {orderData?.id} {`(${orderData?.property?.address})`}
+          </span>
+        </p>
+        {/* <div className="flex gap-[18px]">
                     <Link
                         href={"/dashboard/listings/create"}
                         className="w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]"
@@ -182,33 +199,34 @@ function Page() {
                     </Button>
 
                 </div> */}
-            </div>
-            <div className=" relative w-full h-[160px] bg-[#4290E9] flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]">
-                <div
-                    className="absolute inset-0 bg-center bg-cover"
-                    style={{
-                        backgroundImage: "url('/ordersBgImg.png')",
-                    }}
-                ></div>
+      </div>
+      <div className=" relative w-full h-[160px] bg-[#4290E9] flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]">
+        <div
+          className="absolute inset-0 bg-center bg-cover"
+          style={{
+            backgroundImage: "url('/ordersBgImg.png')",
+          }}
+        ></div>
 
-                <div className="absolute left-0 top-0 h-full w-1/3 bg-gradient-to-r from-black/70 to-transparent z-10" />
-                <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/70 to-transparent z-10" />
+        <div className="absolute left-0 top-0 h-full w-1/3 bg-gradient-to-r from-black/70 to-transparent z-10" />
+        <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/70 to-transparent z-10" />
 
-                <p className="text-[14px] md:text-[20px] font-[500] text-[#F2F2F2] z-20">
-                    {orderData?.property?.address}<br />
-                    {getCountryNameByIso(country, countries)} <br />
-                    {orderData?.property?.postal_code}
-                </p>
-                <p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff] z-20">
+        <p className="text-[14px] md:text-[20px] font-[500] text-[#F2F2F2] z-20">
+          {orderData?.property?.address}
+          <br />
+          {getCountryNameByIso(country, countries)} <br />
+          {orderData?.property?.postal_code}
+        </p>
+        {/*<p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff] z-20">
                     Photographer
-                </p>
-            </div>
-            <Accordion
-                type="multiple"
-                defaultValue={["property", "additional", "statistics"]}
-                className="w-full space-y-4"
-            >
-                {/* <AccordionItem value="property">
+                </p>*/}
+      </div>
+      <Accordion
+        type="multiple"
+        defaultValue={["property", "additional", "statistics"]}
+        className="w-full space-y-4"
+      >
+        {/* <AccordionItem value="property">
                     <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
                         Order Details
                     </AccordionTrigger>
@@ -344,105 +362,133 @@ function Page() {
                     </AccordionContent>
                 </AccordionItem> */}
 
-                <AccordionItem value="additional">
-                    <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
-                        Order Details
-                    </AccordionTrigger>
-                    <AccordionContent className="grid gap-4">
-                        <div className="w-full flex flex-col items-center">
-                            <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[48px] text-[#424242] text-[14px] font-[400]">
-                                <div className='flex justify-between gap-[12px]'>
-                                    <div className='flex gap-[12px] items-center'>
-                                        <TriangleAlert className='text-[#4290E9] h-[24px]w-[30px]  md:h-[36px] md:w-[40px]' />
-                                        <p className='text-[#4290E9] text-[24px] md:text-[36px] font-[400]'>{orderData?.id}</p>
-                                    </div>
-                                    <div className='flex items-center gap-[12px]'>
+        <AccordionItem value="additional">
+          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+            Order Details
+          </AccordionTrigger>
+          <AccordionContent className="grid gap-4">
+            <div className="w-full flex flex-col items-center">
+              <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[48px] text-[#424242] text-[14px] font-[400]">
+                <div className="flex justify-between gap-[12px]">
+                  <div className="flex gap-[12px] items-center">
+                    <TriangleAlert className="text-[#4290E9] h-[24px]w-[30px]  md:h-[36px] md:w-[40px]" />
+                    <p className="text-[#4290E9] text-[24px] md:text-[36px] font-[400]">
+                      ORDER {orderData?.id}
+                    </p>
+                  </div>
+                  {/* <div className='flex items-center gap-[12px]'>
                                         <Switch className=' data-[state=checked]:bg-[#6BAE41] ' />
                                         <p className='text-[#666666] text-[16px]'>Open</p>
-                                    </div>
-                                </div>
-                                <div className='text-[#666666] flex gap-x-[20px]'>
-                                    <div className='flex flex-col gap-y-[20px] w-1/2 text-wrap'>
-                                        <p>{uniqueVendors?.length > 1 ? "Vendors" : "Vendor"}</p>
-                                        {uniqueVendors?.map((vendor) => (
-                                            <div key={vendor.uuid} >
-                                                <p>{vendor.first_name} {vendor.last_name}</p>
-                                                <p>{vendor.company?.company_name ?? "N/A"}</p>
-                                                <p>{vendor.email}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className='w-1/2 text-wrap'>
-                                        <p className='mb-[20px]'>Customer</p>
-                                        <p>Realtor</p>
-                                        <p>{orderData?.agent?.first_name} {orderData?.agent?.last_name}</p>
-                                        <p>{orderData?.agent?.company_name}</p>
-                                        <p>{orderData?.agent?.email}</p>
-                                    </div>
-                                </div>
-                                <div className='flex flex-col gap-[18px] text-[#666666] text-[16px]'>
-                                    <p className='text-[20px] text-[#666666] font-[700]'>Order Details</p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Package</span>
-                                        <span className='col-span-1'>
-                                            ${orderData?.services?.reduce((total, service) => total + parseFloat(service.amount), 0).toFixed(2)}
-                                        </span>
-                                    </p>
+                                    </div> */}
+                </div>
+                <div className="text-[#666666] flex gap-x-[20px]">
+                  <div className="flex flex-col gap-y-[20px] w-1/2 text-wrap">
+                    <p>{uniqueVendors?.length > 1 ? "Vendors" : "Vendor"}</p>
+                    {uniqueVendors?.map((vendor) => (
+                      <div key={vendor.uuid}>
+                        <p>
+                          {vendor.first_name} {vendor.last_name}
+                        </p>
+                        <p>{vendor.company?.company_name ?? "N/A"}</p>
+                        <p>{vendor.email}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="w-1/2 text-wrap">
+                    <p className="mb-[20px]">Customer</p>
+                    <p>Realtor</p>
+                    <p>
+                      {orderData?.agent?.first_name}{" "}
+                      {orderData?.agent?.last_name}
+                    </p>
+                    <p>{orderData?.agent?.company_name}</p>
+                    <p>{orderData?.agent?.email}</p>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-[18px] text-[#666666] text-[16px]">
+                  <p className="text-[20px] text-[#666666] font-[700]">
+                    Order Details
+                  </p>
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">Package</span>
+                    <span className="col-span-1">
+                      $
+                      {orderData?.services
+                        ?.reduce(
+                          (total, service) =>
+                            total + parseFloat(service.amount),
+                          0
+                        )
+                        .toFixed(2)}
+                    </span>
+                  </p>
 
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Items</span>
-                                        <span className='col-span-1'>{orderData?.services?.length}</span>
-                                    </p>
-                                    <div className="grid gap-[15px]">
-                                        {orderData?.services?.map((service) => (
-                                            <p key={service.id} className="grid grid-cols-4 gap-[15px]">
-                                                <span className="col-span-3">{service.service?.name ?? ""}</span>
-                                                <span className="col-span-1">${parseFloat(service.amount).toFixed(2)}</span>
-                                            </p>
-                                        ))}
-                                    </div>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Discount</span>
-                                        <span className='col-span-1'>
-                                            -${totalDiscountValue.toFixed(2)} ({discountPercent}%)
-                                        </span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>GST/HST</span>
-                                        <span className='col-span-1'>$0.00</span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>PST/RST/QST</span>
-                                        <span className='col-span-1'>$0.00</span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px]'>
-                                        <span className='col-span-3'>Subtotal</span>
-                                        <span className='col-span-1'>${amount}</span>
-                                    </p>
-                                    <p className='grid grid-cols-4 gap-[15px] text-[20px] md:text-[24px] font-[500]'>
-                                        <span className='col-span-3'>Grand Total</span>
-                                        <span className='col-span-1'>${amount}</span>
-                                    </p>
-                                    <Button
-                                        className="col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway"
-                                    >
-                                        Awaiting Payment  ${amount}
-                                    </Button>
-                                </div>
-                                <div>
-                                    <p className='text-[12px]'>Lorem ipsum dolor sit amet. Et minus internos rem culpa ratione quo harum obcaecati ut minima quia.
-                                        Eos aliquid inventore et dicta sint quo autem ipsam ea officiis iste et quia temporibus eum ratione sunt
-                                        non dolorum cumque. Aut quas optio cum dolorem voluptatibus ut quae culpa aut repellat quod qui suscipit
-                                        consequuntur. Qui explicabo distinctio est eveniet dolorem sed voluptatem perspiciatis eum Quis dolorum
-                                        et voluptatem corporis cum minima ipsa.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
-        </div>
-    )
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">Items</span>
+                    <span className="col-span-1">
+                      {orderData?.services?.length}
+                    </span>
+                  </p>
+                  <div className="grid gap-[15px]">
+                    {orderData?.services?.map((service) => (
+                      <p
+                        key={service.id}
+                        className="grid grid-cols-4 gap-[15px]"
+                      >
+                        <span className="col-span-3">
+                          {service.service?.name ?? ""}
+                        </span>
+                        <span className="col-span-1">
+                          ${parseFloat(service.amount).toFixed(2)}
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">Discount</span>
+                    <span className="col-span-1">
+                      -${totalDiscountValue.toFixed(2)} ({discountPercent}%)
+                    </span>
+                  </p>
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">GST/HST</span>
+                    <span className="col-span-1">$0.00</span>
+                  </p>
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">PST/RST/QST</span>
+                    <span className="col-span-1">$0.00</span>
+                  </p>
+                  <p className="grid grid-cols-4 gap-[15px]">
+                    <span className="col-span-3">Subtotal</span>
+                    <span className="col-span-1">${amount}</span>
+                  </p>
+                  <p className="grid grid-cols-4 gap-[15px] text-[20px] md:text-[24px] font-[500]">
+                    <span className="col-span-3">Grand Total</span>
+                    <span className="col-span-1">${amount}</span>
+                  </p>
+                  <Button className="col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway">
+                    Awaiting Payment ${amount}
+                  </Button>
+                </div>
+                <div>
+                  <p className="text-[12px]">
+                    Lorem ipsum dolor sit amet. Et minus internos rem culpa
+                    ratione quo harum obcaecati ut minima quia. Eos aliquid
+                    inventore et dicta sint quo autem ipsam ea officiis iste et
+                    quia temporibus eum ratione sunt non dolorum cumque. Aut
+                    quas optio cum dolorem voluptatibus ut quae culpa aut
+                    repellat quod qui suscipit consequuntur. Qui explicabo
+                    distinctio est eveniet dolorem sed voluptatem perspiciatis
+                    eum Quis dolorum et voluptatem corporis cum minima ipsa.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  );
 }
 
-export default Page
+export default Page;
