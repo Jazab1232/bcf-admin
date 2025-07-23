@@ -305,28 +305,14 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
             <div className="col-span-2">
                 <Label className="text-[14px] text-[#424242] " htmlFor="">Notes</Label>
                 {notes.map((note, idx) => {
-                    const dateObj = new Date(note.date);
-                    const formattedDate = `${dateObj.getDate().toString().padStart(2, '0')} ${(
-                        dateObj.getMonth() + 1
-                    )
-                        .toString()
-                        .padStart(2, '0')} ${dateObj.getFullYear().toString().slice(-2)}`;
+                    return <Textarea
+                        key={idx}
+                        value={note.note}
+                        // onChange={(e) => setAddress(e.target.value)}
 
-                    return (
-                        <div
-                            key={idx}
-                            className="relative bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] h-[100px] p-2 rounded resize-none overflow-auto text-sm"
-                        >
-                            <p className="whitespace-pre-wrap">{note.note}</p>
-                            <div className="absolute bottom-[24px] right-2 text-xs text-gray-500 italic">
-                                {formattedDate}
-                            </div>
-                            <div className="absolute bottom-1 right-2 text-xs text-gray-500 italic">
-                                {note.name}
-                            </div>
+                        className=" bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] resize-none h-[100px] "
 
-                        </div>
-                    );
+                    />
                 })}
 
                 <div className="flex justify-end mt-[10px]">
