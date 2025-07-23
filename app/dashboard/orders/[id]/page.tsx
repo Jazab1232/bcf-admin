@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { TriangleAlert } from 'lucide-react';
 //import Link from 'next/link';
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { GetOneOrder, GetVendors } from '../orders';
 import { useParams } from 'next/navigation';
 import { Order } from '../page';
+import { Country } from 'country-state-city';
 export interface VendorAddress {
     type: "company" | "billing" | string;
     address_line_1: string;
@@ -56,13 +57,17 @@ function Page() {
     //const [property_website, setProperty_website] = React.useState('');
     //const [mls_property, setMls_property] = React.useState('');
     const [amount, setAmount] = React.useState('');
+    const [country, setCountry] = useState("");
+    const [countries, setCountries] = useState<{ name: string, isoCode: string }[]>([]);
     const [vendors, setVendors] = React.useState<VendorData[]>([]);
     //const [selectedVendors, setselectedVendors] = React.useState('');
 
     // const router = useRouter();
     const params = useParams();
     const orderId = params?.id as string;
-
+    useEffect(() => {
+        setCountries(Country.getAllCountries());
+    }, []);
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -74,6 +79,7 @@ function Page() {
         GetOneOrder(token, orderId)
             .then((data) => {
                 setOrderData(data.data);
+                setCountry(data.data.property?.country || "CA");
                 //setOrder_status(data.data.order_status);
                 //setProperty_website(data.data.property.property_website);
                 //setMls_property(data.data.property.mls_property);
@@ -117,7 +123,10 @@ function Page() {
             }
         });
     }
-
+    function getCountryNameByIso(isoCode: string, countries: { name: string, isoCode: string }[]) {
+        const found = countries.find(c => c.isoCode === isoCode);
+        return found ? found.name : isoCode;
+    }
     const uniqueVendors = Array.from(uniqueVendorsMap.values());
     console.log('orderData', orderData);
     console.log('vendors', vendors);
@@ -186,9 +195,9 @@ function Page() {
                 <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/70 to-transparent z-10" />
 
                 <p className="text-[14px] md:text-[20px] font-[500] text-[#F2F2F2] z-20">
-                    2171 Sperling Ave, Burnaby, BC<br />
-                    Canada <br />
-                    Postal/Zip Code
+                    {orderData?.property?.address}<br />
+                    {getCountryNameByIso(country, countries)} <br />
+                    {orderData?.property?.postal_code}
                 </p>
                 <p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff] z-20">
                     Photographer

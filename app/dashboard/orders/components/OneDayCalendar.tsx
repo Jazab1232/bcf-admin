@@ -1,6 +1,6 @@
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GetVendors } from '../orders';
 import { VendorData } from '../[id]/page';
 import dayjs from "dayjs";
@@ -8,8 +8,8 @@ import { SelectedService } from './Services';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { useOrderContext } from '../context/OrderContext';
-//import { GetOne } from '../../vendors/vendors';
 import { GetOneListing } from '../../listings/listing';
+import { useParams } from 'next/navigation';
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
@@ -103,8 +103,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
     setSelectedSlots,
     selectedListingId,
     selectedServices,
-    initComplete,
   } = useOrderContext();
+  const { id } = useParams();
   const [events, setEvents] = useState<Slots[]>([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
   const [currentDate, setCurrentDate] = useState<string>(dayjs().format('YYYY-MM-DD'));
@@ -114,31 +114,12 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
   const [destinationAddress, setDestinationAddress] = useState<string>('');
   console.log('selectedSlots', selectedSlots);
   console.log('selectedVendors', selectedVendors);
-  // useEffect(() => {
-  //   if (!initComplete) return;
-
-  //   const selectedServiceIds = selectedServices.map(s => s.uuid);
-  //   setSelectedSlots((prev) =>
-  //     prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
-  //   );
-  // }, [initComplete, selectedServices, setSelectedSlots]);
-  const prevServiceIds = useRef<string[]>([]);
-
   useEffect(() => {
-    if (!initComplete) return;
-
-    const selectedServiceIds = selectedServices.map(s => s.uuid).filter((uuid): uuid is string => uuid !== undefined);
-
-    const wasServiceRemoved = prevServiceIds.current.length > selectedServiceIds.length;
-
-    if (wasServiceRemoved) {
-      setSelectedSlots((prev) =>
-        prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
-      );
-    }
-
-    prevServiceIds.current = selectedServiceIds;
-  }, [initComplete, selectedServices, setSelectedSlots]);
+    const selectedServiceIds = selectedServices.map(s => s.uuid);
+    setSelectedSlots((prev) =>
+      prev.filter((slot) => selectedServiceIds.includes(slot.service_id))
+    );
+  }, [selectedServices, setSelectedSlots]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -248,6 +229,8 @@ export default function OneDayCalendar({ selectedVendors, vendorColors, service,
   const prevDateRef = React.useRef<string>(currentDate);
 
   useEffect(() => {
+    if (id) return; // ⛔ Skip running this effect if we're in edit mode (id is present)
+
     const vendorsChanged =
       JSON.stringify(prevVendorsRef.current) !== JSON.stringify(selectedVendors);
     const dateChanged = prevDateRef.current !== currentDate;

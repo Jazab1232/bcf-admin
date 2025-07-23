@@ -7,6 +7,10 @@ import { Plus, Trash } from 'lucide-react';
 import React, { useEffect, useState } from 'react'
 import { Order } from '../../orders/page';
 import { Agent } from '@/components/AgentTable';
+import Schedule from './Schedule';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import AddNotesDialog from './AddNotesDialog';
 
 // interface Notes {
 //     name: string;
@@ -36,6 +40,8 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
     const [contactNumber, setContactNumber] = useState("");
     const [contactEmail, setContactEmail] = useState("");
     const [coAgent, setCoAgent] = useState<CoAgent[]>([]);
+    const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
+
     // const [coAgentEmail, setCoAgentEmail] = useState("");
     // const [agentNotes, setAgentNotes] = useState("");
     // const [vendor, setVendor] = useState("");
@@ -118,11 +124,12 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
 
 
     }, [currentOrder, serviceId, agentData, currentAgent])
+    console.log('notes', notes);
 
     return (
         <Accordion
             type="multiple"
-            defaultValue={["property", "additional", "statistics"]}
+            defaultValue={["property", "additional", "statistics", 'Notes']}
             className="w-full space-y-4"
         >
             <AccordionItem value="property">
@@ -132,7 +139,6 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                 <AccordionContent className="grid gap-4">
                     <div className="w-full flex flex-col items-center">
                         <div className="w-full md:w-full py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
-                            <p>Add all requires details for listing</p>
                             <div className="grid grid-cols-5 gap-[16px]">
 
                                 <div className='col-span-2'>
@@ -260,10 +266,10 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                         </div>
                         <div className="w-full h-[300px] col-span-3">
                             <DynamicMap
-                                address={'lahore'}
-                                city={'lahore'}
-                                province={'province'}
-                                country={'Pakistan'}
+                                address={currentOrder?.property.address}
+                                city={currentOrder?.property.city}
+                                province={currentOrder?.property.province}
+                                country={currentOrder?.property.country ? currentOrder?.property.country : ""}
                             />
                         </div>
                         <div className='col-span-3 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
@@ -316,7 +322,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                     <Label className="text-[14px] text-[#424242] " htmlFor="">Service Options</Label>
                                     <Input
                                         readOnly
-                                        value={service.option.title}
+                                        value={service?.option?.title}
                                         // onChange={(e) => setAddress(e.target.value)}
                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                                         type="text"
@@ -349,7 +355,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                 className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
                         </div>
                         <div>
-                            {/* <Schedule currentOrder={currentOrder} /> */}
+                            <Schedule currentOrder={currentOrder} />
                             <div className='col-span-5 flex items-center justify-start'>
                                 <label className='flex items-center justify-end gap-x-[10px] cursor-pointer'>
                                     <input
@@ -371,6 +377,36 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                         </div>
                     </div>
 
+                </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="Notes">
+                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                    Additional Notes
+                </AccordionTrigger>
+                <AccordionContent className="grid grid-cols-1 gap-4">
+                    <div className="">
+                        {notes?.map((note, idx) => {
+                            return <Textarea
+                                key={idx}
+                                value={note.note}
+                                className=" bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] resize-none h-[100px] "
+
+                            />
+                        })}
+
+                        <div className="flex justify-end mt-[10px]">
+                            <Button
+                                onClick={() => { setOpenAddNotesDialog(true) }}
+                                className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[110px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
+                            >Add Note</Button>
+                        </div>
+                        <AddNotesDialog
+                            open={openAddNotesDialog}
+                            setOpen={setOpenAddNotesDialog}
+                            notes={notes}
+                            setNotes={setNotes}
+                        />
+                    </div>
                 </AccordionContent>
             </AccordionItem>
         </Accordion>

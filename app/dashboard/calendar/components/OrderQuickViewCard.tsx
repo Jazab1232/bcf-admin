@@ -113,7 +113,7 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     </div>
                     <div className="grid grid-cols-1 gap-y-[0px]">
                         <span className="text-[#8E8E8E] text-[10px] font-[700]">Service Option</span>
-                        <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{serviceOptions?.option.title}</span>
+                        <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{serviceOptions?.option?.title}</span>
 
                     </div>
                     <div className="grid grid-cols-1 gap-y-[0px]">

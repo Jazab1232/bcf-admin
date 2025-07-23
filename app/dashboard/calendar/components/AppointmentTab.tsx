@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 
 import React, { useEffect, useState } from 'react'
 import { Order } from '../../orders/page';
+import AddNotesDialog from './AddNotesDialog';
 interface Notes {
     name: string;
     note: string;
@@ -37,6 +38,8 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
     const [listing, setListing] = useState("");
     const [squareFootage, setSquareFootage] = useState("");
     const [notes, setNotes] = useState<Notes[]>([]);
+    const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
+    console.log('currentOrder', currentOrder);
     console.log('coAgent', coAgent);
 
     useEffect(() => {
@@ -296,7 +299,7 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                     address={currentOrder?.property.address}
                     city={currentOrder?.property.city}
                     province={currentOrder?.property.province}
-                    country={'Canada'}
+                    country={currentOrder?.property.country ? currentOrder?.property.country : ""}
                 />
             </div>
             <div className="col-span-2">
@@ -314,9 +317,16 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
 
                 <div className="flex justify-end mt-[10px]">
                     <Button
+                        onClick={() => { setOpenAddNotesDialog(true) }}
                         className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[110px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
                     >Add Note</Button>
                 </div>
+                <AddNotesDialog
+                    open={openAddNotesDialog}
+                    setOpen={setOpenAddNotesDialog}
+                    notes={notes}
+                    setNotes={setNotes}
+                />
             </div>
         </div>
     )

@@ -324,10 +324,12 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
                 }
             } else {
                 setIsLoading(false);
+                setIsSubmitted(false);
                 toast.error("Something went wrong");
             }
         } catch (error) {
             setIsLoading(false);
+            setIsSubmitted(false);
             console.log('Raw error:', error);
 
             setFieldErrors({});

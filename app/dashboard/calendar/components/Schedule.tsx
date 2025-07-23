@@ -1,15 +1,19 @@
-import { VendorData } from '@/components/QuickViewCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import React, { useEffect, useState } from 'react'
-import { Services } from '../../services/page';
-import { GetServices, GetVendors } from '../../orders/orders';
-import { Order } from '../../orders/page';
+import OneDayCalendar from './OneDayCalendar'
+import { Services } from '../../services/page'
+import { VendorData } from '../../orders/[id]/page'
+import { useOrderContext } from '../../orders/context/OrderContext'
+import { GetServices, GetVendors } from '../../orders/orders'
+import { Order } from '../../orders/page'
 
-interface ScheduleProps {
-    currentOrder?: Order
+
+interface AppointmentTab {
+    currentOrder?: Order;
 }
-const Schedule = ({ currentOrder }: ScheduleProps) => {
+
+const Schedule = ({ currentOrder }: AppointmentTab) => {
     const [vendorsData, setVendorsData] = React.useState<VendorData[]>([]);
     const [selectedVendorMap, setSelectedVendorMap] = React.useState<Record<number, string | string[]>>({});
     const [vendorColors, setVendorColors] = React.useState<Record<string, string>>({});
@@ -18,9 +22,25 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
     const [recommendTimeMap, setRecommendTimeMap] = useState<Record<number, 0 | 1>>({});
     const [servicesData, setServicesData] = useState<Services[]>([]);
 
-    const selectedServices = currentOrder?.services
+    const { setSelectedSlots } = useOrderContext();
+    console.log('servicesData', servicesData);
+    useEffect(() => {
+        if (currentOrder?.slots) {
+            const convertedSlots = currentOrder.slots.map((slot) => ({
+                ...slot,
+                service_id: String(slot.service_id),
+            }));
+            setSelectedSlots(convertedSlots);
+        }
+        // eslint-disable-next-line
+    }, [currentOrder]);
 
-    console.log('selectedServices', servicesData,vendorColors);
+    // useEffect(() => {
+    //     if (currentOrder?.slots) {
+    //         setSelectedSlots(currentOrder?.slots);
+    //     }
+    // }, [currentOrder]);
+
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -78,25 +98,10 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
         setVendorColors(colorMap);
     }, [vendorsData]);
 
-    // console.log('servicesData', servicesData);
-
-
-    // const filteredService =
-
-
-    // const handleVendorChange = (value: string) => {
-    //     if (value === "all") {
-    //         // store all UUIDs
-    //         const allUUIDs = vendorsData.map(v => v.uuid);
-    //         setSelectedVendors(allUUIDs);
-    //     } else {
-    //         setSelectedVendors(value);
-    //     }
-    // };
     return (
         <div className='font-alexandria'>
-            <div className="grid grid-cols-3 gap-16 text-[#7D7D7D] px-16 py-20 auto-rows-max">
-                {selectedServices?.map((service, idx) => {
+            <div className="grid grid-cols-2 gap-2 text-[#7D7D7D] px-16 py-20 auto-rows-max">
+                {currentOrder?.services?.map((service, idx) => {
                     const selectedVendor = selectedVendorMap[idx] ?? 'all';
 
                     const handleVendorChange = (value: string) => {
@@ -114,21 +119,24 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
                     const scheduleOverride = scheduleOverrideMap[idx] ?? 0;
                     const recommendTime = recommendTimeMap[idx] ?? 0;
 
-                    // const currentService = servicesData?.find((s) => s.uuid === service.uuid);
-                    const productOption = service?.option
+                    const currentserviceSlots = currentOrder?.slots.filter((slot) => {
+                        return slot.service_id == service.service.id
+                    })
+
+                    console.log('currentserviceSlots', currentserviceSlots, currentOrder?.slots, service);
 
                     return (
                         <React.Fragment key={idx}>
                             <div className="flex flex-col gap-4">
                                 <div>
                                     <p className="text-[12px]">
-                                        Select Service Time ({idx + 1} of {selectedServices?.length})
+                                        Select Service Time ({idx + 1} of {currentOrder.services?.length})
                                     </p>
-                                    <p className="text-[16px] font-[700]">{productOption.title}</p>
+                                    <p className="text-[16px] font-[700]">{service.service.name}</p>
                                     <p className="text-[12px]">
                                         Approx. Duration <br />
                                         <span className="text-[16px] font-[700]">
-                                            {productOption?.service_duration} Minutes
+                                            {service.option?.service_duration} Minutes
                                         </span>
                                     </p>
                                 </div>
@@ -191,7 +199,7 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
                                         </SelectContent>
                                     </Select>
 
-                                    {/* <div className="mt-[20px]">
+                                    <div className="mt-[20px]">
                                         <OneDayCalendar
                                             selectedVendors={
                                                 selectedVendor === 'all'
@@ -202,8 +210,9 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
                                                         ? selectedVendor.filter((uuid): uuid is string => typeof uuid === 'string')
                                                         : [selectedVendor].filter((uuid): uuid is string => typeof uuid === 'string')
                                             }
+                                            selectedListingId={currentOrder?.property.uuid}
                                             vendorColors={vendorColors}
-                                            service={currentService}
+                                            service={service}
                                             calendarIdx={idx}
                                             showAllVendorsMap={showAllVendorsMap}
                                             scheduleOverrideMap={scheduleOverrideMap}
@@ -213,7 +222,7 @@ const Schedule = ({ currentOrder }: ScheduleProps) => {
                                             scheduleOverride={scheduleOverride}
                                         //serviceDuration={productOption?.service_duration ?? 0}
                                         />
-                                    </div> */}
+                                    </div>
                                 </div>
                             </div>
 

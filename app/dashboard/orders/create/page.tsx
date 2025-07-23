@@ -55,16 +55,37 @@ const OrderForm = () => {
         setIsSplitInvoice,
         setSelectedSlots,
         setSelectedOptions,
+        setDiscountCode,
+        setCustomPrices,
+        setCustomServiceNames,
         selectedAgentId,
         selectedListingId,
         selectedSlots,
         isSubmitted,
         setIsSubmitted,
+        setAppliedCodeDiscount,
+        setAppliedQuantityDiscounts,
         setInitComplete,
-        isLoading
+        //isLoading
     } = useOrderContext();
     const handleDoneClick = () => {
         router.push('/dashboard/orders');
+        setSelectedAgentId(null);
+        setSelectedListingId(null);
+        setDiscountCode("");
+        setSelectedServices([]);
+        setSelectedOptions({});
+        setCustomPrices({});
+        setCustomServiceNames({});
+        setAgentNotes([]);
+        setCoAgents([]);
+        setAppliedCodeDiscount(null);
+        setAppliedQuantityDiscounts([]);
+        setIsSplitInvoice(false);
+        setSelectedSlots([]);
+        setCustomPrices({});
+        setCustomServiceNames({});
+        setSelectedOptions({});
     };
     useEffect(() => {
         if (currentUser && currentUser.slots && currentUser.slots.length > 0) {
@@ -81,7 +102,26 @@ const OrderForm = () => {
                     optionName: s.option?.title ?? s.custom ?? '',
                 }));
             });
+            setCustomServiceNames(() => {
+                const names: Record<string, string> = {};
+                (currentUser.services || []).forEach(s => {
+                    if (s.custom) {
+                        names[s.service.uuid] = s.custom;
+                    }
+                });
+                return names;
+            });
 
+            // Set customPrices
+            setCustomPrices(() => {
+                const prices: Record<string, string> = {};
+                (currentUser.services || []).forEach(s => {
+                    if (s.custom) {
+                        prices[s.service.uuid] = s.amount;
+                    }
+                });
+                return prices;
+            });
             setSelectedOptions(() => {
                 const options: Record<string, string> = {};
                 currentUser.services.forEach(service => {
@@ -142,7 +182,7 @@ const OrderForm = () => {
                 setInitComplete(true);
             }, 50);
         }
-    }, [currentUser, setSelectedAgentId, setSelectedListingId, setSelectedServices, setAgentNotes, setCoAgents, setIsSplitInvoice, setSelectedSlots, setSelectedOptions, setInitComplete]);
+    }, [currentUser, setSelectedAgentId, setSelectedListingId, setSelectedServices, setAgentNotes, setCoAgents, setIsSplitInvoice, setSelectedSlots, setSelectedOptions, setInitComplete, setCustomServiceNames, setCustomPrices]);
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -235,7 +275,7 @@ const OrderForm = () => {
                         </Button>
                     ) : (
                         <Button
-                            disabled={isLoading}
+                            //disabled={isLoading}
                             onClick={async (e) => {
                                 await confirmationRef.current?.handleSubmitOrder(e);
                                 setIsSubmitted(true);

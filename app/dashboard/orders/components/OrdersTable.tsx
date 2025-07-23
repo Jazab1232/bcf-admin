@@ -25,6 +25,7 @@ import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
 import { Order, Slot } from "../page";
 import { useRouter } from "next/navigation";
+import { useOrderContext } from "../context/OrderContext";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -43,6 +44,9 @@ interface OrderTableProps {
 
 export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
     const router = useRouter();
+    const {
+        setIsSubmitted,
+    } = useOrderContext();
     console.log("Order", OrderData)
     const columns: ColumnDef<Order>[] = [
         {
@@ -208,6 +212,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                             {
                                 label: "Edit",
                                 onClick: () => {
+                                    setIsSubmitted(false);
                                     const uuid = row.original.uuid;
                                     if (uuid) {
                                         router.push(`/dashboard/orders/create/${uuid}`);

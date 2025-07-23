@@ -45,7 +45,10 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                         <Button
                             variant="ghost"
                             size="icon"
-                            onClick={onClose}
+                            onClick={() => {
+                                onClose()
+                                setIsEdit(false)
+                            }}
                             className="hover:bg-transparent text-gray-500 hover:text-black"
                         >
                             <X className="h-5 w-5" />
@@ -104,7 +107,10 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                     {isEdit &&
                         <div className="w-full flex justify-end gap-[10px] mt-[40px]">
                             <Button
-                            onClick={onClose}
+                                onClick={() => {
+                                    onClose()
+                                    setIsEdit(false)
+                                }}
                                 className="bg-transparent border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#4290E9]  w-[132px] h-[42px] hover:text-white hover:bg-[#4290E9]"
                             >
 

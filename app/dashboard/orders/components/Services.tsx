@@ -10,6 +10,7 @@ import { GetListing } from '../../listings/listing'
 
 export interface SelectedService {
     title?: string;
+    id?: string;
     uuid?: string;
     price?: number;
     custom?: string;

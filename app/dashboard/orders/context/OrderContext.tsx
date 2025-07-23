@@ -18,6 +18,9 @@ type AgentNote = {
     date: Date; // ← using JavaScript Date object
 };
 type Slot = {
+    vendor?: {
+        uuid?: string;
+    }
     service_id: string;
     vendor_id: string;
     show_all_vendors: number;
