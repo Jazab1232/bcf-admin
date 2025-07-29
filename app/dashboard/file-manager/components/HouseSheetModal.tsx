@@ -3,10 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { X } from 'lucide-react';
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import AddLevelDialog from '../../calendar/components/AddLevelDialog';
 import AddExtraDialog from '../../calendar/components/AddExtraDialog';
 import { Order } from '../../orders/page';
+// import { toast } from 'sonner';
+// import { EditOrder, OrderPayload } from '../../calendar/calendar';
 type Props = {
     open: boolean
     setOpen: (value: boolean) => void
@@ -17,6 +19,13 @@ interface Field {
     label: string;
     value: number;
     checked: boolean;
+    custom_title?: string;
+}
+export interface Area {
+    type: string;
+    footage: number;
+    custom_title?: string;
+    uuid?: string;
 }
 let uniqueId = 0;
 const HouseSheetModal: React.FC<Props> = ({
@@ -24,6 +33,7 @@ const HouseSheetModal: React.FC<Props> = ({
     setOpen,
     orderData
 }) => {
+    const [area, setArea] = useState<Area[]>([]);
     const [levels, setLevels] = useState<Field[]>([
         { id: uniqueId++, label: '1st Level', value: 0, checked: false },
         { id: uniqueId++, label: '2nd Level', value: 0, checked: false },
@@ -47,7 +57,98 @@ const HouseSheetModal: React.FC<Props> = ({
     };
     const total = (list: Field[]) =>
         list.reduce((sum, item) => item.checked ? sum + (Number(item.value) || 0) : sum, 0);
+    useEffect(() => {
+        if (!orderData) return;
 
+        const areaMap = new Map(orderData.areas?.map(a => [a.type, a]));
+
+        setLevels(prevLevels =>
+            prevLevels.map(level => {
+                const area = areaMap.get(level.label);
+                return area
+                    ? { ...level, value: area.footage, checked: true }
+                    : level;
+            })
+        );
+
+        setExtras(prevExtras =>
+            prevExtras.map(extra => {
+                const area = areaMap.get(extra.label);
+                return area
+                    ? { ...extra, value: area.footage, checked: true }
+                    : extra;
+            })
+        );
+    }, [orderData]);
+    useEffect(() => {
+        const checkedLevels = levels.filter(item => item.checked);
+        const checkedExtras = extras.filter(item => item.checked);
+
+        const levelAreas: Area[] = checkedLevels.map(item => ({
+            type: item.label,
+            footage: item.value,
+        }));
+
+        const extraAreas: Area[] = checkedExtras.map(item => ({
+            type: item.label,
+            footage: item.value,
+            ...(item.custom_title ? { custom_title: item.custom_title } : {})
+        }));
+
+
+        setArea([...levelAreas, ...extraAreas]);
+    }, [levels, extras]);
+    // const handleSubmitOrder = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    //     e.preventDefault()
+
+    //     try {
+    //         const token = localStorage.getItem('token') || '';
+
+    //         const payload = {
+    //             areas: area
+    //         };
+
+    //         const updatedPayload = { ...payload, _method: 'PUT' };
+    //         const response = await EditOrder(orderData?.uuid ?? "", updatedPayload, token);
+
+
+    //         if (response?.success) {
+    //             toast.success('Order updated successfully');
+    //             setIsEdit(false);
+    //         } else {
+    //             toast.error("Something went wrong");
+    //         }
+    //     } catch (error) {
+    //         // setIsLoading(false);
+    //         // setIsSubmitted(false);
+    //         // console.log('Raw error:', error);
+
+    //         // setFieldErrors({});
+    //         const apiError = error as { message?: string; errors?: Record<string, string[]> };
+
+    //         if (apiError.errors && typeof apiError.errors === 'object') {
+    //             const normalizedErrors: Record<string, string[]> = {};
+
+    //             Object.entries(apiError.errors).forEach(([key, messages]) => {
+    //                 const normalizedKey = key.split('.')[0];
+    //                 if (!normalizedErrors[normalizedKey]) {
+    //                     normalizedErrors[normalizedKey] = [];
+    //                 }
+    //                 normalizedErrors[normalizedKey].push(...messages);
+    //             });
+
+    //             // setFieldErrors(normalizedErrors);
+
+    //             // const firstError = Object.values(normalizedErrors).flat()[0];
+    //             // toast.error(firstError || 'Validation error');
+    //         } else if (error instanceof Error) {
+    //             toast.error(error.message);
+    //         } else {
+    //             toast.error('Failed to submit order data');
+    //         }
+    //     }
+    // };
+    console.log(area)
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[730px] max-w-[730px] md:w-[730px] h-[600px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
@@ -203,10 +304,10 @@ const HouseSheetModal: React.FC<Props> = ({
                         <AddExtraDialog
                             open={openAddExtraDialog}
                             onOpenChange={setOpenAddExtraDialog}
-                            onAddExtra={(label, sqft) => {
+                            onAddExtra={(label: string, sqft: number, customLabel?: string) => {
                                 setExtras(prev => [
                                     ...prev,
-                                    { id: uniqueId++, label, value: sqft, checked: true },
+                                    { id: uniqueId++, label, value: sqft, checked: true, ...(customLabel && { custom_title: customLabel }) },
                                 ]);
                             }}
                         />
@@ -220,12 +321,12 @@ const HouseSheetModal: React.FC<Props> = ({
                             <AlertDialogCancel className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
                                 Close
                             </AlertDialogCancel>
-                            <Button
+                            {/* <Button
                                 //onClick={handleSave}
                                 className="bg-[#4290E9] w-full md:w-[170px] h-[44px] text-[20px] font-[600] text-white hover:bg-[#005fb8]"
                             >
                                 Save And Exit
-                            </Button>
+                            </Button> */}
                         </AlertDialogFooter>
                     </div>
 

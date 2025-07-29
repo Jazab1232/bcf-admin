@@ -3,25 +3,31 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import React, { useRef, useState } from 'react'
 import { Services } from '../../services/page';
+type PreviewFile = {
+    file: File;
+    upload: boolean;
+}
 
 function FileTab2({ currentService }: { currentService?: Services }) {
-    const [files, setFiles] = useState<File[]>([]);
+    const [files, setFiles] = useState<PreviewFile[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const handleFileInputClick = () => {
         fileInputRef.current?.click();
     };
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newFiles = Array.from(e.target.files || []); setFiles(prev => {
-            return [...prev, ...newFiles];
-        });
-
+        const newFiles = Array.from(e.target.files || []).map((f) => ({
+            file: f,
+            upload: true,
+        }));
+        setFiles((prev) => [...prev, ...newFiles]);
     };
-    console.log('currentService',currentService);
-    
+
+    console.log('currentService', currentService);
+
 
     return (
         <div className='font-alexandria w-full'>
@@ -42,9 +48,9 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         />
                     </div>
                     <div>
-                        <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name:'3D Tour'} </span>
+                        <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : '3D Tour'} </span>
                             {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
-                            </p>
+                        </p>
                     </div>
                     <div>
                         <Button
@@ -72,17 +78,37 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                             Matterport Preview
                         </AccordionTrigger>
                         <AccordionContent>
-                            <div className="w-full flex flex-col items-center gap-[20px] py-[30px]">
-                                {files.map((file, idx) => (
-                                    <div key={idx} className="w-[80%]">
+                            <div className="w-full flex flex-col items-center gap-[20px] py-[30px] ">
+                                {files.map((item, idx) => (
+                                    <div key={idx} className="w-[80%] relative">
+
                                         {/* eslint-disable @next/next/no-img-element */}
                                         <img
-                                            src={URL.createObjectURL(file)}
+                                            src={URL.createObjectURL(item.file)}
                                             alt="preview"
                                             className="w-full h-auto object-contain"
                                         />
+                                        <span
+                                            className="cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]"
+                                            style={{
+                                                clipPath: 'polygon(100% 0, 0 0, 100% 100%)',
+                                                backgroundColor: item.upload ? "#6BAE41" : "#E06D5E",
+                                            }}
+                                            onClick={() => {
+                                                if (item.upload) {
+                                                    const updated = [...files];
+                                                    updated[idx].upload = false;
+                                                    setFiles(updated);
+                                                } else {
+                                                    setFiles((prev) => prev.filter((_, i) => i !== idx));
+                                                }
+                                            }}
+                                        >
+                                            {item.upload ? <Check color="#fff" size={16} /> : <X color="#fff" size={16} />}
+                                        </span>
                                     </div>
                                 ))}
+
                             </div>
 
                         </AccordionContent>

@@ -75,6 +75,16 @@ function Page() {
   useEffect(() => {
     setCountries(Country.getAllCountries());
   }, []);
+
+  console.log('selectedVendors', selectedVendors);
+
+  useEffect(() => {
+    if (orderData) {
+      setselectedVendors(orderData?.slots[0].vendor.uuid)
+
+    }
+  }, [orderData])
+
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -92,6 +102,7 @@ function Page() {
         setMls_property(data.data.property.mls_property);
         setAmount(data.data.amount);
         setselectedVendors(data.data.vendor.uuid);
+
       })
       .catch((err) => console.log(err.message));
   }, [orderId]);
@@ -258,7 +269,7 @@ function Page() {
                                             </p>
                                         )} */}
                   </div>
-                  <div className="col-span-2 flex flex-col gap-[16px]">
+                  {/* <div className="col-span-2 flex flex-col gap-[16px]">
 
                     <label htmlFor="">Order Fulfilled Email</label>
                     <div className=' grid grid-cols-5 gap-[16px]'>
@@ -279,7 +290,7 @@ function Page() {
                       </Button>
                     </div>
 
-                  </div>
+                  </div> */}
                   <div className="col-span-2">
                     <label htmlFor="">Team Member <span className="text-red-500">*</span></label>
                     <Select

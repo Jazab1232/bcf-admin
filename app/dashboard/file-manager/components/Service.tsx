@@ -6,16 +6,6 @@ import { Order } from '../../orders/page';
 import Image from 'next/image';
 import { AddImage, DownloadIcon } from '@/components/Icons';
 import { Check } from 'lucide-react';
-const squareFootageData = [
-    { label: 'Total Square Footage', value: '2000 FT2' },
-    { label: 'First Level', value: '2000 FT2' },
-    { label: 'Second Level', value: '2000 FT2' },
-    { label: 'Third Level Level', value: '2000 FT2' },
-    { label: 'Garage', value: '2000 FT2' },
-    { label: 'Mechanical', value: '2000 FT2' },
-    { label: 'Storage', value: '2000 FT2' },
-    { label: 'Yard', value: '2000 FT2' },
-];
 type Props = {
     orderData: Order | null;
 };
@@ -68,6 +58,7 @@ const Service: React.FC<Props> = ({ orderData }) => {
     console.log(additionalFile4);
     console.log(additionalFile5);
     console.log(additionalFile6);
+    console.log('orderdata', orderData)
     return (
         <div>
             <div className='w-full justify-between h-[65px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB] px-6' >
@@ -92,10 +83,16 @@ const Service: React.FC<Props> = ({ orderData }) => {
                     <p className='font-semibold text-lg text-[#4290E9] uppercase'>Square Footage</p>
                     <div className="flex justify-center">
                         <div className="grid grid-cols-2 w-[700px] gap-y-4 text-[15px] font-normal text-[#666666] px-[66px] pt-6">
-                            {squareFootageData.map((item, index) => (
-                                <div key={index} className="flex justify-between pr-10">
-                                    <span>{item.label}</span>
-                                    <span>{item.value}</span>
+                            <div className='flex justify-between pr-10'>
+                                <span>Total Square Footage</span>
+                                <span>
+                                    {orderData?.areas.reduce((acc, area) => acc + Number(area.footage || 0), 0)} FT²
+                                </span>
+                            </div>
+                            {orderData?.areas.map((area) => (
+                                <div key={area.id} className='flex justify-between pr-10'>
+                                    <span>{area.type}</span>
+                                    <span>{area.footage} FT²</span>
                                 </div>
                             ))}
                         </div>
