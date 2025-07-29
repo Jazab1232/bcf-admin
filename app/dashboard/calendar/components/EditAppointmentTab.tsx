@@ -8,12 +8,12 @@ import React, { useEffect, useState } from 'react'
 import { Order } from '../../orders/page';
 import { Agent } from '@/components/AgentTable';
 import Schedule from './Schedule';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import AddNotesDialog from './AddNotesDialog';
 import { AddCoAgentDialog } from './AddCoAgnets';
 import { GetServices } from '../../orders/orders';
 import { Services } from '../../services/page';
+import { useOrderContext } from '../../orders/context/OrderContext';
 
 // interface Notes {
 //     name: string;
@@ -28,6 +28,11 @@ interface AppointmentTab {
     currentOrder?: Order;
     serviceId: number;
     agentData: Agent[]
+    notes: Notes[];
+    setNotes: React.Dispatch<React.SetStateAction<Notes[]>>
+    coAgent: CoAgent[];
+    setCoAgent: React.Dispatch<React.SetStateAction<CoAgent[]>>
+
 }
 export interface CoAgent {
     name: string;
@@ -39,11 +44,10 @@ interface Notes {
     note: string;
     date: string
 }
-function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentTab) {
+function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNotes, coAgent, setCoAgent }: AppointmentTab) {
     const [agent, setAgent] = useState(currentOrder?.agent.uuid ?? '');
     const [contactNumber, setContactNumber] = useState("");
     const [contactEmail, setContactEmail] = useState("");
-    const [coAgent, setCoAgent] = useState<CoAgent[]>([]);
     const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
     const [openAddDialog, setOpenAddDialog] = useState(false);
     // const [coAgentEmail, setCoAgentEmail] = useState("");
@@ -55,14 +59,20 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
     // const [time, setTime] = useState("");
     const [listing, setListing] = useState("");
     const [squareFootage, setSquareFootage] = useState("");
-    const [notes, setNotes] = useState<Notes[]>([]);
     // const [isSplit, setIsSplit] = useState(currentOrder?.split_invoice ?? false);
     const [servicesData, setServicesData] = useState<Services[]>([]);
-    const [additionalServices, setAdditionalServices] = useState<
-        { serviceId: number; optionId: string | null; price: string }[]
-    >([]);
+    // const [additionalServices, setAdditionalServices] = useState<
+    //     { serviceId: number; optionId: string | null; price: string }[]
+    // >([]);
 
+    const { setCalendarServices, calendarServices, selectedSlots } = useOrderContext();
+    console.log('selectedServices', calendarServices);
+    console.log('selectedSlots edit app', selectedSlots);
 
+    useEffect(() => {
+
+        setCalendarServices(calendarServices)
+    })
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -151,7 +161,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
             // setFirstCoAgentName("");
         }
 
-
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentOrder, serviceId, agentData, currentAgent])
     console.log('notes', notes);
 
@@ -250,19 +260,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                     setOpen={setOpenAddDialog}
                                     setCoAgents={setCoAgent}
                                 />
-                                {/* <div className='col-span-5 flex items-center justify-start'>
-                                    <label className='flex items-center gap-x-[10px] cursor-pointer'>
-                                        <input
-                                            type="checkbox"
-                                            checked={isSplit}
-                                            onChange={handleCheckboxChange}
-                                            className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
-                                        />
-                                        <span className='text-base font-semibold font-raleway text-[#666666]'>
-                                            Split Invoice
-                                        </span>
-                                    </label>
-                                </div> */}
+
                             </div>
                         </div>
                     </div>
@@ -292,8 +290,6 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                             <Input
                                 readOnly
                                 value={squareFootage}
-                                // onChange={(e) => setAddress(e.target.value)}
-                                // placeholder="e.g 4445 Parker St"
                                 className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                                 type="text"
                             />
@@ -326,29 +322,9 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                             return <div key={idx} className='grid grid-cols-4 gap-x-4 mt-[10px]'>
                                 <div className='col-span-2'>
                                     <label htmlFor="">Service</label>
-                                    {/* <Select
-                                // value={propertyType}
-                                // onValueChange={(value) => setPropertyType(value)}
-                                >
-                                    <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                        <SelectValue placeholder="Select Property Type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Detached Home">
-                                            Detached Home
-                                        </SelectItem>
-                                        <SelectItem value="Semi-Detached">
-                                            Semi-Detached
-                                        </SelectItem>
-                                        <SelectItem value="Townhouse">Townhouse</SelectItem>
-                                        <SelectItem value="Condo">Condo</SelectItem>
-                                        <SelectItem value="Apartment">Apartment</SelectItem>
-                                    </SelectContent>
-                                </Select> */}
                                     <Input
                                         readOnly
                                         value={service.service.name}
-                                        // onChange={(e) => setAddress(e.target.value)}
                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                                         type="text"
                                     />
@@ -359,7 +335,6 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                     <Input
                                         readOnly
                                         value={service?.option?.title}
-                                        // onChange={(e) => setAddress(e.target.value)}
                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                                         type="text"
                                     />
@@ -371,7 +346,6 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                         <Input
                                             readOnly
                                             value={service.amount}
-                                            // onChange={(e) => setAddress(e.target.value)}
                                             className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                                             type="text"
                                         />
@@ -387,18 +361,17 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                             </div>
                         })}
                         <div className='w-full'>
-                            {additionalServices.map((item, index) => {
+                            {calendarServices?.map((item, index) => {
                                 const selectedService = servicesData.find(s => s.id === item.serviceId);
                                 return (
                                     <div key={`new-${index}`} className='grid grid-cols-4 gap-x-4 mt-[10px]'>
-                                        {/* Service Dropdown */}
                                         <div className='col-span-2'>
                                             <label>Service</label>
                                             <Select
                                                 value={item.serviceId.toString()}
                                                 onValueChange={(val) => {
                                                     const newServiceId = parseInt(val);
-                                                    setAdditionalServices((prev) =>
+                                                    setCalendarServices((prev) =>
                                                         prev.map((srv, i) =>
                                                             i === index ? { serviceId: newServiceId, optionId: null, price: '' } : srv
                                                         )
@@ -425,7 +398,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                                     const selectedOption = selectedService?.product_options?.find(opt => opt.uuid === val);
                                                     const newPrice = selectedOption?.amount?.toString() ?? '';
 
-                                                    setAdditionalServices((prev) =>
+                                                    setCalendarServices((prev) =>
                                                         prev.map((srv, i) =>
                                                             i === index ? { ...srv, optionId: val, price: newPrice } : srv
                                                         )
@@ -457,7 +430,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                                     value={item.price}
                                                     onChange={(e) => {
                                                         const price = e.target.value;
-                                                        setAdditionalServices((prev) =>
+                                                        setCalendarServices((prev) =>
                                                             prev.map((srv, i) =>
                                                                 i === index ? { ...srv, price } : srv
                                                             )
@@ -469,7 +442,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                                             <div className='col-span-1 flex justify-between gap-[16px] mt-[28px]'>
                                                 <span
                                                     onClick={() =>
-                                                        setAdditionalServices((prev) => prev.filter((_, i) => i !== index))
+                                                        setCalendarServices((prev) => prev.filter((_, i) => i !== index))
                                                     }
                                                     className='cursor-pointer flex justify-center items-center h-[42px] w-[50px] rounded-[6px] bg-[#E06D5E] hover:bg-[#f57d6d]'
                                                 >
@@ -486,14 +459,14 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                         </div>
 
                         <div className='col-span-4 h-[50%] grid-rows-2 grid-cols-2 self-start justify-self-end flex items-center mt-[15px]'>
-                            {/* <p
+                            <p
                                 onClick={() =>
-                                    setAdditionalServices((prev) => [
+                                    setCalendarServices((prev) => [
                                         ...prev,
                                         { serviceId: 0, optionId: null, price: '' }
                                     ])
                                 }
-                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p> */}
+                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
                         </div>
                         <div>
                             <Schedule currentOrder={currentOrder} />
@@ -531,15 +504,25 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData }: AppointmentT
                 </AccordionTrigger>
                 <AccordionContent className="grid grid-cols-1 gap-4">
                     <div className="">
-                        {notes?.map((note, idx) => {
-                            return <Textarea
-                                key={idx}
-                                value={note.note}
-                                className=" bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] resize-none h-[100px] "
+                        {notes?.map((note, index) => (
+                            <div
+                                key={index}
+                                className="w-full p-3 rounded-[6px] bg-[#E4E4E4] border border-[#BBBBBB] relative whitespace-pre-wrap break-words mt-[15px]"
+                            >
 
-                            />
-                        })}
+                                <p className="text-sm text-[#333]">{note.note}</p>
 
+                                <div className="mt-2 text-right text-[#8E8E8E] text-[13px] font-[400] leading-tight">
+                                    <p>{new Date(note.date).toLocaleDateString("en-US", {
+                                        year: "numeric",
+                                        month: "short",
+                                        day: "numeric",
+                                    })}</p>
+                                    <p>{note.name}</p>
+                                </div>
+                            </div>
+                        ))
+                        }
                         <div className="flex justify-end mt-[10px]">
                             <Button
                                 onClick={() => { setOpenAddNotesDialog(true) }}

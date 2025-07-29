@@ -49,7 +49,8 @@
     "tailwind-merge": "^3.3.0",
     "tailwindcss-animate": "^1.0.7",
     "react-big-calendar": "^1.19.4",
-    "@tinymce/tinymce-react": "^6.2.1",
+    "suneditor": "^2.47.6",
+    "suneditor-react": "^3.6.1",
     "use-places-autocomplete": "^4.0.1"
   },
   "devDependencies": {

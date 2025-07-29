@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -7,20 +7,24 @@ import { X } from "lucide-react";
 import { Order } from '../../orders/page';
 import AddLevelDialog from './AddLevelDialog';
 import AddExtraDialog from './AddExtraDialog';
+import { Area } from './OrderDetailView';
 
 interface Field {
   id: number;
   label: string;
   value: number;
   checked: boolean;
+  custom_title?: string;
 }
 interface SquareFootageProps {
   currentOrder: Order | undefined
+  area: Area[];
+  setArea: React.Dispatch<React.SetStateAction<Area[]>>
 }
 
 let uniqueId = 0;
 
-export default function EditSquareFootage({ currentOrder }: SquareFootageProps) {
+export default function EditSquareFootage({ currentOrder, setArea }: SquareFootageProps) {
   const [levels, setLevels] = useState<Field[]>([
     { id: uniqueId++, label: '1st Level', value: 0, checked: false },
     { id: uniqueId++, label: '2nd Level', value: 0, checked: false },
@@ -35,6 +39,53 @@ export default function EditSquareFootage({ currentOrder }: SquareFootageProps) 
   const [openAddDialog, setOpenAddDialog] = useState(false);
   const [openAddExtraDialog, setOpenAddExtraDialog] = useState(false);
 
+  useEffect(() => {
+    if (!currentOrder) return;
+
+    const areaMap = new Map(currentOrder.areas?.map(a => [a.type, a]));
+
+    setLevels(prevLevels =>
+      prevLevels.map(level => {
+        const area = areaMap.get(level.label);
+        return area
+          ? { ...level, value: area.footage, checked: true }
+          : level;
+      })
+    );
+
+    setExtras(prevExtras =>
+      prevExtras.map(extra => {
+        const area = areaMap.get(extra.label);
+        return area
+          ? { ...extra, value: area.footage, checked: true }
+          : extra;
+      })
+    );
+  }, [currentOrder]);
+
+
+  useEffect(() => {
+    const checkedLevels = levels.filter(item => item.checked);
+    const checkedExtras = extras.filter(item => item.checked);
+
+    const levelAreas: Area[] = checkedLevels.map(item => ({
+      type: item.label,
+      footage: item.value,
+    }));
+
+    const extraAreas: Area[] = checkedExtras.map(item => ({
+      type: item.label,
+      footage: item.value,
+      ...(item.custom_title ? { custom_title: item.custom_title } : {})
+    }));
+
+
+    setArea([...levelAreas, ...extraAreas]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levels, extras]);
+
+  console.log('levels and extras', [...levels, ...extras]);
+
   const handleChange = (id: number, list: Field[], setList: React.Dispatch<React.SetStateAction<Field[]>>, field: Partial<Field>) => {
     setList(list.map(item => item.id === id ? { ...item, ...field } : item));
   };
@@ -42,13 +93,6 @@ export default function EditSquareFootage({ currentOrder }: SquareFootageProps) 
   const handleRemove = (id: number, list: Field[], setList: React.Dispatch<React.SetStateAction<Field[]>>) => {
     setList(list.filter(item => item.id !== id));
   };
-
-  // const handleAdd = (setList: React.Dispatch<React.SetStateAction<Field[]>>, defaultLabel: string) => {
-  //   setList(prev => [
-  //     ...prev,
-  //     { id: uniqueId++, label: defaultLabel, value: 0, checked: false },
-  //   ]);
-  // };
 
   const total = (list: Field[]) =>
     list.reduce((sum, item) => item.checked ? sum + (Number(item.value) || 0) : sum, 0);
@@ -190,17 +234,17 @@ export default function EditSquareFootage({ currentOrder }: SquareFootageProps) 
           <span className='w-1/2 flex justify-start'>Total:</span>
           <span className='w-1/2 flex justify-center'>{total(extras)} FT²</span>
         </div>
-        
+
         <Button className='bg-[#4290E9] hover:bg-[#4999f4]' variant="default" onClick={() => setOpenAddExtraDialog(true)}>
           Add a Custom Field
         </Button>
         <AddExtraDialog
           open={openAddExtraDialog}
           onOpenChange={setOpenAddExtraDialog}
-          onAddExtra={(label, sqft) => {
+          onAddExtra={(label: string, sqft: number, customLabel?: string) => {
             setExtras(prev => [
               ...prev,
-              { id: uniqueId++, label, value: sqft, checked: true },
+              { id: uniqueId++, label, value: sqft, checked: true, ...(customLabel && { custom_title: customLabel }) },
             ]);
           }}
         />

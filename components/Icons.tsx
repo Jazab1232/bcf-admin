@@ -110,40 +110,61 @@ export const Eye = () => (
 
 );
 export const PreviewImage = ({ className = '' }) => (
- <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M19 3.5H5C3.89543 3.5 3 4.39543 3 5.5V19.5C3 20.6046 3.89543 21.5 5 21.5H19C20.1046 21.5 21 20.6046 21 19.5V5.5C21 4.39543 20.1046 3.5 19 3.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M8.5 10.5C9.32843 10.5 10 9.82843 10 9C10 8.17157 9.32843 7.5 8.5 7.5C7.67157 7.5 7 8.17157 7 9C7 9.82843 7.67157 10.5 8.5 10.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M21 15.5L16 10.5L5 21.5" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
+    <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+        <path d="M19 3.5H5C3.89543 3.5 3 4.39543 3 5.5V19.5C3 20.6046 3.89543 21.5 5 21.5H19C20.1046 21.5 21 20.6046 21 19.5V5.5C21 4.39543 20.1046 3.5 19 3.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8.5 10.5C9.32843 10.5 10 9.82843 10 9C10 8.17157 9.32843 7.5 8.5 7.5C7.67157 7.5 7 8.17157 7 9C7 9.82843 7.67157 10.5 8.5 10.5Z" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M21 15.5L16 10.5L5 21.5" stroke="#4290E9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
 
 );
 export const ArrowUpOrange = () => (
-  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M14 7.59375L7 0.59375L0 7.59375L14 7.59375Z" fill="#DC9600" />
-  </svg>
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 7.59375L7 0.59375L0 7.59375L14 7.59375Z" fill="#DC9600" />
+    </svg>
 )
 export const ArrowDownOrange = () => (
-  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M0 0.593749L7 7.59375L14 0.59375L0 0.593749Z" fill="#DC9600" />
-  </svg>
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0.593749L7 7.59375L14 0.59375L0 0.593749Z" fill="#DC9600" />
+    </svg>
 )
 export const ChevronDownIcon = () => (
-  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M13 7.09375L7 1.09375L1 7.09375" stroke="#4290E9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13 7.09375L7 1.09375L1 7.09375" stroke="#4290E9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
 
 )
 export const EditIcon3 = () => (
-  <svg width="56" height="42" viewBox="0 0 56 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" fill="#EEEEEE" />
-    <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" stroke="#BBBBBB" strokeWidth="0.917647" />
-    <g clipPath="url(#clip0_43_40609)">
-      <path d="M19 26.2496V29.9996H22.75L33.81 18.9396L30.06 15.1896L19 26.2496ZM36.71 16.0396C37.1 15.6496 37.1 15.0196 36.71 14.6296L34.37 12.2896C33.98 11.8996 33.35 11.8996 32.96 12.2896L31.13 14.1196L34.88 17.8696L36.71 16.0396Z" fill="#7D7D7D" />
-    </g>
-    <defs>
-      <clipPath id="clip0_43_40609">
-        <rect width="24" height="24" fill="white" transform="translate(16 9)" />
-      </clipPath>
-    </defs>
-  </svg>
+    <svg width="56" height="42" viewBox="0 0 56 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" fill="#EEEEEE" />
+        <rect x="0.458824" y="0.458824" width="55.0824" height="41.0824" rx="5.54118" stroke="#BBBBBB" strokeWidth="0.917647" />
+        <g clipPath="url(#clip0_43_40609)">
+            <path d="M19 26.2496V29.9996H22.75L33.81 18.9396L30.06 15.1896L19 26.2496ZM36.71 16.0396C37.1 15.6496 37.1 15.0196 36.71 14.6296L34.37 12.2896C33.98 11.8996 33.35 11.8996 32.96 12.2896L31.13 14.1196L34.88 17.8696L36.71 16.0396Z" fill="#7D7D7D" />
+        </g>
+        <defs>
+            <clipPath id="clip0_43_40609">
+                <rect width="24" height="24" fill="white" transform="translate(16 9)" />
+            </clipPath>
+        </defs>
+    </svg>
 );
+
+export const DownloadIcon = ({ width, height, fill }: { width: string; height: string; fill: string }) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill={fill}
+        width={width}
+        height={height}
+        viewBox="0 0 24 24"
+    >
+        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+    </svg>
+);
+
+export const AddImage = () => (
+  <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M76 12H20C15.5817 12 12 15.5817 12 20V76C12 80.4183 15.5817 84 20 84H76C80.4183 84 84 80.4183 84 76V20C84 15.5817 80.4183 12 76 12Z" stroke="#8E8E8E" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M48 32V64" stroke="#8E8E8E" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M32 48H64" stroke="#8E8E8E" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+
+)

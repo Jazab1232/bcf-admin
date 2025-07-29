@@ -36,6 +36,13 @@ export type Order = {
         date: Date;
     }[];
     co_agents: CoAgent[];
+    areas:{
+        footage: number;
+        type: string;
+        id: number;
+        uuid: string;
+
+    }[]
 };
 export type Slot = {
     id: number;

@@ -21,25 +21,62 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
     const [scheduleOverrideMap, setScheduleOverrideMap] = useState<Record<number, 0 | 1>>({});
     const [recommendTimeMap, setRecommendTimeMap] = useState<Record<number, 0 | 1>>({});
     const [servicesData, setServicesData] = useState<Services[]>([]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [mergedServices, setMergedServices] = useState<any[]>([]);
+    const { setSelectedSlots, calendarServices } = useOrderContext();
+    console.log('calendarServices', calendarServices);
+    console.log('mergedServices', mergedServices);
 
-    const { setSelectedSlots } = useOrderContext();
-    console.log('servicesData', servicesData);
     useEffect(() => {
-        if (currentOrder?.slots) {
-            const convertedSlots = currentOrder.slots.map((slot) => ({
+        if (!currentOrder?.slots) return;
+
+        setSelectedSlots((prev) => {
+            const currentOrderServiceIds = currentOrder.slots.map((slot) => String(slot.service_id));
+
+            const extraSlots = prev.filter(
+                (slot) => !currentOrderServiceIds.includes(String(slot.service_id))
+            );
+
+            const convertedOrderSlots = currentOrder.slots.map((slot) => ({
                 ...slot,
                 service_id: String(slot.service_id),
             }));
-            setSelectedSlots(convertedSlots);
-        }
-        // eslint-disable-next-line
-    }, [currentOrder]);
 
-    // useEffect(() => {
-    //     if (currentOrder?.slots) {
-    //         setSelectedSlots(currentOrder?.slots);
-    //     }
-    // }, [currentOrder]);
+            return [...convertedOrderSlots, ...extraSlots];
+        });
+        // eslint-disable-next-line
+    }, [currentOrder, mergedServices]);
+
+
+    useEffect(() => {
+        if (!servicesData.length) return;
+
+        const enriched = calendarServices?.map((item) => {
+            const service = servicesData?.find(s => s.id === item.serviceId);
+            if (!service) return null;
+
+            const option = service.product_options.find(opt => opt.uuid === item.optionId);
+            if (!option) return null;
+
+            return {
+                amount: item.price,
+                option_id: option.uuid,
+                option: option,
+                optuuid: option.uuid,
+                service_id: service.uuid,
+                service: service,
+                uuid: service.uuid,
+            };
+        }).filter(Boolean);
+
+        console.log('enriched', enriched);
+
+        setMergedServices([
+            ...(currentOrder?.services || []),
+            ...enriched,
+        ]);
+
+    }, [servicesData, calendarServices, currentOrder]);
 
 
     useEffect(() => {
@@ -125,8 +162,8 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
 
     return (
         <div className='font-alexandria'>
-            <div className="grid grid-cols-2 gap-2 text-[#7D7D7D] px-16 py-20 auto-rows-max">
-                {currentOrder?.services?.map((service, idx) => {
+            <div className="grid grid-cols-2 gap-8 text-[#7D7D7D] px-3 py-20 auto-rows-max">
+                {mergedServices?.map((service, idx) => {
                     const selectedVendor = selectedVendorMap[idx] ?? 'all';
 
                     const handleVendorChange = (value: string) => {
@@ -144,24 +181,20 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                     const scheduleOverride = scheduleOverrideMap[idx] ?? 0;
                     const recommendTime = recommendTimeMap[idx] ?? 0;
 
-                    const currentserviceSlots = currentOrder?.slots.filter((slot) => {
-                        return slot.service_id == service.service.id
-                    })
 
-                    console.log('currentserviceSlots', currentserviceSlots, currentOrder?.slots, service);
 
                     return (
                         <React.Fragment key={idx}>
                             <div className="flex flex-col gap-4">
                                 <div>
                                     <p className="text-[12px]">
-                                        Select Service Time ({idx + 1} of {currentOrder.services?.length})
+                                        Select Service Time ({idx + 1} of {mergedServices?.length})
                                     </p>
                                     <p className="text-[16px] font-[700]">{service.service.name}</p>
                                     <p className="text-[12px]">
                                         Approx. Duration <br />
                                         <span className="text-[16px] font-[700]">
-                                            {service.option?.service_duration} Minutes
+                                            {service.option?.service_duration || 0} Minutes
                                         </span>
                                     </p>
                                 </div>
@@ -235,7 +268,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                                                         ? selectedVendor.filter((uuid): uuid is string => typeof uuid === 'string')
                                                         : [selectedVendor].filter((uuid): uuid is string => typeof uuid === 'string')
                                             }
-                                            selectedListingId={currentOrder?.property.uuid}
+                                            selectedListingId={currentOrder?.property.uuid ?? ''}
                                             vendorColors={vendorColors}
                                             service={service}
                                             calendarIdx={idx}
@@ -245,7 +278,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                                             recommendTime={recommendTime}
                                             showAllVendors={showAllVendors}
                                             scheduleOverride={scheduleOverride}
-                                        //serviceDuration={productOption?.service_duration ?? 0}
+                                        // serviceDuration={service?.option?.service_duration ?? ''}
                                         />
                                     </div>
                                 </div>

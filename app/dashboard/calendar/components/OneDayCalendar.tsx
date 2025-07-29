@@ -51,7 +51,7 @@ interface CalendarProps {
   showAllVendorsMap: Record<number, 0 | 1>;
   scheduleOverrideMap: Record<number, 0 | 1>;
   recommendTimeMap: Record<number, 0 | 1>;
-  selectedListingId: string
+  selectedListingId: string | null;
 }
 
 
@@ -181,6 +181,7 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
   }, [selectedListingId]);
 
   const calendarRef = useRef<FullCalendar>(null);
+  
   useEffect(() => {
     const matchingSlot = selectedSlots.find(
       (slot) => Number(slot.service_id) === service.service.id
@@ -191,7 +192,8 @@ export default function OneDayCalendar({ selectedListingId, selectedVendors, ven
     } else {
       setCurrentDate(dayjs().format('YYYY-MM-DD'));
     }
-  }, [selectedSlots, service.service.id]);
+  }, [selectedSlots, service]);
+
   useEffect(() => {
     if (calendarRef.current && currentDate) {
       const calendarApi = calendarRef.current.getApi();

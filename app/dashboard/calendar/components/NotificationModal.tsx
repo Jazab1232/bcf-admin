@@ -1,5 +1,4 @@
 "use client"
-import { Editor } from '@tinymce/tinymce-react';
 import React, { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +18,7 @@ import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { GetUser } from "../../orders/orders"
 import { SaveModal } from "@/components/SaveModal"
+import RichTextEditor from './RichTextEditor';
 const templateOptions = [
     { id: 'schedule_change', name: 'Schedule Change' },
     { id: 'vendor_update', name: 'Vendor Update' },
@@ -26,6 +26,7 @@ const templateOptions = [
     { id: 'service_update', name: 'Service Update' },
     { id: 'property_change', name: 'Property Change' },
 ];
+
 type CoAgent = {
     name: string;
     email: string;
@@ -53,7 +54,6 @@ const NotificationModal: React.FC<Props> = ({
     setShowAgentModal,
     showVendorModal,
     setShowVendorModal,
-    vendorSelected,
     bothSelected,
     setAgentChecked,
     setVendorChecked
@@ -73,7 +73,6 @@ const NotificationModal: React.FC<Props> = ({
     const [adminEmailVendor, setAdminEmailVendor] = useState("");
     const [coAgentsVendor, setCoAgentsVendor] = useState<CoAgent[]>([]);
     const [draftCoAgentsVendor, setDraftCoAgentsVendor] = useState<typeof coAgentsVendor>([]);
-    //const bothSelected = !!showAgentModal && !!vendorSelected;
     useEffect(() => {
         if (openAddCoAgentDialog) {
             const token = localStorage.getItem("token");
@@ -207,13 +206,10 @@ const NotificationModal: React.FC<Props> = ({
         updated.splice(index, 1);
         setCoAgentsVendor(updated);
     };
-    console.log("ShowAgent", showAgentModal);
-    console.log("ShowVendor", showVendorModal);
-    console.log("BothSelected", bothSelected);
-    console.log("VendorSelected", vendorSelected);
+
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
-            <AlertDialogContent className="w-[730px] max-w-[730px] max-h-[650px] rounded-[8px] font-alexandria gap-y-3 overflow-y-auto">
+            <AlertDialogContent className="bg-[#FAFAFA]  w-[750px] max-w-[750px] max-h-[650px] rounded-[8px] font-alexandria gap-y-3 overflow-y-auto">
                 <AlertDialogHeader>
                     <AlertDialogTitle className="text-[#4290E9] flex items-center justify-between text-[18px] uppercase font-semibold border-b border-[#E4E4E4] pb-2">
                         Edit Notification
@@ -271,62 +267,12 @@ const NotificationModal: React.FC<Props> = ({
                     </Select>
                 )}
                 {showAgentModal && (
-                    <Editor
-                        value={descriptionAgent}
-                        apiKey="sxjize39b96uy9jhhr4bta6juy6uqql2so8mkvgxhwp0x96l"
-                        init={{
-                            height: 300,
-                            zindex: 99999999,
-                            //dropdown_parent: document.body,
-                            placeholder: 'Start typing your content here...',
-                            plugins: [
-                                'anchor', 'autolink', 'charmap', 'codesample', 'emoticons',
-                                'image', 'link', 'lists', 'media', 'searchreplace',
-                                'table', 'visualblocks', 'wordcount'
-                            ],
-                            fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt 36pt',
-                            toolbar: 'undo redo | blocks fontselect fontsize | bold italic underline strikethrough | link image media table | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
-                            font_family_formats: `
-      Arial=arial,helvetica,sans-serif;
-      Roboto=Roboto,sans-serif;
-      Poppins=Poppins,sans-serif;
-    `
-                        }}
-                        onEditorChange={(newContent) => setDescriptionAgent(newContent)}
-                    />
-
+                    <RichTextEditor value={descriptionAgent}
+                        onChange={setDescriptionAgent} />
                 )}
                 {showVendorModal && (
-                    <Editor
-                        value={descriptionVendor}
-                        apiKey="sxjize39b96uy9jhhr4bta6juy6uqql2so8mkvgxhwp0x96l"
-                        init={{
-                            placeholder: 'Start typing your content here...',
-                            plugins: [
-                                'anchor', 'autolink', 'charmap', 'codesample', 'emoticons', 'image', 'link', 'lists', 'media', 'searchreplace', 'table', 'visualblocks', 'wordcount'
-                                // REMOVE 'fontfamily'
-                            ],
-                            zindex: 9999,
-                            fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt 36pt',
-                            toolbar: 'undo redo | blocks fontselect fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
-                            font_family_formats: `
-Arial=arial,helvetica,sans-serif;
-Courier New=courier new,courier,monospace;
-Georgia=georgia,palatino,serif;
-Tahoma=tahoma,arial,helvetica,sans-serif;
-Times New Roman=times new roman,times,serif;
-Verdana=verdana,geneva,sans-serif;
-Roboto=Roboto,sans-serif;
-Open Sans='Open Sans',sans-serif;
-Lato=Lato,sans-serif;
-Montserrat=Montserrat,sans-serif;
-Poppins=Poppins,sans-serif;
-Ubuntu=Ubuntu,sans-serif;
-Comic Sans MS=comic sans ms,sans-serif;
-`
-                        }}
-                        onEditorChange={(newContent) => setDescriptionVendor(newContent)}
-                    />
+                    <RichTextEditor value={descriptionVendor}
+                        onChange={setDescriptionVendor} />
                 )}
                 {showAgentModal && (
                     <div className="w-full mt-8">

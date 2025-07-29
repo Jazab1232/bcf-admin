@@ -6,14 +6,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-//import { Input } from '@/components/ui/input';
-//import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-// import { Switch } from "@/components/ui/switch";
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from "@/components/ui/switch";
 import { TriangleAlert } from "lucide-react";
 //import Link from 'next/link';
 import React, { useEffect, useState } from "react";
 import { GetOneOrder, GetVendors } from "../orders";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
 export interface VendorAddress {
@@ -58,18 +58,18 @@ export interface OrderData {
 
 function Page() {
   const [orderData, setOrderData] = React.useState<Order | null>(null);
-  // const [order_status, setOrder_status] = React.useState('');
-  //const [property_website, setProperty_website] = React.useState('');
-  //const [mls_property, setMls_property] = React.useState('');
+  const [order_status, setOrder_status] = React.useState('');
+  const [property_website, setProperty_website] = React.useState('');
+  const [mls_property, setMls_property] = React.useState('');
   const [amount, setAmount] = React.useState("");
   const [country, setCountry] = useState("");
   const [countries, setCountries] = useState<
     { name: string; isoCode: string }[]
   >([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
-  //const [selectedVendors, setselectedVendors] = React.useState('');
+  const [selectedVendors, setselectedVendors] = React.useState('');
 
-  // const router = useRouter();
+  const router = useRouter();
   const params = useParams();
   const orderId = params?.id as string;
   useEffect(() => {
@@ -87,11 +87,11 @@ function Page() {
       .then((data) => {
         setOrderData(data.data);
         setCountry(data.data.property?.country || "CA");
-        //setOrder_status(data.data.order_status);
-        //setProperty_website(data.data.property.property_website);
-        //setMls_property(data.data.property.mls_property);
+        setOrder_status(data.data.order_status);
+        setProperty_website(data.data.property.property_website);
+        setMls_property(data.data.property.mls_property);
         setAmount(data.data.amount);
-        //setselectedVendors(data.data.vendor.uuid);
+        setselectedVendors(data.data.vendor.uuid);
       })
       .catch((err) => console.log(err.message));
   }, [orderId]);
@@ -154,7 +154,7 @@ function Page() {
           Orders ›{" "}
           <span className="hidden md:inline-block">
             {" "}
-            {orderData?.id} {`(${orderData?.property?.address})`}
+            {orderData?.id || ""} {`(${orderData?.property?.address || ""})`}
           </span>
         </p>
         {/* <div className="flex gap-[18px]">
@@ -212,10 +212,10 @@ function Page() {
         <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/70 to-transparent z-10" />
 
         <p className="text-[14px] md:text-[20px] font-[500] text-[#F2F2F2] z-20">
-          {orderData?.property?.address}
+          {orderData?.property?.address || ""}
           <br />
-          {getCountryNameByIso(country, countries)} <br />
-          {orderData?.property?.postal_code}
+          {getCountryNameByIso(country, countries) || ""} <br />
+          {orderData?.property?.postal_code || ""}
         </p>
         {/*<p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff] z-20">
                     Photographer
@@ -226,141 +226,137 @@ function Page() {
         defaultValue={["property", "additional", "statistics"]}
         className="w-full space-y-4"
       >
-        {/* <AccordionItem value="property">
-                    <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
-                        Order Details
-                    </AccordionTrigger>
-                    <AccordionContent className="grid gap-4">
-                        <div className="w-full flex flex-col items-center">
-                            <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
+        <AccordionItem value="property">
+          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+            Order Details
+          </AccordionTrigger>
+          <AccordionContent className="grid gap-4">
+            <div className="w-full flex flex-col items-center">
+              <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
 
-                                <div className="grid grid-cols-2 gap-[16px]">
+                <div className="grid grid-cols-2 gap-[16px]">
 
-                                    <div className="col-span-2">
-                                        <label htmlFor="">Order Status <span className="text-red-500">*</span></label>
-                                        <Select
-                                            value={order_status}
-                                            onValueChange={(value) => setOrder_status(value)}
-                                        >
-                                            <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                <SelectValue placeholder="Select Order Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Processing">Processing</SelectItem>
-                                                <SelectItem value="Pending">Pending</SelectItem>
-                                                <SelectItem value="Completed">Completed</SelectItem>
-                                                <SelectItem value="On Hold">On Hold</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        {/* {fieldErrors.property_type && (
+                  <div className="col-span-2">
+                    <label htmlFor="">Order Status <span className="text-red-500">*</span></label>
+                    <Select
+                      value={order_status}
+                      onValueChange={(value) => setOrder_status(value)}
+                    >
+                      <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                        <SelectValue placeholder="Select Order Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Processing">Processing</SelectItem>
+                        <SelectItem value="Pending">Pending</SelectItem>
+                        <SelectItem value="Completed">Completed</SelectItem>
+                        <SelectItem value="On Hold">On Hold</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {/* {fieldErrors.property_type && (
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.property_type[0]}
                                             </p>
-                                        )}
-                                    </div>
-                                    <div className="col-span-2 flex flex-col gap-[16px]">
+                                        )} */}
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-[16px]">
 
-                                        <label htmlFor="">Order Fulfilled Email</label>
-                                        <div className=' grid grid-cols-5 gap-[16px]'>
-                                            <Button
-                                                className="col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway"
-                                            >
-                                                Customize
-                                            </Button>
-                                            <Button
-                                                // disabled={isLoading}
-                                                // onClick={() => {
-                                                //     setPendingAction1(() => handleSubmit);
-                                                //     setConfirmOpen1(true);
-                                                // }}
-                                                className="col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway "
-                                            >
-                                                Preview/Send
-                                            </Button>
-                                        </div>
+                    <label htmlFor="">Order Fulfilled Email</label>
+                    <div className=' grid grid-cols-5 gap-[16px]'>
+                      <Button
+                        className="col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway"
+                      >
+                        Customize
+                      </Button>
+                      <Button
+                        // disabled={isLoading}
+                        // onClick={() => {
+                        //     setPendingAction1(() => handleSubmit);
+                        //     setConfirmOpen1(true);
+                        // }}
+                        className="col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway "
+                      >
+                        Preview/Send
+                      </Button>
+                    </div>
 
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label htmlFor="">Team Member <span className="text-red-500">*</span></label>
-                                        <Select
-                                            value={selectedVendors}
-                                            onValueChange={(value) => setselectedVendors(value)}
-                                        >
-                                            <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                <SelectValue placeholder="Select Team Member" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {vendors.map((vendor) => (
-                                                    <SelectItem key={vendor.uuid} value={vendor.uuid}>
-                                                        {`${vendor.first_name} ${vendor.last_name}`}
-                                                    </SelectItem>
-                                                ))}
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="">Team Member <span className="text-red-500">*</span></label>
+                    <Select
+                      value={selectedVendors}
+                      onValueChange={(value) => setselectedVendors(value)}
+                    >
+                      <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                        <SelectValue placeholder="Select Team Member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {vendors?.map((vendor) => (
+                          <SelectItem key={vendor.uuid} value={vendor.uuid}>
+                            {`${vendor.first_name} ${vendor.last_name}`}
+                          </SelectItem>
+                        ))}
 
-                                            </SelectContent>
-                                        </Select>
-                                        {/* {fieldErrors.property_status && (
+                      </SelectContent>
+                    </Select>
+                    {/* {fieldErrors.property_status && (
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.property_status[0]}
                                             </p>
-                                        )} 
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label htmlFor="">Property Website <span className="text-red-500">*</span></label>
-                                        <Input
-                                            value={property_website}
-                                            onChange={(e) => setProperty_website(e.target.value)}
-                                            placeholder="Enter Property Website URL"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        <div className='flex justify-end'>
-                                            <p className='underline text-[#4290E9] text-[12px] w-fit cursor-pointer'>Customize URL</p>
+                                        )} */}
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="">Property Website <span className="text-red-500">*</span></label>
+                    <Input
+                      value={property_website}
+                      onChange={(e) => setProperty_website(e.target.value)}
+                      placeholder="Enter Property Website URL"
+                      className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                      type="text"
+                    />
+                    <div className='flex justify-end'>
+                      <p className='underline text-[#4290E9] text-[12px] w-fit cursor-pointer'>Customize URL</p>
 
-                                        </div>
-                                        {/* {fieldErrors.heading && (
+                    </div>
+                    {/* {fieldErrors.heading && (
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.heading[0]}
                                             </p>
-                                        )} 
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label htmlFor="">MLS Property <span className="text-red-500">*</span></label>
-                                        <Input
-                                            value={mls_property}
-                                            onChange={(e) => setMls_property(e.target.value)}
-                                            placeholder="Enter MLS Property"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        {/* {fieldErrors.heading && (
+                                        )} */}
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="">MLS Property <span className="text-red-500">*</span></label>
+                    <Input
+                      value={mls_property}
+                      onChange={(e) => setMls_property(e.target.value)}
+                      placeholder="Enter MLS Property"
+                      className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                      type="text"
+                    />
+                    {/* {fieldErrors.heading && (
                                             <p className="text-red-500 text-[10px]">
                                                 {fieldErrors.heading[0]}
                                             </p>
-                                        )} 
-                                    </div>
-                                    <div className="col-span-2 flex flex-col gap-[16px]">
-                                        <Button
-                                            // disabled={isLoading}
-                                            // onClick={() => {
-                                            //     setPendingAction1(() => handleSubmit);
-                                            //     setConfirmOpen1(true);
-                                            // }}
-                                            className="col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] border-[#6BAE41] bg-[#6BAE41] text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#76c347] font-raleway"
-                                        >
-                                            Preview/Send
-                                        </Button>
-                                        <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
-                                            <p>Require payment before releasing materials</p>
-                                            <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                        )} */}
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-[16px]">
+                    <Button
+                      onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)} // 👈 your target route
+                      className="col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] border-[#6BAE41] bg-[#6BAE41] text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#76c347] font-raleway"
+                    >
+                      Go To File Manager
+                    </Button>
+                    <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
+                      <p>Require payment before releasing materials</p>
+                      <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
 
-                        </div>
-                    </AccordionContent>
-                </AccordionItem> */}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
         <AccordionItem value="additional">
           <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">

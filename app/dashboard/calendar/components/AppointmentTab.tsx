@@ -119,8 +119,7 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={agent}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
+                   
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -131,8 +130,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={company}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -143,8 +140,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={contactNumber}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -155,8 +150,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={contactEmail}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -167,8 +160,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={firstCoAgentName}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -179,8 +170,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     // value={address}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -191,8 +180,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     // value={address}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -202,8 +189,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Label className="text-[14px] text-[#424242] " htmlFor="">Agent Notes (Not Viewable by Agent)</Label>
                 <Textarea
                     // value={address}
-                    // onChange={(e) => setAddress(e.target.value)}
-
                     className=" bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] resize-none h-[100px] "
 
                 />
@@ -214,8 +199,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={vendor}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -226,8 +209,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={services}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -238,8 +219,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={serviceOption}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -251,8 +230,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={date}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -263,8 +240,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={time}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -275,8 +250,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={listing}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -287,8 +260,6 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <Input
                     readOnly
                     value={squareFootage}
-                    // onChange={(e) => setAddress(e.target.value)}
-                    // placeholder="e.g 4445 Parker St"
                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px]"
                     type="text"
                 />
@@ -304,16 +275,24 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
             </div>
             <div className="col-span-2">
                 <Label className="text-[14px] text-[#424242] " htmlFor="">Notes</Label>
-                {notes.map((note, idx) => {
-                    return <Textarea
-                        key={idx}
-                        value={note.note}
-                        // onChange={(e) => setAddress(e.target.value)}
+                {notes?.map((note, index) => (
+                    <div
+                        key={index}
+                        className="w-full p-3 rounded-[6px] bg-[#E4E4E4] border border-[#BBBBBB] relative whitespace-pre-wrap break-words mt-[15px]"
+                    >
 
-                        className=" bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] resize-none h-[100px] "
+                        <p className="text-sm text-[#333]">{note.note}</p>
 
-                    />
-                })}
+                        <div className="mt-2 text-right text-[#8E8E8E] text-[13px] font-[400] leading-tight">
+                            <p>{new Date(note.date).toLocaleDateString("en-US", {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                            })}</p>
+                            <p>{note.name}</p>
+                        </div>
+                    </div>
+                ))}
 
                 <div className="flex justify-end mt-[10px]">
                     <Button

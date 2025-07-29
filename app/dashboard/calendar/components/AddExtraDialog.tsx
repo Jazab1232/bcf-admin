@@ -8,8 +8,9 @@ import { useEffect, useState } from "react";
 interface AddExtraDialogProps {
     open: boolean;
     onOpenChange: (val: boolean) => void;
-    onAddExtra: (label: string, squareFootage: number) => void;
+    onAddExtra: (label: string, squareFootage: number, customLabel?: string) => void;
 }
+
 
 const OPTIONS = [
     "Custom", "Mechanical", "Storage", "Deck", "Patio", "Print Media",
@@ -28,7 +29,9 @@ export default function AddExtraDialog({ open, onOpenChange, onAddExtra }: AddEx
     const handleSubmit = () => {
         if (!isValid) return;
         const finalLabel = isCustom ? customTitle : selected;
-        onAddExtra(finalLabel, Number(squareFootage));
+        const customKey = isCustom ? customTitle : undefined;
+        onAddExtra(finalLabel, Number(squareFootage), customKey);
+
 
         setSelected("");
         setCustomTitle("");

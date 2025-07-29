@@ -17,7 +17,14 @@ type AgentNote = {
     name: string;
     date: Date; // ← using JavaScript Date object
 };
+type CalendarServices = {
+    serviceId: number;
+    optionId: string | null;
+    price: string;
+    uuid?: string;
+};
 type Slot = {
+    id?: number;
     vendor?: {
         uuid?: string;
     }
@@ -45,6 +52,9 @@ type OrderContextType = {
     selectedServices: SelectedService[];
     setSelectedServices: Dispatch<SetStateAction<SelectedService[]>>;
 
+    calendarServices: CalendarServices[];
+    setCalendarServices: Dispatch<SetStateAction<CalendarServices[]>>;
+
     isSubmitted: boolean;
     setIsSubmitted: (value: boolean) => void;
 
@@ -56,8 +66,6 @@ type OrderContextType = {
 
     selectedSlots: Slot[];
     setSelectedSlots: Dispatch<SetStateAction<Slot[]>>;
-
-
 
     coAgents: CoAgent[];
     setCoAgents: Dispatch<SetStateAction<CoAgent[]>>;
@@ -97,6 +105,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
     const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
     const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
+    const [calendarServices, setCalendarServices] = useState<
+        { serviceId: number; optionId: string | null; price: string }[]
+    >([]);
     const [agentNotes, setAgentNotes] = useState<AgentNote[]>([]);
     const [coAgents, setCoAgents] = useState<CoAgent[]>([]);
     const [selectedOptions, setSelectedOptions] = useState<SelectedOptionsMap>({});
@@ -148,7 +159,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 isLoading,
                 setIsLoading,
                 initComplete,
-                setInitComplete
+                setInitComplete,
+                calendarServices,
+                setCalendarServices
             }}
         >
             {children}
