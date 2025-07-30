@@ -14,9 +14,11 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
     return (
         <div className="[&_.sun-editor]:min-h-[600px]">
             <SunEditor
+                key={value}
                 defaultValue={value}
                 onChange={onChange}
                 setOptions={{
+                    defaultStyle: "font-family: 'Alexandria', sans-serif; font-weight: 400;",
                     height: '600px',
                     buttonList: [
                         ['undo', 'redo'],

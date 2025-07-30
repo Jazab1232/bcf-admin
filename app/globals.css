@@ -320,3 +320,30 @@
   scrollbar-width: thick; /* Options: auto | thin | none */
   scrollbar-color: #7d7d7d #e4e4e4;
 }
+
+.sun-editor {
+  border: none !important;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.sun-editor .sun-editor-editable {
+  min-height: 600px !important;
+  background-color: #ffffff !important;
+}
+.se-btn-module,
+.se-btn-module-border {
+  border: none !important;
+  margin: 0% !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+.sun-editor .se-toolbar {
+  background-color: #ffffff !important;
+  outline: none !important;
+}
+.se-btn-tray {
+  background-color: #ffffff !important;
+}
+.sun-editor-editable hr {
+  border-color: #cccccc !important;
+}

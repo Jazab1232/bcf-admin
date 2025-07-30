@@ -21,12 +21,125 @@ import { SaveModal } from "@/components/SaveModal"
 import RichTextEditor from './RichTextEditor';
 const templateOptions = [
     { id: 'schedule_change', name: 'Schedule Change' },
-    { id: 'vendor_update', name: 'Vendor Update' },
-    { id: 'agent_assignment', name: 'Agent Assignment' },
-    { id: 'service_update', name: 'Service Update' },
-    { id: 'property_change', name: 'Property Change' },
 ];
+export const templateHTMLs: Record<string, string> = {
+    schedule_change: `
+    <h1 style="font-size: 28px; font-weight: 400;">Appointment Change</h1>
+   <hr style="border: 0 !important; height: 1px !important; background-color: #CCCCCC !important;" />
+    <p style="margin: 24px 0 16px">
+    Hello {agent name},
+    </p>
+ 
+    <p style="margin-bottom: 16px">
+    Due to circumstance beyond our control, we have had to reschedule your
+    {service name} at {listing location} with {vendor name} on April 19,
+    2025. Please find your new appointment date and time below.
+    </p>
+ 
+    <div
+    className="se-listing"
+  style="
+    padding-left: 50px;
+    padding-right: 50px;
+    margin-bottom: 10px;
+  "
+>
+  <h3 style="margin: 0 0 8px 0; font-size: 18px">
+    Standard Still Photos
+  </h3>
+  <p
+    style="margin: 4px 0; color: #d33434 !important; font-weight: bold; font-size: 16px"
+  >
+    April 23, 2025 | 5:00 PM - 6:00 PM
+  </p>
+  <p style="margin: 8px 0 0">
+    Vendor: { vendor name }
+  </p>
+  <ul style="margin: 4px 0 0; padding-left: 20px">
+    <li>mail@bcfloorplans.com</li>
+    <li>(604) 788-7834</li>
+    <li>8988 Fraserton Ct #309B, Burnaby, BC V5J 4H8</li>
+  </ul>
+</div>
 
+ 
+    <p style="margin-bottom: 16px">
+        If you have any questions or concerns about your schedule change, do
+        not hesitate to reach out to us.
+    </p>
+ 
+    <p style="margin-bottom: 32px">
+        Kind regards,<br />
+        the Tojuco. Customer Care Team
+    </p>
+ 
+<hr style="border: 0 !important; height: 1px !important; background-color: #CCCCCC !important;" />
+    <p style="font-size: 12px; color: #777; margin-top: 16px">
+        You received this email because you signed up on our website. This is
+        an automated email. If you need to get in touch, email us at
+        support@bcfpsoftware.com.
+        <a href="#" style="color: #337ab7">Unsubscribe</a>
+    </p>`,
+};
+export const templateHTMLs2: Record<string, string> = {
+    schedule_change: `
+    <h1 style="font-size: 28px; font-weight: 400;">Appointment Change</h1>
+   <hr style="border: 0 !important; height: 1px !important; background-color: #CCCCCC !important;" />
+    <p style="margin: 24px 0 16px">
+    Hello {vendor name},
+    </p>
+ 
+    <p style="margin-bottom: 16px">
+    Due to circumstance beyond our control, we have had to reschedule your
+    {service name} at {listing location} on April 19,
+    2025. Please find your new appointment date and time below.
+    </p>
+ 
+    <div
+    className="se-listing"
+  style="
+    padding-left: 50px;
+    padding-right: 50px;
+    margin-bottom: 10px;
+  "
+>
+  <h3 style="margin: 0 0 8px 0; font-size: 18px">
+    Standard Still Photos
+  </h3>
+  <p
+    style="margin: 4px 0; color: #d33434 !important; font-weight: bold; font-size: 16px"
+  >
+    April 23, 2025 | 5:00 PM - 6:00 PM
+  </p>
+  <p style="margin: 8px 0 0">
+    Agent: { agent name }
+  </p>
+  <ul style="margin: 4px 0 0; padding-left: 20px">
+    <li>mail@bcfloorplans.com</li>
+    <li>(604) 788-7834</li>
+    <li>8988 Fraserton Ct #309B, Burnaby, BC V5J 4H8</li>
+  </ul>
+</div>
+
+ 
+    <p style="margin-bottom: 16px">
+        If you have any questions or concerns about your schedule change, do
+        not hesitate to reach out to us.
+    </p>
+ 
+    <p style="margin-bottom: 32px">
+        Kind regards,<br />
+        the Tojuco. Customer Care Team
+    </p>
+ 
+<hr style="border: 0 !important; height: 1px !important; background-color: #CCCCCC !important;" />
+    <p style="font-size: 12px; color: #777; margin-top: 16px">
+        You received this email because you signed up on our website. This is
+        an automated email. If you need to get in touch, email us at
+        support@bcfpsoftware.com.
+        <a href="#" style="color: #337ab7">Unsubscribe</a>
+    </p>`,
+};
 type CoAgent = {
     name: string;
     email: string;
@@ -58,8 +171,8 @@ const NotificationModal: React.FC<Props> = ({
     setAgentChecked,
     setVendorChecked
 }) => {
-    const [selectedAgentTemplate, setSelectedAgentTemplate] = useState<string>("");
-    const [selectedVendorTemplate, setSelectedVendorTemplate] = useState<string>("");
+    const [selectedAgentTemplate, setSelectedAgentTemplate] = useState<string>("schedule_change");
+    const [selectedVendorTemplate, setSelectedVendorTemplate] = useState<string>("schedule_change");
     const [descriptionAgent, setDescriptionAgent] = useState('');
     const [descriptionVendor, setDescriptionVendor] = useState('');
     const [showConfirmation, setShowConfirmation] = useState(false);
@@ -90,6 +203,19 @@ const NotificationModal: React.FC<Props> = ({
                 .catch((err) => console.log("Error fetching data:", err.message));
         }
     }, [openAddCoAgentDialog]);
+    useEffect(() => {
+        if (open) {
+            setSelectedAgentTemplate("schedule_change");
+            handleAgentTemplateChange("schedule_change");
+        }
+    }, [open]);
+    useEffect(() => {
+        if (open) {
+            setSelectedVendorTemplate("schedule_change");
+            handleVendorTemplateChange("schedule_change");
+        }
+
+    }, [open]);
     const handleNext = () => {
         setShowAgentModal?.(false)
         setShowVendorModal?.(true)
@@ -123,13 +249,13 @@ const NotificationModal: React.FC<Props> = ({
         setAgentChecked?.(false);
         setVendorChecked?.(false);
         setCoAgents([]);
+        setSelectedAgentTemplate("schedule_change");
+        setSelectedVendorTemplate("schedule_change");
         setDraftCoAgents([]);
         setCoAgentsVendor([]);
         setDraftCoAgentsVendor([]);
         setDescriptionAgent('');
         setDescriptionVendor('');
-        setSelectedAgentTemplate('');
-        setSelectedVendorTemplate('');
         setCoAgentEmail('');
         setCoAgentEmailVendor('');
         setAdminEmail('');
@@ -145,6 +271,20 @@ const NotificationModal: React.FC<Props> = ({
     const handleOpenAddCoAgentDialog = () => {
         setDraftCoAgents(coAgents);         // clear input
         setOpenAddCoAgentDialog(true);
+    };
+    const handleAgentTemplateChange = (val: string) => {
+        setSelectedAgentTemplate(val);
+        const html = templateHTMLs[val];
+        if (html) {
+            setDescriptionAgent(html);
+        }
+    };
+    const handleVendorTemplateChange = (val: string) => {
+        setSelectedVendorTemplate(val);
+        const html = templateHTMLs2[val];
+        if (html) {
+            setDescriptionVendor(html);
+        }
     };
     const removeAdmin = () => setAdminEmail("");
     const handleAdd = () => {
@@ -229,7 +369,7 @@ const NotificationModal: React.FC<Props> = ({
                 {showAgentModal && (
                     <Select
                         value={selectedAgentTemplate}
-                        onValueChange={(val) => setSelectedAgentTemplate(val)}
+                        onValueChange={(value) => handleAgentTemplateChange(value)}
                     >
                         <SelectTrigger className="h-[42px] w-[340px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                             <SelectValue placeholder="Select a template type" />
@@ -249,7 +389,7 @@ const NotificationModal: React.FC<Props> = ({
                 {showVendorModal && (
                     <Select
                         value={selectedVendorTemplate}
-                        onValueChange={(val) => setSelectedVendorTemplate(val)}
+                        onValueChange={handleVendorTemplateChange}
                     >
                         <SelectTrigger className="h-[42px] w-[340px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                             <SelectValue placeholder="Select a template type" />
