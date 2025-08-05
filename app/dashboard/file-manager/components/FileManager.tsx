@@ -63,7 +63,7 @@ const FileManager = () => {
 
     const renderContent = () => {
         if (activeTab === "tour") {
-            return <TourTabs />;
+            return <TourTabs orderData={orderData} />;
         }
         const currentService = servicesData?.find(
             (srv) => srv.uuid === activeTab

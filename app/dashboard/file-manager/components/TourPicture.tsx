@@ -1,3 +1,4 @@
+'use client';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import React, { useState } from 'react'
 import { useFileManagerContext } from '../FileManagerContext ';
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label';
 function TourPicture() {
 
     const { selectedFiles, setSelectedFiles } = useFileManagerContext();
-    const [autoPlay, setAutoPlay] = useState(false);
+    const [autoPlay, setAutoPlay] = useState<boolean>(true);
     const [selectedEffect, setSelectedEffect] = useState("fade-in");
     const [selectedDelay, setSelectedDelay] = useState(4000);
     const [selectedAudioTrack, setSelectedAudioTrack] = useState("none");

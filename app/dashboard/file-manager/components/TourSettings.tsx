@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     Accordion,
     AccordionContent,
@@ -19,27 +19,69 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Order } from "../../orders/page";
 
-const TourSettings = () => {
-    const [mls, setMls] = useState("");
-    const [parkingSpots, setParkingSpots] = useState("");
+interface TourSettingProps {
+    orderData: Order | null
+}
+
+const TourSettings = ({ orderData }: TourSettingProps) => {
+    const [price, setprice] = useState<number>();
+    const [bedrooms, setBedrooms] = useState<number>();
+    const [bathrooms, setBathrooms] = useState<number>();
+    const [propertySize, setPropertySize] = useState<number>();
+    const [lotSize, setLotSize] = useState<number>();
+    const [year_constructed, setYear_constructed] = useState<number>();
+    const [type, setType] = useState<string>();
+    const [description, setDescription] = useState<string>();
     const [address, setAddress] = useState("");
-    const [city, setCity] = useState("");
-    const [postalCode, setPostalCode] = useState("");
-    const [tourActivated, setTourActivated] = useState(false);
+    const [tourActivated, setTourActivated] = useState<boolean>(false);
+    const [Activated, setActivated] = useState<boolean>(false);
     const [propertyWebsite, setPropertyWebsite] = useState("");
     const [mlsProperty, setMlsProperty] = useState("");
     const CompanyLogofileInputRef = useRef(null)
     const [CompanyLogofileName, setCompanyLogoFileName] = useState('')
-    const [CompanyLogoUrl, setCompanyLogoUrl] = useState('')
-    const AvatarfileInputRef = useRef(null)
     const [AvatarfileName, setAvatarFileName] = useState('')
-    const [avatarUrl, setAvatarUrl] = useState('')
-    const [avatarFile, setAvatarFile] = useState<File | null>(null);
-    const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
+    const [first_name, setfirst_name] = useState('')
+    const [last_name, setlast_name] = useState('')
+    const [email, setemail] = useState('')
+    const [primary_phone, setprimary_phone] = useState('')
+    const [company_name, setcompany_name] = useState('')
+    const [avatar_url, setavatar_url] = useState('')
+    const [company_logo_url, setcompany_logo_url] = useState('')
 
-    console.log("states", avatarFile, companyLogoFile);
+    const AvatarfileInputRef = useRef(null)
+    // const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    // const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
 
+    console.log('orderData', orderData);
+
+    useEffect(() => {
+        if (orderData) {
+            setAddress(orderData?.property_address)
+            setPropertyWebsite(orderData?.property?.property_website ?? '')
+            setMlsProperty(orderData?.property?.mls_property ?? '')
+            setprice(Number(orderData?.property?.listing_price))
+            setPropertySize(Number(orderData?.property?.square_footage))
+            setBedrooms(Number(orderData?.property?.bedrooms))
+            setBathrooms(Number(orderData?.property?.bathrooms))
+            setLotSize(Number(orderData?.property?.lot_size))
+            setYear_constructed(Number(orderData?.property?.year_constructed))
+            setType(orderData?.property?.property_type)
+            setDescription(orderData?.property?.description)
+            setfirst_name(orderData.agent.first_name)
+            setlast_name(orderData.agent.last_name)
+            setemail(orderData.agent.email)
+            setprimary_phone(orderData.agent.primary_phone)
+            setcompany_name(orderData.agent.company_name)
+            setavatar_url(orderData.agent.avatar_url)
+            setcompany_logo_url(orderData.agent.company_logo_url)
+            setCompanyLogoFileName(orderData.agent.company_logo)
+            setAvatarFileName(orderData.agent.avatar)
+            setTourActivated(orderData.property?.tour_activated)
+
+        }
+    }, [orderData])
 
     // const router = useRouter();
     // const params = useParams();
@@ -119,14 +161,14 @@ const TourSettings = () => {
     //     }
     // }, [listingId]);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setAvatarFile(file);
-            setAvatarFileName(file.name)
-            setAvatarUrl(URL.createObjectURL(file))
-        }
-    }
+    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         setAvatarFile(file);
+    //         setAvatarFileName(file.name)
+    //         setAvatarUrl(URL.createObjectURL(file))
+    //     }
+    // }
 
     const triggerFileInput = () => {
         if (AvatarfileInputRef.current) {
@@ -134,14 +176,14 @@ const TourSettings = () => {
         }
     }
 
-    const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setCompanyLogoFile(file)
-            setCompanyLogoFileName(file.name)
-            setCompanyLogoUrl(URL.createObjectURL(file))
-        }
-    }
+    // const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         setCompanyLogoFile(file)
+    //         setCompanyLogoFileName(file.name)
+    //         setCompanyLogoUrl(URL.createObjectURL(file))
+    //     }
+    // }
 
     const triggerFileInput1 = () => {
         if (CompanyLogofileInputRef.current) {
@@ -199,7 +241,7 @@ const TourSettings = () => {
                                                 <label htmlFor="">Address</label>
                                                 <Input
                                                     value={address}
-                                                    onChange={(e) => setAddress(e.target.value)}
+                                                    // onChange={(e) => setAddress(e.target.value)}
                                                     placeholder="Enter Address"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -210,7 +252,7 @@ const TourSettings = () => {
                                                 <div className="relative w-full ">
                                                     <Input
                                                         value={propertyWebsite}
-                                                        onChange={(e) => setPropertyWebsite(e.target.value)}
+                                                        // onChange={(e) => setPropertyWebsite(e.target.value)}
                                                         type="text"
                                                         placeholder="company.bcfp.com/vendor/id=88392"
                                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -223,7 +265,7 @@ const TourSettings = () => {
                                                 <div className="relative w-full ">
                                                     <Input
                                                         value={mlsProperty}
-                                                        onChange={(e) => setMlsProperty(e.target.value)}
+                                                        // onChange={(e) => setMlsProperty(e.target.value)}
                                                         type="text"
                                                         placeholder="company.bcfp.com/mls/id=88392"
                                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -235,7 +277,7 @@ const TourSettings = () => {
                                                 <div className="relative w-full ">
                                                     <Input
                                                         value={mlsProperty}
-                                                        onChange={(e) => setMlsProperty(e.target.value)}
+                                                        // onChange={(e) => setMlsProperty(e.target.value)}
                                                         type="text"
                                                         placeholder="company.bcfp.com/mls/id=88392"
                                                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -245,8 +287,7 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Primary Color</label>
                                                 <Input
-                                                    value={mls}
-                                                    onChange={(e) => setMls(e.target.value)}
+                                                    // onChange={(e) => setMls(e.target.value)}
 
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -255,8 +296,7 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Secondary Color</label>
                                                 <Input
-                                                    value={mls}
-                                                    onChange={(e) => setMls(e.target.value)}
+                                                    // onChange={(e) => setMls(e.target.value)}
 
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -303,8 +343,8 @@ const TourSettings = () => {
                                         <div className="grid grid-cols-2 gap-[16px]">
                                             <div className="col-span-2 flex items-center gap-[16px]">
                                                 <Switch
-                                                    checked={tourActivated}
-                                                    onCheckedChange={setTourActivated}
+                                                    checked={Activated}
+                                                    onCheckedChange={setActivated}
                                                     className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#4CAF50] "
                                                 />
                                                 <Label className="text-[14px] text-[#424242]">
@@ -314,8 +354,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Price</label>
                                                 <Input
-                                                    value={parkingSpots}
-                                                    onChange={(e) => setParkingSpots(e.target.value)}
+                                                    value={price}
+                                                    // onChange={(e) => setParkingSpots(e.target.value)}
                                                     placeholder="Enter Price"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -324,8 +364,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Beds</label>
                                                 <Input
-                                                    value={parkingSpots}
-                                                    onChange={(e) => setParkingSpots(e.target.value)}
+                                                    value={bedrooms}
+                                                    // onChange={(e) => setParkingSpots(e.target.value)}
                                                     placeholder="Enter Beds"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -334,8 +374,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Baths</label>
                                                 <Input
-                                                    value={parkingSpots}
-                                                    onChange={(e) => setParkingSpots(e.target.value)}
+                                                    value={bathrooms}
+                                                    // onChange={(e) => setParkingSpots(e.target.value)}
                                                     placeholder="Enter Baths"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -344,8 +384,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Property Size</label>
                                                 <Input
-                                                    value={parkingSpots}
-                                                    onChange={(e) => setParkingSpots(e.target.value)}
+                                                    value={propertySize}
+                                                    // onChange={(e) => setParkingSpots(e.target.value)}
                                                     placeholder="Enter Property Size"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -355,8 +395,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Lot Size</label>
                                                 <Input
-                                                    value={parkingSpots}
-                                                    onChange={(e) => setParkingSpots(e.target.value)}
+                                                    value={lotSize}
+                                                    // onChange={(e) => setParkingSpots(e.target.value)}
                                                     placeholder="Enter Lot Size"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -366,8 +406,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Year Built</label>
                                                 <Input
-                                                    value={city}
-                                                    onChange={(e) => setCity(e.target.value)}
+                                                    value={year_constructed}
+                                                    // onChange={(e) => setCity(e.target.value)}
                                                     placeholder="Enter Year Built"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -378,8 +418,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Type</label>
                                                 <Input
-                                                    value={postalCode}
-                                                    onChange={(e) => setPostalCode(e.target.value)}
+                                                    value={type}
+                                                    // onChange={(e) => setPostalCode(e.target.value)}
                                                     placeholder="Enter Type"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -388,8 +428,8 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Lot Size</label>
                                                 <Input
-                                                    value={postalCode}
-                                                    onChange={(e) => setPostalCode(e.target.value)}
+                                                    value={lotSize}
+                                                    // onChange={(e) => setPostalCode(e.target.value)}
                                                     placeholder="Enter Lot Size"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -398,6 +438,7 @@ const TourSettings = () => {
                                             <div className="col-span-2">
                                                 <label htmlFor="">Description</label>
                                                 <Textarea
+                                                    value={description}
                                                     placeholder="Description"
                                                     className="h-[200px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
 
@@ -424,7 +465,7 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">First Name</label>
                                                 <Input
-
+                                                    value={first_name}
                                                     placeholder="Enter First Name"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -433,7 +474,7 @@ const TourSettings = () => {
                                             <div>
                                                 <label htmlFor="">Last Name</label>
                                                 <Input
-
+                                                    value={last_name}
                                                     placeholder="Enter Last Name"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
@@ -445,6 +486,7 @@ const TourSettings = () => {
                                                     placeholder="Enter Company Name"
                                                     className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                                                     type="text"
+                                                    value={company_name}
                                                 />
                                             </div>
                                             <div>
@@ -464,10 +506,10 @@ const TourSettings = () => {
                                                 />
                                             </div>
                                             <div className='col-span-2 flex items-end gap-x-[6px]'>
-                                                {avatarUrl ?
+                                                {avatar_url ?
                                                     <Image
                                                         unoptimized
-                                                        src={avatarUrl}
+                                                        src={avatar_url}
                                                         alt="Avatar"
                                                         width={64}
                                                         height={64}
@@ -492,7 +534,7 @@ const TourSettings = () => {
                                                         type="file"
                                                         accept="image/png, image/jpeg"
                                                         ref={AvatarfileInputRef}
-                                                        onChange={handleFileChange}
+                                                        // onChange={handleFileChange}
                                                         className="hidden"
                                                     />
                                                 </div>
@@ -504,10 +546,10 @@ const TourSettings = () => {
                                         </div>
                                         <div className='flex flex-col gap-y-[6px]'>
                                             <div className='flex items-end gap-x-[6px]'>
-                                                {CompanyLogoUrl ?
+                                                {company_logo_url ?
                                                     <Image
                                                         unoptimized
-                                                        src={CompanyLogoUrl}
+                                                        src={company_logo_url}
                                                         alt="Avatar"
                                                         width={64}
                                                         height={64}
@@ -532,7 +574,7 @@ const TourSettings = () => {
                                                         type="file"
                                                         accept="image/png, image/jpeg"
                                                         ref={CompanyLogofileInputRef}
-                                                        onChange={handleFileChange1}
+                                                        // onChange={handleFileChange1}
                                                         className="hidden"
                                                     />
                                                 </div>
@@ -545,7 +587,7 @@ const TourSettings = () => {
                                         <div className='col-span-2'>
                                             <label htmlFor="">Email </label>
                                             <Input
-                                                // value={email}
+                                                value={email}
                                                 // onChange={(e) => setEmail(e.target.value)}
                                                 className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="email" />
 
@@ -553,8 +595,8 @@ const TourSettings = () => {
                                         <div>
                                             <label htmlFor="">Phone Number </label>
                                             <Input
-                                                // value={primaryPhone}
-                                                //     onChange={(e) => setPrimaryPhone(e.target.value)}
+                                                value={primary_phone}
+                                                // onChange={(e) => setPrimaryPhone(e.target.value)}
                                                 className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                         </div>
 

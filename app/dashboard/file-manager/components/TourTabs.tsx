@@ -4,16 +4,20 @@ import { useState } from 'react';
 import TourSettings from './TourSettings';
 import TourPicture from './TourPicture';
 import TourMatterport from './TourMatterport';
+import { Order } from '../../orders/page';
 
 // const tabs = ['Settings', 'Photos', 'Floorplan', 'Matterport', 'Confirm'];
+interface TourProps {
+  orderData: Order | null
+}
 const tabs = ['Settings', 'Photos', 'Matterport'];
-export default function TourTabs() {
+export default function TourTabs({ orderData }: TourProps) {
   const [activeTab, setActiveTab] = useState('Settings');
 
   const renderContent = () => {
     switch (activeTab) {
       case 'Settings':
-        return <div className="p-4"><TourSettings /></div>;
+        return <div className="p-4"><TourSettings orderData={orderData} /></div>;
       case 'Photos':
         return <div className="p-4"><TourPicture /></div>;
       // case 'Floorplan':
