@@ -132,7 +132,9 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
     console.log('area', area);
     console.log('currentOrder', currentOrder);
 
-    const { calendarServices, selectedSlots } = useOrderContext();
+    const { calendarServices, selectedSlots, OrderServices, setOrderServices, setSelectedSlots, setCalendarServices } = useOrderContext();
+    console.log('calendarServices', calendarServices);
+    console.log('OrderServices', OrderServices);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -166,7 +168,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             .filter((s): s is { service_id: string; option_id: string; amount: number } => !!s); // filter nulls
 
 
-        const orderServicesPayload = [...(currentOrder?.services || [])]
+        const orderServicesPayload = [...(OrderServices || [])]
             .map(service => ({
                 service_id: service.service?.uuid as string,
                 option_id: service?.option?.uuid ?? undefined,
@@ -175,7 +177,19 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
 
         const servicesPayload = [...orderServicesPayload, ...calendarServicesPayload]
 
-        const slotsPayload = selectedSlots.map((slot) => {
+        const calendarServiceIds = calendarServices.map(s => s.serviceId?.toString());
+        const orderServiceIds = OrderServices.map(s =>
+            (s.service_id ?? s.service?.id)?.toString()
+        );
+
+        const validServiceIds = [...calendarServiceIds, ...orderServiceIds];
+
+        const validSlots = selectedSlots?.filter(slot =>
+            validServiceIds.includes(String(slot.service_id))
+        );
+
+
+        const slotsPayload = validSlots.map((slot) => {
 
             const matchedService = servicesData?.find((service) => {
 
@@ -224,6 +238,9 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             if (response?.success) {
                 toast.success('Order updated successfully');
                 onClose()
+                setOrderServices([])
+                setSelectedSlots([])
+                setCalendarServices([])
                 setIsEdit(false);
             } else {
                 toast.error("Something went wrong");
@@ -271,6 +288,9 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                             onClick={() => {
                                 onClose()
                                 setIsEdit(false)
+                                setOrderServices([])
+                                setSelectedSlots([])
+                                setCalendarServices([])
                             }}
                             className="hover:bg-transparent text-gray-500 hover:text-black"
                         >
@@ -293,13 +313,13 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                             >
                                 Square Footage
                             </Button>
-                            {/* <Button
+                            <Button
                                 variant={activeTab === 'history' ? 'default' : 'outline'}
                                 onClick={() => setActiveTab('history')}
                                 className={`${activeTab === 'history' ? 'bg-[#4290E9] text-white' : 'bg-[#E4E4E4]'} hover:bg-[#4996ee] hover:text-white min-w-[120px]`}
                             >
                                 History
-                            </Button> */}
+                            </Button>
                         </div>
 
                     </div>
@@ -325,7 +345,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                     )}
 
                     {activeTab === 'history' && (
-                        <HistoryTab />
+                        <HistoryTab currentOrder={currentOrder} servicesData={servicesData}/>
                     )}
                     {isEdit &&
                         <div className="w-full flex justify-end gap-[10px] mt-[40px]">
@@ -419,7 +439,12 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                     </div>
 
                     <AlertDialogFooter className="flex flex-col md:flex-row md:justify-end gap-[5px]  mt-2 font-alexandria">
-                        <AlertDialogCancel onClick={handleClose} className="bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
+                        <AlertDialogCancel onClick={() => {
+                            handleClose()
+                            setOrderServices([])
+                            setSelectedSlots([])
+                            setCalendarServices([])
+                        }} className="bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction

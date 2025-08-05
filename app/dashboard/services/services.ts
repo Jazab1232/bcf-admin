@@ -20,6 +20,7 @@ interface ProductOption {
     sq_ft_rate?: string;
     service_duration?: number;
     amount?: number;
+    id?: number
 }
 
 interface ProductOption {
@@ -33,6 +34,7 @@ interface ProductOption {
     isSqFtRate?: boolean;
     uuid?: string;
     min_price: number
+    id?: number
 }
 interface AddOns {
     title?: string;

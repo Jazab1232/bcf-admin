@@ -6,13 +6,10 @@ import { Label } from '@/components/ui/label';
 import { Check, X } from 'lucide-react';
 import React, { useRef, useState } from 'react'
 import { Services } from '../../services/page';
-type PreviewFile = {
-    file: File;
-    upload: boolean;
-}
+import { useFileManagerContext } from '../FileManagerContext ';
 
 function FileTab2({ currentService }: { currentService?: Services }) {
-    const [files, setFiles] = useState<PreviewFile[]>([]);
+    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, previewFiles, setPreviewFiles } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const handleFileInputClick = () => {
@@ -23,7 +20,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
             file: f,
             upload: true,
         }));
-        setFiles((prev) => [...prev, ...newFiles]);
+        setPreviewFiles((prev) => [...prev, ...newFiles]);
     };
 
     console.log('currentService', currentService);
@@ -62,12 +59,20 @@ function FileTab2({ currentService }: { currentService?: Services }) {
             </div>
             <div className='flex flex-col items-center justify-center my-4'>
                 <div className='w-[410px]'>
-                    <Label className='text-[14px]  text-[#424242]'>3D Tour Link - Branded</Label>
-                    <Input className='w-full h-[42px] text-[#666666]' />
+                    <Label className='text-[14px] text-[#424242]'>3D Tour Link - Branded</Label>
+                    <Input
+                        className='w-full h-[42px] text-[#666666]'
+                        value={brandedLink}
+                        onChange={(e) => setBrandedLink(e.target.value)}
+                    />
                 </div>
                 <div className='w-[410px] mt-[10px]'>
                     <Label className='text-[14px] text-[#424242]'>3D Tour Link - Unbranded</Label>
-                    <Input className='w-full h-[42px] text-[#666]' />
+                    <Input
+                        className='w-full h-[42px] text-[#666]'
+                        value={unbrandedLink}
+                        onChange={(e) => setUnbrandedLink(e.target.value)}
+                    />
                 </div>
             </div>
 
@@ -79,7 +84,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         </AccordionTrigger>
                         <AccordionContent>
                             <div className="w-full flex flex-col items-center gap-[20px] py-[30px] ">
-                                {files.map((item, idx) => (
+                                {previewFiles.map((item, idx) => (
                                     <div key={idx} className="w-[80%] relative">
 
                                         {/* eslint-disable @next/next/no-img-element */}
@@ -96,11 +101,11 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                                             }}
                                             onClick={() => {
                                                 if (item.upload) {
-                                                    const updated = [...files];
+                                                    const updated = [...previewFiles];
                                                     updated[idx].upload = false;
-                                                    setFiles(updated);
+                                                    setPreviewFiles(updated);
                                                 } else {
-                                                    setFiles((prev) => prev.filter((_, i) => i !== idx));
+                                                    setPreviewFiles((prev) => prev.filter((_, i) => i !== idx));
                                                 }
                                             }}
                                         >

@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react'
 import { BackArrow } from '@/components/Icons';
 import { useParams, useRouter } from 'next/navigation';
 import { GetOneOrder } from '../../orders/orders';
-import Service from './Service';
+import Service from './2DFloor';
 import { Order } from '../../orders/page';
 import { GetServices } from '../../services/services';
 import { Services } from '../../services/page';
-import FileTab1 from './FileTab1';
-import FileTab2 from './FileTab2';
+import FileTab1 from './HDRStill';
+import FileTab2 from './3DFloor';
+import TourTabs from './TourTabs';
+import Video from './Video';
 
 type Service = {
     uuid: string;
@@ -60,6 +62,9 @@ const FileManager = () => {
     console.log('services', services);
 
     const renderContent = () => {
+        if (activeTab === "tour") {
+            return <TourTabs />;
+        }
         const currentService = servicesData?.find(
             (srv) => srv.uuid === activeTab
         );
@@ -72,9 +77,9 @@ const FileManager = () => {
 
         switch (category) {
             case 'Video':
-                return <div>Video Tour Component</div>;
+                return <div><Video currentService={currentService} /></div>;
             case 'Floor Plan':
-                return <Service orderData={orderData} />;
+                return <Service orderData={orderData} currentService={currentService} />;
             case 'HDR Photos':
                 return <FileTab1 currentService={currentService} />;
             case '3d rendering':
@@ -88,9 +93,9 @@ const FileManager = () => {
             case 'Twilight Photos':
                 return <div>Twilight Photos Component</div>;
             case '3D Tour':
-                return <FileTab2 />;
+                return <FileTab2 currentService={currentService} />;
             default:
-                return <div>Default Component</div>;
+                return <div className='flex justify-center font-alexandria mt-20'><p>Default Component</p></div>;
         }
     };
 
@@ -159,6 +164,18 @@ const FileManager = () => {
                                 </div>
                             );
                         })}
+
+                        <div
+                            key="tour"
+                            onClick={() => setActiveTab("tour")}
+                            className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "tour"
+                                ? 'bg-[#4290E9] text-white border-[#4290E9]'
+                                : 'bg-[#F2F2F2] text-[#4290E9] border-[#4290E9]'
+                                }`}
+                        >
+                            Tour
+                        </div>
+
                     </div>
                 </div>
             </div>

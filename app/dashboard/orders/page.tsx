@@ -27,6 +27,20 @@ export type Order = {
     updated_at: string;
     agent: Agent;
     services: OrderService[];
+    logs: {
+        created_at: Date
+        data: {
+            after: {
+                services: { service_id: number, option_id: number }[]
+
+            },
+            before: {
+                services: { service_id: number, option_id: number }[]
+
+            }
+        }
+        action: string
+    }[]
     property: Property;
     slots: Slot[];
     totals: OrderDiscount[];
@@ -36,7 +50,7 @@ export type Order = {
         date: Date;
     }[];
     co_agents: CoAgent[];
-    areas:{
+    areas: {
         footage: number;
         type: string;
         id: number;

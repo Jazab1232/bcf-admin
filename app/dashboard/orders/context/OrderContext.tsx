@@ -5,6 +5,7 @@ import { createContext, useContext, useState, ReactNode } from 'react';
 import { SelectedService } from '../components/Services';
 import { Dispatch, SetStateAction } from 'react';
 import { Discount } from '../components/Confirmation';
+import { OrderService } from '../page';
 type CoAgent = {
     name: string;
     email: string;
@@ -41,6 +42,7 @@ type Slot = {
     km_price: number | null;
     date: string
 };
+
 type SelectedOptionsMap = Record<string, string>;
 type OrderContextType = {
     selectedAgentId: string | null;
@@ -54,6 +56,9 @@ type OrderContextType = {
 
     calendarServices: CalendarServices[];
     setCalendarServices: Dispatch<SetStateAction<CalendarServices[]>>;
+
+    OrderServices: OrderService[];
+    setOrderServices: Dispatch<SetStateAction<OrderService[]>>;
 
     isSubmitted: boolean;
     setIsSubmitted: (value: boolean) => void;
@@ -116,6 +121,8 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     const [discountCode, setDiscountCode] = useState('');
     const [appliedCodeDiscount, setAppliedCodeDiscount] = useState<Discount | null>(null);
     const [appliedQuantityDiscounts, setAppliedQuantityDiscounts] = useState<Discount[]>([]);
+    const [OrderServices, setOrderServices] = useState<OrderService[]>([]);
+
     const [total, setTotal] = useState(0);
     const [isSplitInvoice, setIsSplitInvoice] = useState(false);
     const [selectedSlots, setSelectedSlots] = useState<Slot[]>([]);
@@ -161,7 +168,10 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
                 initComplete,
                 setInitComplete,
                 calendarServices,
-                setCalendarServices
+                setCalendarServices,
+                OrderServices,
+                setOrderServices,
+
             }}
         >
             {children}
