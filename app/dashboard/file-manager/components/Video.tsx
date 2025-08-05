@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import FilePreviewModal from './FilePreviewModal';
 import { Check, X } from 'lucide-react';
 import { DownloadIcon } from '@/components/Icons';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import FileUploader from './FileUploader';
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
+import { toast } from 'sonner';
 
 export interface SelectedFiles {
     file: File;
@@ -23,6 +24,8 @@ function Video({ currentService }: { currentService?: Services }) {
     const [open, setOpen] = useState(false);
     const { selectedVideoFiles, setSelectedVideoFiles } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [dragging, setDragging] = useState(false);
+    const dragCounter = useRef(0);
 
     const handleFileInputClick = () => {
         setFiles([])
@@ -46,24 +49,69 @@ function Video({ currentService }: { currentService?: Services }) {
         }
 
     }, [files])
-
-    useEffect(() => {
-        // const isNewfile = selectedVideoFiles?.some(file => !file.upload);
-        // if (isNewfile) {
-        //     setMediaUploaded(false)
-        // }
-    }, [selectedVideoFiles])
-    // const filesToMap = selectedVideoFiles[currentService?.uuid ?? ""] ?? [];
     const filesForService = selectedVideoFiles.filter(f => f.service_id === currentService?.uuid);
 
-    // const removeSelectedFile = (fileToRemove: File) => {
-    //     setSelectedVideoFiles(prev =>
-    //         prev.filter(item => item.file !== fileToRemove)
-    //     );
-    // };
+    const handleDrop = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setDragging(false);
+        dragCounter.current = 0;
+
+        const droppedFiles = Array.from(e.dataTransfer?.files || []);
+        const videoFiles = droppedFiles.filter(file => file.type.startsWith('video/'));
+        const invalidFiles = droppedFiles.filter(file => !file.type.startsWith('video/'));
+
+        if (invalidFiles.length > 0) {
+            toast.error("Only video files are allowed.")
+        }
+
+        if (videoFiles.length > 0) {
+            handleFilesChange(videoFiles);
+        }
+    }, []);
+
+
+    const handleDragEnter = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current += 1;
+        setDragging(true);
+    }, []);
+
+    const handleDragLeave = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current -= 1;
+        if (dragCounter.current === 0) {
+            setDragging(false);
+        }
+    }, []);
+
+    const handleDragOver = useCallback((e: DragEvent) => {
+        e.preventDefault();
+    }, []);
+
+
+    useEffect(() => {
+        window.addEventListener('dragenter', handleDragEnter);
+        window.addEventListener('dragleave', handleDragLeave);
+        window.addEventListener('dragover', handleDragOver);
+        window.addEventListener('drop', handleDrop);
+
+        return () => {
+            window.removeEventListener('dragenter', handleDragEnter);
+            window.removeEventListener('dragleave', handleDragLeave);
+            window.removeEventListener('dragover', handleDragOver);
+            window.removeEventListener('drop', handleDrop);
+        };
+    }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
+
 
     return (
         <div>
+            {dragging && (
+                <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
+                </div>
+            )}
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
                 <div>
                     <Button

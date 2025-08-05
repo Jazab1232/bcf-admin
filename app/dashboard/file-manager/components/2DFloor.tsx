@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog'
 import { Button } from '@/components/ui/button'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import HouseSheetModal from './HouseSheetModal';
 import { Order } from '../../orders/page';
 import { Check, X } from 'lucide-react';
@@ -32,6 +32,8 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
         null
     );
     const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+    const [dragging, setDragging] = useState(false);
+    const dragCounter = useRef(0);
 
     const confirmAndExecute = () => {
         pendingAction?.();
@@ -40,12 +42,12 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     useEffect(() => {
         setArea(orderData?.areas ?? []);
     }, [orderData]);
+    
     const handleFilesChange = (selectedFiles: File[]) => {
         if (selectedFiles.length === 0) return;
 
         const newFile = selectedFiles[0];
 
-        // Replace if replacingFile is set
         if (replacingFile) {
             setFloorFiles(prev =>
                 prev.map(f =>
@@ -57,8 +59,6 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
             setTitle('');
             return;
         }
-
-        // Otherwise, add new files
         setFiles(selectedFiles);
     };
 
@@ -69,13 +69,65 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
         }
 
     }, [files])
-    console.log('floorFiles', floorFiles);
+  
+    const handleDrop = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setDragging(false);
+        dragCounter.current = 0;
+
+        const droppedFiles = Array.from(e.dataTransfer?.files || []);
+
+        handleFilesChange(droppedFiles);
+        // eslint-disable-next-line
+    }, []);
+
+    const handleDragEnter = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current += 1;
+        setDragging(true);
+    }, []);
+
+    const handleDragLeave = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current -= 1;
+        if (dragCounter.current === 0) {
+            setDragging(false);
+        }
+    }, []);
+
+    const handleDragOver = useCallback((e: DragEvent) => {
+        e.preventDefault();
+    }, []);
+
+
+    useEffect(() => {
+        window.addEventListener('dragenter', handleDragEnter);
+        window.addEventListener('dragleave', handleDragLeave);
+        window.addEventListener('dragover', handleDragOver);
+        window.addEventListener('drop', handleDrop);
+
+        return () => {
+            window.removeEventListener('dragenter', handleDragEnter);
+            window.removeEventListener('dragleave', handleDragLeave);
+            window.removeEventListener('dragover', handleDragOver);
+            window.removeEventListener('drop', handleDrop);
+        };
+    }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
+
+
 
     return (
         <div>
             <div className='w-full justify-between h-[65px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB] px-6' >
                 <Button onClick={() => fileInputRef.current?.click()} className='w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Add File</Button>
                 <p className='text-[16px] font-bold text-[#4290E9]'>2D Floor Plans</p>
+                {dragging && (
+                    <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
+                       
+                    </div>
+                )}
                 <div className='flex items-center gap-x-[14px]'>
                     {/* <Button className='w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Download All File</Button> */}
                     <div>
@@ -287,9 +339,9 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                     setSelectedPreviewFile(null);
                 }}
                 onReplace={() => {
-                    setReplacingFile(selectedPreviewFile); // 👈 mark the file to replace
+                    setReplacingFile(selectedPreviewFile); 
                     setShowFilePreviewModal(false);
-                    fileInputRef.current?.click(); // 👈 trigger file input
+                    fileInputRef.current?.click();
                 }}
             />
 

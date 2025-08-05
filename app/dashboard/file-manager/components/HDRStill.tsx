@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import FilePreviewModal from './FilePreviewModal';
 import { Check, X } from 'lucide-react';
 import { DownloadIcon } from '@/components/Icons';
@@ -19,11 +19,12 @@ export interface SelectedFiles {
 
 function FileTab1({ currentService }: { currentService?: Services }) {
     const [files, setFiles] = useState<File[]>([]);
-    // const [selectedFiles, setSelectedFiles] = useState<SelectedFiles[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
     const { selectedFiles, setSelectedFiles } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [dragging, setDragging] = useState(false);
+    const dragCounter = useRef(0);
 
     const handleFileInputClick = () => {
         setFiles([])
@@ -38,7 +39,6 @@ function FileTab1({ currentService }: { currentService?: Services }) {
     const handleFilesChange = (selectedFiles: File[]) => {
         setFiles(selectedFiles);
     };
-    console.log('Selected Files:', selectedFiles);
 
     useEffect(() => {
         if (files.length > 0) {
@@ -47,24 +47,65 @@ function FileTab1({ currentService }: { currentService?: Services }) {
 
     }, [files])
 
-    useEffect(() => {
-        // const isNewfile = selectedFiles?.some(file => !file.upload);
-        // if (isNewfile) {
-        //     setMediaUploaded(false)
-        // }
-    }, [selectedFiles])
-    // const filesToMap = selectedFiles[currentService?.uuid ?? ""] ?? [];
+
     const filesForService = selectedFiles.filter(f => f.service_id === currentService?.uuid);
 
-    // const removeSelectedFile = (fileToRemove: File) => {
-    //     setSelectedFiles(prev =>
-    //         prev.filter(item => item.file !== fileToRemove)
-    //     );
-    // };
+    const handleDrop = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setDragging(false);
+        dragCounter.current = 0;
+
+        const droppedFiles = Array.from(e.dataTransfer?.files || []);
+
+        handleFilesChange(droppedFiles);
+    }, []);
+
+    const handleDragEnter = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current += 1;
+        setDragging(true);
+    }, []);
+
+    const handleDragLeave = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current -= 1;
+        if (dragCounter.current === 0) {
+            setDragging(false);
+        }
+    }, []);
+
+    const handleDragOver = useCallback((e: DragEvent) => {
+        e.preventDefault();
+    }, []);
+
+
+    useEffect(() => {
+        window.addEventListener('dragenter', handleDragEnter);
+        window.addEventListener('dragleave', handleDragLeave);
+        window.addEventListener('dragover', handleDragOver);
+        window.addEventListener('drop', handleDrop);
+
+        return () => {
+            window.removeEventListener('dragenter', handleDragEnter);
+            window.removeEventListener('dragleave', handleDragLeave);
+            window.removeEventListener('dragover', handleDragOver);
+            window.removeEventListener('drop', handleDrop);
+        };
+    }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
+
 
     return (
         <div>
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
+                {dragging && (
+                    <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
+                        {/* <div className="bg-white bg-opacity-25 flex justify-center items-center w-[50vw] h-[50vh] border-2 border-dashed border-gray-400 rounded-lg p-10 text-center pointer-events-none">
+                            <p className="text-lg text-gray-700">Drop files here </p>
+                        </div> */}
+                    </div>
+                )}
                 <div>
                     <Button
 

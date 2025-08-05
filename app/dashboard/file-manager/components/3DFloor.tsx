@@ -4,14 +4,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Check, X } from 'lucide-react';
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
+import FileUploader from './FileUploader';
 
 function FileTab2({ currentService }: { currentService?: Services }) {
     const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, previewFiles, setPreviewFiles } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [dragging, setDragging] = useState(false);
+    const dragCounter = useRef(0);
+
     const handleFileInputClick = () => {
         fileInputRef.current?.click();
     };
@@ -23,11 +27,73 @@ function FileTab2({ currentService }: { currentService?: Services }) {
         setPreviewFiles((prev) => [...prev, ...newFiles]);
     };
 
-    console.log('currentService', currentService);
+    const handleFilesChange = (selectedFiles: File[]) => {
+        if (selectedFiles.length === 0) return;
+
+        const newFiles = selectedFiles.map((f) => ({
+            file: f,
+            upload: true,
+        }));
+
+        setPreviewFiles((prev) => [...prev, ...newFiles]);
+    };
+
+
+    const handleDrop = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setDragging(false);
+        dragCounter.current = 0;
+
+        const droppedFiles = Array.from(e.dataTransfer?.files || []);
+
+        handleFilesChange(droppedFiles);
+        // eslint-disable-next-line
+    }, []);
+
+    const handleDragEnter = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current += 1;
+        setDragging(true);
+    }, []);
+
+    const handleDragLeave = useCallback((e: DragEvent) => {
+        e.preventDefault();
+        dragCounter.current -= 1;
+        if (dragCounter.current === 0) {
+            setDragging(false);
+        }
+    }, []);
+
+    const handleDragOver = useCallback((e: DragEvent) => {
+        e.preventDefault();
+    }, []);
+
+
+    useEffect(() => {
+        window.addEventListener('dragenter', handleDragEnter);
+        window.addEventListener('dragleave', handleDragLeave);
+        window.addEventListener('dragover', handleDragOver);
+        window.addEventListener('drop', handleDrop);
+
+        return () => {
+            window.removeEventListener('dragenter', handleDragEnter);
+            window.removeEventListener('dragleave', handleDragLeave);
+            window.removeEventListener('dragover', handleDragOver);
+            window.removeEventListener('drop', handleDrop);
+        };
+    }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
+
 
 
     return (
         <div className='font-alexandria w-full'>
+            {dragging && (
+                <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
+
+                </div>
+            )}
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
                 <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
                     <div>
@@ -84,6 +150,12 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         </AccordionTrigger>
                         <AccordionContent>
                             <div className="w-full flex flex-col items-center gap-[20px] py-[30px] ">
+                                {previewFiles.length == 0 && <div className='w-full py-[54px] flex justify-center'>
+
+                                    <FileUploader onFilesChange={handleFilesChange} />
+
+                                </div>
+                                }
                                 {previewFiles.map((item, idx) => (
                                     <div key={idx} className="w-[80%] relative">
 
