@@ -25,11 +25,11 @@ function TourVideos() {
                 <div className="mt-4 w-full grid grid-cols-3 gap-5 p-3">
                     {selectedVideoFiles.map((file, idx) => (
                         <div key={idx} onClick={() => setMainVideo(file.file)} className=" h-auto relative">
-                            <div className="relative w-full h-[240px]">
+                            <div className="relative w-full h-[240px] cursor-pointer">
                                 <video
                                     src={URL.createObjectURL(file.file)}
                                     className="w-full h-full object-cover"
-                                    controls
+                                    
                                 />
                                 <span
                                     className={`cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]`}

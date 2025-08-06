@@ -88,7 +88,7 @@ function TourPicture() {
             <Accordion type="multiple" defaultValue={["item-1", "item-2", "item-3"]} className="w-full">
                 <AccordionItem value="item-1">
                     <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
-                        Arrange  Photos (26)
+                        Arrange  Photos ({selectedFiles?.length})
                     </AccordionTrigger>
                     <AccordionContent>
                         <div>
