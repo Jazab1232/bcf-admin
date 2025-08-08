@@ -5,6 +5,14 @@ type PreviewFile = {
     file: File;
     upload: boolean;
 }
+type DroppedMarker = {
+    x: number;
+    y: number;
+    file: File;
+    floorImageUrl: string;
+    name?: string;
+    description?: string;
+};
 type FileManagerContextType = {
     files: File[];
     setFiles: Dispatch<SetStateAction<File[]>>;
@@ -32,6 +40,21 @@ type FileManagerContextType = {
 
     previewFiles: PreviewFile[];
     setPreviewFiles: Dispatch<SetStateAction<PreviewFile[]>>;
+
+    droppedMarkers: DroppedMarker[];
+    setDroppedMarkers: Dispatch<SetStateAction<DroppedMarker[]>>;
+
+    delay: number;
+    setDelay: Dispatch<SetStateAction<number>>;
+
+    transition: string;
+    setTransition: Dispatch<SetStateAction<string>>;
+
+    audioUrl: string | undefined;
+    setAudioUrl: Dispatch<SetStateAction<string | undefined>>;
+
+    selectedAudioTrack: string | undefined;
+    setSelectedAudioTrack: Dispatch<SetStateAction<string | undefined>>;
 };
 
 const FileManagerContext = createContext<FileManagerContextType | undefined>(undefined);
@@ -46,10 +69,33 @@ export const FileManagerProvider = ({ children }: { children: ReactNode }) => {
     const [brandedSelected, setBrandedSelected] = useState(false);
     const [unBrandedSelected, setUnBrandedSelected] = useState(false);
     const [previewFiles, setPreviewFiles] = useState<PreviewFile[]>([]);
-    console.log('selectedFiles', selectedFiles);
+    const [droppedMarkers, setDroppedMarkers] = useState<DroppedMarker[]>([]);
+    const [delay, setDelay] = useState<number>(4000);
+    const [transition, setTransition] = useState<string>("fade-in");
+    const [audioUrl, setAudioUrl] = useState<string | undefined>(undefined);
+    const [selectedAudioTrack, setSelectedAudioTrack] = useState<string | undefined>("none");
 
     return (
-        <FileManagerContext.Provider value={{ files, setFiles, floorFiles, setFloorFiles, selectedFiles, setSelectedFiles, brandedLink, setBrandedLink, unbrandedLink, setUnbrandedLink, brandedSelected, setBrandedSelected, unBrandedSelected, setUnBrandedSelected, previewFiles, setPreviewFiles, selectedVideoFiles, setSelectedVideoFiles }}>
+        <FileManagerContext.Provider value={{
+            files, setFiles,
+            floorFiles, setFloorFiles,
+            selectedFiles, setSelectedFiles,
+            brandedLink, setBrandedLink,
+            unbrandedLink, setUnbrandedLink,
+            brandedSelected, setBrandedSelected,
+            unBrandedSelected, setUnBrandedSelected,
+            previewFiles, setPreviewFiles,
+            selectedVideoFiles, setSelectedVideoFiles,
+            droppedMarkers, setDroppedMarkers,
+            delay,
+            setDelay,
+            transition,
+            setTransition,
+            audioUrl,
+            setAudioUrl,
+            selectedAudioTrack,
+            setSelectedAudioTrack,
+        }}>
             {children}
         </FileManagerContext.Provider>
     );

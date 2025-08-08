@@ -12,6 +12,7 @@ import FileTab1 from './HDRStill';
 import FileTab2 from './3DFloor';
 import TourTabs from './TourTabs';
 import Video from './Video';
+import CreateFeatureSheet from './CreateFeatureSheet';
 
 type Service = {
     uuid: string;
@@ -64,6 +65,10 @@ const FileManager = () => {
     const renderContent = () => {
         if (activeTab === "tour") {
             return <TourTabs orderData={orderData} />;
+        }
+
+        if (activeTab === "CreateFeatureSheet") {
+            return <CreateFeatureSheet orderData={orderData} />;
         }
         const currentService = servicesData?.find(
             (srv) => srv.uuid === activeTab
@@ -174,6 +179,17 @@ const FileManager = () => {
                                 }`}
                         >
                             Tour
+                        </div>
+
+                        <div
+                            key="CreateFeatureSheet"
+                            onClick={() => setActiveTab("CreateFeatureSheet")}
+                            className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "CreateFeatureSheet"
+                                ? 'bg-[#4290E9] text-white border-[#4290E9]'
+                                : 'bg-[#F2F2F2] text-[#4290E9] border-[#4290E9]'
+                                }`}
+                        >
+                            Create Feature Sheet
                         </div>
 
                     </div>

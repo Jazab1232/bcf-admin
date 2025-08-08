@@ -6,12 +6,14 @@ import TourPicture from './TourPicture';
 import TourMatterport from './TourMatterport';
 import { Order } from '../../orders/page';
 import TourVideos from './TourVideos';
+import TourFloorPlans from './TourFloorPlans';
+import TourConfirm from './TourConfirm';
 
 // const tabs = ['Settings', 'Photos', 'Floorplan', 'Matterport', 'Confirm'];
 interface TourProps {
   orderData: Order | null
 }
-const tabs = ['Settings', 'Photos', 'Matterport','Videos'];
+const tabs = ['Settings', 'Photos', 'Matterport', 'Videos', 'Floor plans', 'Confirm'];
 export default function TourTabs({ orderData }: TourProps) {
   const [activeTab, setActiveTab] = useState('Settings');
 
@@ -21,12 +23,14 @@ export default function TourTabs({ orderData }: TourProps) {
         return <div className="p-4"><TourSettings orderData={orderData} /></div>;
       case 'Photos':
         return <div className="p-4"><TourPicture /></div>;
-      // case 'Floorplan':
-      //   return <div className="p-4">Floorplan upload section...</div>;
+      case 'Floor plans':
+        return <div className=""><TourFloorPlans /></div>;
       case 'Videos':
         return <div className="p-4"><TourVideos /></div>;
       case 'Matterport':
         return <div className="p-4"><TourMatterport /></div>;
+      case 'Confirm':
+        return <div className="p-4"><TourConfirm orderData={orderData} /></div>;
       // case 'Confirm':
       //   return <div className="p-4">Review & confirm listing...</div>;
       default:
