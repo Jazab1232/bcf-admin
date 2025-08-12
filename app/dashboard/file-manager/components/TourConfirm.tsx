@@ -28,24 +28,22 @@ import {
 import { Order } from "../../orders/page";
 import DynamicMap from "@/components/DYnamicMap";
 import CustomSlideshow from "./CustomPreview";
+import TourFloorPlans from "./TourFloorPlans";
 
 interface TourConfimation {
   orderData: Order | null;
 }
 
 const TourConfirm = ({ orderData }: TourConfimation) => {
-  const {
-    selectedFiles,
-    delay,
-    transition,
-    audioUrl,
-    previewFiles,
-  } = useFileManagerContext();
+  const { selectedFiles, delay, transition, audioUrl, previewFiles } =
+    useFileManagerContext();
   console.log(orderData);
-  // Get only images marked for upload
   const uploadedImages = selectedFiles?.filter((f) => f.upload) || [];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("Home");
+  const { selectedVideoFiles } = useFileManagerContext();
+  const [mainVideo, setMainVideo] = useState<File | null>(null);
+  // const [confirmFloor, setConfirmFloor] = useState(false);
 
   const handlePrev = () => {
     setCurrentImageIndex((prev) =>
@@ -88,10 +86,11 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
-                      className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${activeTab === tab
+                      className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${
+                        activeTab === tab
                           ? "bg-[#4290E9] text-white"
                           : "bg-gray-200 text-[#666666]"
-                        }`}
+                      }`}
                     >
                       {tab}
                     </button>
@@ -101,7 +100,6 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
 
               {activeTab === "Home" && (
                 <div>
-                  {/* Hero Slideshow */}
                   {uploadedImages.length > 0 && (
                     <div className="relative w-full h-[636px]  overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -129,7 +127,6 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                     </div>
                   )}
 
-                  {/* Property Info Icons */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4 px-4 py-12 text-center text-sm">
                     {[
                       {
@@ -189,7 +186,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={
-                            orderData?.agent.avatar_url || "/default-avatar.png" // fallback avatar
+                            orderData?.agent.avatar_url || "/default-avatar.png" 
                           }
                           alt="Agent"
                           className="w-full object-cover mb-2"
@@ -244,8 +241,6 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         </div>
                       </div>
                     </div>
-
-                    {/* Description */}
                     <div className="flex flex-1 flex-col justify-between gap-7 h-fit">
                       <div className="flex flex-col gap-4">
                         <h2 className="text-md font-semibold text-[#424242] font-alexandria">
@@ -267,7 +262,6 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         </Button>
                       </div>
 
-                      {/* Map */}
                       <div className="w-[800px] h-[300px]">
                         <DynamicMap
                           address={orderData?.property.address}
@@ -282,31 +276,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
               )}
               {activeTab === "Photos" && (
                 <div className="">
-                  {/* {uploadedImages.length > 0 && (
-                    <div className="relative w-full h-[636px]  overflow-hidden">
-                      <img
-                        src={URL.createObjectURL(
-                          uploadedImages[currentImageIndex].file
-                        )}
-                        alt={`Slide ${currentImageIndex + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute bottom-4 right-4 flex space-x-2">
-                        <button
-                          onClick={handlePrev}
-                          className="  shadow flex items-center justify-center"
-                        >
-                          <CircleArrowLeft className="w-10 h-10 text-white" />
-                        </button>
-                        <button
-                          onClick={handleNext}
-                          className=" shadow flex items-center justify-center"
-                        >
-                          <CircleArrowRight className="w-10 h-10 text-white" />
-                        </button>
-                      </div>
-                    </div>
-                  )} */}
+                
                   <CustomSlideshow
                     images={uploadedImages}
                     delay={delay}
@@ -330,6 +300,48 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+              {activeTab === "Videos" && (
+                <div className="w-full ">
+                  <div className="p-4 pt-0">
+                    <div className="mb-6 h-[95vh] w-full bg-black overflow-hidden">
+                      <video
+                        src={
+                          mainVideo
+                            ? URL.createObjectURL(mainVideo)
+                            : selectedVideoFiles[0]?.file
+                            ? URL.createObjectURL(selectedVideoFiles[0].file)
+                            : undefined
+                        }
+                        className="w-full h-full object-contain"
+                        controls
+                      />
+                    </div>
+                    {selectedVideoFiles.length > 0 && (
+                      <div className="mt-4 w-full grid grid-cols-3 gap-5 p-3">
+                        {selectedVideoFiles.map((file, idx) => (
+                          <div
+                            key={idx}
+                            onClick={() => setMainVideo(file.file)}
+                            className=" h-auto relative"
+                          >
+                            <div className="relative w-full h-[240px] cursor-pointer">
+                              <video
+                                src={URL.createObjectURL(file.file)}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              {activeTab === "Floorplan" && (
+                <div className="w-full">
+                  <TourFloorPlans type="confirm"/>
                 </div>
               )}
               {activeTab === "Matterport" && (

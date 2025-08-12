@@ -20,8 +20,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { ReltorIcon } from "@/components/Icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
+  ChevronDown,
   CircleCheckBig,
   Eye,
+  EyeOff,
   File,
   Mail,
   Phone,
@@ -52,6 +54,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
   const [imageUpload, setImageUpload] = useState<string | null>(null);
   const [imageUploadFileName, setImageUploadFileName] = useState("");
   const imageUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [show, setShow] = useState(true);
+  const [show1, setShow1] = useState(true);
+  const [show2, setShow2] = useState(true);
+  const [show3, setShow3] = useState(true);
+ 
 
   console.log(avatar_url, AvatarfileName, AvatarfileInputRef);
 
@@ -71,27 +78,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
 
   useEffect(() => {
     if (orderData) {
-      //   setAddress(orderData?.property_address)
-      //   setPropertyWebsite(orderData?.property?.property_website ?? '')
-      //   setMlsProperty(orderData?.property?.mls_property ?? '')
-      //   setprice(Number(orderData?.property?.listing_price))
-      //   setPropertySize(Number(orderData?.property?.square_footage))
-      //   setBedrooms(Number(orderData?.property?.bedrooms))
-      //   setBathrooms(Number(orderData?.property?.bathrooms))
-      //   setLotSize(Number(orderData?.property?.lot_size))
-      //   setYear_constructed(Number(orderData?.property?.year_constructed))
-      //   setType(orderData?.property?.property_type)
-      //   setDescription(orderData?.property?.description)
-      //   setfirst_name(orderData.agent.first_name)
-      //   setlast_name(orderData.agent.last_name)
-      //   setemail(orderData.agent.email)
-      //   setprimary_phone(orderData.agent.primary_phone)
-      //   setcompany_name(orderData.agent.company_name)
       setavatar_url(orderData.agent.avatar_url);
-      //   setcompany_logo_url(orderData.agent.company_logo_url)
-      //   setCompanyLogoFileName(orderData.agent.company_logo)
       setAvatarFileName(orderData.agent.avatar);
-      //   setTourActivated(orderData.property?.tour_activated)
     }
   }, [orderData]);
 
@@ -129,18 +117,13 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     };
   }, []);
 
-  // const triggerFileInput = () => {
-  //   if (AvatarfileInputRef.current) {
-  //     (AvatarfileInputRef.current as HTMLInputElement).click();
-  //   }
-  // };
   return (
     <div className="w-full">
       <div className="flex justify-between h-[60px] items-center bg-[#E4E4E4] px-4">
         <div className="">
-          <button className="text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
+          {/* <button className="text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
             Download PDF
-          </button>
+          </button> */}
         </div>
         <div className="text-center">
           <div className="text-[16px] font-alexandria font-bold text-[#4290E9]">
@@ -198,11 +181,9 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         className="block text-sm font-medium text-gray-700"
                       >
                         Primary Color{" "}
-                        {/* <span className="text-red-500">*</span> */}
                       </label>
 
                       <div className="relative w-full mt-2">
-                        {/* Left-side # symbol */}
                         <span
                           className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700"
                           style={{
@@ -242,11 +223,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           />
                         </div>
                       )}
-                      {/* {fieldErrors.background_color && (
-                      <p className="text-red-500 text-[10px] mt-1">
-                        {fieldErrors.background_color[0]}
-                      </p>
-                    )} */}
+                      
                     </div>
                     <div ref={wrapperRef1} className="relative w-full ">
                       <label
@@ -254,10 +231,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         className="block text-sm font-medium text-gray-700"
                       >
                         Secondary Color
-                        {/* <span className="text-red-500">*</span> */}
                       </label>
                       <div className="relative w-full mt-2">
-                        {/* Left-side # symbol */}
                         <span
                           className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700"
                           style={{ color: `#${border || ""}` }}
@@ -265,7 +240,6 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           #
                         </span>
 
-                        {/* Input field */}
                         <Input
                           id="brcolor"
                           value={border}
@@ -294,62 +268,10 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           />
                         </div>
                       )}
-                      {/* {fieldErrors.border_color && (
-                      <p className="text-red-500 text-[10px] mt-1">
-                        {fieldErrors.border_color[0]}
-                      </p>
-                    )} */}
+                      
                     </div>
                   </div>
-                  {/* <div>
-                    <div className="flex h-[128px] items-end gap-x-[6px]">
-                      {avatar_url ? (
-                        <div className="w-[193px] h-[128px] object-cover border rounded-[6px] overflow-hidden">
-                          <Image
-                            unoptimized
-                            src={avatar_url}
-                            alt="Avatar"
-                            width={193}
-                            height={128}
-                            className=""
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-[193px] h-[128px] bg-[#E4E4E4] rounded-[6px]"></div>
-                      )}
-                      <div className="">
-                        <div className="flex flex-col gap-3 justify-between">
-                          <div className="">
-                            <button className="px-4 py-2 bg-[#E4E4E4] text-base font-normal w-[156px] h-full rounded-[6px] text-[#666666] border border-[#A8A8A8]">
-                              Choose Image
-                            </button>
-                          </div>
-                          <div className="flex items-center bg-gray-100 border border-[#A8A8A8] justify-between rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
-                            <span className="bg-[#EEEEEE] max-w-[300px] text-[16px] font-normal py-2 w-full h-full px-4 focus:outline-none truncate whitespace-nowrap overflow-hidden">
-                              {AvatarfileName}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={triggerFileInput}
-                              className="px-4 bg-[#E4E4E4] text-base font-normal w-[156px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                            >
-                              Upload Image
-                            </button>
-                          </div>
-                        </div>
-                        <input
-                          type="file"
-                          accept="image/png, image/jpeg"
-                          ref={AvatarfileInputRef}
-                          // onChange={handleFileChange}
-                          className="hidden"
-                        />
-                      </div>
-                    </div>
-                    <p className="text-[10px] text-[#4290E9] ">
-                      1440 x 581, PNG or JPG
-                    </p>
-                  </div> */}
+                  
 
                   <div className="mt-4">
                     <label htmlFor="" className="text-[#666666] ">
@@ -415,17 +337,17 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Key Highlight 1</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] text-black"
                         type="text"
                       />
                     </div>
                     <div>
                       <label htmlFor="">Key Highlight 2</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -435,7 +357,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Key Highlight 3</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -445,7 +367,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Key Highlight 4</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -455,7 +377,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Key Highlight 5</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -465,7 +387,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Key Highlight 6</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder=""
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -477,7 +399,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Property Notes</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -486,7 +408,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        value=""
+                        // value=""
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
@@ -677,7 +599,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Expanded Detail 1</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -686,7 +608,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        value=""
+                        // value=""
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
@@ -697,7 +619,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Expanded Detail 2</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
@@ -706,7 +628,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        value=""
+                        // value=""
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
@@ -717,26 +639,28 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div className="flex flex-col">
                       <label htmlFor="">Highlight 1</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
                       />
                       <div className="flex gap-2">
-                        <Select>
-                          <SelectTrigger className="w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="S" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BCFP Standard">
-                              BCFP Standard
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <button
+                          type="button"
+                          onClick={() => setShow(!show)}
+                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
+                        >
+                          {show ? (
+                            <Eye className="text-[#A8A8A8] w-8 h-8" />
+                          ) : (
+                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
+                          )}
+                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
+                        </button>
 
                         <Input
-                          value=""
+                          // value=""
                           placeholder="Value"
                           className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           type="text"
@@ -746,26 +670,28 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div className="flex flex-col">
                       <label htmlFor="">Highlight 2</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
                       />
                       <div className="flex gap-2">
-                        <Select>
-                          <SelectTrigger className="w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="S" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BCFP Standard">
-                              BCFP Standard
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <button
+                          type="button"
+                          onClick={() => setShow1(!show1)}
+                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
+                        >
+                          {show1 ? (
+                            <Eye className="text-[#A8A8A8] w-8 h-8" />
+                          ) : (
+                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
+                          )}
+                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
+                        </button>
 
                         <Input
-                          value=""
+                          // value=""
                           placeholder="Value"
                           className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           type="text"
@@ -775,26 +701,28 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div className="flex flex-col">
                       <label htmlFor="">Highlight 3</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
                       />
                       <div className="flex gap-2">
-                        <Select>
-                          <SelectTrigger className="w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="S" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BCFP Standard">
-                              BCFP Standard
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <button
+                          type="button"
+                          onClick={() => setShow2(!show2)}
+                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
+                        >
+                          {show2 ? (
+                            <Eye className="text-[#A8A8A8] w-8 h-8" />
+                          ) : (
+                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
+                          )}
+                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
+                        </button>
 
                         <Input
-                          value=""
+                          // value=""
                           placeholder="Value"
                           className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           type="text"
@@ -804,26 +732,28 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div className="flex flex-col">
                       <label htmlFor="">Highlight 4</label>
                       <Input
-                        value=""
+                        // value=""
                         // onChange={(e) => setParkingSpots(e.target.value)}
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
                       />
                       <div className="flex gap-2">
-                        <Select>
-                          <SelectTrigger className="w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="S" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BCFP Standard">
-                              BCFP Standard
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <button
+                          type="button"
+                          onClick={() => setShow3(!show3)}
+                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
+                        >
+                          {show3 ? (
+                            <Eye className="text-[#A8A8A8] w-8 h-8" />
+                          ) : (
+                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
+                          )}
+                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
+                        </button>
 
                         <Input
-                          value=""
+                          // value=""
                           placeholder="Value"
                           className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                           type="text"
@@ -884,7 +814,20 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
 
           <AccordionItem value="FeatureSheetPreview">
             <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
-              Feature Sheet Preview
+              <span className="flex items-center gap-2">
+                Feature Sheet Preview
+                {/* <button
+                  type="button" // Prevent default submit behavior
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevent accordion toggle
+                    window.open("https://example.com", "_blank");
+                  }}
+                  className="flex items-center gap-2 bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[400] px-3 py-1 rounded !no-underline !hover:no-underline"
+                >
+                  <ExternalLink />
+                  Open In New Window
+                </button> */}
+              </span>
             </AccordionTrigger>
             <AccordionContent className="grid gap-4">
               <div className="w-full items-center justify-center">
@@ -1099,7 +1042,9 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <label
                       htmlFor=""
                       className="text-[#F2F2F2] text-[16px] font-bold "
-                    >Contact</label>
+                    >
+                      Contact
+                    </label>
                     <div className="text-[16px] text-[#F2F2F2] font-light leading-[100%]">
                       Realtor contact info
                     </div>
