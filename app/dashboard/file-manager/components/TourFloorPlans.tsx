@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CameraIcon } from "@/components/Icons";
 import { X } from "lucide-react";
+import { toast } from "sonner";
 
 type DroppedMarker = {
   x: number;
@@ -46,11 +47,12 @@ function TourFloorPlans({ type = "" }) {
   });
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+
     e.preventDefault();
     if (!draggedFile || !imageContainerRef.current || !selectedImageId) return;
 
     const container = imageContainerRef.current;
-    const img = container.querySelector("img");
+    const img = container.querySelector('img');
     if (!img) return;
 
     const imgRect = img.getBoundingClientRect();
@@ -62,24 +64,35 @@ function TourFloorPlans({ type = "" }) {
     const xPercent = (offsetX / width) * 100;
     const yPercent = (offsetY / height) * 100;
 
-    if (xPercent < 0 || xPercent > 100 || yPercent < 0 || yPercent > 100)
-      return;
+    if (xPercent < 0 || xPercent > 100 || yPercent < 0 || yPercent > 100) return;
 
-    setDroppedMarkers((prev) => [
-      ...prev,
-      {
+    setDroppedMarkers(prev => {
+      const newArr = [...prev, {
         x: xPercent,
         y: yPercent,
         file: draggedFile,
         floorImageUrl: selectedImageId,
-      },
-    ]);
-    setSnapshotFile(draggedFile);
-    setSnapshotName("");
-    setSnapshotDescription("");
-    setActiveMarkerIndex(null);
+      }];
+
+      const newIndex = newArr.length - 1;
+      newArr[newIndex] = {
+        ...newArr[newIndex],
+        name: '',
+        description: ''
+      };
+
+      setActiveMarkerIndex(newIndex);
+      setSnapshotFile(draggedFile);
+      setSnapshotName('');
+      setSnapshotDescription('');
+      setTempMarkerPos({ x: xPercent, y: yPercent });
+
+      return newArr;
+    });
+
     setDraggedFile(null);
   };
+
 
   const handleAddSnapshot = () => {
     if (!snapshotFile || !selectedImageId || !tempMarkerPos) return;
@@ -93,21 +106,40 @@ function TourFloorPlans({ type = "" }) {
       description: snapshotDescription,
     };
 
-    setDroppedMarkers((prev) => [...prev, newMarker]);
+    setDroppedMarkers(prev => {
+      if (activeMarkerIndex !== null && prev[activeMarkerIndex]) {
+
+        const updated = [...prev];
+        updated[activeMarkerIndex] = newMarker;
+        return updated;
+      } else {
+        return [...prev, newMarker];
+      }
+    });
+
+    toast.success('Snapshot saved successfully');
   };
 
+
   const handleDeleteSnapshot = () => {
-    if (activeMarkerIndex !== null) {
-      setDroppedMarkers((prev) =>
-        prev.filter((_, i) => i !== activeMarkerIndex)
-      );
+    if (activeMarkerIndex === null) {
+      toast.error("No snapshot selected to delete");
+      return;
     }
+
+    setDroppedMarkers(prev => {
+      const newMarkers = prev.filter((_, i) => i !== activeMarkerIndex);
+      return newMarkers;
+    });
+
     setActiveMarkerIndex(null);
     setSnapshotFile(null);
-    setSnapshotName("");
-    setSnapshotDescription("");
+    setSnapshotName('');
+    setSnapshotDescription('');
     setTempMarkerPos(null);
     setPreviewMarker(null);
+
+    toast.success('Snapshot deleted successfully');
   };
 
   const selectedFile = floorFiles?.find((f) => f.file.name === selectedImageId);
