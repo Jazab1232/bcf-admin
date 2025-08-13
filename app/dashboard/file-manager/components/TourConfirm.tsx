@@ -35,7 +35,7 @@ interface TourConfimation {
 }
 
 const TourConfirm = ({ orderData }: TourConfimation) => {
-  const { selectedFiles, delay, transition, audioUrl, previewFiles } =
+  const { selectedFiles, delay, transition, audioUrl, brandedLink, unbrandedLink } =
     useFileManagerContext();
   console.log(orderData);
   const uploadedImages = selectedFiles?.filter((f) => f.upload) || [];
@@ -55,6 +55,15 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
     setCurrentImageIndex((prev) =>
       prev === uploadedImages.length - 1 ? 0 : prev + 1
     );
+  };
+
+  const isValidUrl = (url: string) => {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   return (
@@ -86,11 +95,10 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
-                      className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${
-                        activeTab === tab
-                          ? "bg-[#4290E9] text-white"
-                          : "bg-gray-200 text-[#666666]"
-                      }`}
+                      className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${activeTab === tab
+                        ? "bg-[#4290E9] text-white"
+                        : "bg-gray-200 text-[#666666]"
+                        }`}
                     >
                       {tab}
                     </button>
@@ -186,7 +194,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={
-                            orderData?.agent.avatar_url || "/default-avatar.png" 
+                            orderData?.agent.avatar_url || "/default-avatar.png"
                           }
                           alt="Agent"
                           className="w-full object-cover mb-2"
@@ -276,7 +284,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
               )}
               {activeTab === "Photos" && (
                 <div className="">
-                
+
                   <CustomSlideshow
                     images={uploadedImages}
                     delay={delay}
@@ -311,8 +319,8 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                           mainVideo
                             ? URL.createObjectURL(mainVideo)
                             : selectedVideoFiles[0]?.file
-                            ? URL.createObjectURL(selectedVideoFiles[0].file)
-                            : undefined
+                              ? URL.createObjectURL(selectedVideoFiles[0].file)
+                              : undefined
                         }
                         className="w-full h-full object-contain"
                         controls
@@ -341,24 +349,25 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
               )}
               {activeTab === "Floorplan" && (
                 <div className="w-full">
-                  <TourFloorPlans type="confirm"/>
+                  <TourFloorPlans type="confirm" />
                 </div>
               )}
               {activeTab === "Matterport" && (
-                <div>
-                  {previewFiles.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="w-[80%] relative justify-self-center mt-[75px]"
-                    >
-                      {/* eslint-disable @next/next/no-img-element */}
-                      <img
-                        src={URL.createObjectURL(item.file)}
-                        alt="preview"
-                        className="w-full h-auto object-contain"
-                      />
-                    </div>
-                  ))}
+                <div className="w-full flex flex-col items-center gap-10">
+                  {isValidUrl(brandedLink) && (
+                    <iframe
+                      src={brandedLink}
+                      className="w-[80%] h-[500px] border"
+                      allowFullScreen
+                    ></iframe>
+                  )}
+                  {isValidUrl(unbrandedLink) && (
+                    <iframe
+                      src={unbrandedLink}
+                      className="w-[80%] h-[500px] border"
+                      allowFullScreen
+                    ></iframe>
+                  )}
                 </div>
               )}
             </div>

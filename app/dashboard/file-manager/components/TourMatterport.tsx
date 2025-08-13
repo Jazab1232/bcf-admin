@@ -1,11 +1,20 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import React from 'react'
 import { useFileManagerContext } from '../FileManagerContext ';
 const TourMatterport = () => {
-    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, brandedSelected, setBrandedSelected, unBrandedSelected, setUnBrandedSelected, previewFiles, setPreviewFiles } = useFileManagerContext();
+    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, brandedSelected, setBrandedSelected, unBrandedSelected, setUnBrandedSelected } = useFileManagerContext();
+    const isValidUrl = (url: string) => {
+        try {
+            new URL(url);
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
     return (
         <div className='font-alexandria w-full'>
             <div className='flex flex-col items-center justify-center gap-y-[38px] my-[42px]'>
@@ -67,10 +76,9 @@ const TourMatterport = () => {
                         </AccordionTrigger>
                         <AccordionContent>
                             <div className="w-full flex flex-col items-center gap-[20px] py-[30px] ">
-                                {previewFiles.map((item, idx) => (
+                                {/* {previewFiles.map((item, idx) => (
                                     <div key={idx} className="w-[80%] relative">
 
-                                        {/* eslint-disable @next/next/no-img-element */}
                                         <img
                                             src={URL.createObjectURL(item.file)}
                                             alt="preview"
@@ -95,8 +103,26 @@ const TourMatterport = () => {
                                             {item.upload ? <Check color="#fff" size={16} /> : <X color="#fff" size={16} />}
                                         </span>
                                     </div>
-                                ))}
+                                ))} */}
+                                {isValidUrl(brandedLink) && (
+                                    <iframe
+                                        src={brandedLink}
+                                        className="w-[80%] h-[500px] border"
+                                        allowFullScreen
+                                    ></iframe>
+                                )}
+                                {isValidUrl(unbrandedLink) && (
+                                    <iframe
+                                        src={unbrandedLink}
+                                        className="w-[80%] h-[500px] border"
+                                        allowFullScreen
+                                    ></iframe>
+                                )}
 
+                                {/* Show message if no valid link */}
+                                {!isValidUrl(brandedLink) && !isValidUrl(unbrandedLink) && (
+                                    <p className="text-gray-500">Enter a valid link to preview the 3D tour</p>
+                                )}
                             </div>
 
                         </AccordionContent>

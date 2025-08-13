@@ -3,14 +3,14 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
-import FileUploader from './FileUploader';
+// import FileUploader from './FileUploader';
 
 function FileTab2({ currentService }: { currentService?: Services }) {
-    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, previewFiles, setPreviewFiles } = useFileManagerContext();
+    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink,  setPreviewFiles } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
@@ -19,6 +19,16 @@ function FileTab2({ currentService }: { currentService?: Services }) {
     const handleFileInputClick = () => {
         fileInputRef.current?.click();
     };
+
+     const isValidUrl = (url: string) => {
+        try {
+            new URL(url);
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newFiles = Array.from(e.target.files || []).map((f) => ({
             file: f,
@@ -150,16 +160,34 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         </AccordionTrigger>
                         <AccordionContent>
                             <div className="w-full flex flex-col items-center gap-[20px] py-[30px] ">
-                                {previewFiles.length == 0 && <div className='w-full py-[54px] flex justify-center'>
+                                {isValidUrl(brandedLink) && (
+                                    <iframe
+                                        src={brandedLink}
+                                        className="w-[80%] h-[500px] border"
+                                        allowFullScreen
+                                    ></iframe>
+                                )}
+                                {isValidUrl(unbrandedLink) && (
+                                    <iframe
+                                        src={unbrandedLink}
+                                        className="w-[80%] h-[500px] border"
+                                        allowFullScreen
+                                    ></iframe>
+                                )}
+
+                                {/* Show message if no valid link */}
+                                {!isValidUrl(brandedLink) && !isValidUrl(unbrandedLink) && (
+                                    <p className="text-gray-500">Enter a valid link to preview the 3D tour</p>
+                                )}
+                                {/* {previewFiles.length == 0 && <div className='w-full py-[54px] flex justify-center'>
 
                                     <FileUploader onFilesChange={handleFilesChange} />
 
                                 </div>
-                                }
-                                {previewFiles.map((item, idx) => (
+                                } */}
+                                {/* {previewFiles.map((item, idx) => (
                                     <div key={idx} className="w-[80%] relative">
 
-                                        {/* eslint-disable @next/next/no-img-element */}
                                         <img
                                             src={URL.createObjectURL(item.file)}
                                             alt="preview"
@@ -184,7 +212,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                                             {item.upload ? <Check color="#fff" size={16} /> : <X color="#fff" size={16} />}
                                         </span>
                                     </div>
-                                ))}
+                                ))} */}
 
                             </div>
 
