@@ -13,6 +13,34 @@ type DroppedMarker = {
     name?: string;
     description?: string;
 };
+
+type FormData = {
+    background: string;
+    border: string;
+    avatar_url: string;
+    AvatarfileName: string;
+    Keyhighlights: string[];
+    propertyNotesTitle: string;
+    propertyNotesDescription: string;
+    expandedDetail1: string;
+    expandedDetail1Description: string;
+    expandedDetail2: string;
+    expandedDetail2Description: string;
+    highlights: {
+        title: string;
+        icon: string;
+        value: string;
+    }[];
+    imageUpload: string | null;
+    imageUploadFileName: string;
+    featuredImage1Preview: string | null;
+    featuredImage1FileName: string;
+    featuredImage2Preview: string | null;
+    featuredImage2FileName: string;
+    featuredImage3Preview: string | null;
+    featuredImage3FileName: string;
+};
+
 type FileManagerContextType = {
     files: File[];
     setFiles: Dispatch<SetStateAction<File[]>>;
@@ -55,6 +83,10 @@ type FileManagerContextType = {
 
     selectedAudioTrack: string | undefined;
     setSelectedAudioTrack: Dispatch<SetStateAction<string | undefined>>;
+
+     formData: FormData;
+    setFormData: Dispatch<SetStateAction<FormData>>;
+    updateFormData: (updates: Partial<FormData>) => void;
 };
 
 const FileManagerContext = createContext<FileManagerContextType | undefined>(undefined);
@@ -74,6 +106,40 @@ export const FileManagerProvider = ({ children }: { children: ReactNode }) => {
     const [transition, setTransition] = useState<string>("fade-in");
     const [audioUrl, setAudioUrl] = useState<string | undefined>(undefined);
     const [selectedAudioTrack, setSelectedAudioTrack] = useState<string | undefined>("none");
+
+    // Feature Sheet Form Data State
+    const [formData, setFormData] = useState<FormData>({
+        background: "",
+        border: "",
+        avatar_url: "",
+        AvatarfileName: "",
+        Keyhighlights: Array(6).fill(""),
+        propertyNotesTitle: "",
+        propertyNotesDescription: "",
+        expandedDetail1: "",
+        expandedDetail1Description: "",
+        expandedDetail2: "",
+        expandedDetail2Description: "",
+        highlights: [
+            { title: "", icon: "eye", value: "" },
+            { title: "", icon: "eye", value: "" },
+            { title: "", icon: "eye", value: "" },
+            { title: "", icon: "eye", value: "" },
+        ],
+        imageUpload: null,
+        imageUploadFileName: "",
+        featuredImage1Preview: null,
+        featuredImage1FileName: "",
+        featuredImage2Preview: null,
+        featuredImage2FileName: "",
+        featuredImage3Preview: null,
+        featuredImage3FileName: "",
+    });
+
+    // Helper function for partial updates
+    const updateFormData = (updates: Partial<FormData>) => {
+        setFormData(prev => ({ ...prev, ...updates }));
+    };
 
     return (
         <FileManagerContext.Provider value={{
@@ -95,6 +161,9 @@ export const FileManagerProvider = ({ children }: { children: ReactNode }) => {
             setAudioUrl,
             selectedAudioTrack,
             setSelectedAudioTrack,
+            formData,
+            setFormData,
+            updateFormData,
         }}>
             {children}
         </FileManagerContext.Provider>

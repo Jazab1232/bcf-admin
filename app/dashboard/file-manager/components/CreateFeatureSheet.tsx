@@ -17,58 +17,58 @@ import React, { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { Order } from "../../orders/page";
 import { Textarea } from "@/components/ui/textarea";
-import { ReltorIcon } from "@/components/Icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  ChevronDown,
   CircleCheckBig,
   Eye,
-  EyeOff,
   File,
-  Mail,
-  Phone,
   Wrench,
 } from "lucide-react";
+import { useFileManagerContext } from "../FileManagerContext ";
+import BcfpStandard from "./BcfpStandard";
+import DownloadPdf from "./DownloadPdf";
+import BcfpStandard1 from "./BcfpStandard1";
 
 interface TourSettingProps {
   orderData: Order | null;
 }
-const highlights = [
-  "$1,275,000",
-  "5 Bedrooms",
-  "2.5 Bathrooms",
-  "2840 Sq. Ft.",
-  "Lot 10.1 Acres",
-  "MLS# 222887",
-];
+
 const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
-  const [background, setBackground] = useState("");
-  const [border, setBorder] = useState("");
+  const { formData, setFormData } = useFileManagerContext();
+
   const [openColorPicker, setOpenColorPicker] = useState(false);
   const [openColorPicker1, setOpenColorPicker1] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const wrapperRef1 = useRef<HTMLDivElement | null>(null);
-  const [avatar_url, setavatar_url] = useState("");
-  const AvatarfileInputRef = useRef(null);
-  const [AvatarfileName, setAvatarFileName] = useState("");
-  const [imageUpload, setImageUpload] = useState<string | null>(null);
-  const [imageUploadFileName, setImageUploadFileName] = useState("");
   const imageUploadInputRef = useRef<HTMLInputElement | null>(null);
-  const [show, setShow] = useState(true);
-  const [show1, setShow1] = useState(true);
-  const [show2, setShow2] = useState(true);
-  const [show3, setShow3] = useState(true);
- 
+  const featuredImage1InputRef = useRef<HTMLInputElement | null>(null);
+  const featuredImage2InputRef = useRef<HTMLInputElement | null>(null);
+  const featuredImage3InputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState("BCFP Standard");
 
-  console.log(avatar_url, AvatarfileName, AvatarfileInputRef);
+  const handleHighlightChange = (index: number, value: string) => {
+    const updated = [...formData.Keyhighlights];
+    updated[index] = value;
+    setFormData((prev) => ({ ...prev, Keyhighlights: updated }));
+  };
+
+  const handleChange = (index: number, field: string, value: string) => {
+    setFormData((prev) => {
+      const updated = [...prev.highlights];
+      updated[index] = { ...updated[index], [field]: value };
+      return { ...prev, highlights: updated };
+    });
+  };
 
   const handleImageUploadChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
     if (file) {
-      setImageUpload(URL.createObjectURL(file));
-      setImageUploadFileName(file.name);
+      setFormData((prev) => ({
+        ...prev,
+        imageUpload: URL.createObjectURL(file),
+        imageUploadFileName: file.name,
+      }));
     }
   };
 
@@ -76,11 +76,66 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     imageUploadInputRef.current?.click();
   };
 
+  const handleFeaturedImage1Change = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFormData((prev) => ({
+        ...prev,
+        featuredImage1Preview: URL.createObjectURL(file),
+        featuredImage1FileName: file.name,
+      }));
+    }
+  };
+
+  const triggerFeaturedImage1Input = () => {
+    featuredImage1InputRef.current?.click();
+  };
+
+  const handleFeaturedImage2Change = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFormData((prev) => ({
+        ...prev,
+        featuredImage2Preview: URL.createObjectURL(file),
+        featuredImage2FileName: file.name,
+      }));
+    }
+  };
+
+  const triggerFeaturedImage2Input = () => {
+    featuredImage2InputRef.current?.click();
+  };
+
+  const handleFeaturedImage3Change = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFormData((prev) => ({
+        ...prev,
+        featuredImage3Preview: URL.createObjectURL(file),
+        featuredImage3FileName: file.name,
+      }));
+    }
+  };
+
+  const triggerFeaturedImage3Input = () => {
+    featuredImage3InputRef.current?.click();
+  };
+
   useEffect(() => {
     if (orderData) {
-      setavatar_url(orderData.agent.avatar_url);
-      setAvatarFileName(orderData.agent.avatar);
+      setFormData((prev) => ({
+        ...prev,
+        avatar_url: orderData.agent.avatar_url,
+        AvatarfileName: orderData.agent.avatar,
+      }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderData]);
 
   useEffect(() => {
@@ -121,9 +176,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     <div className="w-full">
       <div className="flex justify-between h-[60px] items-center bg-[#E4E4E4] px-4">
         <div className="">
-          {/* <button className="text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
+          <button
+            onClick={() => DownloadPdf("pdf-section", formData.propertyNotesTitle || "my-file.pdf")}
+            className="text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
             Download PDF
-          </button> */}
+          </button>
         </div>
         <div className="text-center">
           <div className="text-[16px] font-alexandria font-bold text-[#4290E9]">
@@ -163,13 +220,19 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                 <div className="w-[656px] mt-3">
                   <div className="col-span-2">
                     <label htmlFor="">Template</label>
-                    <Select>
+                    <Select
+                      value={selectedTemplate}
+                      onValueChange={setSelectedTemplate}
+                    >
                       <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
                         <SelectValue placeholder="Select Priority Hosted Expiry" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="BCFP Standard">
                           BCFP Standard
+                        </SelectItem>
+                        <SelectItem value="BCFP Standard1">
+                          BCFP Standard1
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -187,7 +250,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         <span
                           className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700"
                           style={{
-                            color: `#${background || ""}`,
+                            color: `#${formData.background || ""}`,
                           }}
                         >
                           #
@@ -195,19 +258,22 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
 
                         <Input
                           id="bgcolor"
-                          value={background}
+                          value={formData.background}
                           onFocus={() => setOpenColorPicker(true)}
                           onClick={() => setOpenColorPicker(true)}
                           onChange={(e) => {
                             const value = e.target.value
                               .replace(/[^0-9a-fA-F]/g, "")
                               .slice(0, 6);
-                            setBackground(value);
+                            setFormData((prev) => ({
+                              ...prev,
+                              background: value,
+                            }));
                           }}
                           className="pl-6 pr-10 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
                           maxLength={6}
                           style={{
-                            color: `#${background || ""}`,
+                            color: `#${formData.background || ""}`,
                           }}
                         />
                       </div>
@@ -216,14 +282,16 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
                           <HexColorPicker
                             className="!w-[175px]"
-                            color={`#${background}`}
+                            color={`#${formData.background}`}
                             onChange={(newColor) =>
-                              setBackground(newColor.replace(/^#/, ""))
+                              setFormData((prev) => ({
+                                ...prev,
+                                background: newColor.replace(/^#/, ""),
+                              }))
                             }
                           />
                         </div>
                       )}
-                      
                     </div>
                     <div ref={wrapperRef1} className="relative w-full ">
                       <label
@@ -235,25 +303,25 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                       <div className="relative w-full mt-2">
                         <span
                           className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700"
-                          style={{ color: `#${border || ""}` }}
+                          style={{ color: `#${formData.border || ""}` }}
                         >
                           #
                         </span>
 
                         <Input
                           id="brcolor"
-                          value={border}
+                          value={formData.border}
                           onFocus={() => setOpenColorPicker1(true)}
                           onClick={() => setOpenColorPicker1(true)}
                           onChange={(e) => {
                             const value = e.target.value
                               .replace(/[^0-9a-fA-F]/g, "")
                               .slice(0, 6);
-                            setBorder(value);
+                            setFormData((prev) => ({ ...prev, border: value }));
                           }}
                           className="pl-6 pr-10 w-full h-[42px] bg-[#E4E4E4] border border-[#BBBBBB]"
                           maxLength={6}
-                          style={{ color: `#${border || ""}` }}
+                          style={{ color: `#${formData.border || ""}` }}
                         />
                       </div>
 
@@ -261,17 +329,18 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         <div className="absolute z-10 mt-2 rounded shadow-md border border-gray-300 bg-white p-3">
                           <HexColorPicker
                             className="!w-[175px]"
-                            color={`#${border}`}
+                            color={`#${formData.border}`}
                             onChange={(newColor) =>
-                              setBorder(newColor.replace(/^#/, ""))
+                              setFormData((prev) => ({
+                                ...prev,
+                                border: newColor.replace(/^#/, ""),
+                              }))
                             }
                           />
                         </div>
                       )}
-                      
                     </div>
                   </div>
-                  
 
                   <div className="mt-4">
                     <label htmlFor="" className="text-[#666666] ">
@@ -279,15 +348,15 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </label>
                     <div className="flex gap-3">
                       <div className="flex h-[128px] items-end gap-x-[6px]">
-                        {imageUpload ? (
+                        {formData.imageUpload ? (
                           <div className="w-[193px] h-[128px] object-cover border rounded-[6px] overflow-hidden">
                             <Image
                               unoptimized
-                              src={imageUpload}
+                              src={formData.imageUpload}
                               alt="Image Preview"
                               width={193}
                               height={128}
-                              className="object-cover w-full h-auto"
+                              className="object-cover w-full h-full"
                             />
                           </div>
                         ) : (
@@ -308,7 +377,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           </div>
                           <div className="flex items-center bg-gray-100 border border-[#A8A8A8] justify-between rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
                             <span className="bg-[#EEEEEE] max-w-[300px] text-[16px] font-normal py-2 w-full h-full px-4 truncate whitespace-nowrap overflow-hidden">
-                              {imageUploadFileName}
+                              {formData.imageUploadFileName}
                             </span>
                             <button
                               type="button"
@@ -334,73 +403,32 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   </div>
 
                   <div className="grid grid-cols-2 mt-4 gap-3">
-                    <div>
-                      <label htmlFor="">Key Highlight 1</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] text-black"
-                        type="text"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="">Key Highlight 2</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="">Key Highlight 3</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="">Key Highlight 4</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="">Key Highlight 5</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="">Key Highlight 6</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder=""
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                    </div>
+                    {formData.Keyhighlights.map((highlight, index) => (
+                      <div key={index}>
+                        <label htmlFor="">Key Highlight {index + 1}</label>
+                        <Input
+                          value={highlight}
+                          onChange={(e) =>
+                            handleHighlightChange(index, e.target.value)
+                          }
+                          placeholder=""
+                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] text-black"
+                          type="text"
+                        />
+                      </div>
+                    ))}
                   </div>
                   <div className="grid grid-cols-1 mt-4 gap-0">
                     <div>
                       <label htmlFor="">Property Notes</label>
                       <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
+                        value={formData.propertyNotesTitle}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            propertyNotesTitle: e.target.value,
+                          }))
+                        }
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
@@ -408,28 +436,33 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        // value=""
+                        value={formData.propertyNotesDescription}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            propertyNotesDescription: e.target.value,
+                          }))
+                        }
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
                     </div>
                   </div>
 
+                 
                   <div className="mt-4">
-                    <label htmlFor="" className="text-[#666666] ">
-                      Featured Image 1
-                    </label>
+                    <label className="text-[#666666] ">Featured Image 1</label>
                     <div className="flex gap-3">
                       <div className="flex h-[128px] items-end gap-x-[6px]">
-                        {imageUpload ? (
+                        {formData.featuredImage1Preview ? (
                           <div className="w-[193px] h-[128px] object-cover border rounded-[6px] overflow-hidden">
                             <Image
                               unoptimized
-                              src={imageUpload}
-                              alt="Image Preview"
+                              src={formData.featuredImage1Preview}
+                              alt="Featured Image 1 Preview"
                               width={193}
                               height={128}
-                              className="object-cover w-full h-auto"
+                              className="object-cover w-full h-full"
                             />
                           </div>
                         ) : (
@@ -442,7 +475,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <div>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage1Input}
                               className="px-4 py-2 bg-[#E4E4E4] text-base font-normal w-[156px] h-full rounded-[6px] text-[#666666] border border-[#A8A8A8]"
                             >
                               Choose Image
@@ -450,11 +483,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           </div>
                           <div className="flex items-center bg-gray-100 border border-[#A8A8A8] justify-between rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
                             <span className="bg-[#EEEEEE] max-w-[300px] text-[16px] font-normal py-2 w-full h-full px-4 truncate whitespace-nowrap overflow-hidden">
-                              {imageUploadFileName}
+                              {formData.featuredImage1FileName}
                             </span>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage1Input}
                               className="px-4 bg-[#E4E4E4] text-base font-normal w-[156px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
                             >
                               Upload Image
@@ -463,8 +496,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <input
                             type="file"
                             accept="image/png, image/jpeg"
-                            ref={imageUploadInputRef}
-                            onChange={handleImageUploadChange}
+                            ref={featuredImage1InputRef}
+                            onChange={handleFeaturedImage1Change}
                             className="hidden"
                           />
                         </div>
@@ -475,21 +508,20 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </p>
                   </div>
 
+                  
                   <div className="mt-4">
-                    <label htmlFor="" className="text-[#666666] ">
-                      Featured Image 2
-                    </label>
+                    <label className="text-[#666666] ">Featured Image 2</label>
                     <div className="flex gap-3">
                       <div className="flex h-[128px] items-end gap-x-[6px]">
-                        {imageUpload ? (
+                        {formData.featuredImage2Preview ? (
                           <div className="w-[193px] h-[128px] object-cover border rounded-[6px] overflow-hidden">
                             <Image
                               unoptimized
-                              src={imageUpload}
-                              alt="Image Preview"
+                              src={formData.featuredImage2Preview}
+                              alt="Featured Image 2 Preview"
                               width={193}
                               height={128}
-                              className="object-cover w-full h-auto"
+                              className="object-cover w-full h-full"
                             />
                           </div>
                         ) : (
@@ -502,7 +534,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <div>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage2Input}
                               className="px-4 py-2 bg-[#E4E4E4] text-base font-normal w-[156px] h-full rounded-[6px] text-[#666666] border border-[#A8A8A8]"
                             >
                               Choose Image
@@ -510,11 +542,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           </div>
                           <div className="flex items-center bg-gray-100 border border-[#A8A8A8] justify-between rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
                             <span className="bg-[#EEEEEE] max-w-[300px] text-[16px] font-normal py-2 w-full h-full px-4 truncate whitespace-nowrap overflow-hidden">
-                              {imageUploadFileName}
+                              {formData.featuredImage2FileName}
                             </span>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage2Input}
                               className="px-4 bg-[#E4E4E4] text-base font-normal w-[156px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
                             >
                               Upload Image
@@ -523,8 +555,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <input
                             type="file"
                             accept="image/png, image/jpeg"
-                            ref={imageUploadInputRef}
-                            onChange={handleImageUploadChange}
+                            ref={featuredImage2InputRef}
+                            onChange={handleFeaturedImage2Change}
                             className="hidden"
                           />
                         </div>
@@ -535,21 +567,20 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </p>
                   </div>
 
+                  
                   <div className="mt-4">
-                    <label htmlFor="" className="text-[#666666] ">
-                      Featured Image 3
-                    </label>
+                    <label className="text-[#666666] ">Featured Image 3</label>
                     <div className="flex gap-3">
                       <div className="flex h-[128px] items-end gap-x-[6px]">
-                        {imageUpload ? (
+                        {formData.featuredImage3Preview ? (
                           <div className="w-[193px] h-[128px] object-cover border rounded-[6px] overflow-hidden">
                             <Image
                               unoptimized
-                              src={imageUpload}
-                              alt="Image Preview"
+                              src={formData.featuredImage3Preview}
+                              alt="Featured Image 3 Preview"
                               width={193}
                               height={128}
-                              className="object-cover w-full h-auto"
+                              className="object-cover w-full h-full"
                             />
                           </div>
                         ) : (
@@ -562,7 +593,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <div>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage3Input}
                               className="px-4 py-2 bg-[#E4E4E4] text-base font-normal w-[156px] h-full rounded-[6px] text-[#666666] border border-[#A8A8A8]"
                             >
                               Choose Image
@@ -570,11 +601,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           </div>
                           <div className="flex items-center bg-gray-100 border border-[#A8A8A8] justify-between rounded-[8px] shadow-inner w-full h-10 overflow-hidden">
                             <span className="bg-[#EEEEEE] max-w-[300px] text-[16px] font-normal py-2 w-full h-full px-4 truncate whitespace-nowrap overflow-hidden">
-                              {imageUploadFileName}
+                              {formData.featuredImage3FileName}
                             </span>
                             <button
                               type="button"
-                              onClick={triggerImageUploadInput}
+                              onClick={triggerFeaturedImage3Input}
                               className="px-4 bg-[#E4E4E4] text-base font-normal w-[156px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
                             >
                               Upload Image
@@ -583,8 +614,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                           <input
                             type="file"
                             accept="image/png, image/jpeg"
-                            ref={imageUploadInputRef}
-                            onChange={handleImageUploadChange}
+                            ref={featuredImage3InputRef}
+                            onChange={handleFeaturedImage3Change}
                             className="hidden"
                           />
                         </div>
@@ -599,8 +630,13 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Expanded Detail 1</label>
                       <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
+                        value={formData.expandedDetail1}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            expandedDetail1: e.target.value,
+                          }))
+                        }
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
@@ -608,7 +644,13 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        // value=""
+                        value={formData.expandedDetail1Description}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            expandedDetail1Description: e.target.value,
+                          }))
+                        }
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
@@ -619,8 +661,13 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     <div>
                       <label htmlFor="">Expanded Detail 2</label>
                       <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
+                        value={formData.expandedDetail2}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            expandedDetail2: e.target.value,
+                          }))
+                        }
                         placeholder="Title"
                         className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                         type="text"
@@ -628,7 +675,13 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                     <div>
                       <Textarea
-                        // value=""
+                        value={formData.expandedDetail2Description}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            expandedDetail2Description: e.target.value,
+                          }))
+                        }
                         placeholder=""
                         className="h-[113px] resize-none bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
                       />
@@ -636,130 +689,58 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   </div>
 
                   <div className="grid grid-cols-2 mt-4 gap-3">
-                    <div className="flex flex-col">
-                      <label htmlFor="">Highlight 1</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder="Title"
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShow(!show)}
-                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
-                        >
-                          {show ? (
-                            <Eye className="text-[#A8A8A8] w-8 h-8" />
-                          ) : (
-                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
-                          )}
-                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
-                        </button>
-
+                    {formData.highlights.map((highlight, index) => (
+                      <div key={index} className="flex flex-col">
+                        <label htmlFor="">Highlight {index + 1}</label>
                         <Input
-                          // value=""
-                          placeholder="Value"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                          value={highlight.title}
+                          onChange={(e) =>
+                            handleChange(index, "title", e.target.value)
+                          }
+                          placeholder="Title"
+                          className="h-[42px] bg-[#EEEEEE] border border-[#BBBBBB] mt-[12px]"
                           type="text"
                         />
-                      </div>
-                    </div>
-                    <div className="flex flex-col">
-                      <label htmlFor="">Highlight 2</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder="Title"
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShow1(!show1)}
-                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
-                        >
-                          {show1 ? (
-                            <Eye className="text-[#A8A8A8] w-8 h-8" />
-                          ) : (
-                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
-                          )}
-                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
-                        </button>
 
-                        <Input
-                          // value=""
-                          placeholder="Value"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col">
-                      <label htmlFor="">Highlight 3</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder="Title"
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShow2(!show2)}
-                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
-                        >
-                          {show2 ? (
-                            <Eye className="text-[#A8A8A8] w-8 h-8" />
-                          ) : (
-                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
-                          )}
-                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
-                        </button>
+                        <div className="flex gap-2">
+                          <Select
+                            value={highlight.icon}
+                            onValueChange={(value) =>
+                              handleChange(index, "icon", value)
+                            }
+                          >
+                            <SelectTrigger className="w-[35%] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                              <SelectValue placeholder="" />
+                            </SelectTrigger>
 
-                        <Input
-                          // value=""
-                          placeholder="Value"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col">
-                      <label htmlFor="">Highlight 4</label>
-                      <Input
-                        // value=""
-                        // onChange={(e) => setParkingSpots(e.target.value)}
-                        placeholder="Title"
-                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                        type="text"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShow3(!show3)}
-                          className=" w-[100px] h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB] flex gap-2 items-center justify-center rounded-[6px]"
-                        >
-                          {show3 ? (
-                            <Eye className="text-[#A8A8A8] w-8 h-8" />
-                          ) : (
-                            <EyeOff className="text-[#A8A8A8] w-8 h-8" />
-                          )}
-                          <ChevronDown className="text-[#A8A8A8] w-5 h-5"/>
-                        </button>
+                            <SelectContent>
+                              <SelectItem value="eye">
+                                <Eye className="text-[#A8A8A8] w-8 h-8" />
+                              </SelectItem>
+                              <SelectItem value="wrench">
+                                <Wrench className="text-[#A8A8A8] w-8 h-8" />
+                              </SelectItem>
+                              <SelectItem value="circlecheckbig">
+                                <CircleCheckBig className="text-[#A8A8A8] w-8 h-8" />
+                              </SelectItem>
+                              <SelectItem value="file">
+                                <File className="text-[#A8A8A8] w-8 h-8" />
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
 
-                        <Input
-                          // value=""
-                          placeholder="Value"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                          type="text"
-                        />
+                          <Input
+                            value={highlight.value}
+                            onChange={(e) =>
+                              handleChange(index, "value", e.target.value)
+                            }
+                            placeholder="Value"
+                            className="h-[42px] bg-[#EEEEEE] border border-[#BBBBBB] mt-[12px]"
+                            type="text"
+                          />
+                        </div>
                       </div>
-                    </div>
+                    ))}
                   </div>
 
                   <div className="mt-4">
@@ -816,243 +797,12 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
             <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
               <span className="flex items-center gap-2">
                 Feature Sheet Preview
-                {/* <button
-                  type="button" // Prevent default submit behavior
-                  onClick={(e) => {
-                    e.stopPropagation(); // Prevent accordion toggle
-                    window.open("https://example.com", "_blank");
-                  }}
-                  className="flex items-center gap-2 bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[400] px-3 py-1 rounded !no-underline !hover:no-underline"
-                >
-                  <ExternalLink />
-                  Open In New Window
-                </button> */}
               </span>
             </AccordionTrigger>
             <AccordionContent className="grid gap-4">
-              <div className="w-full items-center justify-center">
-                <div className="bg-[#4290E9] h-[221px] w-full flex items-center justify-between px-5">
-                  <div className="">
-                    <ReltorIcon />
-                  </div>
-
-                  <div className="flex gap-[60px] items-center">
-                    <div className="flex flex-col font-alexandria gap-10 text-right">
-                      <div className="font-bold text-[26px] text-[#F2F2F2] ">
-                        Offered at
-                      </div>
-                      <div className="text-[80px] font-light text-[#F2F2F2]">
-                        $1,275,000
-                      </div>
-                    </div>
-
-                    <div className="flex gap-5 items-center font-alexandria">
-                      <div className="">
-                        <Avatar className="h-[80px] w-[80px]">
-                          <AvatarImage src="https://github.com/shadcn.png" />
-                          <AvatarFallback>CN</AvatarFallback>
-                        </Avatar>
-                      </div>
-                      <div className="text-[16px] font-normal text-[#F2F2F2]">
-                        <div>Realtor</div>
-                        <div>Kira Kiravarga</div>
-                        <div>Kira Realtor Services</div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Phone className="text-transparent fill-white" />
-                        <Mail className="text-white " />
-                        {/* <LinkedinIcon className=" text-transparent fill-white" /> */}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <Image
-                    src="/featuresheetimage.png"
-                    alt="logo"
-                    width={72}
-                    height={72}
-                    className="w-full h-auto"
-                  />
-                </div>
-                <div className="flex px-5 py-4 mt-4 gap-3">
-                  <div className="flex flex-col w-[30%]">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Key Highlight
-                    </label>
-                    <div className="grid grid-cols-2 gap-y-5 gap-x-6 mt-[48px]">
-                      {highlights.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-5 font-alexandria"
-                        >
-                          <span className="w-[20px] h-[20px] bg-blue-500 rounded-full"></span>
-                          <span className="text-[20px] text-[#303030] font-light">
-                            {item}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col w-[70%] gap-[48px] font-alexandria">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Property Notes
-                    </label>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                      sed do eiusmod tempor incididunt ut labore et dolore magna
-                      aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                      ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                      Duis aute irure dolor in reprehenderit in voluptate velit
-                      esse cillum dolore eu fugiat nulla pariatur. Excepteur
-                      sint occaecat cupidatat non proident, sunt in culpa qui
-                      officia deserunt mollit anim id est laborum.
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 mt-4">
-                  <Image
-                    src="/featuresheetimage1.png"
-                    alt="logo"
-                    width={72}
-                    height={72}
-                    className="w-full h-auto"
-                  />
-                  <Image
-                    src="/featuresheetimage1.png"
-                    alt="logo"
-                    width={72}
-                    height={72}
-                    className="w-full h-auto"
-                  />
-                  <Image
-                    src="/featuresheetimage1.png"
-                    alt="logo"
-                    width={72}
-                    height={72}
-                    className="w-full h-auto"
-                  />
-                </div>
-                <div className="flex gap-5 px-5 py-10">
-                  <div className="flex flex-col w-[50%] gap-[48px] font-alexandria">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Property Notes
-                    </label>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                      sed do eiusmod tempor incididunt ut labore et dolore magna
-                      aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                      ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                      Duis aute irure dolor in reprehenderit in voluptate velit
-                      esse cillum dolore eu fugiat nulla pariatur. Excepteur
-                      sint occaecat cupidatat non proident, sunt in culpa qui
-                      officia deserunt mollit anim id est laborum.
-                    </div>
-                  </div>
-                  <div className="flex flex-col w-[50%] gap-[48px] font-alexandria">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Property Notes
-                    </label>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                      sed do eiusmod tempor incididunt ut labore et dolore magna
-                      aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                      ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                      Duis aute irure dolor in reprehenderit in voluptate velit
-                      esse cillum dolore eu fugiat nulla pariatur. Excepteur
-                      sint occaecat cupidatat non proident, sunt in culpa qui
-                      officia deserunt mollit anim id est laborum.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between px-5 py-10 ">
-                  <div className="flex flex-col items-center gap-6 font-alexandria w-[300px]">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Highlight
-                    </label>
-                    <div className="text-[20px] justify-center self-center">
-                      <Eye className="text-[#4290E9] w-11 h-11" />
-                    </div>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Value
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center gap-6 font-alexandria w-[300px]">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Highlight
-                    </label>
-                    <div className="text-[20px] justify-center self-center">
-                      <Wrench className="text-[#4290E9] w-11 h-11" />
-                    </div>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Value
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center gap-6 font-alexandria w-[300px]">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Highlight
-                    </label>
-                    <div className="text-[20px] justify-center self-center">
-                      <CircleCheckBig className="text-[#4290E9] w-11 h-11" />
-                    </div>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Value
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center gap-6 font-alexandria w-[300px]">
-                    <label
-                      htmlFor="Key Highlight"
-                      className="text-[#4290E9] text-[36px] font-light"
-                    >
-                      Highlight
-                    </label>
-                    <div className="text-[20px] justify-center self-center">
-                      <File className="text-[#4290E9] w-11 h-11" />
-                    </div>
-                    <div className="text-[20px] text-[#303030] font-light leading-[100%]">
-                      Value
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between px-5 py-10 bg-[#4290E9] font-alexandria">
-                  <div className="flex flex-col gap-5">
-                    <label
-                      htmlFor=""
-                      className="text-[#F2F2F2] text-[16px] font-bold "
-                    >
-                      Contact
-                    </label>
-                    <div className="text-[16px] text-[#F2F2F2] font-light leading-[100%]">
-                      Realtor contact info
-                    </div>
-                    <div className="text-[16px] text-[#F2F2F2] font-light leading-[100%]">
-                      CTA
-                    </div>
-                  </div>
-                </div>
+              <div id="pdf-section" style={{ fontFamily: "'Alexandria', sans-serif" }}>
+                {selectedTemplate === "BCFP Standard" && <BcfpStandard orderData={orderData || null} />}
+                {selectedTemplate === "BCFP Standard1" && <BcfpStandard1 orderData={orderData || null} />}
               </div>
             </AccordionContent>
           </AccordionItem>
