@@ -5,6 +5,7 @@ import React from "react";
 import { Vendor } from "./BigCalendar";
 import { Button } from "@/components/ui/button";
 import dayjs from 'dayjs';
+import { useAppContext } from "@/app/context/AppContext";
 // import { Address } from "@/components/VendorTable";
 // import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -24,6 +25,7 @@ type QuickViewCardProps = {
 }
 
 export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickViewCardProps) {
+    const {userType} = useAppContext();
     // const typeToLabelMap = {
     //     break: "Break Quick View",
     // };
@@ -51,7 +53,7 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
                 </div>
 
                 <div className="space-y-2 text-sm">
-                    <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                    <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
                         <span className="text-[#666666]">Vendor:</span>  {breakVendor?.first_name} {breakVendor?.last_name}
                     </p>
                     <p className="hover:underline text-[15px] font-[400] text-[#666666] leading-[32px]">
@@ -59,14 +61,14 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
                     </p>
                     <div className="flex items-center space-x-[18px]">
                         <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                        <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
                             <span>Vendor:</span>  {breakVendor?.addresses[0]?.address_line_1},   {breakVendor?.addresses[0]?.city},  {breakVendor?.addresses[0]?.country}
                         </p>
                     </div>
 
                     <div className="flex items-center space-x-[18px]">
                         <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{breakVendor?.email}</span>
+                        <span className={`text-[15px] font-[400] leading-[32px] ${userType}-text`}>{breakVendor?.email}</span>
                     </div>
                     <div className="flex items-center space-x-[18px]">
                         <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
@@ -79,7 +81,7 @@ export default function BreakQuickViewCard({ data, onClose, vendorData }: QuickV
                 <div className="w-full flex justify-end gap-[10px]">
                     <Button
                         onClick={onClose}
-                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4e9af1]"
+                        className={`${userType}-bg border-[1px] text-[14px] flex justify-center items-center ${userType}-border hover-${userType}-bg text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white`}
                     >
                         Cancel
                     </Button>

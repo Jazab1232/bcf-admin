@@ -8,6 +8,7 @@ import { Services } from '../services/page';
 import dayjs from 'dayjs';
 import { Agent } from '@/components/AgentTable';
 import { GetAgents } from './calendar';
+import { useAppContext } from '@/app/context/AppContext';
 
 type Vendor = {
     uuid?: string;
@@ -38,6 +39,7 @@ type Vendor = {
 };
 
 const Page = () => {
+    const { userType } = useAppContext();
     const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
     const [selectedservice, setSelectedservice] = useState<string[]>([]);
     const [selectedDay, setSelectedDay] = useState<string[]>([]);
@@ -136,7 +138,7 @@ const Page = () => {
     return (
         <div>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  grid grid-cols-4 gap-[10px] grid-rows-1 justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[22px] font-[400] capitalize  text-[#4290E9]'>Calendar › {currentMonthYear.month} {currentMonthYear.year}</p>
+                <p className={`text-[16px] md:text-[22px] font-[400] capitalize ${userType}-text`}>Calendar › {currentMonthYear.month} {currentMonthYear.year}</p>
                 <MultiSelectDropdown
                     options={serviceData}
                     selected={selectedservice}

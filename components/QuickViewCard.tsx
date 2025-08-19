@@ -6,6 +6,7 @@ import NotificationDialog from "./NotificationDialog";
 import Link from "next/link";
 import { Listings } from "@/app/dashboard/listings/page";
 import { Address } from "./VendorTable";
+import { useAppContext } from "@/app/context/AppContext";
 
 export interface AgentData {
     uuid?: string;
@@ -109,6 +110,7 @@ type QuickViewCardProps =
     | { type: "notification"; data: NotificationData; onClose?: () => void };
 
 export default function QuickViewCard({ type, data, onClose }: QuickViewCardProps) {
+    const { userType } = useAppContext();
     //const isAgent = type === "agent";
     const [showDialog, setShowDialog] = useState(false);
     console.log('data', data);
@@ -130,7 +132,31 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             <X className="w-5 h-5" />
                         </button>
                     </div>
+                    {userType === 'agent' && (
+                        <div className="">
+                            <div className={`grid grid-cols-[auto_1fr] ${type === "notification" ? "grid-rows-1" : "grid-rows-2"} gap-x-3 items-start`}>
 
+                                
+                                    <Avatar className="h-8 w-8 row-span-2">
+                                        {/* <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} /> */}
+                                        <AvatarImage src={"https://github.com/shadcn.png"} />
+                                        <AvatarFallback>CN</AvatarFallback>
+                                    </Avatar>
+                               
+
+                                <div className="text-[#4290E9] font-[400] text-[15px]">
+                                    
+                                        <div className={`text-[24px] font-[400] ${userType}-text font-alexandria`}>{(data as AdminData).full_name}Kira Kiravarga </div>
+                                    
+                                </div>
+                                
+                                
+                                    <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name} Kira Realtor Services</div>
+                                
+
+                            </div>
+                        </div> 
+                    )}
 
 
                     {/* Profile Info */}
@@ -220,13 +246,13 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {(type === "notification") && (
                             <div className="flex items-center space-x-[18px] ">
                                 <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.O_id}</p>
+                                <p className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}>{data.O_id}</p>
                             </div>
                         )}
                         {type === "vendors" && data.addresses?.length > 0 && (
                             <div className="flex items-center space-x-[18px]">
                                 <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                <p className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}>
                                     {data.addresses[0].address_line_1}
                                 </p>
                             </div>
@@ -234,7 +260,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {(type === "admin" || type === "subaccount" || type === "listing" || type === "notification") && (
                             <div className="flex items-center space-x-[18px] ">
                                 <MapPin className="w-[24px] basis-[7%] text-[#666666]" strokeWidth={1} />
-                                <p className="hover:underline basis-[93%] text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                <p className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}>
                                     {type === "admin" && (data as AdminData).address}
                                     {type === "subaccount" && (data as SubAccountData).address}
                                     {type === "listing" && (data as Listings).address}
@@ -246,7 +272,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "agent" && (
                             <div className="flex items-center space-x-[18px] ">
                                 <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                                <p className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}>
                                     {(data as AgentData).headquarter_address || "N/A"}
                                 </p>
                             </div>
@@ -288,10 +314,10 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
                                 <p className="text-[10px] text-[#8E8E8E] font-[700] !mt-[44px]">Statistics</p>
                                 <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-[15px] font-[400] text-[#666666]">
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Photos Viewed</span> {data?.stats?.photos}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Tour Viewed</span> {data?.stats?.tours}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Total Visitors</span> {data?.stats?.visitors}</div>
-                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Visitor Image View</span> {data?.stats?.imageViews}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Photos Viewed</span> {data?.stats?.photos ?? 0}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Tour Viewed</span> {data?.stats?.tours ?? 0}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Total Visitors</span> {data?.stats?.visitors ?? 0}</div>
+                                    <div className="flex flex-col-reverse items-center gap-[12px] text-center h-fit"><span>Visitor Image View</span> {data?.stats?.imageViews ?? 0}</div>
                                 </div>
                             </div>
                         )}
@@ -423,7 +449,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "agent" && (
                             <Link
                                 href={`/dashboard/agents/create/${data.uuid}`}
-                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>
@@ -431,7 +457,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "subaccount" && (
                             <Link
                                 href={`/dashboard/sub-accounts/create/${data.uuid}`}
-                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>
@@ -439,7 +465,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "admin" && (
                             <Link
                                 href={`/dashboard/admin/create/${data.uuid}`}
-                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>
@@ -447,7 +473,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "listing" && (
                             <Link
                                 href={`/dashboard/listings/create/${data.uuid}`}
-                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>
@@ -455,7 +481,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {type === "vendors" && (
                             <Link
                                 href={`/dashboard/vendors/create/${data.uuid}`}
-                                className="bg-transparent border-[1px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-[#fff] hover:bg-[#4290E9]"
+                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>

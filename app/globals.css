@@ -347,3 +347,59 @@
 .sun-editor-editable hr {
   border-color: #cccccc !important;
 }
+
+.admin-bg { 
+  background-color: #4290E9;
+}
+.hover-admin-bg:hover { 
+  background-color: #4290E9 !important;
+}
+
+.agent-bg {
+  background-color: #6BAE41;
+}
+.hover-agent-bg:hover {
+  background-color: #6BAE41 !important;
+}
+
+.admin-text { 
+  color: #4290E9 !important;
+}
+
+.agent-text {
+  color: #6BAE41 !important;
+}
+
+.admin-border {
+  border: 1px solid #4290E9 !important;
+}
+.agent-border {
+  border: 1px solid #6BAE41 !important;
+}
+
+.admin-accent {
+  accent-color: #4290E9 !important;
+  color: #fff !important;
+}
+.agent-accent {
+  accent-color: #6BAE41 !important;
+  color: #fff !important;
+}
+
+.admin-text-svg > svg {
+  color: #4290E9;
+}
+.agent-text-svg > svg {
+  color: #6bae41;
+}
+
+.agent-button:hover {
+    color: #fff !important;
+}
+.admin-button:hover {
+    color: #fff !important;
+}
+
+.agent-order-1 {
+  order: -1;
+}

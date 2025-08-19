@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Services } from "../../services/page";
+import { useAppContext } from "@/app/context/AppContext";
 
 type Vendor = {
     uuid?: string;
@@ -82,6 +83,7 @@ export function MultiSelectDropdown({
   singleSelect,
   type,
 }: MultiSelectProps) {
+  const {userType} = useAppContext();
   const isSelectAll = selected.length === 1 && selected[0] === "ALL";
   console.log('options', options);
 
@@ -135,7 +137,7 @@ export function MultiSelectDropdown({
           <span className="truncate max-w-[calc(100%-1.5rem)]">
             {selectedLabels.length > 0 ? selectedLabels.join(", ") : title}
           </span>
-          <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
+          <ChevronDown className={`h-4 w-4 opacity-50 shrink-0 ${userType}-text`}  />
         </Button>
       </PopoverTrigger>
 

@@ -23,6 +23,7 @@ import { GetServices } from "../../orders/orders";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import WarningIcon from "@/components/Icons";
 import NotificationModal from "./NotificationModal";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface OrderDetailViewProps {
     open: boolean;
@@ -92,6 +93,7 @@ export interface Area {
     uuid?: string;
 }
 export default function OrderDetailView({ open, onClose, orderId, serviceId, orderData, agentData }: OrderDetailViewProps) {
+    const { userType } = useAppContext();
     const [activeTab, setActiveTab] = useState<'appointment' | 'square_footage' | 'history'>('appointment');
     const [isEdit, setIsEdit] = useState(false);
     const [servicesData, setServicesData] = useState<Services[]>([]);
@@ -281,7 +283,8 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             <DialogContent className="max-w-3xl px-[10px] h-[90vh] [&>button]:hidden font-alexandria font-[400] overflow-x-auto">
                 <DialogHeader>
                     <div className="flex justify-between items-center">
-                        <DialogTitle className="text-[#4290E9] text-[24px] font-alexandria font-[400]">{currentOrder?.property_address}, {currentOrder?.property_location}&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;Order #{currentOrder?.id}</DialogTitle>
+                        <DialogTitle className={`${userType}-text text-[24px] font-alexandria font-[400]`}>{currentOrder?.property_address}, {currentOrder?.property_location}&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;Order #{currentOrder?.id}</DialogTitle>
+                        
                         <Button
                             variant="ghost"
                             size="icon"
@@ -302,21 +305,22 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                             <Button
                                 variant={activeTab === 'appointment' ? 'default' : 'outline'}
                                 onClick={() => setActiveTab('appointment')}
-                                className={`${activeTab === 'appointment' ? 'bg-[#4290E9] text-white ' : 'bg-[#E4E4E4]'} hover:bg-[#4996ee] hover:text-white min-w-[120px]`}
+                                className={`${activeTab === 'appointment' ? `${userType}-bg text-white` : 'bg-[#E4E4E4]'} hover-${userType}-bg hover:opacity-95 hover:text-white min-w-[120px]`}
                             >
                                 Appointment
                             </Button>
                             <Button
                                 variant={activeTab === 'square_footage' ? 'default' : 'outline'}
                                 onClick={() => setActiveTab('square_footage')}
-                                className={`${activeTab === 'square_footage' ? 'bg-[#4290E9] text-white' : 'bg-[#E4E4E4]'} hover:bg-[#4996ee] hover:text-white min-w-[120px]`}
+                                className={`${activeTab === 'square_footage' ? `${userType}-bg text-white` : 'bg-[#E4E4E4]'} hover-${userType}-bg hover:opacity-95 hover:text-white min-w-[120px]`}
                             >
                                 Square Footage
                             </Button>
                             <Button
                                 variant={activeTab === 'history' ? 'default' : 'outline'}
                                 onClick={() => setActiveTab('history')}
-                                className={`${activeTab === 'history' ? 'bg-[#4290E9] text-white' : 'bg-[#E4E4E4]'} hover:bg-[#4996ee] hover:text-white min-w-[120px]`}
+                                className={`${activeTab === 'history' ? `${userType}-bg text-white` : 'bg-[#E4E4E4]'} hover-${userType}-bg hover:opacity-95 hover:text-white min-w-[120px]`}
+                                
                             >
                                 History
                             </Button>
@@ -354,7 +358,8 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                                     onClose()
                                     setIsEdit(false)
                                 }}
-                                className="bg-transparent border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#4290E9]  w-[132px] h-[42px] hover:text-white hover:bg-[#4290E9]"
+                                className={`bg-transparent border-[1px] text-[14px] flex justify-center items-center ${userType}-border ${userType}-text  w-[132px] h-[42px] ${userType}-button hover-${userType}-bg`}
+                                
                             >
 
                                 Close
@@ -364,7 +369,8 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                                     handleSubmitOrder(e)
                                     setShowConfirmation(true)
                                 }}
-                                className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover:bg-[#4e9af1]"
+                                className={`${userType}-bg ${userType}-border text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover-${userType}-bg hover:opacity-95`}
+                                
                             >
                                 Save Changes
                             </Button>
@@ -379,7 +385,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                             </Button> */}
                             <Button
                                 onClick={() => { setIsEdit(true) }}
-                                className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover:bg-[#4e9af1]"
+                                className={`${userType}-bg ${userType}-border border-[1px] text-[14px] flex justify-center items-center hover-${userType}-bg hover:opacity-95 text-[#fff]  w-[132px] h-[42px] hover:text-white`}
                             >
                                 Edit
                             </Button>
@@ -389,7 +395,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             <AlertDialog open={showConfirmation} onOpenChange={setShowConfirmation}>
                 <AlertDialogContent className="w-[320px] md:w-[565px] max-w-[565px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
                     <AlertDialogHeader className="mb-2">
-                        <AlertDialogTitle className="flex items-center justify-between text-[#4290E9] text-[18px] font-[600] border-b-[1px] border-[#E4E4E4] pb-2">
+                        <AlertDialogTitle className={`flex items-center justify-between ${userType}-text text-[18px] font-[600] border-b-[1px] border-[#E4E4E4] pb-2`}>
                             SAVE AND EXIT
                             <AlertDialogCancel onClick={handleClose} className="border-none !shadow-none">
                                 <X className="!w-[20px] !h-[20px] cursor-pointer text-[#7D7D7D]" />
@@ -413,13 +419,13 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                                     type="checkbox"
                                     checked={agentChecked}
                                     onChange={() => setAgentChecked(!agentChecked)}
-                                    className="w-5 h-5 accent-[#0078D4] mt-1 cursor-pointer"
+                                    className={`w-5 h-5 ${userType}-accent mt-1 cursor-pointer`}
                                 />
                             </div>
 
                             <div className="flex flex-col gap-y-2">
                                 <p className="text-[16px] font-[400] text-[#666666]">Notify Agent of Changes</p>
-                                <p className="text-[16px] font-[400] text-[#4290E9]">Edit Notification</p>
+                                <p className={`text-[16px] font-[400] ${userType}-text`}>Edit Notification</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-x-2.5">
@@ -428,12 +434,12 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                                     type="checkbox"
                                     checked={vendorChecked}
                                     onChange={() => setVendorChecked(!vendorChecked)}
-                                    className="w-5 h-5 accent-[#0078D4] mt-1 cursor-pointer"
+                                    className={`w-5 h-5 ${userType}-accent mt-1 cursor-pointer`}
                                 />
                             </div>
                             <div className="flex flex-col gap-y-2">
                                 <p className="text-[16px] font-[400] text-[#666666]">Notify Vendor of Changes</p>
-                                <p className="text-[16px] font-[400] text-[#4290E9]">Edit Notification</p>
+                                <p className={`text-[16px] font-[400] ${userType}-text`}>Edit Notification</p>
                             </div>
                         </div>
                     </div>
@@ -444,11 +450,13 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                             setOrderServices([])
                             setSelectedSlots([])
                             setCalendarServices([])
-                        }} className="bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
+                        }} 
+                        className={`bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] ${userType}-text ${userType}-border text-[#0078D4] hover-${userType}-bg hover:opacity-95 ${userType}-button`}
+                        >
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
-                            className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[170px] h-[44px] font-[400] text-[20px]"
+                            className={`${userType}-border hover:opacity-95 text-white ${userType}-bg hover-${userType}-bg w-full  md:w-[170px] h-[44px] font-[400] text-[20px]`}
                             onClick={handleOkClick}
                         >
                             OK

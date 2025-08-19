@@ -7,6 +7,7 @@ import { Agent } from "@/components/AgentTable";
 import { Services } from "../../services/page";
 import { Order } from "../../orders/page";
 import { Button } from "@/components/ui/button";
+import { useAppContext } from "@/app/context/AppContext";
 
 export type CalendarEvent = {
     title: string;
@@ -30,6 +31,7 @@ type QuickViewCardProps = {
 }
 
 export default function OrderQuickViewCard({ data, onClose, vendorData, serviceData, orderData, setOpenDetails }: QuickViewCardProps) {
+    const { userType } = useAppContext();
     const OrderVendor = vendorData?.find((vendor) => {
         return vendor.uuid == data.vendor_id
     })
@@ -67,10 +69,10 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                 </div>
 
                 <div className="space-y-2 text-sm overflow-auto custom-scrollbar">
-                    <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                    <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
                         <span className="text-[#666666]">Agent:</span>  {CurrentOrder?.agent?.first_name} {CurrentOrder?.agent?.last_name}
                     </p>
-                    <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                    <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
                         <span className="text-[#666666]">Vendor:</span>  {OrderVendor?.first_name} {OrderVendor?.last_name}
                     </p>
                     {/* <p className="hover:underline text-[15px] font-[400] text-[#666666] leading-[32px]">
@@ -78,14 +80,14 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     </p> */}
                     <div className="flex items-center space-x-[18px]">
                         <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <p className="hover:underline text-[15px] font-[400] text-[#4290E9] leading-[32px]">
+                        <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
                             {CurrentOrder?.property_address},   {CurrentOrder?.property_location}
                         </p>
                     </div>
 
                     <div className="flex items-center space-x-[18px]">
                         <File className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">Order #{CurrentOrder?.id}</span>
+                        <span className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>Order #{CurrentOrder?.id}</span>
                     </div>
                     <div className="flex  items-start space-x-[18px]">
                         <Calendar className="w-[24px] mt-[7px] text-[#666666]" strokeWidth={1} />
@@ -96,7 +98,7 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     </div>
                     <div className="flex items-center space-x-[18px]">
                         <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{OrderVendor?.email}</span>
+                        <span className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>{OrderVendor?.email}</span>
                     </div>
                     <div className="flex items-center space-x-[18px]">
                         <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
@@ -135,7 +137,7 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                             setOpenDetails(true)
                         }}
 
-                        className="bg-transparent border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#4290E9] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4290E9]"
+                        className={` bg-transparent border-[1px] text-[14px] flex justify-center items-center ${userType}-border ${userType}-text hover:text-white rounded-none w-[132px] h-[32px]  hover-${userType}-bg ${userType}-button`}
                     >
                         Detail View
                     </Button>

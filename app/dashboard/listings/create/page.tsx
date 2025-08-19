@@ -30,8 +30,10 @@ import { Country, State } from "country-state-city";
 import DynamicMap from "@/components/DYnamicMap";
 import { Get } from "../../agents/agents";
 import { ArrowDown, ArrowUp } from "@/components/Icons";
+import { useAppContext } from "@/app/context/AppContext";
 
 const ListingsFrom = () => {
+  const { userType } = useAppContext();
   const [currentListing, setCurrentListing] = useState<Listings | null>(null);
   const [listingPrice, setListingPrice] = useState("");
   const [mls, setMls] = useState("");
@@ -295,7 +297,7 @@ const ListingsFrom = () => {
         className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
       >
-        <p className="text-[16px] md:text-[24px] font-[400]  text-[#4290E9]">
+        <p className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}>
           Listings &#62; {address ? `${address}` : `create`}
         </p>
         <div className="flex gap-[18px]">
@@ -311,7 +313,7 @@ const ListingsFrom = () => {
               setPendingAction1(() => handleSubmit);
               setConfirmOpen1(true);
             }}
-            className="w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]"
+            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg ${userType}-button`}
           >
             {/* {isLoading ? (
                             <div role="status">
@@ -348,7 +350,7 @@ const ListingsFrom = () => {
         </div>
       </div>
 
-      <div className="w-full h-[160px] bg-[#4290E9] flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]">
+      <div className={`w-full h-[160px] ${userType}-bg flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]`}>
         <p className="text-[14px] md:text-[20px] font-[500] text-[#F2F2F2]">
           {address && province && postalCode && country
             ? `${address}, ${province}, ${postalCode}, ${country}`
@@ -370,7 +372,7 @@ const ListingsFrom = () => {
             className="w-full space-y-4"
           >
             <AccordionItem value="property">
-              <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Property Details
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">
@@ -620,6 +622,8 @@ const ListingsFrom = () => {
                           </p>
                         )}
                       </div>
+                    </div>
+                    <div className={`grid grid-cols-2 gap-[16px] ${userType}-order-1`}>
                       <div className="col-span-2 grid grid-cols-5 gap-x-[16px]">
                         <div>
                           <label htmlFor="">Suite</label>
@@ -747,7 +751,7 @@ const ListingsFrom = () => {
             </AccordionItem>
 
             <AccordionItem value="additional">
-              <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Additional Details
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">
@@ -976,7 +980,7 @@ const ListingsFrom = () => {
             </AccordionItem>
 
             <AccordionItem value="statistics">
-              <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Statistics
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">

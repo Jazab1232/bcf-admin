@@ -14,6 +14,7 @@ import { AddCoAgentDialog } from './AddCoAgnets';
 import { GetServices } from '../../orders/orders';
 import { Services } from '../../services/page';
 import { useOrderContext } from '../../orders/context/OrderContext';
+import { useAppContext } from '@/app/context/AppContext';
 
 // interface Notes {
 //     name: string;
@@ -45,6 +46,7 @@ interface Notes {
     date: string
 }
 function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNotes, coAgent, setCoAgent }: AppointmentTab) {
+    const {userType} = useAppContext();
     const [agent, setAgent] = useState(currentOrder?.agent.uuid ?? '');
     const [contactNumber, setContactNumber] = useState("");
     const [contactEmail, setContactEmail] = useState("");
@@ -172,7 +174,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
             className="w-full space-y-4"
         >
             <AccordionItem value="property">
-                <AccordionTrigger className="px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                <AccordionTrigger className={`px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                     Agent Details
                 </AccordionTrigger>
                 <AccordionContent className="grid gap-4">
@@ -251,9 +253,12 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
                                 })}
 
                                 <div className='col-span-5 h-[50%] grid-rows-2 grid-cols-2 self-end justify-self-end flex items-center'>
-                                    <p
+                                        <p
                                         onClick={() => setOpenAddDialog(true)}
-                                        className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Co-Agent</p>
+                                        className={`${userType}-text text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px] items-center`}>
+                                            <span className={`flex ${userType}-bg w-[15px] h-[15px] rounded-[3px] justify-center items-center`}><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Co-Agent
+                                        </p>
+                                        
                                 </div>
                                 <AddCoAgentDialog
                                     open={openAddDialog}
@@ -269,7 +274,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
             </AccordionItem>
 
             <AccordionItem value="additional">
-                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                <AccordionTrigger className={`px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                     Listing Details
                 </AccordionTrigger>
                 <AccordionContent className="grid grid-cols-1 gap-4">
@@ -313,7 +318,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
             </AccordionItem>
 
             <AccordionItem value="statistics">
-                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                <AccordionTrigger className={`px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                     Statistics
                 </AccordionTrigger>
                 <AccordionContent className="grid gap-4">
@@ -466,7 +471,9 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
                                         { serviceId: 0, optionId: null, price: '' }
                                     ])
                                 }
-                                className='text-[#4290E9] text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px]'><span className='flex bg-[#4290E9] w-[15px] h-[15px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
+                                className={`${userType}-text text-[10px] font-semibold flex gap-[10px] cursor-pointer place-items-end pb-[10px] items-center`}
+                                ><span className={`flex ${userType}-bg w-[15px] h-[15px] rounded-[3px] justify-center items-center`}><Plus className='text-[#F2F2F2] w-[12px]' /></span>Add Service </p>
+                                
                         </div>
                         <div>
                             <Schedule currentOrder={currentOrder} />
@@ -499,7 +506,7 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
                 </AccordionContent>
             </AccordionItem>
             <AccordionItem value="Notes">
-                <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                <AccordionTrigger className={`px-[14px] pb-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                     Additional Notes
                 </AccordionTrigger>
                 <AccordionContent className="grid grid-cols-1 gap-4">

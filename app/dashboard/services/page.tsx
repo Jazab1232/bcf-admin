@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import ServicesTable from '@/components/ServicesTable';
 import Link from 'next/link';
 import { CleanedProductOption, GetServices } from './services';
+import ProtectedAdminRoute from '@/components/ProtectedAdminRoute';
 
 
 export interface Services {
@@ -80,6 +81,7 @@ const Page = () => {
   console.log('servicesData', servicesData);
 
   return (
+    <ProtectedAdminRoute>
     <div>
       <div
         className='w-full h-[80px] bg-[#E4E4E4] font-alexandria z-10 relative flex justify-between px-[20px] items-center'
@@ -108,6 +110,7 @@ const Page = () => {
         />
       </div>
     </div>
+    </ProtectedAdminRoute>
   );
 };
 

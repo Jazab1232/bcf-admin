@@ -6,12 +6,15 @@ import Image from "next/image";
 import { useFileManagerContext } from "../FileManagerContext ";
 import React, { JSX } from "react";
 import { Order } from "../../orders/page";
+import { useAppContext } from "@/app/context/AppContext";
+import '../../../globals.css';
 
 interface BcfpStandard {
   orderData: Order | null;
 }
 const BcfpStandard = ({ orderData }: BcfpStandard) => {
   const { formData } = useFileManagerContext();
+  const { userType } = useAppContext();
 
   const iconMap: Record<string, JSX.Element> = {
     eye: <Eye className="text-[#4290E9] w-8 h-8 md:w-11 md:h-11" />,
@@ -23,7 +26,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
   
   return (
     <div className="w-full items-center justify-center">
-      <div className="bg-[#4290E9] h-auto md:h-[221px] w-full flex flex-col md:flex-row items-center justify-between px-5 py-5 md:py-0">
+      <div className={`${userType}-bg h-auto md:h-[221px] w-full flex flex-col md:flex-row items-center justify-between px-5 py-5 md:py-0`}>
        
         <div className="flex flex-col text-[14px] md:text-[18px] font-[400] text-[#F2F2F2] gap-1 md:gap-3 mb-4 md:mb-0">
           <div className="flex justify-center">

@@ -52,6 +52,7 @@ interface CalendarProps {
   scheduleOverrideMap: Record<number, 0 | 1>;
   recommendTimeMap: Record<number, 0 | 1>;
   selectedListingId: string | null;
+  className?: string;
 }
 
 

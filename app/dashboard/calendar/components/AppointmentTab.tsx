@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react'
 import { Order } from '../../orders/page';
 import AddNotesDialog from './AddNotesDialog';
+import { useAppContext } from '@/app/context/AppContext';
 interface Notes {
     name: string;
     note: string;
@@ -22,6 +23,7 @@ interface AppointmentTab {
     serviceId: number
 }
 function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
+    const {userType} = useAppContext();
     const [agent, setAgent] = useState("");
     const [company, setCompany] = useState("");
     const [contactNumber, setContactNumber] = useState("");
@@ -297,7 +299,7 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                 <div className="flex justify-end mt-[10px]">
                     <Button
                         onClick={() => { setOpenAddNotesDialog(true) }}
-                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[110px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
+                        className={`${userType}-bg ${userType}-border text-[14px] flex justify-center items-center text-[#fff]  w-[110px] h-[37px] hover:text-white hover-${userType}-bg hover:opacity-95`}
                     >Add Note</Button>
                 </div>
                 <AddNotesDialog

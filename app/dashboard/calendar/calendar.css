@@ -137,6 +137,12 @@
     border-radius: 6px;
 
 }
+.my-admin-calendar .rbc-time-header-cell .rbc-today{
+    background-color: #4290E9 !important;
+}
+.my-agent-calendar .rbc-time-header-cell .rbc-today{
+background-color: #6BAE41 !important;
+}
 
 .rbc-toolbar>span,
 .rbc-toolbar>strong {

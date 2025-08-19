@@ -16,6 +16,7 @@ import { Listings } from "@/app/dashboard/listings/page";
 import { DeleteListing, UpdateListingStatus } from "@/app/dashboard/listings/listing";
 import { toast } from "sonner";
 import { AgentData } from "@/app/dashboard/agents/page";
+import { useAppContext } from "@/app/context/AppContext";
 
 
 
@@ -38,6 +39,7 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
   loading,
   error
 }) => {
+  const { userType } = useAppContext();
 
   const router = useRouter()
 
@@ -91,7 +93,9 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
             <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Address</TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Location</TableHead>
-              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Agent</TableHead>
+              {userType === 'admin' && (
+                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Agent</TableHead>
+              )}
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Added</TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>
             </TableRow>
@@ -135,19 +139,21 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                 return <TableRow key={i}>
                   <TableCell
                     onClick={() => onQuickView("listing", listing)}
-                    className="text-[15px] font-[400] text-[#4290E9] pl-[20px] cursor-pointer hover:underline"
+                    className={`text-[15px] font-[400] ${userType}-text pl-[20px] cursor-pointer hover:underline`}
                   >
                     {listing.address}
                   </TableCell>
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                     {listing?.city + ', ' + listing?.province + ', ' + listing?.postal_code + ', ' + listing?.country + ','}
                   </TableCell>
-                  <TableCell
-                    onClick={() => onQuickView1("agent", listing.agent)}
-                    className="text-[15px] font-[400] text-[#4290E9] cursor-pointer "
-                  >
-                    {listing.agent?.first_name + ' ' + listing.agent?.last_name || 'N/A'}
-                  </TableCell>
+                  {userType === 'admin' && (
+                    <TableCell
+                      onClick={() => onQuickView1("agent", listing.agent)}
+                      className="text-[15px] font-[400] text-[#4290E9] cursor-pointer "
+                    >
+                      {listing.agent?.first_name + ' ' + listing.agent?.last_name || 'N/A'}
+                    </TableCell>
+                  )}
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                     {listing.created_at
                       ? new Date(listing.created_at).toLocaleDateString("en-US", {

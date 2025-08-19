@@ -15,6 +15,7 @@ import { Services } from '../../services/page';
 import { Agent } from '@/components/AgentTable';
 import Link from 'next/link';
 import OrderDetailView from './OrderDetailView';
+import { useAppContext } from '@/app/context/AppContext';
 
 const localizer = dayjsLocalizer(dayjs);
 
@@ -124,6 +125,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
 };
 
 const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
+    const {userType} = useAppContext();
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
     const [openDetails, setOpenDetails] = useState(false);
@@ -299,8 +301,8 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     </button>
                 </div>
                 <div className='flex gap-[16px] w-auto pr-[20px]'>
-                    <Button onClick={() => setOpen(true)} className='font-raleway text-[14px] font-[600] bg-[#4290E9] hover:bg-[#4d99f1] flex justify-center items-center px-[40px] h-[42px]'>Add Break</Button>
-                    <Link href={'/dashboard/orders/create'} className='font-raleway text-[14px] font-[600] bg-[#4290E9] hover:bg-[#4d99f1] rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px]'>Create New Booking</Link>
+                    <Button onClick={() => setOpen(true)} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Break</Button>
+                    <Link href={'/dashboard/orders/create'} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Create New Booking</Link>
                 </div>
             </div>
         );
@@ -368,6 +370,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                             header: CustomDateHeader,
                         },
                     }}
+                    className={`my-${userType}-calendar`}
                     style={{ height: '100%' }}
                     showMultiDayTimes={false}
                     dayLayoutAlgorithm="no-overlap"
@@ -443,6 +446,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                 header: CustomDateHeader,
                             },
                         }}
+                        className={`my-${userType}-calendar`}
                         eventPropGetter={(event) => {
                             const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
                             return {
@@ -493,6 +497,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                             toolbar: CustomToolbar,
                             event: CustomEvent,
                         }}
+                        className={`my-${userType}-calendar`}
                         onSelectEvent={(event: CalendarEvent) => {
                             if (event.title === 'Break') {
                                 setSelectedBreakEvent(event);
@@ -534,6 +539,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                 header: CustomDateHeader,
                             },
                         }}
+                        className={`my-${userType}-calendar`}
                         eventPropGetter={(event) => {
                             const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
                             return {

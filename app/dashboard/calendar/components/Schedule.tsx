@@ -7,6 +7,7 @@ import { VendorData } from '../../orders/[id]/page'
 import { useOrderContext } from '../../orders/context/OrderContext'
 import { GetServices, GetVendors } from '../../orders/orders'
 import { Order } from '../../orders/page'
+import { useAppContext } from '@/app/context/AppContext'
 
 
 interface AppointmentTab {
@@ -14,6 +15,7 @@ interface AppointmentTab {
 }
 
 const Schedule = ({ currentOrder }: AppointmentTab) => {
+    const { userType } = useAppContext();
     const [vendorsData, setVendorsData] = React.useState<VendorData[]>([]);
     const [selectedVendorMap, setSelectedVendorMap] = React.useState<Record<number, string | string[]>>({});
     const [vendorColors, setVendorColors] = React.useState<Record<string, string>>({});
@@ -259,6 +261,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
 
                                     <div className="mt-[20px]">
                                         <OneDayCalendar
+                                            className={`my-${userType}-calendar`} 
                                             selectedVendors={
                                                 selectedVendor === 'all'
                                                     ? vendorsData
@@ -278,6 +281,7 @@ const Schedule = ({ currentOrder }: AppointmentTab) => {
                                             recommendTime={recommendTime}
                                             showAllVendors={showAllVendors}
                                             scheduleOverride={scheduleOverride}
+                                            
                                         // serviceDuration={service?.option?.service_duration ?? ''}
                                         />
                                     </div>
