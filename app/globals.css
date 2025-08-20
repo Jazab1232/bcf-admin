@@ -348,6 +348,16 @@
   border-color: #cccccc !important;
 }
 
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+
+input[type="date"]::-moz-calendar-picker-indicator {
+  display: none;
+}
+
 .admin-bg { 
   background-color: #4290E9;
 }
@@ -393,6 +403,13 @@
   color: #6bae41;
 }
 
+.admin-fill-svg > svg {
+  fill: #4290E9;
+}
+.agent-fill-svg > svg {
+  fill: #6bae41;
+}
+
 .agent-button:hover {
     color: #fff !important;
 }
@@ -403,3 +420,4 @@
 .agent-order-1 {
   order: -1;
 }
+

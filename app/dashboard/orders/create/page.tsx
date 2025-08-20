@@ -10,6 +10,7 @@ import Contact from '@/app/dashboard/orders/components/Contact';
 import Confirmation, { OrderConfirmationHandle } from '@/app/dashboard/orders/components/Confirmation';
 import { useOrderContext } from '../context/OrderContext';
 import { Order } from '../page';
+import { useAppContext } from '@/app/context/AppContext';
 const OrderForm = () => {
     const confirmationRef = useRef<OrderConfirmationHandle>(null);
     const router = useRouter();
@@ -45,6 +46,7 @@ const OrderForm = () => {
     const tabs = ["property", "services", "schedule", "contact", "order"];
     const [active, setActive] = useState("property");
     const [currentUser, setCurrentUser] = useState<Order | null>(null);
+    const { userType } = useAppContext()
     const {
         selectedServices,
         setSelectedAgentId,
@@ -246,13 +248,13 @@ const OrderForm = () => {
         // <OrderProvider>
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Orders
+                <p className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}> Orders
                     {currentUser ? ` › ${currentUser.id} ${`(${currentUser?.property?.address})`}` : ' › Add New Order'}</p>
                 <div className='flex gap-2'>
                     {active !== "property" && !isSubmitted && (
                         <Button
                             onClick={handleBack}
-                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-white text-[#4290E9] hover:bg-[#f0f0f0] text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center'
+                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border bg-white ${userType}-button ${userType}-text hover-${userType}-bg text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center`}
                         >
                             Back
                         </Button>
@@ -262,14 +264,14 @@ const OrderForm = () => {
                         <Button
                             onClick={handleNext}
                             disabled={!isValid()}
-                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-white hover:bg-[#57a4fc]'
+                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-white hover-${userType}-bg`}
                         >
                             Next
                         </Button>
                     ) : isSubmitted ? (
                         <Button
                             onClick={handleDoneClick}
-                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-white text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center hover:bg-[#4290E9]'
+                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-white text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center hover:bg-[#4290E9]`}
                         >
                             Done
                         </Button>
@@ -280,7 +282,7 @@ const OrderForm = () => {
                                 await confirmationRef.current?.handleSubmitOrder(e);
                                 setIsSubmitted(true);
                             }}
-                            className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-white flex gap-[5px] items-center hover:bg-[#4290E9]'
+                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-white flex gap-[5px] items-center hover:bg-[#4290E9]`}
                         >
                             Submit
                         </Button>
@@ -294,35 +296,35 @@ const OrderForm = () => {
                     <button
                         //onClick={() => setActive("property")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-          ${active === "property" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+          ${active === "property" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         PROPERTY
                     </button>
                     <button
                         //onClick={() => setActive("services")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                ${active === "services" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+                ${active === "services" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SERVICES
                     </button>
                     <button
                         //onClick={() => setActive("schedule")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-          ${active === "schedule" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+          ${active === "schedule" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SCHEDULE
                     </button>
                     <button
                         //onClick={() => setActive("contact")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-          ${active === "contact" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+          ${active === "contact" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         CONTACT
                     </button>
                     <button
                         //onClick={() => setActive("order")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[230px] h-[35px]
-          ${active === "order" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+          ${active === "order" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         ORDER CONFIRMATION
                     </button>

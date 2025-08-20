@@ -75,14 +75,14 @@ export const Admin = () => (
 
 
 );
-export const ArrowUp = () => (
-    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M14 7.42969L7 0.429688L0 7.42969L14 7.42969Z" fill="#4290E9" />
+export const ArrowUp = ({className = ""}) => (
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+        <path d="M14 7.42969L7 0.429688L0 7.42969L14 7.42969Z" fill="" />
     </svg>
 );
-export const ArrowDown = () => (
-    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0.429687L7 7.42969L14 0.429688L0 0.429687Z" fill="#4290E9" />
+export const ArrowDown = ({className = ""}) => (
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+        <path d="M0 0.429687L7 7.42969L14 0.429688L0 0.429687Z" fill="" />
     </svg>
 );
 export const DropDownArrow = ({ className = ''}) => (

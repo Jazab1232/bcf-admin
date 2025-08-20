@@ -7,6 +7,7 @@ import OrderTable from './components/OrdersTable';
 import { Delete, Get } from './orders';
 import { Address } from '@/components/VendorTable';
 import { useOrderContext } from './context/OrderContext';
+import { useAppContext } from '@/app/context/AppContext';
 export type Order = {
     id: number;
     uuid: string;
@@ -236,6 +237,7 @@ type Property = {
 
 
 const Page = () => {
+    const {userType} = useAppContext()
     const [showForm, setShowForm] = useState(false)
     const [showCard, setShowCard] = React.useState(false);
     const [type, setType] = React.useState('');
@@ -247,6 +249,7 @@ const Page = () => {
 
     const [selectedData, setSelectedData] = useState<VendorData | null>(null);
     const [selectedData1, setSelectedData1] = useState<AgentData | null>(null);
+
     const {
         setSelectedAgentId,
         setSelectedListingId,
@@ -339,8 +342,8 @@ const Page = () => {
         <div>
 
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Orders ({length})</p>
-                <Link href={'/dashboard/orders/create'} onClick={handleClick} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Order</Link>
+                <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>Orders ({length})</p>
+                <Link href={'/dashboard/orders/create'} onClick={handleClick} className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>+ New Order</Link>
             </div>
 
             <div className="w-full">

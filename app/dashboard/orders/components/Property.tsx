@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { CreateListings, EditListings } from '../orders';
+import { useAppContext } from '@/app/context/AppContext';
 interface Order {
     id: number;
     uuid: string;
@@ -70,6 +71,7 @@ const Property = () => {
         selectedListingId,
         setSelectedListingId,
     } = useOrderContext();
+    const { userType } = useAppContext()
     const [agentData, setAgentData] = useState<Agent[]>([]);
     const [listingData, setListingData] = useState<Listings[]>([]);
     const [isEditingAgent, setIsEditingAgent] = useState(false);
@@ -426,13 +428,6 @@ const Property = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-
-
-
-    console.log('listingData', listingData);
-    console.log('agentData', agentData)
-    console.log('selected', selectedListing)
-    console.log('currentListing', currentListing)
     return (
         <div className='pt-7 pl-[257px] pr-[211px] pb-[80px] font-alexandria'>
             <div className='py-[10px] pl-[10px] flex flex-col gap-[30px]'>
@@ -511,7 +506,7 @@ const Property = () => {
                                 <EditIcon3 />
                             </div>
                         </div>
-                        <div className='flex items-center gap-x-[3px] cursor-pointer' onClick={() => {
+                        <div className={`${userType == 'admin' ? 'flex' : 'hidden'}  items-center gap-x-[3px] cursor-pointer`} onClick={() => {
                             setIsEditingAgent(false);
                             setOpenAddAgentDialog(true);
                             setSelectedAgentId(null);
@@ -530,7 +525,7 @@ const Property = () => {
                     </div>
                     {selectedAgent && (
                         <div className='flex flex-col'>
-                            <p className='text-[#4290E9] font-[400] text-[20px]'>
+                            <p className={`${userType}-text font-[400] text-[20px]`}>
                                 {selectedAgent.first_name} {selectedAgent.last_name}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>
@@ -644,7 +639,7 @@ const Property = () => {
                             </div>
 
                         </div>
-                        <div className='flex items-center gap-x-[3px] cursor-pointer' onClick={() => {
+                        <div className={`${userType == 'admin' ? 'flex' : 'hidden'} items-center gap-x-[3px] cursor-pointer`} onClick={() => {
                             //setIsEditingListing(false);
                             setOpenAddListingDialog(true);
                             setSelectedListingId(null);
@@ -664,7 +659,7 @@ const Property = () => {
                     </div>
                     {selectedListing && !openAddListingDialog && (
                         <div className='flex flex-col'>
-                            <p className='text-[#4290E9] font-[400] text-[20px]'>
+                            <p className={`${userType}-text font-[400] text-[20px]`}>
                                 {selectedListing.address}, {selectedListing.city}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>

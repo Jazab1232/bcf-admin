@@ -11,6 +11,7 @@ import { ArrowDown, ArrowUp, DropDownArrow } from '@/components/Icons';
 import { GetUser } from '../orders';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { useAppContext } from '@/app/context/AppContext';
 
 const Contact = () => {
     const {
@@ -23,6 +24,7 @@ const Contact = () => {
         isSplitInvoice,
         setIsSplitInvoice
     } = useOrderContext();
+    const { userType } = useAppContext()
     const [agentData, setAgentData] = useState<Agent[]>([]);
     const selectedAgent = useMemo(() => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
@@ -217,7 +219,7 @@ const Contact = () => {
                                 </div>
                             )
                             }
-                            {selectedAgent && (
+                            {selectedAgent && userType === 'admin' && (
                                 <button
                                     type="button"
                                     className="bg-[#4290E9] font-raleway text-white rounded-[3px] hover:bg-[#005fb8] w-full md:w-[130px] h-[30px] font-[600] text-[14px]"
@@ -239,7 +241,7 @@ const Contact = () => {
                                             setCoAgents([]);
                                         }}
 
-                                        className="w-[18px] h-[18px] accent-[#4290E9] rounded-sm border border-[#CCCCCC]"
+                                        className={`w-[18px] h-[18px] ${userType === 'admin' ? 'accent-[#4290E9]' : 'accent-[#6BAE41]'}  rounded-sm border border-[#CCCCCC]`}
                                     />
                                     <span className='text-base font-semibold font-raleway text-[#666666]'>
                                         Split Invoice
@@ -250,13 +252,13 @@ const Contact = () => {
                                 <div className='flex items-center justify-between'>
                                     <p >Co Agents</p>
                                     <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={handleOpenAddCoAgentDialog}>
-                                        <p className='text-base font-semibold font-raleway text-[#4290E9]'>Add</p>
-                                        <Plus className='w-[18px] h-[18px] bg-[#4290E9] text-white rounded-sm ' />
+                                        <p className={`text-base font-semibold font-raleway ${userType}-text`}>Add</p>
+                                        <Plus className={`w-[18px] h-[18px] ${userType}-bg text-white rounded-sm `} />
                                     </div>
                                     <AlertDialog open={openAddCoAgentDialog} onOpenChange={setOpenAddCoAgentDialog}>
                                         <AlertDialogContent className="w-[320px] md:w-[470px] h-[360px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
                                             <AlertDialogHeader>
-                                                <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
+                                                <AlertDialogTitle className={`flex items-center uppercase justify-between ${userType}-text text-[18px] font-[600]`}>
                                                     CC
                                                     <AlertDialogCancel onClick={(e) => {
                                                         e.stopPropagation();
@@ -407,14 +409,13 @@ const Contact = () => {
                                                                 setCoAgentEmail("");
                                                                 setPercentage("");
                                                                 setDraftCoAgents([]);
-                                                            }} className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
+                                                            }} className={`bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400]  ${userType}-border ${userType}-text ${userType}-button hovert-${userType}-text hover-${userType}-bg`}>
                                                                 Cancel
                                                             </AlertDialogCancel>
                                                             <button
                                                                 type="button"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-
                                                                     const email = coAgentEmail.trim();
                                                                     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
                                                                     const needsToAdd = email !== '' || (isSplitInvoice && percentage !== '');
@@ -447,7 +448,7 @@ const Contact = () => {
                                                                     setDraftCoAgents([]);
                                                                     setOpenAddCoAgentDialog(false);
                                                                 }}
-                                                                className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px] rounded-md"
+                                                                className={`${userType}-bg text-white hover-${userType}-bg w-full md:w-[176px] h-[44px] font-[400] text-[20px] rounded-md hover-${userType}-bg`}
                                                             >
                                                                 Add
                                                             </button>
@@ -488,12 +489,12 @@ const Contact = () => {
                                         Agent Notes (Not visible to Agent)
                                     </label>
                                     <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenAddNotesDialog(true)}>
-                                        <p className='text-base font-semibold font-raleway text-[#4290E9]'>Add</p>
-                                        <Plus className='w-[18px] h-[18px] bg-[#4290E9] text-white rounded-sm ' />
+                                        <p className={`text-base font-semibold font-raleway ${userType}-text`}>Add</p>
+                                        <Plus className={`w-[18px] h-[18px] ${userType}-bg text-white rounded-sm `} />
                                         <AlertDialog open={openAddNotesDialog} onOpenChange={setOpenAddNotesDialog}>
                                             <AlertDialogContent className="w-[320px] md:w-[420px] h-[450px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria overflow-y-auto">
                                                 <AlertDialogHeader>
-                                                    <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
+                                                    <AlertDialogTitle className={`flex items-center uppercase justify-between ${userType}-text text-[18px] font-[600]`}>
                                                         ADD NEW NOTES
                                                         <button
                                                             onClick={(e) => {
@@ -545,7 +546,7 @@ const Contact = () => {
                                                                 <AlertDialogCancel onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     setOpenAddNotesDialog(false);
-                                                                }} className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
+                                                                }} className={`bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] ${userType}-border ${userType}-text ${userType}-button hover-${userType}-bg`}>
                                                                     Cancel
                                                                 </AlertDialogCancel>
                                                                 <AlertDialogAction
@@ -554,7 +555,7 @@ const Contact = () => {
                                                                         e.stopPropagation();
                                                                         setOpenAddNotesDialog(false);
                                                                     }}
-                                                                    className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
+                                                                    className={`${userType}-bg text-white hover-${userType}-bg w-full md:w-[176px] h-[44px] font-[400] text-[20px]`}
                                                                 >
                                                                     Add
                                                                 </AlertDialogAction>

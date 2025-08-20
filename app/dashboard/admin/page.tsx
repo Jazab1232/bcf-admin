@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { Delete, Get } from './admin';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import ProtectedAdminRoute from '@/components/ProtectedAdminRoute';
 
 const Page = () => {
     const [showForm, setShowForm] = useState(false)
@@ -59,6 +60,7 @@ const Page = () => {
 
     const adminLength = adminData.length;
     return (
+        <ProtectedAdminRoute>
         <div>
 
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -95,6 +97,7 @@ const Page = () => {
 
             </div>
         </div >
+        </ProtectedAdminRoute>
     )
 }
 

@@ -26,6 +26,7 @@ import { VendorData } from "@/components/QuickViewCard";
 import { Order, Slot } from "../page";
 import { useRouter } from "next/navigation";
 import { useOrderContext } from "../context/OrderContext";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -44,6 +45,7 @@ interface OrderTableProps {
 
 export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
     const router = useRouter();
+      const { userType } = useAppContext();
     const {
         setIsSubmitted,
     } = useOrderContext();
@@ -56,7 +58,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 const id = row.original.id;
                 return (
                     <div
-                        className="text-[#4290E9] cursor-pointer ml-[5px]"
+                        className={`${userType}-text cursor-pointer ml-[5px]`}
                         onClick={() => {
                             const uuid = row.original.uuid;
                             if (uuid) {
@@ -118,7 +120,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 const uniqueVendors = Array.from(uniqueVendorsMap.values());
 
                 return (
-                    <div className="flex flex-wrap gap-x-1 text-[#4290E9]">
+                    <div className={`flex flex-wrap gap-x-1 ${userType}-text`}>
                         {uniqueVendors.map((vendor, index) => {
                             const fullName = `${vendor.first_name ?? ""} ${vendor.last_name ?? ""}`.trim();
                             return (
@@ -246,8 +248,9 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
         []
     );
-    const [columnVisibility, setColumnVisibility] =
-        React.useState<VisibilityState>({});
+const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(
+  userType === "agent" ? { agent: false } : {}
+);
     const [rowSelection, setRowSelection] = React.useState({});
     const table = useReactTable({
         data: OrderData,

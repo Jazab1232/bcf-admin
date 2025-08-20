@@ -132,30 +132,30 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             <X className="w-5 h-5" />
                         </button>
                     </div>
-                    {userType === 'agent' && (
+                    {userType === 'agent' && type === 'listing' && (
                         <div className="">
-                            <div className={`grid grid-cols-[auto_1fr] ${type === "notification" ? "grid-rows-1" : "grid-rows-2"} gap-x-3 items-start`}>
+                            <div className={`grid grid-cols-[auto_1fr]  gap-x-3 items-start`}>
 
-                                
-                                    <Avatar className="h-8 w-8 row-span-2">
-                                        {/* <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} /> */}
-                                        <AvatarImage src={"https://github.com/shadcn.png"} />
-                                        <AvatarFallback>CN</AvatarFallback>
-                                    </Avatar>
-                               
+
+                                <Avatar className="h-8 w-8 row-span-2">
+                                    {/* <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} /> */}
+                                    <AvatarImage src={"https://github.com/shadcn.png"} />
+                                    <AvatarFallback>CN</AvatarFallback>
+                                </Avatar>
+
 
                                 <div className="text-[#4290E9] font-[400] text-[15px]">
-                                    
-                                        <div className={`text-[24px] font-[400] ${userType}-text font-alexandria`}>{(data as AdminData).full_name}Kira Kiravarga </div>
-                                    
+
+                                    <div className={`text-[24px] font-[400] ${userType}-text font-alexandria`}>Kira Kiravarga </div>
+
                                 </div>
-                                
-                                
-                                    <div className="text-[15px] font-[400] text-[#666666]"> {type === "admin" && (data as AdminData).roles?.[0]?.name} Kira Realtor Services</div>
-                                
+
+
+                                <div className="text-[15px] font-[400] text-[#666666]">Kira Realtor Services</div>
+
 
                             </div>
-                        </div> 
+                        </div>
                     )}
 
 
@@ -325,7 +325,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             <div className="grid grid-cols-1 gap-y-[12px] ">
                                 <div className="flex items-center space-x-[18px]">
                                     <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                    <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.email}</span>
+                                    <span className={`text-[15px] font-[400] ${userType}-text leading-[32px]`}>{data.email}</span>
                                 </div>
                                 <div className="flex items-center space-x-[18px]">
                                     <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />

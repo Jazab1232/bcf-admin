@@ -8,6 +8,7 @@ import { CleanedProductOption } from "../../services/services";
 import { SelectedService } from "./Services";
 import { Services } from "../../services/page";
 import { useOrderContext } from "../context/OrderContext";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface PricingCardProps {
   title: string;
@@ -28,6 +29,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
     setCustomServiceNames,
     selectedListingId
   } = useOrderContext();
+  const { userType } = useAppContext()
   const selectedOption = selectedOptions[service.uuid] || null;
   const customPrice = customPrices[service.uuid] || '';
   const customServiceName = customServiceNames[service.uuid] || '';
@@ -214,7 +216,7 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                         <RadioGroupItem
                           value={option?.title ?? ""}
                           id={`option-${idx}`}
-                          className="w-[18px] h-[18px] border border-gray-400 rounded-[3px] relative
+                          className={`w-[18px] h-[18px] border border-gray-400 rounded-[3px] relative
                                   appearance-none
                                   after:hidden
                                   data-[state=checked]:bg-transparent
@@ -224,8 +226,11 @@ export default function PricingCard({ title, pricingOptions, setSelectedServices
                                   data-[state=checked]:before:m-auto
                                   data-[state=checked]:before:w-[14px]
                                   data-[state=checked]:before:h-[14px]
-                                  data-[state=checked]:before:bg-[#4290E9]
-                                  data-[state=checked]:before:rounded-[2px]"
+                                  ${userType === 'admin'
+                              ? 'data-[state=checked]:before:bg-[#4290E9]'
+                              : 'data-[state=checked]:before:bg-[#6BAE41]'
+                            }
+                                  data-[state=checked]:before:rounded-[2px]`}
                         />
                         <label htmlFor={`option-${idx}`} className="">
                           {option?.title ?? ''}

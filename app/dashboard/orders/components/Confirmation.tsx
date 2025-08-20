@@ -13,6 +13,7 @@ import { VendorData } from '../[id]/page';
 import { Order } from '../page';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useAppContext } from '@/app/context/AppContext';
 export type Discount = {
     id: number;
     uuid: string;
@@ -58,6 +59,7 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
         isLoading,
         setIsLoading
     } = useOrderContext();
+    const { userType } = useAppContext()
     const [services, setServices] = useState<Services[]>([]);
     const [discounts, setDiscounts] = React.useState<Discount[]>([]);
     const [vendorsData, setVendorsData] = React.useState<VendorData[]>([]);
@@ -560,7 +562,7 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
                                         />
                                     </div>
                                     <div className='w-[32px] h-[32px] flex items-center justify-center mt-[30px] cursor-pointer' onClick={() => { handleApplyDiscount(); setDiscountCode(""); }}>
-                                        <Plus className='w-[24px] h-[24px] bg-[#4290E9] text-white rounded-sm ' />
+                                        <Plus className={`w-[24px] h-[24px] ${userType}-bg text-white rounded-sm `} />
                                     </div>
                                 </div>
                                 {selectedServices.map((sel) => {
@@ -623,7 +625,7 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
                                         disabled={isLoading}
                                         type="button"
                                         onClick={handleSubmitOrder}
-                                        className="bg-[#4290E9] font-raleway text-white rounded-[3px] hover:bg-[#005fb8] w-full h-[30px] font-[600] text-[14px]"
+                                        className={`${userType}-bg font-raleway text-white rounded-[3px] hover-${userType}-bg w-full h-[30px] font-[600] text-[14px]`}
                                     >
                                         Submit Order
                                     </button>

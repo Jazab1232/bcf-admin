@@ -372,7 +372,7 @@ const ListingsFrom = () => {
             className="w-full space-y-4"
           >
             <AccordionItem value="property">
-              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Property Details
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">
@@ -423,7 +423,7 @@ const ListingsFrom = () => {
                           </p>
                         )}
                       </div>
-                      <div className="relative w-full">
+                      <div className={`relative w-full `}>
                         <label htmlFor="bedroom" className="block text-sm font-normal">
                           Bedrooms
                         </label>
@@ -450,8 +450,8 @@ const ListingsFrom = () => {
                         />
 
                         <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
-                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))} className={`${userType}-fill-svg`}><ArrowUp /></button>
+                          <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))} className={`${userType}-fill-svg`}><ArrowDown /></button>
                         </div>
                       </div>
                       <div className="relative w-full">
@@ -481,8 +481,8 @@ const ListingsFrom = () => {
                         />
 
                         <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
-                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))} className={`${userType}-fill-svg`}><ArrowUp /></button>
+                          <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))} className={`${userType}-fill-svg`}><ArrowDown /></button>
                         </div>
                       </div>
                       <div>
@@ -751,7 +751,7 @@ const ListingsFrom = () => {
             </AccordionItem>
 
             <AccordionItem value="additional">
-              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Additional Details
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">
@@ -825,7 +825,7 @@ const ListingsFrom = () => {
                           />
                           <Calendar
                             onClick={openCalendar}
-                            className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]"
+                            className={`cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 ${userType}-text h-[24px] w-[24px]`}
                             strokeWidth={1}
                           />
                         </div>
@@ -980,7 +980,7 @@ const ListingsFrom = () => {
             </AccordionItem>
 
             <AccordionItem value="statistics">
-              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+              <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                 Statistics
               </AccordionTrigger>
               <AccordionContent className="grid gap-4">
