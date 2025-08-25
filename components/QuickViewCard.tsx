@@ -138,7 +138,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
 
                                 <Avatar className="h-8 w-8 row-span-2">
-                                    {/* <AvatarImage src={data.avatar_url ? data.avatar_url : "https://github.com/shadcn.png"} /> */}
+                                    <AvatarImage src={data.agent.avatar_url ? data.agent.avatar_url : "https://github.com/shadcn.png"} />
                                     <AvatarImage src={"https://github.com/shadcn.png"} />
                                     <AvatarFallback>CN</AvatarFallback>
                                 </Avatar>
@@ -146,17 +146,19 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
                                 <div className="text-[#4290E9] font-[400] text-[15px]">
 
-                                    <div className={`text-[24px] font-[400] ${userType}-text font-alexandria`}>Kira Kiravarga </div>
+                                    <div className={`text-[24px] font-[400] ${userType}-text font-alexandria`}>{data.agent.first_name} {data.agent.last_name}</div>
 
                                 </div>
 
 
-                                <div className="text-[15px] font-[400] text-[#666666]">Kira Realtor Services</div>
+                                <div className="text-[15px] font-[400] text-[#666666]">{data.agent.company_name}</div>
 
 
                             </div>
                         </div>
                     )}
+
+                    
 
 
                     {/* Profile Info */}
