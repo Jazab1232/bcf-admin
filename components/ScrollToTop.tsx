@@ -1,6 +1,7 @@
 // components/ScrollToTop.tsx
 'use client'
 
+import { useAppContext } from '@/app/context/AppContext';
 import { ArrowUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -19,15 +20,16 @@ export default function ScrollToTop() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
+  const {userType} = useAppContext(); 
   return (
+  
     <button
       onClick={scrollToTop}
-      className={`fixed w-7 h-7 flex justify-center items-center  border-[2px] border-[#4290E9] rounded-full bg-[#E4E4E4] bottom-8 right-5 z-50 transition-opacity duration-300 ${
+      className={`fixed w-7 h-7 flex justify-center items-center  border-[2px] ${userType}-border rounded-full bg-[#E4E4E4] bottom-8 right-5 z-50 transition-opacity duration-300 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
-     <ArrowUp className='text-[#4290E9] w-5 '/>
+     <ArrowUp className={` ${userType}-text  w-5`} />
     </button>
   );
 }

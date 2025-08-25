@@ -18,6 +18,7 @@ import { toast } from "sonner"
 import { ResetPasswordAgent } from "@/app/dashboard/agents/agents"
 import { ResetPasswordSubAccount } from "@/app/dashboard/sub-accounts/subaccounts"
 import { ResetPasswordVendor } from "@/app/dashboard/vendors/vendors"
+import { useAppContext } from "@/app/context/AppContext"
 
 type Props = {
     open: boolean
@@ -110,11 +111,12 @@ const ChangePasswordDialog: React.FC<Props> = ({
         }
 
     }
+    const {userType} = useAppContext(); 
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[416px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="flex items-center justify-between text-[#4290E9] text-[18px] font-[600]">
+                    <AlertDialogTitle className={`flex items-center justify-between ${userType}-text text-[18px] font-[600]`}>
                         CHANGE PASSWORD
                         <AlertDialogCancel className="border-none !shadow-none">
                             <X className="!w-[20px] !h-[20px] cursor-pointer text-[#7D7D7D]" />
@@ -187,11 +189,13 @@ const ChangePasswordDialog: React.FC<Props> = ({
                     </div>
                     <hr className="w-full h-[1px] text-[#BBBBBB]" />
                     <AlertDialogFooter className="flex flex-col md:flex-row md:justify-between gap-[5px]  mt-2 font-alexandria">
-                        <AlertDialogCancel className="bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]">
+                        <AlertDialogCancel 
+                        className={`bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border ${userType}-border ${userType}-text hover-${userType}-bg ${userType}-button`}
+                        >
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction onClick={handleReset}
-                            className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full  md:w-[170px] h-[44px] font-[400] text-[20px]"
+                            className={`${userType}-bg text-white hover-${userType}-bg hover:opacity-90 w-full  md:w-[170px] h-[44px] font-[400] text-[20px]`}
                         >
                             Update
                         </AlertDialogAction>

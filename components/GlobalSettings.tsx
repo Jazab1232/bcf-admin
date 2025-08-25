@@ -1494,6 +1494,7 @@ const GlobalSettings = () => {
                         </AccordionItem>
                     }
 
+                    {userType === 'admin' &&
                     <AccordionItem value="payment" className='border-none'>
                         <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PAYMENT</AccordionTrigger>
                         <AccordionContent className="grid gap-4">
@@ -1567,7 +1568,7 @@ const GlobalSettings = () => {
                             </div>
                         </AccordionContent>
                     </AccordionItem>
-
+                    }
                     <AccordionItem value="account" className='border-none'>
                         <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'} [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>ACCOUNT MANAGEMENT</AccordionTrigger>
                         <AccordionContent className="grid gap-4">

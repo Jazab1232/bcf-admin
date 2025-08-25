@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "./ui/alert-dialog";
 import Link from "next/link";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface SaveModalProps {
   isOpen: boolean;
@@ -28,12 +29,13 @@ export function SaveModal({
   backLink,
   title,
 }: SaveModalProps) {
+  const {userType} = useAppContext(); 
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent className="max-w-sm text-center font-alexandria py-6 px-6">
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <h2 className="text-[#4290E9] font-semibold text-lg">
+            <h2 className={`font-semibold text-lg ${userType}-text`}>
               {isLoading ? "SAVING..." : "SUCCESS"}
             </h2>
           </AlertDialogTitle>
@@ -68,7 +70,7 @@ export function SaveModal({
         {backLink && (
           <Button
             disabled={isLoading}
-            className="w-full bg-[#4290E9] hover:bg-[#397fcf]"
+            className={`w-full hover:opacity-85 hover-${userType}-bg ${userType}-bg `}
             onClick={onClose}
             asChild={isSuccess}
           >
@@ -85,6 +87,7 @@ export function SaveModal({
               </span>
             )}
           </Button>
+          
         )}
       </AlertDialogContent>
     </AlertDialog>
