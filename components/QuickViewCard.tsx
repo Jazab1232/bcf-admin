@@ -211,7 +211,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                                 <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as AgentData).first_name} {(data as AgentData).last_name}</div>
                             )}
                             {type === "subaccount" && (
-                                <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as SubAccountData).first_name} {(data as SubAccountData).last_name}</div>
+                                <div className="text-[24px] font-[400] ${userType}-text font-alexandria">{(data as SubAccountData).first_name} {(data as SubAccountData).last_name}</div>
                             )}
                             {type === "vendors" && (
                                 <div className="text-[24px] font-[400] text-[#666666] font-alexandria">{(data as VendorData).first_name} {(data as VendorData).last_name}</div>
@@ -230,7 +230,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         )}
                         {(type === "subaccount") && (
                             <div>
-                                <div className="text-[15px] font-[400] text-[#666666]">Agent: <span className="text-[#4290E9] font-[400] text-[15px]">{data.agent?.first_name} {data.agent?.last_name}</span></div>
+                                <div className="text-[15px] font-[400] text-[#666666]">Agent: <span className={`${userType}-text font-[400] text-[15px]`}>{data.agent?.first_name} {data.agent?.last_name}</span></div>
                                 <div className="text-[15px] font-[400] text-[#666666]">Role: {data.role?.name}</div>
                             </div>
                         )}
@@ -376,7 +376,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         <div className="grid grid-cols-1 gap-y-[12px]">
                             <div className="flex items-center space-x-[18px]">
                                 <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.primary_email}</span>
+                                <span className={`text-[15px] font-[400] ${userType}-text leading-[32px]`}>{data.primary_email}</span>
                             </div>
                             <div className="flex items-center space-x-[18px]">
                                 <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />

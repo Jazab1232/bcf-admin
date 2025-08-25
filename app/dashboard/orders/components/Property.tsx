@@ -163,6 +163,13 @@ const Property = () => {
     const [googleSuggestions, setGoogleSuggestions] = useState<google.maps.places.AutocompletePrediction[]>([]);
     const [agent, setAgent] = useState<{ uuid: string; first_name: string; last_name: string; email: string; created_at: string }[]>([]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '');
+
+    useEffect(() => {
+        if (userType === 'agent') {
+            setSelectedAgentId(userInfo.uuid)
+        }
+    }, [userInfo, setSelectedAgentId, userType])
 
     useEffect(() => {
         if (states.length && currentListing && currentListing?.province) {
@@ -427,6 +434,7 @@ const Property = () => {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+    console.log('selectedAgentId', selectedAgentId);
 
     return (
         <div className='pt-7 pl-[257px] pr-[211px] pb-[80px] font-alexandria'>
@@ -443,14 +451,18 @@ const Property = () => {
                                             !selectedAgent && "text-muted-foreground"
                                         )}
                                     >
-                                        {selectedAgent ? (
+                                        {userType === 'agent' && userInfo ? (
+                                            <span className='font-normal text-base text-[#666666]'>
+                                                {userInfo.first_name} {userInfo.last_name} – {userInfo.company_name}
+                                            </span>
+                                        ) : selectedAgent ? (
                                             <span className='font-normal text-base text-[#666666]'>
                                                 {selectedAgent.first_name} {selectedAgent.last_name} – {selectedAgent.company_name}
                                             </span>
                                         ) : (
                                             "Select Agent"
                                         )}
-                                        <DropDownArrow />
+                                        {userType === 'admin' && <DropDownArrow />}
                                     </button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[432px] p-0">
@@ -466,8 +478,8 @@ const Property = () => {
 
                                         <CommandList>
                                             <CommandGroup>
-                                                {filteredAgents.length > 0 ? (
-                                                    filteredAgents.map((agent) => (
+                                                {(userType === 'admin' ? filteredAgents : [userInfo].filter(Boolean)).length > 0 ? (
+                                                    (userType === 'admin' ? filteredAgents : [userInfo]).map((agent) => (
                                                         <CommandItem
                                                             key={agent.uuid}
                                                             onSelect={() => {
@@ -486,11 +498,12 @@ const Property = () => {
                                                         </CommandItem>
                                                     ))
                                                 ) : (
-                                                    <div className="px-4 py-2 text-sm text-muted-foreground">No agent found.</div>
+                                                    <div className="px-4 py-2 text-sm text-muted-foreground">
+                                                        {userType === 'admin' ? 'No agents found.' : 'No agent information available.'}
+                                                    </div>
                                                 )}
                                             </CommandGroup>
                                         </CommandList>
-
 
                                     </Command>
                                 </PopoverContent>
@@ -523,7 +536,22 @@ const Property = () => {
                             }}
                         />
                     </div>
-                    {selectedAgent && (
+                    {userType === 'agent' && userInfo ? (
+                        <div className='flex flex-col'>
+                            <p className={`${userType}-text font-[400] text-[20px]`}>
+                                {userInfo.first_name} {userInfo.last_name}
+                            </p>
+                            <p className='text-[#666666] font-[400] text-[16px]'>
+                                {userInfo.company_name}
+                            </p>
+                            <p className='text-[#666666] font-[400] text-[16px]'>
+                                {userInfo.email}
+                            </p>
+                            <p className='text-[#666666] font-[400] text-[16px]'>
+                                {userInfo.primary_phone}
+                            </p>
+                        </div>
+                    ) : selectedAgent && (
                         <div className='flex flex-col'>
                             <p className={`${userType}-text font-[400] text-[20px]`}>
                                 {selectedAgent.first_name} {selectedAgent.last_name}

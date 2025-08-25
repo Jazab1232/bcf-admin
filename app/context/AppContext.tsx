@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction } from "react";
+import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from "react";
 
 type AppContextType = {
     userType: string;
@@ -9,7 +9,11 @@ type AppContextType = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-    const [userType, setUserType] = useState<string>("admin");
+    const [userType, setUserType] = useState<string>("");
+    useEffect(() => {
+        const userType = localStorage.getItem('userType')
+        setUserType(userType || '')
+    }, [])
     console.log('userType', userType);
 
     return (

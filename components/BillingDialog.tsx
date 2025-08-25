@@ -13,6 +13,7 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog"
 import { X } from "lucide-react"
+import { useAppContext } from "@/app/context/AppContext"
 
 type Props = {
   open: boolean
@@ -27,11 +28,12 @@ const BillingDialog: React.FC<Props> = ({
   setOpen,
   onConfirm,
 }) => {
+  const { userType } = useAppContext()
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent className="w-[320px] md:w-[593px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
         <AlertDialogHeader className="mb-2">
-          <AlertDialogTitle className="flex items-center justify-between text-[#4290E9] text-[18px] uppercase font-[600] border-b-[1px] border-[#BBBBBB] pb-2">
+          <AlertDialogTitle className={`flex items-center justify-between ${userType}-text text-[18px] uppercase font-[600] border-b-[1px] border-[#BBBBBB] pb-2`}>
             Status: Arrears
             <AlertDialogCancel className="border-none !shadow-none !w-[12px] !h-[12px] !p-0 hover:bg-transparent">
               <X className=" cursor-pointer text-[#7D7D7D] hover:text-[#4290E9]" />
@@ -49,11 +51,11 @@ const BillingDialog: React.FC<Props> = ({
 
 
         <AlertDialogFooter className="flex flex-col md:flex-row md:justify-end gap-[5px]  mt-2 font-alexandria border-t-[1px] border-[#BBBBBB] pt-[16px]">
-          <AlertDialogCancel className="bg-white w-full md:w-[170px] py-[12px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#4290E9] hover:text-[#ffffff] font-raleway focus-visible:ring-0">
+          <AlertDialogCancel className={`bg-white w-full md:w-[170px] py-[12px] text-[20px] font-[400] ${userType}-border ${userType}-text hover-${userType}-bg hover:text-[#ffffff] font-raleway focus-visible:ring-0`}>
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
-            className="bg-[#4290E9] text-white hover:bg-[#005fb8]  w-full  md:w-[170px] py-[12px] font-[400] text-[20px] font-raleway focus-visible:ring-0"
+            className={`${userType}-bg hover:text-white text-white hover-${userType}-bg w-full  md:w-[170px] py-[12px] font-[400] text-[20px] font-raleway focus-visible:ring-0`}
             onClick={() => {
               onConfirm()
               setOpen(false)

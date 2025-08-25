@@ -8,12 +8,13 @@ type LoginPayload = {
 type LoginResponse = {
     data: {
         token: string;
+        user: {
+            id: string;
+            name: string;
+            email: string;
+        };
+        type: string
     }
-    user: {
-        id: string;
-        name: string;
-        email: string;
-    };
 };
 
 

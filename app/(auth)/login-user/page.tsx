@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { login } from './login'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import { useAppContext } from '@/app/context/AppContext'
 
 function LoginUser() {
     const [email, setEmail] = React.useState('')
@@ -17,6 +18,7 @@ function LoginUser() {
     })
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+    const { setUserType } = useAppContext()
 
     const handleLogin = async (e: React.FormEvent) => {
 
@@ -42,6 +44,9 @@ function LoginUser() {
             router.push('dashboard')
             localStorage.setItem('token', response.data.token);
             setIsLoading(false)
+            setUserType(response.data.type === 'user' ? 'admin' : response.data.type)
+            localStorage.setItem('userType', response.data.type === 'user' ? 'admin' : response.data.type)
+            localStorage.setItem('userInfo', JSON.stringify(response.data.user));
         } catch (error: unknown) {
             if (error instanceof Error) {
                 setIsLoading(false)

@@ -19,7 +19,7 @@ export interface AgentPayload {
   roles?: number[];
   permissions?: number[];
   certifications?: string[];
-  requires_payment: number;
+  requires_payment?: number;
   co_agents?: {
     name: string;
     email: string;

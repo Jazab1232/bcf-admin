@@ -94,6 +94,8 @@ const ListingsFrom = () => {
   const router = useRouter();
   const params = useParams();
   const listingId = params?.id as string;
+  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '');
+
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -197,7 +199,7 @@ const ListingsFrom = () => {
         listing_price: Number(listingPrice),
         mls_number: mls,
         bedrooms: Number(bedrooms),
-        agent_id: connectedAgent,
+        agent_id: userType === 'agent' ? userInfo?.uuid : connectedAgent,
         bathrooms: Number(bathrooms),
         square_footage: Number(squareFootage),
         lot_size: lotSize,
@@ -380,23 +382,26 @@ const ListingsFrom = () => {
                   <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
                     <p>Add all requires details for listing</p>
                     <div className="grid grid-cols-2 gap-[16px]">
-                      <div className='col-span-2'>
-                        <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
-                        <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
-                          <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="Select Agent" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {agent?.map((ag) => (
-                              <SelectItem key={ag.uuid} value={ag.uuid}>
-                                {ag.first_name} {ag.last_name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                      {userType != 'agent' &&
+                        <div className='col-span-2'>
+                          <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
+                          <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
+                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                              <SelectValue placeholder="Select Agent" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {agent?.map((ag) => (
+                                <SelectItem key={ag.uuid} value={ag.uuid}>
+                                  {ag.first_name} {ag.last_name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
 
-                        {fieldErrors.agent_id && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.agent_id[0]}</p>}
-                      </div>
+                          {fieldErrors.agent_id && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.agent_id[0]}</p>}
+                        </div>
+                      }
+
                       <div>
                         <label htmlFor="">Listing Price (CAD)</label>
                         <Input

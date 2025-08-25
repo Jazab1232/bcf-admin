@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { SubAccountData } from "./QuickViewCard";
 import { UpdateStatus } from "@/app/dashboard/sub-accounts/subaccounts";
 import { AgentData } from "@/app/dashboard/agents/page";
+import { useAppContext } from "@/app/context/AppContext";
 
 export type SubAccount = {
     uuid?: string;
@@ -66,7 +67,8 @@ interface SubAccountTableProps {
 
 export default function SubAccountTable({ setSubAccountData, onQuickView, subAccountData, onDelete, onQuickView1, loading, error }: SubAccountTableProps) {
     const router = useRouter();
-    console.log("subaccount", subAccountData)
+    const { userType } = useAppContext()
+
     const handleUpdateStatus = async (userId: string, status: boolean) => {
         try {
             const token = localStorage.getItem('token') || '';
@@ -115,7 +117,7 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
                 const { first_name, last_name } = row.original;
                 return (
                     <div
-                        className="text-[#4290E9] cursor-pointer"
+                        className={`${userType}-text cursor-pointer`}
                         onClick={() => {
                             const data = row.original;
                             onQuickView("subaccount", data);
@@ -160,7 +162,7 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
 
                     <div onClick={() => {
                         onQuickView1("agent", agent);
-                    }} className="text-[#4290E9] cursor-pointer">{first_name} {last_name}</div>
+                    }} className={`${userType}-text cursor-pointer`}>{first_name} {last_name}</div>
                 );
             },
         },

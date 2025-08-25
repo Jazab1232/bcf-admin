@@ -44,7 +44,9 @@ function LoginUser() {
             router.push('/dashboard')
             localStorage.setItem('token', response.data.token);
             setIsLoading(false)
-            setUserType('agent')
+            setUserType(response.data.type === 'user' ? 'admin' : response.data.type)
+            localStorage.setItem('userType', response.data.type === 'user' ? 'admin' : response.data.type)
+            localStorage.setItem('userInfo', JSON.stringify(response.data.user));
         } catch (error: unknown) {
             if (error instanceof Error) {
                 setIsLoading(false)

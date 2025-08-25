@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Plus, X } from "lucide-react";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface TagsInputProps {
     coAgents: string[];
@@ -13,6 +14,7 @@ interface TagsInputProps {
 export function TagsInput({ coAgents, setCoAgents }: TagsInputProps) {
     const [tags, setTags] = useState<string[]>([]);
     const [inputValue, setInputValue] = useState("");
+    const { userType } = useAppContext()
 
     console.log('coAgents', coAgents);
     console.log('tags', tags);
@@ -74,7 +76,7 @@ export function TagsInput({ coAgents, setCoAgents }: TagsInputProps) {
                 onKeyDown={addTag}
             />
             <div className='absolute top-[-30px] flex right-0  mb-[12px]'>
-                <p onClick={() => addTagFromInput()} className='text-[#4290E9] flex gap-[10px] cursor-pointer'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
+                <p onClick={() => addTagFromInput()} className={`${userType}-text flex gap-[10px] cursor-pointer`}>Add<span className={`flex ${userType}-bg w-[18px] h-[18px] rounded-[3px] justify-center items-center`}><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p>
             </div>
         </div>
     );
