@@ -1023,18 +1023,18 @@ const GlobalSettings = () => {
                                                 </div>
                                             </div>
 
-                                            <div className='col-span-2'>
+                                            {/* <div className='col-span-2'>
                                                 <div className="flex justify-between mb-[12px]">
                                                     <Label htmlFor="" className="">
                                                         Co Agents
                                                     </Label>
-                                                    {/* <p className='text-[#4290E9] flex gap-[10px] cursor-pointer'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p> */}
+                                                     <p className='text-[#4290E9] flex gap-[10px] cursor-pointer'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p> 
                                                 </div>
                                                 <TagsInput
                                                     coAgents={subAccounts}
                                                     setCoAgents={setSubAccounts}
                                                 />
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
                                 </div>
@@ -1047,7 +1047,7 @@ const GlobalSettings = () => {
                             <div className='w-full flex flex-col items-center'>
                                 <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                     <p className='text-[#666666] text-sm font-normal'>These branding images appear throughout your site, invoices, and marketing materials. Ensure you follow the recommendations to present the highest quality.</p>
-
+                                    {userType != 'admin' && (
                                     <div className='flex flex-col gap-y-[6px]'>
                                         <div className='flex items-end gap-x-[6px]'>
                                             {avatarUrl ?
@@ -1088,6 +1088,8 @@ const GlobalSettings = () => {
                                         </p>
 
                                     </div>
+                                    )}
+
                                     <div className='flex flex-col gap-y-[6px]'>
 
                                         <div className='flex items-end gap-x-[6px]'>
