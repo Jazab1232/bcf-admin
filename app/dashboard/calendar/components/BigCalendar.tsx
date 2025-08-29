@@ -125,7 +125,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
 };
 
 const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
-    const {userType} = useAppContext();
+    const { userType } = useAppContext();
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
     const [openDetails, setOpenDetails] = useState(false);
@@ -142,8 +142,8 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
     useEffect(() => {
         const breaks = generateWeeklyBreakEvents(vendorData, date);
-        setVendorBreaks(breaks);
-    }, [vendorData, date]);
+        setVendorBreaks(userType === 'admin' ? breaks : []);
+    }, [vendorData, date, userType]);
 
 
     const events = orderData?.flatMap((order) => {
@@ -301,7 +301,9 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     </button>
                 </div>
                 <div className='flex gap-[16px] w-auto pr-[20px]'>
+                    {userType==='admin' &&
                     <Button onClick={() => setOpen(true)} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Break</Button>
+                    }
                     <Link href={'/dashboard/orders/create'} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Create New Booking</Link>
                 </div>
             </div>

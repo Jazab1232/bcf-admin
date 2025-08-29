@@ -16,6 +16,7 @@ import { GetOneOrder, GetVendors } from "../orders";
 import { useParams, useRouter } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
+import { useAppContext } from "@/app/context/AppContext";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -68,6 +69,7 @@ function Page() {
   >([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
   const [selectedVendors, setselectedVendors] = React.useState('');
+  const { userType } = useAppContext()
 
   const router = useRouter();
   const params = useParams();
@@ -161,7 +163,7 @@ function Page() {
         className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
       >
-        <p className="text-[16px] md:text-[24px] font-[400]  text-[#4290E9]">
+        <p className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}>
           Orders ›{" "}
           <span className="hidden md:inline-block">
             {" "}
@@ -211,7 +213,7 @@ function Page() {
 
                 </div> */}
       </div>
-      <div className=" relative w-full h-[160px] bg-[#4290E9] flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]">
+      <div className={` relative w-full h-[160px] ${userType}-bg flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px]`}>
         <div
           className="absolute inset-0 bg-center bg-cover"
           style={{
@@ -238,7 +240,7 @@ function Page() {
         className="w-full space-y-4"
       >
         <AccordionItem value="property">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9] ' : '[&>svg]:text-[#6BAE41] '} [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Order Details
           </AccordionTrigger>
           <AccordionContent className="grid gap-4">
@@ -325,7 +327,7 @@ function Page() {
                       type="text"
                     />
                     <div className='flex justify-end'>
-                      <p className='underline text-[#4290E9] text-[12px] w-fit cursor-pointer'>Customize URL</p>
+                      <p className={`underline ${userType}-text text-[12px] w-fit cursor-pointer`}>Customize URL</p>
 
                     </div>
                     {/* {fieldErrors.heading && (
@@ -370,7 +372,7 @@ function Page() {
         </AccordionItem>
 
         <AccordionItem value="additional">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Order Details
           </AccordionTrigger>
           <AccordionContent className="grid gap-4">
@@ -378,8 +380,8 @@ function Page() {
               <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[48px] text-[#424242] text-[14px] font-[400]">
                 <div className="flex justify-between gap-[12px]">
                   <div className="flex gap-[12px] items-center">
-                    <TriangleAlert className="text-[#4290E9] h-[24px]w-[30px]  md:h-[36px] md:w-[40px]" />
-                    <p className="text-[#4290E9] text-[24px] md:text-[36px] font-[400]">
+                    <TriangleAlert className={`${userType}-text h-[24px]w-[30px]  md:h-[36px] md:w-[40px]`} />
+                    <p className={`${userType}-text text-[24px] md:text-[36px] font-[400]`}>
                       ORDER {orderData?.id}
                     </p>
                   </div>
@@ -473,7 +475,7 @@ function Page() {
                     <span className="col-span-3">Grand Total</span>
                     <span className="col-span-1">${amount}</span>
                   </p>
-                  <Button className="col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9] font-raleway">
+                  <Button className={`col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] ${userType}-text flex gap-[5px] justify-center items-center hover:text-[#fff] hover-${userType}-bgfont-raleway`}>
                     Awaiting Payment ${amount}
                   </Button>
                 </div>

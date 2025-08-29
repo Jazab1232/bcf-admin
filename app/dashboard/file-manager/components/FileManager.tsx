@@ -1,6 +1,6 @@
 "use client";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import React, { useEffect, useState } from 'react'
+import React, {useEffect, useState } from 'react'
 import { BackArrow } from '@/components/Icons';
 import { useParams, useRouter } from 'next/navigation';
 import { GetOneOrder } from '../../orders/orders';
@@ -13,6 +13,7 @@ import FileTab2 from './3DFloor';
 import TourTabs from './TourTabs';
 import Video from './Video';
 import CreateFeatureSheet from './CreateFeatureSheet';
+import { useAppContext } from '@/app/context/AppContext';
 
 type Service = {
     uuid: string;
@@ -28,6 +29,7 @@ const FileManager = () => {
     const [servicesData, setServicesData] = React.useState<Services[]>([]);
     const [activeTab, setActiveTab] = useState<string>("");
     const [orderData, setOrderData] = React.useState<Order | null>(null);
+    const { userType } = useAppContext();
     const params = useParams();
     const orderId = params?.id as string;
     useEffect(() => {
@@ -90,13 +92,13 @@ const FileManager = () => {
             case '3d rendering':
                 return <FileTab2 currentService={currentService} />;
             case 'drone':
-                return <div>Drone Component</div>;
+                return <FileTab1 currentService={currentService} />;
             case 'Staging':
-                return <div>Staging Component</div>;
+                return <FileTab2 currentService={currentService} />;
             case 'Standard Photos':
-                return <div>Standard Photos Component</div>;
+                return <FileTab1 currentService={currentService} />;
             case 'Twilight Photos':
-                return <div>Twilight Photos Component</div>;
+                return <FileTab1 currentService={currentService} />;
             case '3D Tour':
                 return <FileTab2 currentService={currentService} />;
             default:
@@ -110,7 +112,7 @@ const FileManager = () => {
         <div>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria pr-5 z-10 relative  flex justify-between items-center' >
                 <div className='flex items-center gap-x-4'>
-                    <div className="flex items-center p-4 gap-x-2.5 bg-[#4290E9] h-full w-[240px]">
+                    <div className={`flex items-center p-4 gap-x-2.5 ${userType}-bg h-full w-[240px]`}>
                         <Avatar className="h-8 w-8">
                             <AvatarImage src="https://github.com/shadcn.png" />
                             <AvatarFallback>CN</AvatarFallback>
@@ -121,7 +123,7 @@ const FileManager = () => {
                             <p className="text-[12px] font-normal text-white font-alexandria leading-4">Taylor Tayburn</p>
                         </div>
                     </div>
-                    <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>File Manager › Order #{orderData?.id || ""}</p>
+                    <p className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}>File Manager › Order #{orderData?.id || ""}</p>
                 </div>
                 <div className='flex items-center gap-x-2.5'>
                     {/* <Link
@@ -143,7 +145,7 @@ const FileManager = () => {
             <div className='w-full h-[90px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]' >
                 <div className='px-[26px]'>
                     <div
-                        className="min-h-[32px] w-[115px] flex items-center cursor-pointer rounded-[24px] bg-[#4290E9]"
+                        className={`min-h-[32px] w-[115px] flex items-center cursor-pointer rounded-[24px] ${userType}-bg`}
                         onClick={() => router.push(`/dashboard/orders/${orderData?.uuid}`)}
                     >
                         <div className="flex items-center px-[14px] py-[4px] gap-x-[10px]">
@@ -161,8 +163,8 @@ const FileManager = () => {
                                     key={service.service.uuid}
                                     onClick={() => setActiveTab(service.service.uuid)}
                                     className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${isActive
-                                        ? 'bg-[#4290E9] text-white border-[#4290E9]'
-                                        : 'bg-[#F2F2F2] text-[#4290E9] border-[#4290E9]'
+                                        ? `${userType}-bg text-white ${userType}-border`
+                                        : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
                                         }`}
                                 >
                                     {service.service.name}
@@ -174,8 +176,8 @@ const FileManager = () => {
                             key="tour"
                             onClick={() => setActiveTab("tour")}
                             className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "tour"
-                                ? 'bg-[#4290E9] text-white border-[#4290E9]'
-                                : 'bg-[#F2F2F2] text-[#4290E9] border-[#4290E9]'
+                                ? `${userType}-bg text-white ${userType}-border`
+                                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
                                 }`}
                         >
                             Tour
@@ -185,8 +187,8 @@ const FileManager = () => {
                             key="CreateFeatureSheet"
                             onClick={() => setActiveTab("CreateFeatureSheet")}
                             className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "CreateFeatureSheet"
-                                ? 'bg-[#4290E9] text-white border-[#4290E9]'
-                                : 'bg-[#F2F2F2] text-[#4290E9] border-[#4290E9]'
+                                ? `${userType}-bg text-white ${userType}-border`
+                                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
                                 }`}
                         >
                             Create Feature Sheet

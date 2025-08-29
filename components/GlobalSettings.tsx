@@ -24,9 +24,9 @@ import { SaveModal } from './SaveModal'
 import DynamicMap from './DYnamicMap'
 import { useRouter } from 'next/navigation'
 import { useAppContext } from '@/app/context/AppContext'
-import { TagsInput } from './TagsInput'
 import { EditAgent, GetOne } from '@/app/dashboard/agents/agents'
 import ChangePasswordDialog from './ChangePasswordDialog'
+import AddCoAgentDialog from './AddCoAgentDialog'
 
 interface CompanyData {
     id: number;
@@ -70,6 +70,12 @@ interface PaymentCard {
     cardholder_name: string;
     is_primary?: boolean;
     expiry_date: string;
+}
+interface Agent {
+    name: string;
+    email: string;
+    primary_phone: string;
+    split: string;
 }
 export const friendlyTimeZoneNames: Record<string, string> = {
     // North America
@@ -242,6 +248,8 @@ const GlobalSettings = () => {
     const [avatarUrl, setAvatarUrl] = useState('')
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false);
+    const [openAddAgentDialog, setOpenAddAgentDialog] = useState(false);
+    const [coAgents, setCoAgents] = useState<{ name: string; email: string; primary_phone: string; split: string }[]>([]);
 
     console.log('subAccounts', subAccounts);
 
@@ -346,6 +354,15 @@ const GlobalSettings = () => {
                     if (data.company_banner) setCompanyBannerFileName(data.company_banner);
                     if (data.avatar_url) setAvatarUrl(data.avatar_url);
                     if (data.avatar) setAvatarFileName(data.avatar);
+                    if (data.co_agents && Array.isArray(data.co_agents)) {
+                        const formattedAgents = data.co_agents.map((agent: Agent) => ({
+                            name: agent.name,
+                            email: agent.email,
+                            primary_phone: agent.primary_phone,
+                            split: agent.split,
+                        }));
+                        setCoAgents(formattedAgents);
+                    }
                 })
                 .catch(err => {
                     console.log(err.message);
@@ -501,7 +518,7 @@ const GlobalSettings = () => {
                     license_number: license,
                     certifications: certifications,
                     headquarter_address: headquarterAddress,
-                    // co_agents: subAccounts,
+                    co_agents: coAgents,
                     avatar: avatarFile || undefined,
                     company_banner: companyBannerFile || undefined,
                     company_logo: companyLogoFile || undefined,
@@ -728,6 +745,11 @@ const GlobalSettings = () => {
 
         setTimeZoneOptions(options);
     }, []);
+
+    const removeAgent = (index: number) => {
+        const updatedAgents = coAgents.filter((_, i) => i !== index);
+        setCoAgents(updatedAgents);
+    };
 
     return (
         <div className='font-alexandria'>
@@ -1023,18 +1045,44 @@ const GlobalSettings = () => {
                                                 </div>
                                             </div>
 
-                                            {/* <div className='col-span-2'>
-                                                <div className="flex justify-between mb-[12px]">
-                                                    <Label htmlFor="" className="">
-                                                        Co Agents
-                                                    </Label>
-                                                     <p className='text-[#4290E9] flex gap-[10px] cursor-pointer'>Add<span className='flex bg-[#4290E9] w-[18px] h-[18px] rounded-[3px] justify-center items-center'><Plus className='text-[#F2F2F2] w-[12px]' /></span> </p> 
+                                            <div className="col-span-2">
+                                                <div className='flex items-center justify-between'>
+                                                    <p >Assistants/Co Agents</p>
+                                                    <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenAddAgentDialog(true)}>
+                                                        <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                        <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm ' />
+                                                    </div>
+                                                    <AddCoAgentDialog
+                                                        open={openAddAgentDialog}
+                                                        setOpen={setOpenAddAgentDialog}
+                                                        onSuccess={(agent) => {
+                                                            setCoAgents((prev) => [...prev, agent]);
+                                                            console.log('Agent added:', agent);
+                                                        }}
+                                                    />
                                                 </div>
-                                                <TagsInput
-                                                    coAgents={subAccounts}
-                                                    setCoAgents={setSubAccounts}
-                                                />
-                                            </div> */}
+                                                <div className="border border-[#BBBBBB] mt-[12px] px-[6px] py-[8px] rounded-[6px] bg-[#EEEEEE] flex flex-wrap gap-[6px] min-h-[67px]">
+                                                    {coAgents.map((coagent, index) => (
+                                                        <div
+                                                            key={index}
+                                                            className="flex items-center bg-[#E4E4E4] px-[6px] h-[24px] py-1.5 rounded-[10px] shadow-sm max-w-full break-words cursor-pointer overflow-hidden"
+                                                            style={{ maxWidth: '100%' }}
+                                                        >
+                                                            <span className="text-sm font-normal text-[#7D7D7D] break-words whitespace-pre-wrap overflow-hidden text-ellipsis" onClick={() => setOpenAddAgentDialog(true)}>
+                                                                {coagent.name} &lt;{coagent.email}&gt;
+                                                            </span>
+                                                            <button
+                                                                onClick={() => removeAgent(index)}
+                                                                className="text-red-500 hover:text-red-700 ml-2 flex-shrink-0"
+                                                            >
+                                                                <X size={18} />
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1047,7 +1095,7 @@ const GlobalSettings = () => {
                             <div className='w-full flex flex-col items-center'>
                                 <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                     <p className='text-[#666666] text-sm font-normal'>These branding images appear throughout your site, invoices, and marketing materials. Ensure you follow the recommendations to present the highest quality.</p>
-                                    {userType != 'admin' && (
+
                                     <div className='flex flex-col gap-y-[6px]'>
                                         <div className='flex items-end gap-x-[6px]'>
                                             {avatarUrl ?
@@ -1088,8 +1136,6 @@ const GlobalSettings = () => {
                                         </p>
 
                                     </div>
-                                    )}
-
                                     <div className='flex flex-col gap-y-[6px]'>
 
                                         <div className='flex items-end gap-x-[6px]'>
@@ -1251,8 +1297,7 @@ const GlobalSettings = () => {
                                                     </PopoverTrigger>
 
                                                     <PopoverContent
-                                                        className="w-[410px] p-2 border border-[#BBBBBB] bg-white 
-"
+                                                        className="w-[410px] p-2 border border-[#BBBBBB] bg-white"
                                                         align="start"
                                                     >
                                                         <div className="grid gap-2">
@@ -1496,81 +1541,80 @@ const GlobalSettings = () => {
                         </AccordionItem>
                     }
 
-                    {userType === 'admin' &&
-                    <AccordionItem value="payment" className='border-none'>
-                        <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PAYMENT</AccordionTrigger>
-                        <AccordionContent className="grid gap-4">
-                            <div className='w-full flex flex-col items-center'>
-                                <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                    <div className='grid grid-cols-2 gap-[32px]'>
-                                        {userType === 'admin' &&
+                        <AccordionItem value="payment" className='border-none'>
+                            <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PAYMENT</AccordionTrigger>
+                            <AccordionContent className="grid gap-4">
+                                <div className='w-full flex flex-col items-center'>
+                                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                        <div className='grid grid-cols-2 gap-[32px]'>
+                                            {userType === 'admin' &&
+                                                <div className="col-span-2">
+                                                    <div className="flex flex-col gap-y-[16px] text-sm font-normal text-[#7D7D7D]">
+
+                                                        <div>
+                                                            <p className="font-bold">
+                                                                {planName} <span className="font-normal">({billingCycle})</span>
+                                                            </p>
+                                                            <p>{seats} Seats</p>
+                                                            <p>Joined: {joinDate}</p>
+                                                        </div>
+
+                                                        <div className="flex items-center gap-x-1">
+                                                            <p>Add additional</p>
+                                                            <Link href="" className="text-[#4290E9] font-bold underline">
+                                                                SEATS
+                                                            </Link>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            }
+
                                             <div className="col-span-2">
-                                                <div className="flex flex-col gap-y-[16px] text-sm font-normal text-[#7D7D7D]">
-
-                                                    <div>
-                                                        <p className="font-bold">
-                                                            {planName} <span className="font-normal">({billingCycle})</span>
-                                                        </p>
-                                                        <p>{seats} Seats</p>
-                                                        <p>Joined: {joinDate}</p>
+                                                <div className='flex items-center justify-between'>
+                                                    <p className='font-bold text-sm text-[#666666]'>Cards</p>
+                                                    <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenPaymentDialog(true)}>
+                                                        <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                        <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
                                                     </div>
-
-                                                    <div className="flex items-center gap-x-1">
-                                                        <p>Add additional</p>
-                                                        <Link href="" className="text-[#4290E9] font-bold underline">
-                                                            SEATS
-                                                        </Link>
-                                                    </div>
-
+                                                    <PaymentDialog
+                                                        open={openPaymentDialog}
+                                                        setOpen={setOpenPaymentDialog}
+                                                        onSuccess={() => {
+                                                            fetchPaymentMethods();
+                                                        }}
+                                                    />
                                                 </div>
                                             </div>
-                                        }
-
-                                        <div className="col-span-2">
-                                            <div className='flex items-center justify-between'>
-                                                <p className='font-bold text-sm text-[#666666]'>Cards</p>
-                                                <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenPaymentDialog(true)}>
-                                                    <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
-                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
-                                                </div>
-                                                <PaymentDialog
-                                                    open={openPaymentDialog}
-                                                    setOpen={setOpenPaymentDialog}
-                                                    onSuccess={() => {
-                                                        fetchPaymentMethods();
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="col-span-2">
-                                            {cards.map((card) => (
-                                                <div key={card.uuid} className='flex flex-col gap-y-3 mt-2'>
-                                                    <div
-                                                        className="flex justify-between items-center w-full text-[16px] font-normal text-[#666666]"
-                                                    >
-                                                        <div className='basis-[60%] flex items-center justify-between w-full gap-x-2.5'>
-                                                            <p className="text-[#4290E9]">{capitalizeFirst(card.type)}</p>
-                                                            <p>{card.last_four.slice(0, 4)} **** **** ****</p>
+                                            <div className="col-span-2">
+                                                {cards.map((card) => (
+                                                    <div key={card.uuid} className='flex flex-col gap-y-3 mt-2'>
+                                                        <div
+                                                            className="flex justify-between items-center w-full text-[16px] font-normal text-[#666666]"
+                                                        >
+                                                            <div className='basis-[60%] flex items-center justify-between w-full gap-x-2.5'>
+                                                                <p className="text-[#4290E9]">{capitalizeFirst(card.type)}</p>
+                                                                <p>{card.last_four.slice(0, 4)} **** **** ****</p>
+                                                            </div>
+                                                            <div className="basis-[40%] w-full flex gap-x-4 items-center justify-end">
+                                                                {card.is_primary && (
+                                                                    <span className="text-sm font-normal text-[#666666]">Primary</span>
+                                                                )}
+                                                                <X onClick={() => handleDelete(card.uuid)}
+                                                                    className="text-[#E06D5E] w-6 h-6 cursor-pointer hover:scale-110 transition-transform" />
+                                                            </div>
                                                         </div>
-                                                        <div className="basis-[40%] w-full flex gap-x-4 items-center justify-end">
-                                                            {card.is_primary && (
-                                                                <span className="text-sm font-normal text-[#666666]">Primary</span>
-                                                            )}
-                                                            <X onClick={() => handleDelete(card.uuid)}
-                                                                className="text-[#E06D5E] w-6 h-6 cursor-pointer hover:scale-110 transition-transform" />
-                                                        </div>
+                                                        <hr />
                                                     </div>
-                                                    <hr />
-                                                </div>
-                                            ))}
+                                                ))}
 
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    }
+                            </AccordionContent>
+                        </AccordionItem>
+
                     <AccordionItem value="account" className='border-none'>
                         <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'} [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>ACCOUNT MANAGEMENT</AccordionTrigger>
                         <AccordionContent className="grid gap-4">
