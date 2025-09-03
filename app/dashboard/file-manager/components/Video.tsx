@@ -8,6 +8,7 @@ import FileUploader from './FileUploader';
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
 import { toast } from 'sonner';
+import { useAppContext } from '@/app/context/AppContext';
 
 export interface SelectedFiles {
     file: File;
@@ -25,6 +26,7 @@ function Video({ currentService }: { currentService?: Services }) {
     const { selectedVideoFiles, setSelectedVideoFiles } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
+    const { userType } = useAppContext()
     const dragCounter = useRef(0);
 
     const handleFileInputClick = () => {
@@ -117,7 +119,7 @@ function Video({ currentService }: { currentService?: Services }) {
                     <Button
 
                         onClick={handleFileInputClick}
-                        className='bg-[#4290E9] h-[32px] w-[150px] flex justify-center items-center hover:bg-[#4999f5]'>Add File</Button>
+                        className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -128,7 +130,7 @@ function Video({ currentService }: { currentService?: Services }) {
                     />
                 </div>
                 <div>
-                    <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : ''}</span>
+                    <p className='flex flex-col'><span className={`${userType}-text font-bold`}>{currentService ? currentService.name : ''}</span>
                         {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                     </p>
                 </div>
@@ -140,7 +142,7 @@ function Video({ currentService }: { currentService?: Services }) {
                             //     prev.map(file => ({ ...file, upload: true }))
                             // );
                         }}
-                        className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                        className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
                 </div>
             </div>
             <div className="p-4">

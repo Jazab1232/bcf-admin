@@ -27,6 +27,7 @@ import { useFileManagerContext } from "../FileManagerContext ";
 import BcfpStandard from "./BcfpStandard";
 import DownloadPdf from "./DownloadPdf";
 import BcfpStandard1 from "./BcfpStandard1";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface TourSettingProps {
   orderData: Order | null;
@@ -34,7 +35,7 @@ interface TourSettingProps {
 
 const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
   const { formData, setFormData } = useFileManagerContext();
-
+  const { userType } = useAppContext()
   const [openColorPicker, setOpenColorPicker] = useState(false);
   const [openColorPicker1, setOpenColorPicker1] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -178,12 +179,12 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
         <div className="">
           <button
             onClick={() => DownloadPdf("pdf-section", formData.propertyNotesTitle || "my-file.pdf")}
-            className="text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
+            className={`text-center px-4 py-2 text-[13px] w-[164px] h-[32px] transition-colors ${userType}-bg text-white  rounded-[6px] font-[500]`}>
             Download PDF
           </button>
         </div>
         <div className="text-center">
-          <div className="text-[16px] font-alexandria font-bold text-[#4290E9]">
+          <div className={`text-[16px] font-alexandria font-bold ${userType}-text`}>
             HDR Stills
           </div>
           <div className="text-[12px] font-alexandria font-normal text-[#7D7D7D]">
@@ -192,14 +193,14 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
         </div>
         <div className="flex gap-3">
           <div className="text-center">
-            <div className="text-[24px] font-alexandria font-normal leading-[18px] text-[#4290E9]">
+            <div className={`text-[24px] font-alexandria font-normal leading-[18px] ${userType}-text`}>
               $155.00
             </div>
             <div className="text-[12px] font-alexandria font-normal text-[#7D7D7D]">
               25 Printed Copies
             </div>
           </div>
-          <button className="text-center px-4 py-2 text-[13px] w-[133px] h-[32px] transition-colors bg-[#4290E9] text-white  rounded-[6px] font-[500]">
+          <button className={`text-center px-4 py-2 text-[13px] w-[133px] h-[32px] transition-colors ${userType}-bg text-white  rounded-[6px] font-[500]`}>
             Paid
           </button>
         </div>
@@ -212,7 +213,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
           className="w-full space-y-4"
         >
           <AccordionItem value="FeatureSheetSettings">
-            <AccordionTrigger className=" overflow-visible px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+            <AccordionTrigger className={` overflow-visible px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
               General Information
             </AccordionTrigger>
             <AccordionContent className="grid gap-4 !overflow-visible">
@@ -449,7 +450,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </div>
                   </div>
 
-                 
+
                   <div className="mt-4">
                     <label className="text-[#666666] ">Featured Image 1</label>
                     <div className="flex gap-3">
@@ -508,7 +509,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </p>
                   </div>
 
-                  
+
                   <div className="mt-4">
                     <label className="text-[#666666] ">Featured Image 2</label>
                     <div className="flex gap-3">
@@ -567,7 +568,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     </p>
                   </div>
 
-                  
+
                   <div className="mt-4">
                     <label className="text-[#666666] ">Featured Image 3</label>
                     <div className="flex gap-3">
@@ -794,7 +795,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
           </AccordionItem>
 
           <AccordionItem value="FeatureSheetPreview">
-            <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+            <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
               <span className="flex items-center gap-2">
                 Feature Sheet Preview
               </span>

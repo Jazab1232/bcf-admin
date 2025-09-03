@@ -29,6 +29,7 @@ import { Order } from "../../orders/page";
 import DynamicMap from "@/components/DYnamicMap";
 import CustomSlideshow from "./CustomPreview";
 import TourFloorPlans from "./TourFloorPlans";
+import { useAppContext } from "@/app/context/AppContext";
 
 interface TourConfimation {
   orderData: Order | null;
@@ -43,6 +44,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
   const [activeTab, setActiveTab] = useState("Home");
   const { selectedVideoFiles } = useFileManagerContext();
   const [mainVideo, setMainVideo] = useState<File | null>(null);
+  const { userType } = useAppContext();
   // const [confirmFloor, setConfirmFloor] = useState(false);
 
   const handlePrev = () => {
@@ -83,7 +85,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
       </div>
       <Accordion type="single" defaultValue="Preview" className="w-full">
         <AccordionItem value="Preview">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t border-b border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-semibold uppercase [&>svg]:text-[#4290E9] [&>svg]:w-6 [&>svg]:h-6 [&>svg]:stroke-2">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t border-b border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-semibold uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6 [&>svg]:stroke-2`}>
             Preview
           </AccordionTrigger>
           <AccordionContent>
@@ -96,7 +98,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                       key={tab}
                       onClick={() => setActiveTab(tab)}
                       className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${activeTab === tab
-                        ? "bg-[#4290E9] text-white"
+                        ? `${userType}-bg text-white`
                         : "bg-gray-200 text-[#666666]"
                         }`}
                     >
@@ -214,7 +216,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {orderData?.agent.primary_phone && (
                           <a
                             href={`tel:${orderData.agent.primary_phone}`}
-                            className="text-[#4290E9] text-[20px] font-alexandria font-light"
+                            className={`${userType}-text text-[20px] font-alexandria font-light`}
                           >
                             {orderData.agent.primary_phone}
                           </a>
@@ -222,7 +224,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {orderData?.agent.website && (
                           <a
                             href={orderData.agent.website}
-                            className="text-[#4290E9] text-[20px] font-alexandria font-light"
+                            className={`${userType}-text text-[20px] font-alexandria font-light`}
                             target="_blank"
                             rel="noreferrer"
                           >
@@ -265,7 +267,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                           cupidatat non proident, sunt in culpa qui officia
                           deserunt mollit anim id est laborum.
                         </p>
-                        <Button className="w-max bg-[#4290E9]">
+                        <Button className={`w-max ${userType}-bg`}>
                           View Feature Sheet
                         </Button>
                       </div>

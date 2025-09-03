@@ -4,8 +4,10 @@ import { Label } from '@/components/ui/label'
 import { Check } from 'lucide-react';
 import React from 'react'
 import { useFileManagerContext } from '../FileManagerContext ';
+import { useAppContext } from '@/app/context/AppContext';
 const TourMatterport = () => {
     const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, brandedSelected, setBrandedSelected, unBrandedSelected, setUnBrandedSelected } = useFileManagerContext();
+    const { userType } = useAppContext();
     const isValidUrl = (url: string) => {
         try {
             new URL(url);
@@ -71,7 +73,7 @@ const TourMatterport = () => {
             <div className='w-full'>
                 <Accordion type="single" defaultValue="Preview" className="w-full">
                     <AccordionItem value="Preview">
-                        <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                        <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                             Matterport Preview
                         </AccordionTrigger>
                         <AccordionContent>

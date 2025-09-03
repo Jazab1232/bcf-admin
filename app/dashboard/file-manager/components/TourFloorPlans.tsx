@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CameraIcon } from "@/components/Icons";
 import { X } from "lucide-react";
 import { toast } from "sonner";
+import { useAppContext } from "@/app/context/AppContext";
 
 type DroppedMarker = {
   x: number;
@@ -21,6 +22,7 @@ type DroppedMarker = {
 function TourFloorPlans({ type = "" }) {
   const { floorFiles, selectedFiles, droppedMarkers, setDroppedMarkers } =
     useFileManagerContext();
+  const { userType } = useAppContext();
   // const [droppedMarkers, setDroppedMarkers] = useState<DroppedMarker[]>([]);
   const [draggedFile, setDraggedFile] = useState<File | null>(null);
   const [selectedImageId, setSelectedImageId] = useState(
@@ -191,11 +193,11 @@ function TourFloorPlans({ type = "" }) {
                     setPreviewMarker(marker);
                   }}
                 >
-                   {type !== "confirm" ? (
+                  {type !== "confirm" ? (
                     <CameraIcon width={20} height={20} />
-                    ) : (
+                  ) : (
                     <CameraIcon width={30} height={30} />
-                    )}
+                  )}
                 </div>
               ))}
 
@@ -205,7 +207,7 @@ function TourFloorPlans({ type = "" }) {
                   onClick={() => setPreviewMarker(null)}
                   className="absolute top-4 right-4 text-black text-[20px] bg-white rounded-full z-10 p-[2px]"
                 >
-                  <X className="w-[20px] h-[20px]"/>
+                  <X className="w-[20px] h-[20px]" />
                 </button>
 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -270,7 +272,7 @@ function TourFloorPlans({ type = "" }) {
             <div className="flex justify-end gap-5 mt-5">
               <Button
                 onClick={handleAddSnapshot}
-                className="bg-[#4290E9] hover:bg-[#4898f3]"
+                className={`${userType}-bg hover-${userType}-bg`}
               >
                 {activeMarkerIndex !== null ? "Update" : "Add"}
               </Button>
@@ -331,7 +333,7 @@ function TourFloorPlans({ type = "" }) {
         </div>
       )}
 
-      
+
     </div>
   );
 }

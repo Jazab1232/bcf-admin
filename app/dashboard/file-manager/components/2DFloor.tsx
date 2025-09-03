@@ -11,6 +11,7 @@ import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
 import PhotoPreviewModal from './PhotoPreviewModal';
 import { DownloadIcon } from '@/components/Icons';
+import { useAppContext } from '@/app/context/AppContext';
 type Props = {
     orderData: Order | null;
     currentService?: Services;
@@ -33,6 +34,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     );
     const fileInputRef = React.useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
+    const { userType } = useAppContext()
     const dragCounter = useRef(0);
 
     const confirmAndExecute = () => {
@@ -42,7 +44,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     useEffect(() => {
         setArea(orderData?.areas ?? []);
     }, [orderData]);
-    
+
     const handleFilesChange = (selectedFiles: File[]) => {
         if (selectedFiles.length === 0) return;
 
@@ -69,7 +71,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
         }
 
     }, [files])
-  
+
     const handleDrop = useCallback((e: DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
@@ -121,11 +123,11 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     return (
         <div>
             <div className='w-full justify-between h-[65px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB] px-6' >
-                <Button onClick={() => fileInputRef.current?.click()} className='w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Add File</Button>
-                <p className='text-[16px] font-bold text-[#4290E9]'>2D Floor Plans</p>
+                <Button onClick={() => fileInputRef.current?.click()} className={`w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] ${userType}-border ${userType}-bgtext-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>Add File</Button>
+                <p className={`text-[16px] font-bold ${userType}-text`}>2D Floor Plans</p>
                 {dragging && (
                     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
-                       
+
                     </div>
                 )}
                 <div className='flex items-center gap-x-[14px]'>
@@ -138,7 +140,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                                 //  prev.map(file => ({ ...file, upload: true }))
                                 // );
                             }}
-                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'} h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`} h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
                     </div>
                     <input
                         type="file"
@@ -156,7 +158,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
             </div>
             <div className='px-[200px] pt-[54px]'>
                 <div className='px-[80px] pb-[60px] gap-y-6'>
-                    <p className='font-semibold text-lg text-[#4290E9] uppercase'>Square Footage</p>
+                    <p className={`font-semibold text-lg ${userType}-text uppercase`}>Square Footage</p>
                     <div className="flex justify-center">
                         <div className="grid grid-cols-2 w-[700px] gap-y-4 text-[15px] font-normal text-[#666666] px-[66px] pt-6">
                             <div className='flex justify-between pr-10'>
@@ -195,7 +197,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                                 {otherFiles.map((file, idx) => (
                                     <div key={idx} className='justify-self-center'>
                                         <div>
-                                            <p className='uppercase text-lg font-semibold text-[#4290E9] pl-3 pb-2'>{file.type}</p>
+                                            <p className={`uppercase text-lg font-semibold ${userType}-text pl-3 pb-2`}>{file.type}</p>
                                             <div className="relative w-[280px] h-[175px] border border-[#A8A8A8] rounded-[6px] bg-[#EEEEEE] overflow-hidden">
                                                 {/* eslint-disable @next/next/no-img-element */}
                                                 <img
@@ -251,7 +253,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
 
                                 {additionalFiles.length > 0 && (
                                     <div className="col-span-3">
-                                        <p className='uppercase text-lg font-semibold text-[#4290E9] pl-3 ml-11 pb-2'>Additional Files</p>
+                                        <p className={`uppercase text-lg font-semibold ${userType}-text pl-3 ml-11 pb-2`}>Additional Files</p>
                                         <div className="grid grid-cols-3 gap-6">
                                             {additionalFiles.map((file, idx) => (
                                                 <div key={idx} className='justify-self-center '>
@@ -339,7 +341,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                     setSelectedPreviewFile(null);
                 }}
                 onReplace={() => {
-                    setReplacingFile(selectedPreviewFile); 
+                    setReplacingFile(selectedPreviewFile);
                     setShowFilePreviewModal(false);
                     fileInputRef.current?.click();
                 }}

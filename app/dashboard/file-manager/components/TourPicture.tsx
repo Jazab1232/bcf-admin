@@ -19,6 +19,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import CustomSlideshow from "./CustomPreview";
 import { Label } from "@/components/ui/label";
+import { useAppContext } from "@/app/context/AppContext";
 
 function TourPicture() {
   const {
@@ -34,6 +35,7 @@ function TourPicture() {
     setSelectedAudioTrack,
   } = useFileManagerContext();
   const [autoPlay, setAutoPlay] = useState<boolean>(true);
+  const { userType } = useAppContext()
   //   const [selectedEffect, setSelectedEffect] = useState("fade-in");
   //   const [selectedDelay, setSelectedDelay] = useState(4000);
   //   const [selectedAudioTrack, setSelectedAudioTrack] = useState("none");
@@ -58,7 +60,7 @@ function TourPicture() {
   //     }
   //   };
   const handleAudioTrackChange = async (track: string) => {
-    setSelectedAudioTrack(track); // ✅ This line fixes the select value not updating
+    setSelectedAudioTrack(track);
 
     if (track === "none") {
       setAudioUrl(undefined);
@@ -128,7 +130,7 @@ function TourPicture() {
         className="w-full"
       >
         <AccordionItem value="item-1">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}   [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Arrange Photos (26)
           </AccordionTrigger>
           <AccordionContent>
@@ -148,9 +150,8 @@ function TourPicture() {
                           className={`cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]`}
                           style={{
                             clipPath: "polygon(100% 0, 0 0, 100% 100%)",
-                            backgroundColor: `${
-                              file.upload ? "#6BAE41" : "#E06D5E"
-                            }`,
+                            backgroundColor: `${file.upload ? "#6BAE41" : "#E06D5E"
+                              }`,
                           }}
                           onClick={() => {
                             setSelectedFiles((prev) =>
@@ -201,7 +202,7 @@ function TourPicture() {
         </AccordionItem>
 
         <AccordionItem value="item-2">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase  ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Slideshow Video Settings
           </AccordionTrigger>
           <AccordionContent className="grid gap-4">
@@ -345,7 +346,7 @@ function TourPicture() {
         </AccordionItem>
 
         <AccordionItem value="item-3">
-          <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase  ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Slideshow Video Preview
           </AccordionTrigger>
           <AccordionContent>

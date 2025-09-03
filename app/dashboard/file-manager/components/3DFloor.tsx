@@ -7,20 +7,21 @@ import { Check } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
+import { useAppContext } from '@/app/context/AppContext';
 // import FileUploader from './FileUploader';
 
 function FileTab2({ currentService }: { currentService?: Services }) {
-    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink,  setPreviewFiles } = useFileManagerContext();
+    const { unbrandedLink, setUnbrandedLink, brandedLink, setBrandedLink, setPreviewFiles } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const dragCounter = useRef(0);
-
+    const { userType } = useAppContext()
     const handleFileInputClick = () => {
         fileInputRef.current?.click();
     };
 
-     const isValidUrl = (url: string) => {
+    const isValidUrl = (url: string) => {
         try {
             new URL(url);
             return true;
@@ -110,7 +111,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         <Button
 
                             onClick={handleFileInputClick}
-                            className='bg-[#4290E9] h-[32px] w-[150px] flex justify-center items-center hover:bg-[#4999f5]'>Add File</Button>
+                            className={`!${userType}-bg       h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg `}>Add File</Button>
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -121,14 +122,14 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         />
                     </div>
                     <div>
-                        <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : '3D Tour'} </span>
+                        <p className='flex flex-col'><span className={`${userType}-text font-bold`}>{currentService ? currentService.name : '3D Tour'} </span>
                             {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                         </p>
                     </div>
                     <div>
                         <Button
                             onClick={() => setMediaUploaded(true)}
-                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
+                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
                     </div>
                 </div>
 
@@ -155,7 +156,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
             <div className='w-full'>
                 <Accordion type="single" defaultValue="Preview" className="w-full">
                     <AccordionItem value="Preview">
-                        <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
+                        <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}   [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
                             Matterport Preview
                         </AccordionTrigger>
                         <AccordionContent>
