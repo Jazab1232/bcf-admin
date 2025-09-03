@@ -27,6 +27,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { UpdateAgentStatus } from "@/app/dashboard/agents/agents";
+import { useAppContext } from "@/app/context/AppContext";
 
 export type Agent = {
     uuid?: string;
@@ -133,7 +134,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
 
                 return (
                     <div
-                        className="text-[#4290E9] cursor-pointer"
+                        className={`text-[#4290E9] cursor-pointer ${userType}-text`}
                         onClick={handleClick}
                     >
                         {first_name} {last_name}
@@ -293,6 +294,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
             rowSelection,
         },
     });
+    const {userType} = useAppContext();
     return (
         <div>
             <div className="w-full">

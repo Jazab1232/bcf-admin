@@ -123,8 +123,8 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     return (
         <div>
             <div className='w-full justify-between h-[65px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB] px-6' >
-                <Button onClick={() => fileInputRef.current?.click()} className={`w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] ${userType}-border ${userType}-bgtext-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>Add File</Button>
-                <p className={`text-[16px] font-bold ${userType}-text`}>2D Floor Plans</p>
+                <Button onClick={() => fileInputRef.current?.click()} className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
+                <p className={`text-[16px] font-bold ${userType}-text`}>{currentService?.name}</p>
                 {dragging && (
                     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
 

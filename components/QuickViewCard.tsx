@@ -284,7 +284,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                             <div className="grid grid-cols-1 gap-y-[12px]">
                                 <div className="flex items-center space-x-[18px]">
                                     <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                                    <span className="text-[15px] font-[400] text-[#4290E9] leading-[32px]">{data.email}</span>
+                                    <span className={`text-[15px] font-[400] text-[#4290E9] leading-[32px] ${userType}-text`}>{data.email}</span>
                                 </div>
                                 <div className="flex items-center space-x-[18px]">
                                     <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />

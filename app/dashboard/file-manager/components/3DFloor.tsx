@@ -111,7 +111,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                         <Button
 
                             onClick={handleFileInputClick}
-                            className={`!${userType}-bg       h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg `}>Add File</Button>
+                            className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
                         <input
                             ref={fileInputRef}
                             type="file"

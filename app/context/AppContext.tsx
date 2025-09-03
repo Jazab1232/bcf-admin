@@ -9,7 +9,7 @@ type AppContextType = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-    const [userType, setUserType] = useState<string>("");
+    const [userType, setUserType] = useState<string>("admin");
     useEffect(() => {
         const userType = localStorage.getItem('userType')
         setUserType(userType || '')

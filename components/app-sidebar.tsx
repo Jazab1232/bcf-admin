@@ -154,9 +154,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                (userType === "agent" && group.title === "DATA");
       }
 
-      if (userType === "agent" && item.url === "/dashboard/global-settings") {
-        item.title = "Settings";
-      }
+      if ((userType === "agent" || userType === "vendor") && item.url === "/dashboard/global-settings") {
+  item.title = "Settings";
+}
 
       // Existing filters for agent
       if (userType === "agent") {
@@ -164,6 +164,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           "/dashboard/admin",
           "/dashboard/services", 
           "/dashboard/agents",
+          "/dashboard/vendors"
+        ];
+        return !restrictedUrls.includes(item.url);
+      }
+
+      // Existing filters for vendor
+      if (userType === "vendor") {
+        const restrictedUrls = [
+          "/dashboard/admin",
           "/dashboard/vendors"
         ];
         return !restrictedUrls.includes(item.url);
