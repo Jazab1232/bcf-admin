@@ -153,7 +153,7 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
 
                     <div onClick={() => {
                         onQuickView1("agent", agent);
-                    }} className="text-[#4290E9] cursor-pointer">{first_name} {last_name}</div>
+                    }} className={`${userType}-text cursor-pointer`}>{first_name} {last_name}</div>
                 );
             },
         },

@@ -795,6 +795,7 @@ const ListingsFrom = () => {
                                             </Table>
                                             <p className={`${currentListing && currentListing?.orders ? 'hidden' : 'flex'} text-[24px] flex justify-center items-center my-[20px]`}> No Order Found</p>
                                         </div> */}
+                    {(userType === 'admin' || userType === 'agent') && (
                     <div className="flex items-center gap-[16px]">
                       <Switch
                         checked={tourActivated}
@@ -805,6 +806,7 @@ const ListingsFrom = () => {
                         Activate Tour
                       </Label>
                     </div>
+                    )}
                     <div className="text-[#424242] w-full text-[14px] flex flex-col gap-[16px]">
                       {/* <div className="w-full">
                                                 <Label>Schedule Publish Date</Label>
@@ -818,6 +820,7 @@ const ListingsFrom = () => {
                                                     <Calendar className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]" strokeWidth={1} />
                                                 </div>
                                             </div> */}
+                      {(userType === 'admin' || userType === 'agent') && (
                       <div className="w-full">
                         <Label>Schedule Publish Date</Label>
                         <div className="relative w-full">
@@ -839,7 +842,7 @@ const ListingsFrom = () => {
                             {fieldErrors.publish_date[0]}
                           </p>
                         )}
-                      </div>
+                      </div>)}
                       <div className=" w-full">
                         <Label>Property Website</Label>
                         <div className="relative w-full ">
@@ -995,7 +998,11 @@ const ListingsFrom = () => {
                       <Switch
                         checked={Isstaticmail}
                         onCheckedChange={setIsStaticmail}
-                        className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#4CAF50] "
+                        className={`data-[state=unchecked]:bg-[#E06D5E] 
+                          ${userType === "admin" ? "data-[state=checked]:bg-[#4290E9]" : ""}
+                          ${userType === "agent" ? "data-[state=checked]:bg-[#6BAE41]" : ""}
+                          ${userType === "vendor" ? "data-[state=checked]:bg-[#DC9600]" : ""}
+                        `}
                       />
                       <Label>Send Statistics Email</Label>
                       <Select

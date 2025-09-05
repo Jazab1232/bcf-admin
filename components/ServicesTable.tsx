@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { DeleteService, UpdateServiceStatus } from "@/app/dashboard/services/services";
 import { toast } from "sonner";
 import ImagePopup from "./ImagePopup";
+import { useAppContext } from "@/app/context/AppContext";
 
 type ServicesTableProps = {
   data: Services[];
@@ -32,6 +33,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 }) => {
   const [imagePopupOpen, setImagePopupOpen] = React.useState(false);
   const [selectedImageUrl, setSelectedImageUrl] = React.useState<string | undefined>(undefined);
+  const {userType} = useAppContext();
 
   const router = useRouter();
 
@@ -127,7 +129,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 
                 return (
                   <TableRow key={i}>
-                    <TableCell className="text-[15px] font-[400] text-[#666666] pl-[20px]">
+                    <TableCell className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}>
                       {service.name}
                     </TableCell>
                     <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
@@ -141,7 +143,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                         }}
                         className="cursor-pointer"
                       >
-                        <PreviewImage className="w-[24px] h-[24px] object-cover" />
+                        <PreviewImage className={`w-[24px] h-[24px] object-cover ${userType}-text-svg`} />
                       </div>
                     </TableCell>
                     <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">

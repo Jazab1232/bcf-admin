@@ -69,7 +69,7 @@ function Page() {
   >([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
   const [selectedVendors, setselectedVendors] = React.useState('');
-  const { userType } = useAppContext()
+  const { userType } = useAppContext();
 
   const router = useRouter();
   const params = useParams();
@@ -240,7 +240,7 @@ function Page() {
         className="w-full space-y-4"
       >
         <AccordionItem value="property">
-          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9] ' : '[&>svg]:text-[#6BAE41] '} [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Order Details
           </AccordionTrigger>
           <AccordionContent className="grid gap-4">
@@ -354,14 +354,16 @@ function Page() {
                   <div className="col-span-2 flex flex-col gap-[16px]">
                     <Button
                       onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)} // 👈 your target route
-                      className="col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] border-[#6BAE41] bg-[#6BAE41] text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#76c347] font-raleway"
+                      className={`col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-85 font-raleway`}
                     >
                       Go To File Manager
                     </Button>
+                    {(userType === 'admin' || userType === 'agent') && (
                     <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
                       <p>Require payment before releasing materials</p>
                       <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
                     </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -372,7 +374,7 @@ function Page() {
         </AccordionItem>
 
         <AccordionItem value="additional">
-          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
             Order Details
           </AccordionTrigger>
           <AccordionContent className="grid gap-4">

@@ -93,7 +93,7 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
             <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Address</TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Location</TableHead>
-              {userType === 'admin' && (
+              {(userType === 'admin' || userType === 'vendor') && (
                 <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Agent</TableHead>
               )}
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Added</TableHead>
@@ -146,10 +146,10 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                   <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                     {listing?.city + ', ' + listing?.province + ', ' + listing?.postal_code + ', ' + listing?.country + ','}
                   </TableCell>
-                  {userType === 'admin' && (
+                  {(userType === 'admin' || userType === 'vendor') && (
                     <TableCell
                       onClick={() => onQuickView1("agent", listing.agent)}
-                      className="text-[15px] font-[400] text-[#4290E9] cursor-pointer "
+                      className={`text-[15px] font-[400] ${userType}-text cursor-pointer `}
                     >
                       {listing.agent?.first_name + ' ' + listing.agent?.last_name || 'N/A'}
                     </TableCell>
