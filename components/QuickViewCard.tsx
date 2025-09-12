@@ -446,11 +446,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                     {/* Actions */}
 
                 </CardContent>
+                {userType!== 'vendor' &&
                 <CardFooter className="p-0 !mt-[40px]">
                     <div className=" w-full flex justify-start gap-[10px] ">
                         {type === "agent" && (
                             <Link
-                                href={`/dashboard/agents/create/${data.uuid}`}
+                            href={`/dashboard/agents/create/${data.uuid}`}
                                 className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
@@ -482,8 +483,8 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         )}
                         {type === "vendors" && (
                             <Link
-                                href={`/dashboard/vendors/create/${data.uuid}`}
-                                className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
+                            href={`/dashboard/vendors/create/${data.uuid}`}
+                            className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                             >
                                 Edit
                             </Link>
@@ -491,11 +492,12 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
                         {/* <Button
                             className="bg-[#4290E9] rounded-none text-white w-[132px] h-[32px] hover:bg-[#4290E9]"
                             onClick={() => setShowDialog(true)}
-                        >
+                            >
                             History
-                        </Button> */}
+                            </Button> */}
                     </div>
                 </CardFooter>
+                            }
             </Card>
             <NotificationDialog
                 open={showDialog}

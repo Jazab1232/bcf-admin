@@ -138,11 +138,28 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [vendorBreaks, setVendorBreaks] = useState<CalendarEvent[]>([]);
     const [selectedBreakEvent, setSelectedBreakEvent] = useState<CalendarEvent | null>(null);
     const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
+    const [popupType, setPopupType] = useState<string>('break');
 
 
     useEffect(() => {
-        const breaks = generateWeeklyBreakEvents(vendorData, date);
-        setVendorBreaks(userType === 'admin' ? breaks : []);
+
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+
+        const currentvendorData = vendorData.find((vendor) => vendor.uuid === userInfo?.uuid);
+        console.log('currentvendorData', currentvendorData);
+
+        let breaks: CalendarEvent[] = [];
+
+        if (userType === 'vendor' && userInfo?.uuid) {
+            breaks = generateWeeklyBreakEvents(currentvendorData ? [currentvendorData] : [], date);
+        } else if (userType === 'admin') {
+            breaks = generateWeeklyBreakEvents(vendorData, date);
+        } else {
+            breaks = [];
+        }
+
+        setVendorBreaks(breaks);
+
     }, [vendorData, date, userType]);
 
 
@@ -296,15 +313,33 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     <button onClick={() => onNavigate('PREV')} className='w-[30px] h-[30px] flex justify-center items-center hover:bg-gray-300 rounded-full'>
                         <ChevronLeft color='#7D7D7D' />
                     </button>
+
                     <button onClick={() => onNavigate('NEXT')} className='w-[30px] h-[30px] flex justify-center items-center hover:bg-gray-300 rounded-full'>
                         <ChevronRight color='#7D7D7D' />
                     </button>
                 </div>
                 <div className='flex gap-[16px] w-auto pr-[20px]'>
-                    {userType==='admin' &&
-                    <Button onClick={() => setOpen(true)} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Break</Button>
+                    {(userType === 'vendor') &&
+                        <Button
+                            onClick={() => {
+                                setOpen(true)
+                                setPopupType('time_off')
+                            }}
+                            className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Time Off</Button>
                     }
-                    <Link href={'/dashboard/orders/create'} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Create New Booking</Link>
+
+                    {(userType === 'admin' || userType === 'vendor') &&
+                        <Button
+                            onClick={() => {
+                                setOpen(true)
+                                setPopupType('break')
+                            }}
+                            className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Break</Button>
+                    }
+
+                    {(userType !== 'vendor') &&
+                        <Link href={'/dashboard/orders/create'} className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg rounded-[6px] text-[#fff] flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Create New Booking</Link>
+                    }
                 </div>
             </div>
         );
@@ -352,7 +387,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
     return (
         <div style={{ height: 'auto' }}>
-            <AddBreakPopup onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
+            <AddBreakPopup popupType={popupType } onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
             {visibleDays == 7 &&
                 <Calendar
                     localizer={localizer}

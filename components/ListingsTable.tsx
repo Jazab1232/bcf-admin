@@ -97,7 +97,8 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                 <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Agent</TableHead>
               )}
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Added</TableHead>
-              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>
+              {userType !== 'vendor' &&
+                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -163,24 +164,26 @@ const ListingsTable: React.FC<ListingsTableProps> = ({
                       })
                       : "N/A"}
                   </TableCell>
-                  <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
-                    <Switch
-                      checked={!!listing.status}
-                      onCheckedChange={async (checked) => {
-                        const data = await handleUpdateStatus(listing.uuid || '', checked);
-                        if (setListingsData && data?.data?.uuid) {
-                          setListingsData((prev: Listings[]) =>
-                            prev.map((list: Listings) =>
-                              list.uuid === data.data.uuid ? { ...list, status: checked } : list
-                            )
-                          );
-                        }
-                      }}
-                      className={`${listing.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
-                    />
+                  {userType !== 'vendor' &&
+                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
+                      <Switch
+                        checked={!!listing.status}
+                        onCheckedChange={async (checked) => {
+                          const data = await handleUpdateStatus(listing.uuid || '', checked);
+                          if (setListingsData && data?.data?.uuid) {
+                            setListingsData((prev: Listings[]) =>
+                              prev.map((list: Listings) =>
+                                list.uuid === data.data.uuid ? { ...list, status: checked } : list
+                              )
+                            );
+                          }
+                        }}
+                        className={`${listing.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                      />
 
-                    <DropdownActions options={options} />
-                  </TableCell>
+                      <DropdownActions options={options} />
+                    </TableCell>
+                  }
                 </TableRow>
               })
             )}

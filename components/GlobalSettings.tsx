@@ -63,7 +63,7 @@ type TimeZoneOption = {
     label: string;
     value: string;
 };
-interface PaymentCard {
+export interface PaymentCard {
     uuid: string;
     type: 'visa' | 'mastercard' | 'amex';
     last_four: string;

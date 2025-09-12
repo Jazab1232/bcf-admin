@@ -114,6 +114,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathSegments = pathname.split('/').filter(Boolean);
   const showBackButton = pathSegments.length > 2;
   //const parentPath = `/${pathSegments.slice(0, -1).join('/')}`;
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+
   async function logoutUser() {
     const token = localStorage.getItem("token");
 
@@ -124,6 +126,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     try {
       localStorage.removeItem("token");
+      localStorage.removeItem("userType");
+      localStorage.removeItem("userInfo");
       router.push("/login-user");
       await Logout(token);
     } catch (error: unknown) {
@@ -144,55 +148,61 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     // Hide entire PEOPLE group for agents
     return !(userType === "agent" && group.title === "PEOPLE");
   })
-  .map(group => ({
-    ...group,
-    title: userType === "agent" && group.title === "GENERAL" ? "SETTINGS" : group.title,
-    items: group.items.filter(item => {
-      // Special handling for Sub Accounts
-      if (item.url === "/dashboard/sub-accounts") {
-        return (userType === "admin" && group.title === "PEOPLE") || 
-               (userType === "agent" && group.title === "DATA");
-      }
+    .map(group => ({
+      ...group,
+      title: userType === "agent" && group.title === "GENERAL" ? "SETTINGS" : group.title,
+      items: group.items.filter(item => {
+        // Special handling for Sub Accounts
+        if (item.url === "/dashboard/sub-accounts") {
+          return (userType === "admin" && group.title === "PEOPLE") ||
+            (userType === "agent" && group.title === "DATA");
+        }
 
-      if ((userType === "agent" || userType === "vendor") && item.url === "/dashboard/global-settings") {
-  item.title = "Settings";
-}
+        if ((userType === "agent" || userType === "vendor") && item.url === "/dashboard/global-settings") {
+          item.title = "Settings";
+        }
 
-      // Existing filters for agent
-      if (userType === "agent") {
-        const restrictedUrls = [
-          "/dashboard/admin",
-          "/dashboard/services", 
-          "/dashboard/agents",
-          "/dashboard/vendors"
-        ];
-        return !restrictedUrls.includes(item.url);
-      }
+        // Existing filters for agent
+        if (userType === "agent") {
+          const restrictedUrls = [
+            "/dashboard/admin",
+            "/dashboard/services",
+            "/dashboard/agents",
+            "/dashboard/vendors"
+          ];
+          return !restrictedUrls.includes(item.url);
+        }
 
-      // Existing filters for vendor
-      if (userType === "vendor") {
-        const restrictedUrls = [
-          "/dashboard/admin",
-          "/dashboard/vendors"
-        ];
-        return !restrictedUrls.includes(item.url);
-      }
+        // Existing filters for vendor
+        if (userType === "vendor") {
+          const restrictedUrls = [
+            "/dashboard/admin",
+            "/dashboard/vendors"
+          ];
+          return !restrictedUrls.includes(item.url);
+        }
 
-      return true;
-    })
-  }));
+        return true;
+      })
+    }));
   return (
     <Sidebar {...props} className="p-0 bg-[#E4E4E4] font-alexandria border border-[#BBBBBB]">
       <SidebarHeader className={`${userType}-bg p-0 h-[80px]`}>
         <div className="flex items-center p-4 gap-x-2.5">
           <Avatar className="h-8 w-8">
-            <AvatarImage src="https://github.com/shadcn.png" />
+            <AvatarImage
+              src={
+                userInfo?.avatar_url
+                  ? `${userInfo.avatar_url}`
+                  : "https://github.com/shadcn.png"
+              }
+            />
             <AvatarFallback>CN</AvatarFallback>
           </Avatar>
           <div>
             <p className="text-[14px] font-normal text-white font-alexandria leading-4">BC Floor Plans</p>
             <p className="text-[14px] font-normal text-white font-alexandria leading-4">Media Company Owner</p>
-            <p className="text-[12px] font-normal text-white font-alexandria leading-4">Taylor Tayburn</p>
+            <p className="text-[12px] font-normal text-white font-alexandria leading-4">{userInfo.first_name} {userInfo.last_name}</p>
           </div>
         </div>
       </SidebarHeader>

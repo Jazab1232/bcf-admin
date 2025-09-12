@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Input } from '@/components/ui/input'
@@ -16,13 +16,16 @@ import { useParams, useRouter } from 'next/navigation'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog'
 import { Create, Edit, GetOne, GetServices, VendorAddress, VendorPayload, VendorService, VendorSettings, WorkHours } from '../vendors'
 import { SaveModal } from '@/components/SaveModal'
-import DynamicMap from '@/components/DYnamicMap'
 import { ArrowDown, ArrowDownOrange, ArrowUp, ArrowUpOrange, ChevronDownIcon, DropDownArrow } from '@/components/Icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Check, Plus } from 'lucide-react'
-import { friendlyTimeZoneNames } from '@/components/GlobalSettings'
+import { Check, Plus, X } from 'lucide-react'
+import { friendlyTimeZoneNames, PaymentCard } from '@/components/GlobalSettings'
 import ServiceItem from '@/components/ServiceItem'
 import TravelTable from '@/components/TravelTable'
+import { useAppContext } from '@/app/context/AppContext'
+import PaymentDialog from '@/components/PaymentDialog'
+import { DeleteCard, GetPaymentMethod } from '../../global-settings/global-settings'
+import MapsPolygonEditor from '@/components/MapsPolygonEditor'
 interface VendorCompany {
     company_name: string;
     company_website: string;
@@ -141,8 +144,12 @@ const VendorForm = () => {
     const [services, setServices] = useState<{ serviceId: string; hourlyRate: number; timeNeeded: string; }[]>([]);
     const [open, setOpen] = useState(false);
     const [servicesData, setServicesData] = useState<Services[]>([]);
+    const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
+    const [cards, setCards] = useState<PaymentCard[]>([]);
     //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     const [isAddingService, setIsAddingService] = useState(false);
+    const { userType } = useAppContext();
+
     const handleReset = () => {
         setPassword("");
     };
@@ -169,7 +176,8 @@ const VendorForm = () => {
             setCompanyProvince('');
         }
     }, [companyCountry]);
-
+    const capitalizeFirst = (str: string) =>
+        str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
     // useEffect(() => {
     //     setCountries(Country.getAllCountries());
     // }, []);
@@ -220,7 +228,20 @@ const VendorForm = () => {
 
         setTimeZoneOptions(options);
     }, []);
-    // Inside your component
+
+    const fetchPaymentMethods = useCallback(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            console.log("Token not found.");
+            return;
+        }
+
+        GetPaymentMethod(token)
+            .then((res) => setCards(Array.isArray(res.data) ? res.data : []))
+            .catch((err) => console.log("Error fetching data:", err.message));
+    }, []);
+
     useEffect(() => {
         if (!serviceId || !hourlyRate || !timeNeeded) return;
 
@@ -264,20 +285,35 @@ const VendorForm = () => {
     }, []);
     useEffect(() => {
         const token = localStorage.getItem("token");
+        let idToUse: string = '';
 
+        if (userType === "vendor") {
+            const userInfo = localStorage.getItem("userInfo");
+            if (userInfo) {
+                try {
+                    const parsedInfo = JSON.parse(userInfo);
+                    idToUse = parsedInfo.uuid;
+                } catch (err) {
+                    console.error("Failed to parse userInfo:", err);
+                }
+            }
+        } else {
+            idToUse = userId;
+        }
         if (!token) {
             console.log('Token not found.')
             return;
         }
 
-        if (userId) {
-            GetOne(token, userId)
+        if (idToUse) {
+            GetOne(token, idToUse)
                 .then(data => setCurrentUser(data.data))
                 .catch(err => console.log(err.message));
         } else {
             console.log('User ID is undefined.');
         }
-    }, [userId]);
+    }, [userId, userType]);
+
     useEffect(() => {
         if (currentUser) {
             setFirstName(currentUser.first_name || "");
@@ -529,7 +565,7 @@ const VendorForm = () => {
                     repeat_weekly: repeat,
                     commute_minutes: parseInt(commuteTime) || 0,
                     timezone: timeZone,
-                    break_start: convertTo24HourFormat(breakStartTime), // or a value if applicable
+                    break_start: convertTo24HourFormat(breakStartTime),
                     break_end: convertTo24HourFormat(breakEndTime),
                 },
                 company: {
@@ -551,15 +587,39 @@ const VendorForm = () => {
                     force_service_area: forceServiceArea ? 1 : 0
                 }
             };
+            let idToUse: string = '';
 
-            if (userId) {
+            if (userType === "vendor") {
+                const userInfo = localStorage.getItem("userInfo");
+                if (userInfo) {
+                    try {
+                        const parsedInfo = JSON.parse(userInfo);
+                        idToUse = parsedInfo.uuid;
+                    } catch (err) {
+                        console.error("Failed to parse userInfo:", err);
+                    }
+                }
+            } else {
+                idToUse = userId;
+            }
+            if (!token) {
+                console.log('Token not found.')
+                return;
+            }
+            if (idToUse) {
                 // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
-                await Edit(userId, updatedPayload, token);
-                toast.success('Vendors updated successfully');
+                await Edit(idToUse, updatedPayload, token);
                 setIsLoading(true)
-                setOpenSaveDialog(true)
-                router.push('/dashboard/vendors');
+                if (userType !== 'vendor') {
+
+                    setOpenSaveDialog(true)
+                    router.push('/dashboard/vendors');
+                    toast.success('Vendors updated successfully');
+                } else {
+
+                    toast.success('Settings updated successfully');
+                }
                 setIsLoading(false)
             } else {
                 await Create(payload, token);
@@ -700,12 +760,36 @@ const VendorForm = () => {
         };
         setServices(updatedServices);
     };
+
+    const removeCard = (uuid: string) => {
+        setCards((prev) => prev.filter((card) => card.uuid !== uuid));
+    };
+
+    const handleDelete = async (uuid: string) => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+            await DeleteCard(uuid, token);
+            removeCard(uuid);
+            toast.success("Card removed Successfully");
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                console.error("Failed to delete card:", err.message);
+            } else {
+                console.error("Failed to delete card:", err);
+            }
+        }
+    };
     console.log("fieldErrors", fieldErrors);
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
-                <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Vendor
-                    {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Create'}</p>
+                {userType === "vendor" &&
+                    <p className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}> Settings</p>}
+                {userType !== "vendor" &&
+                    <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'> Vendor
+                        {currentUser ? ` › ${currentUser.first_name} ${currentUser.last_name}` : ' › Create'}</p>}
                 <div className='flex gap-[10px] items-center'>
                     {/* {(active === "travel") && (
                         <Button
@@ -722,7 +806,7 @@ const VendorForm = () => {
                         </Button>
                     )} */}
                     {(active === "details") && (
-                        <Button onClick={(e) => { handleSubmit(e) }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Save Changes</Button>
+                        <Button onClick={(e) => { handleSubmit(e) }} className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>Save Changes</Button>
                     )}
                 </div>
             </div>
@@ -734,39 +818,40 @@ const VendorForm = () => {
                 backLink="/dashboard/vendors"
                 title={'Vendors'}
             />
-            <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
-                <div className="flex gap-2">
-                    <button
-                        onClick={() => setActive("details")}
-                        className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
+            {userType !== "vendor" &&
+                <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setActive("details")}
+                            className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "details" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
-                    >
-                        DETAILS
-                    </button>
-                    {/* <button
+                        >
+                            DETAILS
+                        </button>
+                        {/* <button
                         onClick={() => setActive("history")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                 ${active === "history" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         HISTORY
                     </button> */}
-                    {currentUser?.uuid && (
-                        <button
-                            onClick={() => setActive("travel")}
-                            className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
+                        {currentUser?.uuid && (
+                            <button
+                                onClick={() => setActive("travel")}
+                                className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                              ${active === "travel" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
-                        >
-                            TRAVEL
-                        </button>
-                    )}
-                </div>
-            </div>
+                            >
+                                TRAVEL
+                            </button>
+                        )}
+                    </div>
+                </div>}
             <div>
                 {(active === "details") && (
                     <form >
                         <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service"]} className="w-full space-y-4">
                             <AccordionItem value="profile">
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>PROFILE</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PROFILE</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -916,13 +1001,14 @@ const VendorForm = () => {
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
-                                                <div className='col-span-2 h-[200px]'>
-                                                    <DynamicMap
+                                                <div className='col-span-2 '>
+                                                    {/* <DynamicMap
                                                         address={companyAddress}
                                                         city={companyCity}
                                                         province={companyProvince}
                                                         country={companyCountry}
-                                                    />
+                                                    /> */}
+                                                    <MapsPolygonEditor />
                                                 </div>
                                                 {!currentUser && (
                                                     <div className='col-span-2'>
@@ -959,7 +1045,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="location" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>LOCATION</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>LOCATION</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1056,7 +1142,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="branding">
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Branding Assets</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>Branding Assets</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1095,7 +1181,7 @@ const VendorForm = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                <p className="text-[10px] text-[#6BAE41] ">
+                                                <p className={`text-[10px] ${userType}-text`}>
                                                     Avatar 96 x 96, PNG or JPG
                                                 </p>
 
@@ -1135,7 +1221,7 @@ const VendorForm = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                <p className="text-[10px] text-[#6BAE41] ">
+                                                <p className={`text-[10px] ${userType}-text`}>
                                                     Company logo 512 x 512, PNG or JPG
                                                 </p>
 
@@ -1178,7 +1264,7 @@ const VendorForm = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                <p className="text-[10px] text-[#4290E9] ">
+                                                <p className={`text-[10px] ${userType}-text`}>
                                                     Company banner 1600 x 720, PNG or JPG
                                                 </p>
                                             </div>
@@ -1188,7 +1274,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="hours" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>WORK HOURS</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4]  ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>WORK HOURS</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1266,8 +1352,7 @@ const VendorForm = () => {
                                                         </PopoverTrigger>
 
                                                         <PopoverContent
-                                                            className="w-[410px] p-2 border border-[#BBBBBB] bg-white 
-                            "
+                                                            className="w-[410px] p-2 border border-[#BBBBBB] bg-white "
                                                             align="start"
                                                         >
                                                             <div className="grid gap-2">
@@ -1456,7 +1541,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="service" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICES</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICES</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1592,7 +1677,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="vendor" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>VENDOR RATE SETTINGS</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='w-full flex flex-col items-center'>
                                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
@@ -1633,7 +1718,7 @@ const VendorForm = () => {
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="service-area" className='border-none'>
-                                <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>SERVICE AREA</AccordionTrigger>
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
                                     <div className='flex flex-col gap-y-4 py-[16px]'>
                                         <div className='pl-[18px] flex items-center gap-[10px]'>
@@ -1673,9 +1758,64 @@ const VendorForm = () => {
                                     </div> */}
                                 </AccordionContent>
                             </AccordionItem>
+
+                            {
+                                userType === 'vendor' &&
+                                <AccordionItem value="payment" className='border-none'>
+                                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'vendor' ? '[&>svg]:text-[#6BAE41]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PAYMENT</AccordionTrigger>
+                                    <AccordionContent className="grid gap-4">
+                                        <div className='w-full flex flex-col items-center'>
+                                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                                <div className='grid grid-cols-2 gap-[32px]'>
+
+                                                    <div className="col-span-2">
+                                                        <div className='flex items-center justify-between'>
+                                                            <p className='font-bold text-sm text-[#666666]'>Cards</p>
+                                                            <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenPaymentDialog(true)}>
+                                                                <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                                <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
+                                                            </div>
+                                                            <PaymentDialog
+                                                                open={openPaymentDialog}
+                                                                setOpen={setOpenPaymentDialog}
+                                                                onSuccess={() => {
+                                                                    fetchPaymentMethods();
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="col-span-2">
+                                                        {cards.map((card) => (
+                                                            <div key={card.uuid} className='flex flex-col gap-y-3 mt-2'>
+                                                                <div
+                                                                    className="flex justify-between items-center w-full text-[16px] font-normal text-[#666666]"
+                                                                >
+                                                                    <div className='basis-[60%] flex items-center justify-between w-full gap-x-2.5'>
+                                                                        <p className="text-[#4290E9]">{capitalizeFirst(card.type)}</p>
+                                                                        <p>{card.last_four.slice(0, 4)} **** **** ****</p>
+                                                                    </div>
+                                                                    <div className="basis-[40%] w-full flex gap-x-4 items-center justify-end">
+                                                                        {card.is_primary && (
+                                                                            <span className="text-sm font-normal text-[#666666]">Primary</span>
+                                                                        )}
+                                                                        <X onClick={() => handleDelete(card.uuid)}
+                                                                            className="text-[#E06D5E] w-6 h-6 cursor-pointer hover:scale-110 transition-transform" />
+                                                                    </div>
+                                                                </div>
+                                                                <hr />
+                                                            </div>
+                                                        ))}
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            }
                             {currentUser && (
                                 <AccordionItem value="account" className='border-none'>
-                                    <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>ACCOUNT MANAGEMENT</AccordionTrigger>
+                                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>ACCOUNT MANAGEMENT</AccordionTrigger>
                                     <AccordionContent className="grid gap-4">
                                         <div className='w-full flex flex-col items-center'>
                                             <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>

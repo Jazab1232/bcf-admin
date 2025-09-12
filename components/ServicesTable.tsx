@@ -33,7 +33,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 }) => {
   const [imagePopupOpen, setImagePopupOpen] = React.useState(false);
   const [selectedImageUrl, setSelectedImageUrl] = React.useState<string | undefined>(undefined);
-  const {userType} = useAppContext();
+  const { userType } = useAppContext();
 
   const router = useRouter();
 
@@ -91,7 +91,8 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Category</TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Preview</TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Color</TableHead>
-              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>
+              {userType !== 'vendor' &&
+                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -155,23 +156,25 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                         }}
                       ></div>
                     </TableCell>
-                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
-                      <Switch
-                        checked={!!service.status}
-                        onCheckedChange={async (checked) => {
-                          const data = await handleUpdateStatus(service.uuid || '', checked);
-                          if (setServicesData && data?.data?.uuid) {
-                            setServicesData((prev: Services[]) =>
-                              prev.map((list: Services) =>
-                                list.uuid === data.data.uuid ? { ...list, status: checked } : list
-                              )
-                            );
-                          }
-                        }}
-                        className={`${service.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
-                      />
-                      <DropdownActions options={options} />
-                    </TableCell>
+
+                    {userType !== 'vendor' && (
+                      <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
+                        <Switch
+                          checked={!!service.status}
+                          onCheckedChange={async (checked) => {
+                            const data = await handleUpdateStatus(service.uuid || '', checked);
+                            if (setServicesData && data?.data?.uuid) {
+                              setServicesData((prev: Services[]) =>
+                                prev.map((list: Services) =>
+                                  list.uuid === data.data.uuid ? { ...list, status: checked } : list
+                                )
+                              );
+                            }
+                          }}
+                          className={`${service.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                        />
+                        <DropdownActions options={options} />
+                      </TableCell>)}
                   </TableRow>
                 );
               })

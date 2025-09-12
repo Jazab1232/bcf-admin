@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { OrderProvider } from "./orders/context/OrderContext";
+import ProtectedAdminRoute from "@/components/ProtectedAdminRoute";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
  const router = useRouter();
@@ -38,7 +39,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
      {/* Main content */}
      <div className="flex-1 overflow-x-hidden font-alexandria">
       <SidebarInset />
+      <ProtectedAdminRoute>
       {children}
+      </ProtectedAdminRoute>
       <ScrollToTop />
      </div>
     </SidebarProvider>
