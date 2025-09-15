@@ -202,7 +202,7 @@ export default function WorkAreaMap({
       </GoogleMap>
 
       <br />
-      {/* <button
+      <button
         onClick={(e) => savePolygon(e)}
         className="bg-blue-600 text-white px-4 py-2 rounded mr-2"
       >
@@ -213,7 +213,7 @@ export default function WorkAreaMap({
         className="bg-green-600 text-white px-4 py-2 rounded"
       >
         Load Work Area
-      </button> */}
+      </button>
     </div>
   );
 }
