@@ -44,6 +44,15 @@ export type Vendor = {
         break_start: string;
         break_end: string;
     }
+    additional_breaks?: {
+        address: string
+        date: Date
+        end_time: string
+        start_time: string
+        title: string
+        uuid: string
+        vendor_id: string
+    }[]
 };
 
 interface BigCalendarProps {
@@ -248,6 +257,34 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
         return groupedEvents;
     });
+    const additionalBreakEvents: CalendarEvent[] = [];
+
+    const seenBreakIds = new Set<string>();
+
+    orderData.forEach(order => {
+        order.slots.forEach(slot => {
+            const vendor = slot.vendor;
+            if (vendor?.additional_breaks && Array.isArray(vendor?.additional_breaks)) {
+                vendor?.additional_breaks?.forEach((brk) => {
+                    if (!seenBreakIds.has(brk.uuid)) {
+                        seenBreakIds.add(brk.uuid);
+
+                        const start = dayjs(`${brk.date}T${brk.start_time}`).toDate();
+                        const end = dayjs(`${brk.date}T${brk.end_time}`).toDate();
+
+                        additionalBreakEvents.push({
+                            title: `${vendor.first_name} ${vendor.last_name}-Break`,
+                            start,
+                            end,
+                            vendor_id: vendor.uuid,
+                            color_id: Number(order?.vendor_id ?? 0)
+                        });
+                    }
+                });
+
+            }
+        });
+    });
 
     const filteredEvents = events.filter((event) => {
         const matchService =
@@ -266,6 +303,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const allEvents = [
         ...filteredEvents,
         ...filteredBreaks,
+        ...additionalBreakEvents,
         ...(customEvents || [])
     ];
 
@@ -387,7 +425,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
     return (
         <div style={{ height: 'auto' }}>
-            <AddBreakPopup popupType={popupType } onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
+            <AddBreakPopup popupType={popupType} onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
             {visibleDays == 7 &&
                 <Calendar
                     localizer={localizer}

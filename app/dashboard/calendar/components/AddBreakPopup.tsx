@@ -97,6 +97,7 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
         const token = localStorage.getItem("token");
         if (address.length <= 0) {
             toast.error('address field is require')
+            return
         }
 
         if (!token) {
@@ -123,7 +124,7 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
             const payload = {
                 vendor_id: Number(currentvendor.company.vendor_id),
                 title,
-                date: date.toISOString().split('T')[0],
+                date: format(date, 'yyyy-MM-dd'),
                 start_time: startTime,
                 end_time: endTime,
                 address,

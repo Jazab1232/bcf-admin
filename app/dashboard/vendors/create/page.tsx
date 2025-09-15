@@ -25,7 +25,7 @@ import TravelTable from '@/components/TravelTable'
 import { useAppContext } from '@/app/context/AppContext'
 import PaymentDialog from '@/components/PaymentDialog'
 import { DeleteCard, GetPaymentMethod } from '../../global-settings/global-settings'
-import MapsPolygonEditor from '@/components/MapsPolygonEditor'
+import WorkAreaMap from '@/components/WorkAreaMap'
 interface VendorCompany {
     company_name: string;
     company_website: string;
@@ -243,6 +243,10 @@ const VendorForm = () => {
     }, []);
 
     useEffect(() => {
+        fetchPaymentMethods();
+    }, [fetchPaymentMethods]);
+
+    useEffect(() => {
         if (!serviceId || !hourlyRate || !timeNeeded) return;
 
         const alreadyExists = services.some(
@@ -283,15 +287,18 @@ const VendorForm = () => {
             })
             .catch((err) => console.log(err.message));
     }, []);
+
+    let idToUse: string = '';
+
     useEffect(() => {
         const token = localStorage.getItem("token");
-        let idToUse: string = '';
 
         if (userType === "vendor") {
             const userInfo = localStorage.getItem("userInfo");
             if (userInfo) {
                 try {
                     const parsedInfo = JSON.parse(userInfo);
+                    // eslint-disable-next-line react-hooks/exhaustive-deps
                     idToUse = parsedInfo.uuid;
                 } catch (err) {
                     console.error("Failed to parse userInfo:", err);
@@ -761,6 +768,8 @@ const VendorForm = () => {
         setServices(updatedServices);
     };
 
+
+
     const removeCard = (uuid: string) => {
         setCards((prev) => prev.filter((card) => card.uuid !== uuid));
     };
@@ -1002,13 +1011,21 @@ const VendorForm = () => {
                                                     </Select>
                                                 </div>
                                                 <div className='col-span-2 '>
+
                                                     {/* <DynamicMap
                                                         address={companyAddress}
                                                         city={companyCity}
                                                         province={companyProvince}
                                                         country={companyCountry}
                                                     /> */}
-                                                    <MapsPolygonEditor />
+
+                                                    <WorkAreaMap
+                                                        providerId={idToUse}
+                                                        address={companyAddress}
+                                                        city={companyCity}
+                                                        province={companyProvince}
+                                                        country={companyCountry} 
+                                                        />
                                                 </div>
                                                 {!currentUser && (
                                                     <div className='col-span-2'>
