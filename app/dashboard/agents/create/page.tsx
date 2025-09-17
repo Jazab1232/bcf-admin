@@ -20,6 +20,8 @@ import AddCoAgentDialog from '@/components/AddCoAgentDialog'
 import { SaveModal } from '@/components/SaveModal'
 import DynamicMap from '@/components/DYnamicMap'
 import { useAppContext } from '@/app/context/AppContext'
+import { useUnsaved } from '@/app/context/UnsavedContext'
+import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 // interface PaymentCard {
 //     uuid: string;
 //     type: 'visa' | 'mastercard' | 'amex';
@@ -115,6 +117,10 @@ const AgentForm = () => {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     //const [cards, setCards] = useState<PaymentCard[]>([]);
+    const { isDirty, setIsDirty } = useUnsaved();
+    useUnsavedChangesWarning(isDirty)
+    const isPopulatingData = useRef(false);
+
     const handleReset = () => {
         setPassword("");
     };
@@ -136,6 +142,9 @@ const AgentForm = () => {
     }, []);
     useEffect(() => {
         if (currentUser) {
+
+            isPopulatingData.current = true;
+
             setFirstName(currentUser.first_name || "");
             setLastName(currentUser.last_name || "");
             setRole(currentUser.role ? String(currentUser.role.id) : "");
@@ -165,7 +174,14 @@ const AgentForm = () => {
                 setCoAgents(formattedAgents);
             }
             setAgentNotes(currentUser.notes || "")
+
+            requestAnimationFrame(() => {
+                isPopulatingData.current = false;
+            });
+
+            setIsDirty(false);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentUser]);
     console.log("co-agent", coAgents)
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -281,6 +297,7 @@ const AgentForm = () => {
                 setOpen(true)
                 router.push('/dashboard/agents')
                 setIsLoading(false)
+                setIsDirty(false)
             } else {
                 await CreateAgent(payload, token);
                 toast.success('Agent created successfully');
@@ -288,6 +305,7 @@ const AgentForm = () => {
                 setOpen(true)
                 router.push('/dashboard/agents')
                 setIsLoading(false)
+                setIsDirty(false)
             }
 
         } catch (error) {
@@ -392,7 +410,7 @@ const AgentForm = () => {
         setCoAgents(updatedAgents);
     };
     console.log("errors", fieldErrors)
-    const {userType} = useAppContext();
+    const { userType } = useAppContext();
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -418,7 +436,15 @@ const AgentForm = () => {
                 <ToggleButtons />
             </div> */}
             <div>
-                <form >
+                <form
+                    onChange={() => {
+                        if (!isPopulatingData.current && userId) {
+                            setIsDirty(true);
+                        } else if (!userId) {
+                            setIsDirty(true)
+                        }
+                    }}
+                >
                     <Accordion type="multiple" defaultValue={["profile", "branding", "payment", "account"]} className="w-full space-y-4">
                         <AccordionItem value="profile">
                             <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PROFILE</AccordionTrigger>

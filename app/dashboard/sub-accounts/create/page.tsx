@@ -20,6 +20,8 @@ import { SaveModal } from '@/components/SaveModal'
 import { Get } from '../../agents/agents'
 import DynamicMap from '@/components/DYnamicMap'
 import { useAppContext } from '@/app/context/AppContext'
+import { useUnsaved } from '@/app/context/UnsavedContext'
+import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 // interface PaymentCard {
 //     uuid: string;
 //     type: 'visa' | 'mastercard' | 'amex';
@@ -109,6 +111,10 @@ const OrdersForm = () => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '');
     const router = useRouter();
 
+    const { isDirty, setIsDirty } = useUnsaved();
+    useUnsavedChangesWarning(isDirty)
+    const isPopulatingData = useRef(false);
+
     console.log('emailType', emailType);
     console.log('current user', currentUser);
     const params = useParams();
@@ -161,6 +167,8 @@ const OrdersForm = () => {
     }, [country]);
     useEffect(() => {
         if (currentUser) {
+
+            isPopulatingData.current = true;
             setFirstName(currentUser.first_name || "");
             setLastName(currentUser.last_name || "");
             setConnectedAgent(currentUser.agent.uuid);
@@ -185,7 +193,13 @@ const OrdersForm = () => {
             if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
             if (currentUser.company_logo_url) setCompanyLogoUrl(currentUser.company_logo_url);
             if (currentUser.company_banner_url) setCompanyBannerUrl(currentUser.company_banner_url);
+            requestAnimationFrame(() => {
+                isPopulatingData.current = false;
+            });
+
+            setIsDirty(false);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentUser, permissions]);
     console.log("currentuser", currentUser)
 
@@ -330,6 +344,7 @@ const OrdersForm = () => {
                 setOpenSaveDialog(true)
                 router.push('/dashboard/sub-accounts');
                 setIsLoading(false)
+                setIsDirty(false)
             } else {
                 await Create(payload, token);
                 toast.success('Sub-Account created successfully');
@@ -337,6 +352,7 @@ const OrdersForm = () => {
                 setOpenSaveDialog(true)
                 router.push('/dashboard/sub-accounts');
                 setIsLoading(false)
+                setIsDirty(false)
             }
 
         } catch (error) {
@@ -390,7 +406,15 @@ const OrdersForm = () => {
                 <ToggleButtons />
             </div> */}
             <div>
-                <form >
+                <form
+                    onChange={() => {
+                        if (!isPopulatingData.current && userId) {
+                            setIsDirty(true);
+                        } else if (!userId) {
+                            setIsDirty(true)
+                        }
+                    }}
+                >
                     <Accordion type="multiple" defaultValue={["profile", "permissions", "branding", "payment", "account"]} className="w-full space-y-4">
                         <AccordionItem value="profile">
                             <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9] ' : userType === 'agent' ? '[&>svg]:text-[#6BAE41] ' : '[&>svg]:text-[#4290E9] '}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`} > PROFILE</AccordionTrigger>

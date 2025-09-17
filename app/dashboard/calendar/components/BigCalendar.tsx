@@ -277,7 +277,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                             start,
                             end,
                             vendor_id: vendor.uuid,
-                            color_id: Number(order?.vendor_id ?? 0)
+                            color_id: Number(slot?.vendor_id ?? 0)
                         });
                     }
                 });
@@ -286,26 +286,58 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
         });
     });
 
-    const filteredEvents = events.filter((event) => {
+    const isTimeOffSelected = selectedservice.includes('TIME_OFF');
+    const selectedServicesWithoutTimeOff = selectedservice.filter(s => s !== 'TIME_OFF');
+
+    const isAllServicesSelected =
+        selectedServicesWithoutTimeOff.length === 0 || selectedServicesWithoutTimeOff.includes('ALL');
+
+    const filteredEvents = events.filter(event => {
+
         const matchService =
-            selectedservice.includes('ALL') || selectedservice.includes(String(event.service_id));
+            isAllServicesSelected ||
+            selectedServicesWithoutTimeOff.includes(String(event.service_id));
 
         const matchVendor =
-            selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id));
+            selectedVendors.includes('ALL') ||
+            selectedVendors.includes(String(event.vendor_id));
 
         return matchService && matchVendor;
     });
 
-    const filteredBreaks = vendorBreaks.filter((event) => {
-        return selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id));
-    });
+    const filteredBreaks = vendorBreaks.filter(event =>
+        selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id))
+    );
 
-    const allEvents = [
-        ...filteredEvents,
-        ...filteredBreaks,
-        ...additionalBreakEvents,
-        ...(customEvents || [])
-    ];
+    const filteredAdditionalBreaks = additionalBreakEvents?.filter(event =>
+        selectedVendors.includes('ALL') || selectedVendors.includes(String(event.vendor_id))
+    );
+
+    let allEvents: CalendarEvent[] = [];
+
+    if (isTimeOffSelected && selectedServicesWithoutTimeOff.length === 0) {
+        allEvents = [
+            // ...filteredBreaks,
+            ...filteredAdditionalBreaks,
+            ...(customEvents || []),
+        ];
+    } else {
+        allEvents = [
+            ...filteredEvents,
+            ...filteredBreaks,
+            ...filteredAdditionalBreaks,
+            ...(customEvents || []),
+        ];
+    }
+
+
+
+    // const allEvents = [
+    //     ...filteredEvents,
+    //     ...filteredBreaks,
+    //     ...filteredAdditionalBreaks,
+    //     ...(customEvents || [])
+    // ];
 
     const CustomEvent = ({ event }: { event: CalendarEvent }) => {
 

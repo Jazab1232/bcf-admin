@@ -16,7 +16,7 @@ import { addVendorBreak } from '../calendar';
 import { toast } from 'sonner';
 
 interface AddBreakPopupProps {
-    onAddBreak: (event: { title: string; start: Date; end: Date }) => void;
+    onAddBreak: (event: { title: string; start: Date; end: Date, vendor_id: string, color_id: number }) => void;
     setOpen: (value: boolean) => void;
     open: boolean;
     vendorData: Vendor[]
@@ -135,7 +135,9 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
             console.log('response', response);
 
             onAddBreak?.({
-                title,
+                color_id: Number(currentvendor.company.vendor_id),
+                vendor_id: currentvendor.uuid || '',
+                title: `${currentvendor.first_name} ${currentvendor.last_name}-Break`,
                 start,
                 end,
             });

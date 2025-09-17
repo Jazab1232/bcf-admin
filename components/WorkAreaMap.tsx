@@ -2,16 +2,19 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import { useUnsaved } from "@/app/context/UnsavedContext";
 
 interface Props {
-  providerId?: string; // ✅ identify which provider's polygon to load
+  providerId?: string;
   address?: string;
   city?: string;
   province?: string;
   country?: string;
+  coords: LatLng[];
+  setmap_coordinates: React.Dispatch<React.SetStateAction<LatLng[]>>;
 }
 
-interface LatLng {
+export interface LatLng {
   lat: number;
   lng: number;
 }
@@ -20,24 +23,27 @@ const containerStyle = { width: "100%", height: "500px" };
 const defaultCenter = { lat: 49.2784262, lng: -123.0155276 };
 
 export default function WorkAreaMap({
-  providerId,
   address,
   city,
   province,
   country,
-
+  coords,
+  setmap_coordinates
 }: Props) {
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [center, setCenter] =
     useState<google.maps.LatLngLiteral>(defaultCenter);
   const polygonRef = useRef<google.maps.Polygon | null>(null);
+  const { setIsDirty } = useUnsaved();
+  const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(null);
+
+
 
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_PLACES_API_KEY || "",
     libraries: ["drawing"],
   });
 
-  // ✅ Center map using address
   useEffect(() => {
     const timeout = setTimeout(() => {
       const fullAddress = `${address}, ${city}, ${province}, ${country}`;
@@ -68,7 +74,6 @@ export default function WorkAreaMap({
     return () => clearTimeout(timeout);
   }, [address, city, province, country]);
 
-  // ✅ Polygon Drawing
   useEffect(() => {
     if (!isLoaded || !map) return;
     if (!window.google?.maps?.drawing) {
@@ -86,7 +91,18 @@ export default function WorkAreaMap({
       polygonOptions: { editable: true, draggable: true },
     });
 
+    drawingManagerRef.current = dm;
     dm.setMap(map);
+
+    google.maps.event.addListener(dm, "drawingmode_changed", () => {
+    });
+
+    google.maps.event.addListener(map, "mousedown", () => {
+      const mode = dm.getDrawingMode();
+      if (mode === window.google.maps.drawing.OverlayType.POLYGON) {
+        setIsDirty(true);
+      }
+    });
 
     const listener = window.google.maps.event.addListener(
       dm,
@@ -98,7 +114,41 @@ export default function WorkAreaMap({
 
         if (event.type === window.google.maps.drawing.OverlayType.POLYGON) {
           polygonRef.current = event.overlay as google.maps.Polygon;
+
           dm.setDrawingMode(null);
+
+          const coords: LatLng[] = polygonRef.current
+            .getPath()
+            .getArray()
+            .map((p) => ({ lat: p.lat(), lng: p.lng() }));
+
+          if (coords.length > 0) {
+            coords.push({ ...coords[0] });
+          }
+
+          setmap_coordinates(coords);
+          setIsDirty(true);
+          console.log("Polygon completed. Coordinates saved:", coords);
+
+          google.maps.event.addListener(polygonRef.current.getPath(), "set_at", () => {
+            const updated = polygonRef.current!
+              .getPath()
+              .getArray()
+              .map((p) => ({ lat: p.lat(), lng: p.lng() }));
+            updated.push({ ...updated[0] });
+            setmap_coordinates(updated);
+            setIsDirty(true);
+          });
+
+          google.maps.event.addListener(polygonRef.current.getPath(), "insert_at", () => {
+            const updated = polygonRef.current!
+              .getPath()
+              .getArray()
+              .map((p) => ({ lat: p.lat(), lng: p.lng() }));
+            updated.push({ ...updated[0] });
+            setmap_coordinates(updated);
+            setIsDirty(true);
+          });
         }
       }
     );
@@ -107,9 +157,11 @@ export default function WorkAreaMap({
       if (listener) window.google.maps.event.removeListener(listener);
       dm.setMap(null);
     };
-  }, [isLoaded, map]);
 
-  // ✅ Save polygon
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, map, setmap_coordinates]);
+
+
   const savePolygon = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
     if (!polygonRef.current) {
@@ -123,41 +175,26 @@ export default function WorkAreaMap({
       .map((p) => ({ lat: p.lat(), lng: p.lng() }));
 
     if (coords.length > 0) {
-      coords.push({ ...coords[0] }); // close loop
+      coords.push({ ...coords[0] });
     }
+    setmap_coordinates(coords)
     console.log('coords', coords);
 
-    // try {
-    //   const res = await fetch(`/api/polygons/${providerId}`, {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({ coordinates: coords }),
-    //   });
-    //   if (!res.ok) throw new Error("Failed to save polygon");
-    //   const data = await res.json();
-    //   console.log("✅ Polygon saved:", data);
-    //   alert("Work Area Saved Successfully.");
-    // } catch (err) {
-    //   console.error("❌ Error saving polygon:", err);
-    //   alert("Error saving polygon");
-    // }
   };
 
-  // ✅ Load polygon from API
-  const loadPolygon = async () => {
+  const loadPolygon = async (e?: React.MouseEvent<HTMLButtonElement>) => {
+    e?.preventDefault();
     if (!map) return;
 
     try {
-      const res = await fetch(`/api/polygons/${providerId}`);
-      if (!res.ok) throw new Error("Failed to load polygon");
-      const data = await res.json();
+      const data = {
+        coordinates: coords
+      };
 
       if (!data?.coordinates || data.coordinates.length === 0) {
-        alert("No saved polygon found");
         return;
       }
 
-      // Clear old polygon if exists
       if (polygonRef.current) polygonRef.current.setMap(null);
 
       const newPoly = new window.google.maps.Polygon({
@@ -169,51 +206,82 @@ export default function WorkAreaMap({
 
       polygonRef.current = newPoly;
 
-      // ✅ Re-center map to polygon bounds
       const bounds = new window.google.maps.LatLngBounds();
       data.coordinates.forEach((c: LatLng) => bounds.extend(c));
+      bounds.extend(center);
       map.fitBounds(bounds);
+      google.maps.event.addListenerOnce(map, "idle", () => {
+        map.setZoom(13);
+      });
 
-      console.log("✅ Polygon loaded");
+      console.log(":white_check_mark: Polygon + pin loaded successfully");
     } catch (err) {
-      console.error("❌ Error loading polygon:", err);
+      console.error(":x: Error loading polygon:", err);
       alert("Error loading polygon");
     }
   };
 
-  // useEffect(() => {
-  //   loadPolygon()
-  // }, [])
+  useEffect(() => {
+    if (isLoaded && map) {
+      loadPolygon();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coords, isLoaded, map]);
+
+  const resetFence = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    if (drawingManagerRef.current) {
+      drawingManagerRef.current.setDrawingMode(null);
+    }
+
+    if (polygonRef.current) {
+      polygonRef.current.setMap(null);
+      polygonRef.current = null;
+    }
+
+    setmap_coordinates([]);
+    setIsDirty(false);
+    if (drawingManagerRef.current && map) {
+      drawingManagerRef.current.setMap(null);
+      drawingManagerRef.current.setMap(map);
+    }
+
+    console.log("Fence reset (both in-progress and completed)");
+  };
+
+
 
   if (loadError) return <div>Map failed to load</div>;
   if (!isLoaded) return <div>Loading map...</div>;
 
   return (
-    <div className="w-[90%] mx-auto mb-4">
+    <div className="w-[100%] mx-auto mb-4">
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={center}
-        zoom={14}
+        zoom={13}
         onLoad={setMap}
         onUnmount={() => setMap(null)}
       >
-        {/* ✅ Always show marker at address */}
         <Marker position={center} />
       </GoogleMap>
 
       <br />
-      <button
-        onClick={(e) => savePolygon(e)}
-        className="bg-blue-600 text-white px-4 py-2 rounded mr-2"
-      >
-        Save Work Area
-      </button>
-      <button
-        onClick={loadPolygon}
-        className="bg-green-600 text-white px-4 py-2 rounded"
-      >
-        Load Work Area
-      </button>
+      <div className="flex gap-[10px] pl-3">
+        <button
+          onClick={(e) => savePolygon(e)}
+          className="bg-blue-600 text-white px-4 py-2 rounded "
+        >
+          Save Work Area
+        </button>
+        <button
+          onClick={(e) => resetFence(e)}
+          className="bg-red-600 text-white px-4 py-2 rounded "
+        >
+          Reset
+        </button>
+      </div>
+
     </div>
   );
 }

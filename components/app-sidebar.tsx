@@ -13,13 +13,14 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Calendar, File, LogOut, PanelTop, Search, Settings, Sliders, UserCheck } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Admin, BackArrow, Listings, SubAccounts, Vendors } from "./Icons";
 import { Logout } from "@/app/(auth)/logout";
 import { useAppContext } from "@/app/context/AppContext";
+import SafeLink from "./SafeLink";
+import { useUnsaved } from "@/app/context/UnsavedContext";
 
 // This is sample data.
 const data = {
@@ -113,6 +114,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const pathSegments = pathname.split('/').filter(Boolean);
   const showBackButton = pathSegments.length > 2;
+  const { confirmNavigation } = useUnsaved();
   //const parentPath = `/${pathSegments.slice(0, -1).join('/')}`;
   const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
 
@@ -139,11 +141,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
   }
+
   const goToDashboardSection = () => {
     const pathParts = pathname.split('/').filter(Boolean);
     const dashboardSection = pathParts.slice(0, 2).join('/');
-    router.push(`/${dashboardSection}`);
+    confirmNavigation(() => router.push(`/${dashboardSection}`), {
+      title: "Unsaved Changes",
+      description: "You have unsaved changes. Do you want to discard them and go back?"
+    });
   };
+
   const filteredNavMain = data.navMain.filter(group => {
     // Hide entire PEOPLE group for agents
     return !(userType === "agent" && group.title === "PEOPLE");
@@ -219,7 +226,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </div>
             </div>
           ) : (
-            <div className="h-[32px]" /> // Invisible placeholder
+            <div className="h-[32px]" />
           )}
         </div>
         {filteredNavMain.map((item) => (
@@ -236,18 +243,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         <SidebarMenuButton
                           asChild
                           isActive={isActive}
-                          className={`text-[16px] font-normal ${isActive ? `${userType}-text !font-bold  data-[active=true]:bg-transparent` : "text-[#7D7D7D] hover:text-[#7D7D7D]"}`}
+                          className={`text-[16px] font-normal flex items-center gap-2 
+                             ${isActive ? `${userType}-text !font-bold` : "text-[#7D7D7D] hover:text-[#7D7D7D]"}`}
                         >
-                          <Link href={subItem.url} className={`text-[16px] flex items-center gap-2 font-normal ${isActive ? "!text-[#4290E9] !font-bold" : "text-[#7D7D7D]"}`}>
+                          <SafeLink href={subItem.url} className="flex items-center gap-2 w-full">
                             {subItem.icon && (
                               <subItem.icon
-                                className={`h-4 w-4 ${isActive ? `${userType}-text bg-none` : "text-[#7D7D7D] "}`}
+                                className={`h-4 w-4 ${isActive ? `${userType}-text` : "text-[#7D7D7D]"}`}
                               />
                             )}
-                            {subItem.title}
-                          </Link>
+                            <span>{subItem.title}</span>
+                          </SafeLink>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
+
 
                     );
                   })}

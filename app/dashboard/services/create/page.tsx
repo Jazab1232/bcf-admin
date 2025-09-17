@@ -11,12 +11,13 @@ import { toast } from 'sonner'
 import { SaveModal } from '@/components/SaveModal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import CategoryDialog from '@/components/CategoryDialog'
-import { CleanedProductOption, CreateService, DeleteVendorService, GetCategories, GetOneService, UpdateService, UpdateVendorServiceStatus } from '../services'
+import { CleanedProductOption, CreateService, GetCategories, GetOneService, UpdateService } from '../services'
 import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
 import DropdownActions from '@/components/DropdownActions'
-import { Switch } from '@/components/ui/switch'
 import { HexColorPicker } from "react-colorful";
+import { useUnsaved } from '@/app/context/UnsavedContext';
+import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning';
 
 interface ProductOption {
     uuid?: string;
@@ -84,6 +85,11 @@ const ServicesFrom = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [open, setOpen] = useState(false);
 
+    const { isDirty, setIsDirty } = useUnsaved();
+    useUnsavedChangesWarning(isDirty)
+    const isPopulatingData = useRef(false);
+
+
     console.log('addOns', addOns);
 
     const addOption = () => {
@@ -139,6 +145,8 @@ const ServicesFrom = () => {
 
         GetOneService(token, ServiceId)
             .then(res => {
+
+                isPopulatingData.current = true;
                 const data = res.data;
                 setCurrentService(data)
                 setCategory(data.category_id)
@@ -148,9 +156,15 @@ const ServicesFrom = () => {
                 // setOptions(data.product_options)
                 setThumbnailName(data.thumbnail)
                 setServiceDescription(data.description)
+                requestAnimationFrame(() => {
+                    isPopulatingData.current = false;
+                });
+
+                setIsDirty(false);
             })
             .catch(err => console.log(err.message));
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [ServiceId]);
 
     useEffect(() => {
@@ -187,68 +201,68 @@ const ServicesFrom = () => {
         };
     }, []);
 
-    const handleUpdateVendorStatus = async (
-        vendorServiceUuid: string,
-        status: boolean,
-        serviceUuid: string
-    ) => {
-        try {
-            const token = localStorage.getItem('token') || '';
+    // const handleUpdateVendorStatus = async (
+    //     vendorServiceUuid: string,
+    //     status: boolean,
+    //     serviceUuid: string
+    // ) => {
+    //     try {
+    //         const token = localStorage.getItem('token') || '';
 
-            const payload = {
-                status,
-                _method: 'POST',
-            };
+    //         const payload = {
+    //             status,
+    //             _method: 'POST',
+    //         };
 
-            const response = await UpdateVendorServiceStatus(vendorServiceUuid, payload, token);
+    //         const response = await UpdateVendorServiceStatus(vendorServiceUuid, payload, token);
 
-            toast.success('Vendor service status updated successfully');
+    //         toast.success('Vendor service status updated successfully');
 
-            setCurrentService((prev) =>
-                prev && prev.uuid === serviceUuid
-                    ? {
-                        ...prev,
-                        vendor_services: prev.vendor_services.map((vs) =>
-                            vs.uuid === vendorServiceUuid ? { ...vs, status } : vs
-                        ),
-                    }
-                    : prev
-            );
-            return response;
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                console.error(error.message);
-                toast.error(error.message || 'Failed to update vendor status');
-            }
-        }
-    };
+    //         setCurrentService((prev) =>
+    //             prev && prev.uuid === serviceUuid
+    //                 ? {
+    //                     ...prev,
+    //                     vendor_services: prev.vendor_services.map((vs) =>
+    //                         vs.uuid === vendorServiceUuid ? { ...vs, status } : vs
+    //                     ),
+    //                 }
+    //                 : prev
+    //         );
+    //         return response;
+    //     } catch (error: unknown) {
+    //         if (error instanceof Error) {
+    //             console.error(error.message);
+    //             toast.error(error.message || 'Failed to update vendor status');
+    //         }
+    //     }
+    // };
 
-    const handleDelete = async (vendorServiceUuid: string) => {
-        try {
-            const token = localStorage.getItem('token') || '';
-            await DeleteVendorService(vendorServiceUuid, token);
+    // const handleDelete = async (vendorServiceUuid: string) => {
+    //     try {
+    //         const token = localStorage.getItem('token') || '';
+    //         await DeleteVendorService(vendorServiceUuid, token);
 
-            toast.success('Service deleted successfully');
-            setCurrentService((prev) =>
-                prev
-                    ? {
-                        ...prev,
-                        vendor_services: prev.vendor_services.filter(
-                            (vs) => vs.uuid !== vendorServiceUuid
-                        ),
-                    }
-                    : prev
-            );
-        } catch (error) {
-            if (error instanceof Error) {
-                console.error('Delete failed:', error.message);
-                toast.error(error.message || 'Failed to delete user');
-            } else {
-                console.error('Delete failed:', error);
-                toast.error('Failed to delete service');
-            }
-        }
-    };
+    //         toast.success('Service deleted successfully');
+    //         setCurrentService((prev) =>
+    //             prev
+    //                 ? {
+    //                     ...prev,
+    //                     vendor_services: prev.vendor_services.filter(
+    //                         (vs) => vs.uuid !== vendorServiceUuid
+    //                     ),
+    //                 }
+    //                 : prev
+    //         );
+    //     } catch (error) {
+    //         if (error instanceof Error) {
+    //             console.error('Delete failed:', error.message);
+    //             toast.error(error.message || 'Failed to delete user');
+    //         } else {
+    //             console.error('Delete failed:', error);
+    //             toast.error('Failed to delete service');
+    //         }
+    //     }
+    // };
 
     const handleDeleteOption = (uuid?: string) => {
         if (!currentService) return;
@@ -362,6 +376,7 @@ const ServicesFrom = () => {
                 setOpen(true)
                 router.push('/dashboard/services');
                 setIsLoading(false)
+                setIsDirty(false)
             } else {
                 await CreateService(payload, token);
                 toast.success("Service created successfully");
@@ -369,6 +384,7 @@ const ServicesFrom = () => {
                 setOpen(true)
                 router.push('/dashboard/services');
                 setIsLoading(false)
+                setIsDirty(false)
             }
         } catch (error) {
             setIsLoading(false);
@@ -451,7 +467,15 @@ const ServicesFrom = () => {
             </div>
 
             <div>
-                <form onSubmit={(e) => { handleSubmit(e) }}>
+                <form
+                    onChange={() => {
+                        if (!isPopulatingData.current && ServiceId) {
+                            setIsDirty(true);
+                        } else if (!ServiceId) {
+                            setIsDirty(true)
+                        }
+                    }}
+                    onSubmit={(e) => { handleSubmit(e) }}>
                     <div className='w-full flex flex-col items-center'>
                         <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                             <div className='grid grid-cols-2 gap-[16px]'>
@@ -1196,7 +1220,7 @@ const ServicesFrom = () => {
                                 </div> */}
                             </AccordionContent>
                         </AccordionItem>
-
+                        {/* 
                         {currentService && currentService?.vendor_services && currentService?.vendor_services.length > 0 && (
                             <AccordionItem value="statistics" className='!mt-0'>
                                 <AccordionTrigger className='px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current'>Vendors</AccordionTrigger>
@@ -1278,7 +1302,7 @@ const ServicesFrom = () => {
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                        )}
+                        )} */}
 
                     </Accordion>
                 </form>

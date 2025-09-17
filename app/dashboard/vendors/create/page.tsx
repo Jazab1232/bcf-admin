@@ -25,7 +25,9 @@ import TravelTable from '@/components/TravelTable'
 import { useAppContext } from '@/app/context/AppContext'
 import PaymentDialog from '@/components/PaymentDialog'
 import { DeleteCard, GetPaymentMethod } from '../../global-settings/global-settings'
-import WorkAreaMap from '@/components/WorkAreaMap'
+import WorkAreaMap, { LatLng } from '@/components/WorkAreaMap'
+import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
+import { useUnsaved } from '@/app/context/UnsavedContext'
 interface VendorCompany {
     company_name: string;
     company_website: string;
@@ -69,6 +71,7 @@ const VendorForm = () => {
         vendor_services?: VendorService[];
         addresses?: VendorAddress[];
         work_hours?: WorkHours;
+        coordinates?: string[]
         // add other fields as needed
     };
     type TimeZoneOption = {
@@ -146,9 +149,15 @@ const VendorForm = () => {
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
     const [cards, setCards] = useState<PaymentCard[]>([]);
+    const [map_coordinates, setmap_coordinates] = useState<LatLng[]>([]);
     //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
     const [isAddingService, setIsAddingService] = useState(false);
-    const { userType } = useAppContext();
+
+    const { userType } = useAppContext()
+    const { isDirty, setIsDirty } = useUnsaved();
+    useUnsavedChangesWarning(isDirty)
+    const isPopulatingData = useRef(false);
+
 
     const handleReset = () => {
         setPassword("");
@@ -314,7 +323,7 @@ const VendorForm = () => {
 
         if (idToUse) {
             GetOne(token, idToUse)
-                .then(data => setCurrentUser(data.data))
+                .then(data => { setCurrentUser(data.data) })
                 .catch(err => console.log(err.message));
         } else {
             console.log('User ID is undefined.');
@@ -323,6 +332,7 @@ const VendorForm = () => {
 
     useEffect(() => {
         if (currentUser) {
+            isPopulatingData.current = true;
             setFirstName(currentUser.first_name || "");
             setLastName(currentUser.last_name || "");
             setEmail(currentUser.email || "");
@@ -333,7 +343,13 @@ const VendorForm = () => {
             setPrimaryPhone(currentUser.primary_phone || "");
             setSecondaryPhone(currentUser.secondary_phone || "");
             setAvatarFileName(currentUser.avatar || "");
-
+            setmap_coordinates(
+                typeof currentUser?.coordinates === "string"
+                    ? JSON.parse(currentUser.coordinates)
+                    : Array.isArray(currentUser?.coordinates)
+                        ? currentUser.coordinates
+                        : []
+            )
 
             if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
 
@@ -418,16 +434,20 @@ const VendorForm = () => {
 
                 setServices(formattedServices);
             }
-            // Feature toggles (optional)
             setShowVendorName(currentUser.name_on_booking);
             setAdminReviewRequired(currentUser.review_files);
             setIsEnableGoogle(currentUser.sync_google_calendar);
             setIsSyncToGoogle(currentUser.sync_google);
             setSyncEmailType(currentUser.sync_email || "");
+            requestAnimationFrame(() => {
+                isPopulatingData.current = false;
+            });
+
+            setIsDirty(false);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentUser]);
-    console.log("currentuser", currentUser)
-    console.log("workweek", workWeek)
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
@@ -436,6 +456,7 @@ const VendorForm = () => {
             setAvatarUrl(URL.createObjectURL(file))
         }
     }
+
     const handleAddService = () => {
         setIsAddingService(true);
         if (!serviceId || !hourlyRate || !timeNeeded) return;
@@ -460,6 +481,7 @@ const VendorForm = () => {
             (AvatarfileInputRef.current as HTMLInputElement).click()
         }
     }
+
     const handleFileChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
@@ -474,6 +496,7 @@ const VendorForm = () => {
             (CompanyLogofileInputRef.current as HTMLInputElement).click()
         }
     }
+
     const handleFileChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
@@ -539,6 +562,7 @@ const VendorForm = () => {
                 avatar: avatarFile || undefined,
                 company_logo: companyLogoFile,
                 company_banner: companyBannerFile,
+                coordinates: JSON.stringify(map_coordinates),
                 addresses: [
                     {
                         type: "company",
@@ -618,6 +642,7 @@ const VendorForm = () => {
                 const updatedPayload = { ...payload, _method: 'PUT' };
                 await Edit(idToUse, updatedPayload, token);
                 setIsLoading(true)
+                setIsDirty(false)
                 if (userType !== 'vendor') {
 
                     setOpenSaveDialog(true)
@@ -635,6 +660,7 @@ const VendorForm = () => {
                 setOpenSaveDialog(true)
                 router.push('/dashboard/vendors');
                 setIsLoading(false)
+                setIsDirty(false)
             }
 
         } catch (error) {
@@ -833,7 +859,7 @@ const VendorForm = () => {
                         <button
                             onClick={() => setActive("details")}
                             className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-          ${active === "details" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
+                            ${active === "details" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
                         >
                             DETAILS
                         </button>
@@ -857,7 +883,15 @@ const VendorForm = () => {
                 </div>}
             <div>
                 {(active === "details") && (
-                    <form >
+                    <form
+                        onChange={() => {
+                            if (!isPopulatingData.current && userId) {
+                                setIsDirty(true);
+                            } else if (!userId) {
+                                setIsDirty(true)
+                            }
+                        }}
+                    >
                         <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service"]} className="w-full space-y-4">
                             <AccordionItem value="profile">
                                 <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PROFILE</AccordionTrigger>
@@ -870,7 +904,10 @@ const VendorForm = () => {
                                                     <Input
                                                         required
                                                         value={firstName}
-                                                        onChange={(e) => setFirstName(e.target.value)}
+                                                        onChange={(e) => {
+                                                            setFirstName(e.target.value)
+                                                            setIsDirty(true);
+                                                        }}
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                                     {fieldErrors.first_name && <p className='text-red-500 text-[10px]'>{fieldErrors.first_name[0]}</p>}
                                                 </div>
@@ -878,7 +915,10 @@ const VendorForm = () => {
                                                     <label htmlFor="">Last Name <span className="text-red-500">*</span></label>
                                                     <Input
                                                         value={lastName}
-                                                        onChange={(e) => setLastName(e.target.value)}
+                                                        onChange={(e) => {
+                                                            setLastName(e.target.value)
+                                                            setIsDirty(true);
+                                                        }}
                                                         className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" />
                                                     {fieldErrors.last_name && <p className='text-red-500 text-[10px]'>{fieldErrors.last_name[0]}</p>}
                                                 </div>
@@ -1010,23 +1050,7 @@ const VendorForm = () => {
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
-                                                <div className='col-span-2 '>
 
-                                                    {/* <DynamicMap
-                                                        address={companyAddress}
-                                                        city={companyCity}
-                                                        province={companyProvince}
-                                                        country={companyCountry}
-                                                    /> */}
-
-                                                    <WorkAreaMap
-                                                        providerId={idToUse}
-                                                        address={companyAddress}
-                                                        city={companyCity}
-                                                        province={companyProvince}
-                                                        country={companyCountry} 
-                                                        />
-                                                </div>
                                                 {!currentUser && (
                                                     <div className='col-span-2'>
                                                         <label htmlFor="">Password <span className="text-red-500">*</span></label>
@@ -1057,6 +1081,25 @@ const VendorForm = () => {
                                                     </div>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div className='w-full'>
+
+                                            {/* <DynamicMap
+                                                        address={companyAddress}
+                                                        city={companyCity}
+                                                        province={companyProvince}
+                                                        country={companyCountry}
+                                                    /> */}
+
+                                            <WorkAreaMap
+                                                providerId={idToUse}
+                                                address={companyAddress}
+                                                city={companyCity}
+                                                province={companyProvince}
+                                                country={companyCountry}
+                                                coords={map_coordinates}
+                                                setmap_coordinates={setmap_coordinates}
+                                            />
                                         </div>
                                     </div>
                                 </AccordionContent>
