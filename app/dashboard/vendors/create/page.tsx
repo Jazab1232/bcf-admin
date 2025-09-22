@@ -22,7 +22,7 @@ import TravelTable from '@/components/TravelTable'
 import { useAppContext } from '@/app/context/AppContext'
 import PaymentDialog from '@/components/PaymentDialog'
 import { DeleteCard, GetPaymentMethod } from '../../global-settings/global-settings'
-import WorkAreaMap, { LatLng } from '@/components/WorkAreaMap'
+import { LatLng } from '@/components/WorkAreaMap'
 import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 import { useUnsaved } from '@/app/context/UnsavedContext'
 import VendorWorkHours from '@/components/WorkHours'
@@ -89,7 +89,7 @@ const VendorForm = () => {
     const [forceServiceArea, setForceServiceArea] = useState(false);
     const [adminReviewRequired, setAdminReviewRequired] = useState(false);
     const [showVendorName, setShowVendorName] = useState(false);
-    const [paymentPerKm, setPaymentPerKm] = useState<number | ''>('');
+    const [paymentPerKm, setPaymentPerKm] = useState<string | number>('');
     const [billingAddress1, setBillingAddress1] = useState('');
     const [billingAddress2, setBillingAddress2] = useState('');
     const [startLocation, setStartLocation] = useState('');
@@ -147,7 +147,7 @@ const VendorForm = () => {
     const [cards, setCards] = useState<PaymentCard[]>([]);
     const [map_coordinates, setmap_coordinates] = useState<LatLng[]>([]);
     //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
-console.log(timeZoneOptions);
+    console.log(timeZoneOptions);
 
     const { userType } = useAppContext()
     const { isDirty, setIsDirty } = useUnsaved();
@@ -774,6 +774,8 @@ console.log(timeZoneOptions);
         }
     };
     console.log("fieldErrors", fieldErrors);
+
+
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -810,7 +812,7 @@ console.log(timeZoneOptions);
                 backLink="/dashboard/vendors"
                 title={'Vendors'}
             />
-            {userType !== "vendor" &&
+            {
                 <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                     <div className="flex gap-2">
                         <button
@@ -834,15 +836,17 @@ console.log(timeZoneOptions);
                     >
                         HISTORY
                     </button> */}
-                        {currentUser?.uuid && (
-                            <button
-                                onClick={() => setActive("travel")}
-                                className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                             ${active === "travel" ? "bg-[#4290E9] text-white" : "bg-[#F2F2F2] text-[#666666]"}`}
-                            >
-                                TRAVEL
-                            </button>
-                        )}
+                        {userType !== 'vendor' &&
+                            (currentUser?.uuid && (
+                                <button
+                                    onClick={() => setActive("travel")}
+                                    className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
+                                ${active === "travel" ? "bg-[#4290E9] text-white" : "bg-[#F2F2F2] text-[#666666]"}`}
+                                >
+                                    TRAVEL
+                                </button>
+                            ))
+                        }
                     </div>
                 </div>}
             <div>
@@ -856,7 +860,7 @@ console.log(timeZoneOptions);
                             }
                         }}
                     >
-                        <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service"]} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={["profile", "branding", "vendor", "service-area", "account", "hours", "location", "service", 'payment']} className="w-full space-y-4">
                             <AccordionItem value="profile">
                                 <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PROFILE</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
@@ -1045,25 +1049,6 @@ console.log(timeZoneOptions);
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div className='w-full'>
-
-                                            {/* <DynamicMap
-                                                        address={companyAddress}
-                                                        city={companyCity}
-                                                        province={companyProvince}
-                                                        country={companyCountry}
-                                                    /> */}
-
-                                            <WorkAreaMap
-                                                providerId={idToUse}
-                                                address={companyAddress}
-                                                city={companyCity}
-                                                province={companyProvince}
-                                                country={companyCountry}
-                                                coords={map_coordinates}
-                                                setmap_coordinates={setmap_coordinates}
-                                            />
                                         </div>
                                     </div>
                                 </AccordionContent>
@@ -1298,89 +1283,6 @@ console.log(timeZoneOptions);
                                 </AccordionContent>
                             </AccordionItem>
 
-                            <AccordionItem value="vendor" className='border-none'>
-                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
-                                <AccordionContent className="grid gap-4">
-                                    <div className='w-full flex flex-col items-center'>
-                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                            <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
-                                                <div className='col-span-2'>
-                                                    <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
-                                                </div>
-                                                <div className='col-span-2'>
-                                                    <div>
-                                                        <Label htmlFor="">Payment per kilometer</Label>
-                                                        <Input
-                                                            type="number"
-                                                            value={paymentPerKm === '' ? '' : paymentPerKm}
-                                                            min={0}
-                                                            step="any"
-                                                            onChange={(e) => {
-                                                                const value = e.target.value;
-
-                                                                // Allow empty string to let user clear the input
-                                                                if (value === '') {
-                                                                    setPaymentPerKm('');
-                                                                } else {
-                                                                    const numeric = Number(value);
-                                                                    if (!isNaN(numeric) && numeric >= 0) {
-                                                                        setPaymentPerKm(numeric);
-                                                                    }
-                                                                }
-                                                            }}
-                                                            className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                                        />
-
-                                                        {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            <AccordionItem value="service-area" className='border-none'>
-                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
-                                <AccordionContent className="grid gap-4">
-                                    <div className='flex flex-col gap-y-4 py-[16px]'>
-                                        <div className='pl-[18px] flex items-center gap-[10px]'>
-                                            <Input
-                                                type='checkbox'
-                                                checked={enableServiceArea}
-                                                onChange={(e) => setEnableServiceArea(e.target.checked)}
-                                                className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                            />
-                                            <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                                Enable Service Area
-                                            </p>
-                                        </div>
-                                        <div className='pl-[18px] flex items-center gap-[10px]'>
-                                            <Input
-                                                type='checkbox'
-                                                checked={forceServiceArea}
-                                                onChange={(e) => setForceServiceArea(e.target.checked)}
-                                                className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                            />
-                                            <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                                Force Service Area
-                                            </p>
-                                        </div>
-                                    </div>
-                                    {/* <div className='w-full flex flex-col items-center'>
-                                        <div className='w-full flex justify-center flex-col'>
-                                            <div className='w-full h-[200px] md:h-[560px]'>
-                                                <DynamicMap
-                                                    address={billingAddress}
-                                                    city={billingCity}
-                                                    province={billingProvince}
-                                                    country={billingCountry}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div> */}
-                                </AccordionContent>
-                            </AccordionItem>
-
                             {
                                 userType === 'vendor' &&
                                 <AccordionItem value="payment" className='border-none'>
@@ -1506,6 +1408,21 @@ console.log(timeZoneOptions);
                         servicesData={servicesData}
                         services={services}
                         setServices={setServices}
+                        setPaymentPerKm={setPaymentPerKm}
+                        paymentPerKm={paymentPerKm}
+                        fieldErrors={fieldErrors}
+                        enableServiceArea={enableServiceArea}
+                        setEnableServiceArea={setEnableServiceArea}
+                        forceServiceArea={forceServiceArea}
+                        setForceServiceArea={setForceServiceArea}
+                        providerId={idToUse}
+                        address={companyAddress}
+                        city={companyCity}
+                        province={companyProvince}
+                        country={companyCountry}
+                        coords={map_coordinates}
+                        setmap_coordinates={setmap_coordinates}
+
                     />)
                 }
 

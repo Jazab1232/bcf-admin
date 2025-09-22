@@ -12,6 +12,7 @@ import { VendorService, VendorSettings, WorkHours } from "./VendorTable";
 import ServiceItem from "./ServiceItem";
 import { Button } from "./ui/button";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
+import WorkAreaMap, { LatLng } from "./WorkAreaMap";
 
 interface DaySchedule {
     enabled: boolean;
@@ -86,6 +87,20 @@ interface WorkDetailProps {
         hourlyRate: number;
         timeNeeded: string;
     }[]>>
+    paymentPerKm: number | string;
+    setPaymentPerKm: React.Dispatch<React.SetStateAction<number | string>>;
+    fieldErrors: Record<string, string[]>
+    enableServiceArea: boolean
+    setEnableServiceArea: React.Dispatch<React.SetStateAction<boolean>>;
+    forceServiceArea: boolean
+    setForceServiceArea: React.Dispatch<React.SetStateAction<boolean>>;
+    providerId?: string;
+    address?: string;
+    city?: string;
+    province?: string;
+    country?: string;
+    coords: LatLng[];
+    setmap_coordinates: React.Dispatch<React.SetStateAction<LatLng[]>>;
 }
 
 interface WorkHoursData {
@@ -100,6 +115,7 @@ interface WorkHoursData {
     googleSync: boolean;
     googleSyncEnabled: boolean;
     emailType: string;
+
 }
 
 const timeNeededOptions = [
@@ -111,7 +127,9 @@ const timeNeededOptions = [
     '45 Minutes less',
 ];
 
-const VendorWorkHours = ({ currentUser, servicesData, services, setServices }: WorkDetailProps) => {
+const VendorWorkHours = ({ currentUser, servicesData, services, setServices, setPaymentPerKm, paymentPerKm,
+    fieldErrors, enableServiceArea, setEnableServiceArea, forceServiceArea, setForceServiceArea,
+   providerId, address,  city,  province,  country,coords,  setmap_coordinates }: WorkDetailProps) => {
     const { userType } = useAppContext()
     const [workHours, setWorkHours] = useState<WorkHoursData>({
         days: {
@@ -278,7 +296,7 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices }: W
 
     return (
         <div className="w-full flex justify-center font-alexandria">
-            <Accordion type="multiple" defaultValue={["hours", "service", 'timeOff']} className="w-full space-y-4">
+            <Accordion type="multiple" defaultValue={["hours", "service", 'timeOff', 'vendor', 'service-area']} className="w-full space-y-4">
                 <AccordionItem value="hours">
                     <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>WORK HOURS</AccordionTrigger>
                     <AccordionContent className="grid gap-4">
@@ -718,6 +736,87 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices }: W
                             />
 
                         </div>
+                    </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="vendor" className='border-none'>
+                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
+                    <AccordionContent className="grid gap-4">
+                        <div className='w-full flex flex-col items-center'>
+                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
+                                    <div className='col-span-2'>
+                                        <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
+                                    </div>
+                                    <div className='col-span-2'>
+                                        <div>
+                                            <Label htmlFor="">Payment per kilometer</Label>
+                                            <Input
+                                                type="number"
+                                                value={paymentPerKm === '' ? '' : paymentPerKm}
+                                                min={0}
+                                                step="any"
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+
+                                                    // Allow empty string to let user clear the input
+                                                    if (value === '') {
+                                                        setPaymentPerKm('');
+                                                    } else {
+                                                        const numeric = Number(value);
+                                                        if (!isNaN(numeric) && numeric >= 0) {
+                                                            setPaymentPerKm(numeric);
+                                                        }
+                                                    }
+                                                }}
+                                                className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                            />
+
+                                            {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="service-area" className='border-none'>
+                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
+                    <AccordionContent className="grid gap-4">
+                        <div className='flex flex-col gap-y-4 py-[16px]'>
+                            <div className='pl-[18px] flex items-center gap-[10px]'>
+                                <Input
+                                    type='checkbox'
+                                    checked={enableServiceArea}
+                                    onChange={(e) => setEnableServiceArea(e.target.checked)}
+                                    className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                />
+                                <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                                    Enable Service Area
+                                </p>
+                            </div>
+                            <div className='pl-[18px] flex items-center gap-[10px]'>
+                                <Input
+                                    type='checkbox'
+                                    checked={forceServiceArea}
+                                    onChange={(e) => setForceServiceArea(e.target.checked)}
+                                    className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                                />
+                                <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                                    Force Service Area
+                                </p>
+                            </div>
+                            <WorkAreaMap
+                                providerId={providerId}
+                                address={address}
+                                city={city}
+                                province={province}
+                                country={country}
+                                coords={coords}
+                                setmap_coordinates={setmap_coordinates}
+                            />
+                        </div>
+
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
