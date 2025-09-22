@@ -17,6 +17,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
 import { useAppContext } from "@/app/context/AppContext";
+import VendorOrderEdit from "../components/VendorOrderEdit";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -69,6 +70,7 @@ function Page() {
   >([]);
   const [vendors, setVendors] = React.useState<VendorData[]>([]);
   const [selectedVendors, setselectedVendors] = React.useState('');
+  const [openEditPopup, setOpenEditPopup] = React.useState<boolean>(false);
   const { userType } = useAppContext();
 
   const router = useRouter();
@@ -154,11 +156,16 @@ function Page() {
     return found ? found.name : isoCode;
   }
   const uniqueVendors = Array.from(uniqueVendorsMap.values());
-  console.log("orderData", orderData);
-  console.log("vendors", vendors);
 
   return (
     <div className="font-alexandria">
+      {openEditPopup && userType === "vendor" &&
+        <VendorOrderEdit
+          currentOrder={orderData ?? undefined} 
+          open={openEditPopup}
+          onOpenChange={setOpenEditPopup}
+        />
+      }
       <div
         className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
@@ -353,17 +360,27 @@ function Page() {
                   </div>
                   <div className="col-span-2 flex flex-col gap-[16px]">
                     <Button
-                      onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)} // 👈 your target route
+                      onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)}
                       className={`col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-85 font-raleway`}
                     >
                       Go To File Manager
                     </Button>
                     {(userType === 'admin' || userType === 'agent') && (
-                    <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
-                      <p>Require payment before releasing materials</p>
-                      <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
-                    </div>
+                      <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
+                        <p>Require payment before releasing materials</p>
+                        <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
+                      </div>
                     )}
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-[16px] mt-[40px]">
+                    <Button
+                      // onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)}
+                      onClick={() => setOpenEditPopup(true)}
+                      className={`col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-85 font-raleway`}
+                    >
+                      Upgrade/Downgrade Order
+                    </Button>
+
                   </div>
                 </div>
               </div>

@@ -16,6 +16,7 @@ export interface VendorSettings {
 export interface VendorCompany {
   name: string;
   website: string;
+  vendor_id?: number
   // company_logo: File | null;
   // company_banner: File | null;
 }
@@ -148,7 +149,7 @@ function payloadToFormData(payload: VendorPayload): FormData {
         });
       } else if (key === "coordinates") {
         formData.append(key, JSON.stringify(value));
-       
+
       }
     } else if (typeof value === "object") {
       if (key === "work_hours") {

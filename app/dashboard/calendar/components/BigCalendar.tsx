@@ -147,7 +147,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [vendorBreaks, setVendorBreaks] = useState<CalendarEvent[]>([]);
     const [selectedBreakEvent, setSelectedBreakEvent] = useState<CalendarEvent | null>(null);
     const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
-    const [popupType, setPopupType] = useState<string>('break');
+    const [popupType, setPopupType] = useState<"time_off" | "break" | "other">("break")
 
 
     useEffect(() => {
@@ -389,14 +389,14 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     </button>
                 </div>
                 <div className='flex gap-[16px] w-auto pr-[20px]'>
-                    {(userType === 'vendor') &&
+                    {/* {(userType === 'vendor') &&
                         <Button
                             onClick={() => {
                                 setOpen(true)
                                 setPopupType('time_off')
                             }}
                             className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Time Off</Button>
-                    }
+                    } */}
 
                     {(userType === 'admin' || userType === 'vendor') &&
                         <Button
@@ -404,7 +404,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                 setOpen(true)
                                 setPopupType('break')
                             }}
-                            className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Break</Button>
+                            className={`font-raleway text-[14px] font-[600] bg-[#4290E9] hover-${userType}-bg flex justify-center items-center px-[40px] h-[42px] ${userType}-bg`}>Add Time Off</Button>
                     }
 
                     {(userType !== 'vendor') &&

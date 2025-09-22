@@ -206,3 +206,27 @@ export async function addVendorBreak(payload: AddVendorBreakPayload, token: stri
     throw err;
   }
 }
+export async function updateVendorBreak(breakId: string, payload: AddVendorBreakPayload, token: string) {
+  try {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    const res = await fetch(`${API_URL}/vendor-breaks/edit/${breakId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ ...payload, _method: 'PUT' }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Request failed: ${errText}`);
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error('addVendorBreak error', err);
+    throw err;
+  }
+}

@@ -12,16 +12,52 @@ import { Calendar as DatePicker } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppContext } from '@/app/context/AppContext';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { addVendorBreak } from '../calendar';
+import { addVendorBreak, updateVendorBreak } from '../calendar';
 import { toast } from 'sonner';
+import { CurrentUser } from '@/components/WorkHours';
 
-interface AddBreakPopupProps {
-    onAddBreak: (event: { title: string; start: Date; end: Date, vendor_id: string, color_id: number }) => void;
+
+interface Break {
+    id?: number;
+    uuid?: string;
+    vendor_id?: number;
+    title: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+    address?: string;
+}
+
+type CalendarEvent = {
+    title: string;
+    start: Date;
+    end: Date;
+    vendor_id: string; // string here
+    color_id: number;
+};
+
+
+interface AddBreakPopupHideProps {
+    popupType: "hide";
+    onAddBreak: (newBreak: Break) => void;
     setOpen: (value: boolean) => void;
     open: boolean;
-    vendorData: Vendor[]
-    popupType: string
+    vendorData: CurrentUser[];
+    currentBreak?: Break | undefined
 }
+
+interface AddBreakPopupEventProps {
+    popupType: "time_off" | "break" | "other";
+    onAddBreak: (event: CalendarEvent) => void;
+    setOpen: (value: boolean) => void;
+    open: boolean;
+    vendorData: Vendor[];
+    currentBreak?: Break | undefined
+}
+
+type AddBreakPopupProps = AddBreakPopupHideProps | AddBreakPopupEventProps;
+
+
 type Vendor = {
     uuid?: string;
     id?: number;
@@ -45,7 +81,7 @@ type Vendor = {
     }
 };
 
-export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, popupType }: AddBreakPopupProps) {
+export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, popupType, currentBreak }: AddBreakPopupProps) {
     const [title, setTitle] = useState('Break');
     const [date, setDate] = useState(new Date());
     const [startTime, setStartTime] = useState('09:00');
@@ -65,7 +101,27 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
         if (userType == 'vendor') {
             setSelectedVendor(userInfo.uuid)
         }
-    }, [userType])
+        if (popupType == 'hide') {
+            setSelectedVendor(vendorData[0].uuid ?? '')
+        }
+    }, [userType, vendorData, popupType])
+
+    useEffect(() => {
+        if (currentBreak) {
+            setTitle(currentBreak.title);
+            setDate(new Date(currentBreak.date));
+            setStartTime(currentBreak.start_time.slice(0, 5));
+            setEndTime(currentBreak.end_time.slice(0, 5));
+            setAddress(currentBreak.address || '');
+        } else {
+            setTitle('Break');
+            setDate(new Date());
+            setStartTime('09:00');
+            setEndTime('10:00');
+            setAddress('');
+        }
+    }, [currentBreak]);
+
 
     // const addBreak = () => {
     //     const [startHour, startMinute] = startTime.split(':');
@@ -93,17 +149,18 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
     // };
 
     const addBreak = async () => {
-
         const token = localStorage.getItem("token");
-        if (address.length <= 0) {
-            toast.error('address field is require')
-            return
+
+        if (address.trim().length === 0) {
+            toast.error('Address field is required');
+            return;
         }
 
         if (!token) {
-            toast.error('token not found')
-            return
+            toast.error('Token not found');
+            return;
         }
+
         try {
             const [startHour, startMinute] = startTime.split(':');
             const [endHour, endMinute] = endTime.split(':');
@@ -113,9 +170,8 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
 
             const end = new Date(date);
             end.setHours(parseInt(endHour), parseInt(endMinute));
-            const currentvendor = vendorData.find((vendor) => { return vendor.uuid == selectedVendor });
-            console.log('currentvendor', currentvendor);
 
+            const currentvendor = vendorData.find((vendor) => vendor.uuid === selectedVendor);
             if (!currentvendor?.company?.vendor_id) {
                 toast.error('Vendor ID is required');
                 return;
@@ -128,29 +184,41 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
                 start_time: startTime,
                 end_time: endTime,
                 address,
-                type: selectedValue
+                type: selectedValue,
             };
 
-            const response = await addVendorBreak(payload, token);
-            console.log('response', response);
+            let response;
 
-            onAddBreak?.({
-                color_id: Number(currentvendor.company.vendor_id),
-                vendor_id: currentvendor.uuid || '',
-                title: `${currentvendor.first_name} ${currentvendor.last_name}-Break`,
-                start,
-                end,
-            });
+            if (currentBreak?.id) {
+                response = await updateVendorBreak(currentBreak.uuid || '', payload, token);
+            } else {
+                response = await addVendorBreak(payload, token);
+            }
+
+            if (popupType !== 'hide') {
+                onAddBreak?.({
+                    color_id: Number(currentvendor.company.vendor_id),
+                    vendor_id: currentvendor.uuid || '',
+                    title: `${currentvendor.first_name} ${currentvendor.last_name}-Break`,
+                    start,
+                    end,
+                });
+            }
+
+            if (popupType === 'hide') {
+                onAddBreak(response.data);
+            }
 
             setOpen(false);
             setTitle('Break');
             setStartTime('09:00');
             setEndTime('10:00');
             setAddress('');
-            toast.success('Break added successfully')
+
+            toast.success(currentBreak ? 'Break updated successfully' : 'Break added successfully');
         } catch (error) {
             console.error(error);
-            toast.error('Failed to add break');
+            toast.error(currentBreak ? 'Failed to update break' : 'Failed to add break');
         }
     };
 
@@ -160,7 +228,7 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className='bg-[#E4E4E4] w-[370px] md:w-[650px] max-w-none !rounded-none font-alexandria'>
                     <DialogHeader>
-                        <DialogTitle className={`${userType}-text font-[600] text-[18px]`}>ADD BREAK</DialogTitle>
+                        <DialogTitle className={`${userType}-text font-[600] text-[18px]`}>{currentBreak?.uuid ? "EDIT" : "ADD"} TIME OFF</DialogTitle>
                     </DialogHeader>
                     <hr className='bg-[#BBBBBB]' />
                     <div className="flex flex-col space-y-[16px] text-[14px] font-[400] text-[#424242]">
@@ -204,21 +272,22 @@ export default function AddBreakPopup({ onAddBreak, setOpen, open, vendorData, p
                                 value={title} onChange={(e) => setTitle(e.target.value)}
                                 placeholder='Enter Title' />
                         </div>
-                        <div className='space-y-[10px] w-full'>
-                            <Label className=''>Title</Label>
-                            <Select value={selectedVendor} onValueChange={(value) => { setSelectedVendor(value) }}>
-                                <SelectTrigger className="w-full  h-[42px] bg-white border-[#BBBBBB]">
-                                    <SelectValue placeholder="Select a vendor" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {vendorData.map((vendor) => (
-                                        <SelectItem key={vendor.uuid} value={vendor.uuid ?? ''}>
-                                            {vendor.first_name} {vendor.last_name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
+                        {popupType !== 'hide' &&
+                            <div className='space-y-[10px] w-full'>
+                                <Label className=''>Vendor</Label>
+                                <Select value={selectedVendor} onValueChange={(value) => { setSelectedVendor(value) }}>
+                                    <SelectTrigger className="w-full  h-[42px] bg-white border-[#BBBBBB]">
+                                        <SelectValue placeholder="Select a vendor" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {vendorData.map((vendor) => (
+                                            <SelectItem key={vendor.uuid} value={vendor.uuid ?? ''}>
+                                                {vendor.first_name} {vendor.last_name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>}
 
                         <div className="grid grid-cols-4 space-x-2">
                             <div className='col-span-2'>

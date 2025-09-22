@@ -29,6 +29,7 @@ import ChangePasswordDialog from './ChangePasswordDialog'
 import AddCoAgentDialog from './AddCoAgentDialog'
 import { useUnsaved } from '@/app/context/UnsavedContext'
 import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
+import GlobalTourSetting from './GlobalTourSetting'
 
 interface CompanyData {
     id: number;
@@ -1729,19 +1730,7 @@ const GlobalSettings = () => {
                     }
 
                     {activeTab === 'Tour Settings' && userType === 'admin' &&
-                        <AccordionItem value="tour" className='border-none'>
-                            <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
-                                <div className='flex items-center justify-between w-full' onClick={(e) => e.stopPropagation()}>
-                                    <p>Tour Setting</p>
-
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="w-full pb-0">
-                                <div>
-                                    <p>Tour Settings</p>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                        <GlobalTourSetting />
                     }
                 </Accordion>
             </form>
