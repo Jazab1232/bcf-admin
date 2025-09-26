@@ -30,6 +30,7 @@ import AddCoAgentDialog from './AddCoAgentDialog'
 import { useUnsaved } from '@/app/context/UnsavedContext'
 import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 import GlobalTourSetting from './GlobalTourSetting'
+import AgentDiscount from './AgentDiscount'
 
 interface CompanyData {
     id: number;
@@ -253,6 +254,12 @@ const GlobalSettings = () => {
     const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false);
     const [openAddAgentDialog, setOpenAddAgentDialog] = useState(false);
     const [coAgents, setCoAgents] = useState<{ name: string; email: string; primary_phone: string; split: string }[]>([]);
+    const [agentdiscounts, setAgentDiscounts] = useState<{ id: number; discount_code: string; expiry_date: string; description: string }[]
+    >([]);
+
+    const [openDiscount, setOpenDiscount] = useState(false);
+
+
 
     const { isDirty, setIsDirty } = useUnsaved();
     useUnsavedChangesWarning(isDirty)
@@ -781,6 +788,26 @@ const GlobalSettings = () => {
             ? ['Profile Settings', 'Discounts', 'Tour Settings']
             : [];
     const [activeTab, setActiveTab] = useState('Profile Settings');
+
+    const addDiscount = (discount: {
+        discount_code: string;
+        expiry_date: string;
+        description: string;
+    }) => {
+        const nextId = discounts.length > 0 ? discounts[discounts.length - 1].id + 1 : 1;
+
+        setAgentDiscounts([
+            ...agentdiscounts,
+            {
+                id: nextId,
+                ...discount,
+            },
+        ]);
+    };
+
+    const removeDiscount = (id: number) => {
+        setAgentDiscounts(agentdiscounts.filter((d) => d.id !== id));
+    };
 
     return (
         <div className='font-alexandria'>
@@ -1667,6 +1694,44 @@ const GlobalSettings = () => {
                                                     ))}
 
                                                 </div>
+                                            </div>
+                                        </div>
+
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                            <div className='flex items-center justify-between'>
+                                                <p className='font-bold text-sm text-[#666666]'>Discounts</p>
+                                                <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={() => setOpenDiscount(true)}>
+                                                    <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
+                                                    <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
+                                                </div>
+                                                <AgentDiscount
+                                                    open={openDiscount}
+                                                    setOpen={setOpenDiscount}
+                                                    addDiscount={addDiscount}
+                                                />
+                                            </div>
+
+                                            <div className="col-span-2">
+                                                {agentdiscounts.map((discount) => (
+                                                    <div key={discount.id} className='flex flex-col gap-y-3 mt-2'>
+                                                        <div className="flex justify-between items-center w-full text-[16px] font-normal text-[#666666]">
+                                                            <div className='basis-[80%] flex items-center justify-between w-full gap-x-2.5'>
+                                                                <p className="text-[#4290E9]">{capitalizeFirst(discount.discount_code)}</p>
+
+                                                                <p className="text-[12px] font-[300] text-[#666666]">Expires {discount.expiry_date}</p>
+                                                            </div>
+
+                                                            <div className="basis-[20%] w-full flex gap-x-4 items-center justify-end">
+                                                                <X
+                                                                    onClick={() => removeDiscount(discount.id)}
+                                                                    className="text-[#E06D5E] w-6 h-6 cursor-pointer hover:scale-110 transition-transform"
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        <hr />
+                                                    </div>
+                                                ))}
                                             </div>
                                         </div>
                                     </div>

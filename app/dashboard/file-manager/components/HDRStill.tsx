@@ -6,8 +6,10 @@ import { DownloadIcon } from '@/components/Icons';
 import { Button } from '@/components/ui/button';
 import FileUploader from './FileUploader';
 import { Services } from '../../services/page';
-import { useFileManagerContext } from '../FileManagerContext ';
-import { useAppContext } from '@/app/context/AppContext';
+import { Files, useFileManagerContext } from '../FileManagerContext ';
+import { toast } from 'sonner';
+import { Order } from '../../orders/page';
+import { UpdatePhotosData } from '../file-manager';
 
 export interface SelectedFiles {
     file: File;
@@ -18,16 +20,15 @@ export interface SelectedFiles {
 
 }
 
-function FileTab1({ currentService }: { currentService?: Services }) {
+function FileTab1({ currentService }: { currentService?: Services, orderData: Order | null }) {
     const [files, setFiles] = useState<File[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
-    const { selectedFiles, setSelectedFiles } = useFileManagerContext();
+    const { selectedFiles, setSelectedFiles, filesData } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const dragCounter = useRef(0);
-    const { userType } = useAppContext();
-
+    const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
     const handleFileInputClick = () => {
         setFiles([])
         fileInputRef.current?.click();
@@ -50,6 +51,9 @@ function FileTab1({ currentService }: { currentService?: Services }) {
     }, [files])
 
 
+    const currentServiceFiles = filesData?.files?.filter((file: Files) => file?.service?.uuid === currentService?.uuid);
+
+    console.log('currentServiceFiles', currentServiceFiles);
     const filesForService = selectedFiles.filter(f => f.service_id === currentService?.uuid);
 
     const handleDrop = useCallback((e: DragEvent) => {
@@ -98,6 +102,70 @@ function FileTab1({ currentService }: { currentService?: Services }) {
     }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
 
 
+    const handleSubmitToClient = async () => {
+        if (!currentService?.uuid) return;
+
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+            if (filesData) {
+
+                await UpdatePhotosData(
+                    token,
+                    filesData?.uuid || '',
+                    filesForService,
+                );
+            } else {
+
+            }
+
+            setMediaUploaded(true);
+            toast.success("Files submitted to client!");
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : "An error occurred while submitting files."
+            );
+        }
+    };
+
+
+    const handleDownload = async (url: string, name: string) => {
+        // If it's already a blob URL (starts with blob:)
+        if (url.startsWith('blob:') || url.startsWith('data:')) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            return;
+        }
+
+        // otherwise fetch the file and download it
+        try {
+            const response = await fetch(url, { mode: 'cors' });
+            const blob = await response.blob();
+            const blobUrl = window.URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error('Download error:', error);
+        }
+    };
+
+
+
+
     return (
         <div>
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
@@ -112,7 +180,7 @@ function FileTab1({ currentService }: { currentService?: Services }) {
                     <Button
 
                         onClick={handleFileInputClick}
-                        className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
+                        className='bg-[#4290E9] h-[32px] w-[150px] flex justify-center items-center hover:bg-[#4999f5]'>Add File</Button>
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -123,29 +191,66 @@ function FileTab1({ currentService }: { currentService?: Services }) {
                     />
                 </div>
                 <div>
-                    <p className='flex flex-col'><span className={`${userType}-text font-bold`}>{currentService ? currentService.name : ''}</span>
+                    <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : ''}</span>
                         {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                     </p>
                 </div>
                 <div>
                     <Button
                         onClick={() => {
-                            setMediaUploaded(true);
+                            handleSubmitToClient()
                             // setSelectedFiles(prev =>
                             //     prev.map(file => ({ ...file, upload: true }))
                             // );
                         }}
-                        className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                        className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
                 </div>
             </div>
             <div className="p-4">
-                {filesForService.length === 0 && (
+                {(filesForService.length === 0 && (currentServiceFiles?.length ?? 0) === 0) && (
                     <div className='w-full flex justify-center items-center mt-20'>
                         <FileUploader onFilesChange={handleFilesChange} />
                     </div>)}
                 <FilePreviewModal type='HDR_photos' open={open} onOpenChange={() => { setOpen(false) }} files={files} setSelectedFiles={setSelectedFiles} serviceUuid={currentService?.uuid ?? ''} />
-                {filesForService.length > 0 && (
+                {(filesForService.length > 0 || (currentServiceFiles?.length ?? 0) > 0) && (
                     <div className="mt-4 w-full grid grid-cols-4 gap-2 bg-[#BBBBBB] p-3">
+
+                        {currentServiceFiles?.map((file, idx) => (
+                            <div key={idx} className="bg-[#BBBBBB] h-auto relative">
+                                <div className="relative w-full h-[240px]">
+                                    {/* eslint-disable @next/next/no-img-element */}
+                                    <img
+                                        src={`${API_URL}/${file.file_path}`}
+                                        alt="preview"
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <span
+                                        className={`cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]`}
+                                        style={{
+                                            clipPath: 'polygon(100% 0, 0 0, 100% 100%)',
+                                            backgroundColor: "#6BAE41",
+                                        }}
+
+
+                                    >
+                                        <Check color="#fff" size={14} />
+                                    </span>
+                                </div>
+                                <div className='grid grid-cols-4 gap-2 justify-between items-center px-2 py-1 bg-[#BBBBBB] text-[9px]'>
+                                    <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.name}</p>
+                                    <div className='col-span-2 flex items-center justify-between'>
+                                        <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
+                                        <span
+                                            onClick={() =>
+                                                handleDownload(`${API_URL}/${file.file_path}`, file.name)
+                                            }
+                                            className='flex w-[24px] h-[24px] cursor-pointer hover:bg-gray-300'>
+                                            <DownloadIcon width='24px' height='24px' fill='#6BAE41' />
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                         {filesForService.map((file, idx) => (
                             <div key={idx} className="bg-[#BBBBBB] h-auto relative">
                                 <div className="relative w-full h-[240px]">
@@ -181,7 +286,13 @@ function FileTab1({ currentService }: { currentService?: Services }) {
                                     <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.file.name}</p>
                                     <div className='col-span-2 flex items-center justify-between'>
                                         <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
-                                        <span className='flex w-[24px] h-[24px] cursor-pointer'>
+                                        <span
+                                            onClick={() => {
+                                                const objectUrl = URL.createObjectURL(file.file);
+                                                handleDownload(objectUrl, file.file.name);
+                                                URL.revokeObjectURL(objectUrl);
+                                            }}
+                                            className='flex w-[24px] h-[24px] cursor-pointer'>
                                             <DownloadIcon width='24px' height='24px' fill='#6BAE41' />
                                         </span>
                                     </div>

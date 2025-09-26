@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Accordion,
   AccordionItem,
@@ -29,23 +29,28 @@ import { Order } from "../../orders/page";
 import DynamicMap from "@/components/DYnamicMap";
 import CustomSlideshow from "./CustomPreview";
 import TourFloorPlans from "./TourFloorPlans";
-import { useAppContext } from "@/app/context/AppContext";
 
 interface TourConfimation {
   orderData: Order | null;
 }
 
 const TourConfirm = ({ orderData }: TourConfimation) => {
-  const { selectedFiles, delay, transition, audioUrl, brandedLink, unbrandedLink } =
+  const { selectedFiles, delay, transition, audioUrl, links, filesData } =
     useFileManagerContext();
   console.log(orderData);
   const uploadedImages = selectedFiles?.filter((f) => f.upload) || [];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("Home");
   const { selectedVideoFiles } = useFileManagerContext();
-  const [mainVideo, setMainVideo] = useState<File | null>(null);
-  const { userType } = useAppContext();
+  const [mainVideo, setMainVideo] = useState<string | null>(null);
   // const [confirmFloor, setConfirmFloor] = useState(false);
+
+  const currentTourPhotos = filesData?.files?.filter(file => file?.service?.name !== '2D Floor Plans' && file?.service?.name !== '3D Floor Plans' && file.type === "photo");
+
+  const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
+
+  const currentVideoFiles = filesData?.files?.filter(file => file.type === "video");
+
 
   const handlePrev = () => {
     setCurrentImageIndex((prev) =>
@@ -68,6 +73,19 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
     }
   };
 
+
+  useEffect(() => {
+    if (!mainVideo) {
+      if (selectedVideoFiles.length > 0) {
+        setMainVideo(URL.createObjectURL(selectedVideoFiles[0].file));
+      } else if (currentVideoFiles && currentVideoFiles.length > 0) {
+        setMainVideo(`${API_URL}/${currentVideoFiles[0].file_path}`);
+      }
+    }
+  }, [selectedVideoFiles, currentVideoFiles, mainVideo, API_URL]);
+
+  const brandedLinks = links.filter(l => l.type === 'branded');
+  const unbrandedLinks = links.filter(l => l.type === 'unbranded');
   return (
     <div className="w-full">
       {/* Tour Link Input */}
@@ -85,7 +103,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
       </div>
       <Accordion type="single" defaultValue="Preview" className="w-full">
         <AccordionItem value="Preview">
-          <AccordionTrigger className={`px-[14px] py-[19px] border-t border-b border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-semibold uppercase ${userType === 'admin' ? '[&>svg]:text-[#4290E9]' : '[&>svg]:text-[#6BAE41]'}  [&>svg]:w-6 [&>svg]:h-6 [&>svg]:stroke-2`}>
+          <AccordionTrigger className="px-[14px] py-[19px] border-t border-b border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-semibold uppercase [&>svg]:text-[#4290E9] [&>svg]:w-6 [&>svg]:h-6 [&>svg]:stroke-2">
             Preview
           </AccordionTrigger>
           <AccordionContent>
@@ -98,7 +116,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                       key={tab}
                       onClick={() => setActiveTab(tab)}
                       className={`text-[13px] w-[179px] font-bold  px-4 py-2 rounded-md uppercase ${activeTab === tab
-                        ? `${userType}-bg text-white`
+                        ? "bg-[#4290E9] text-white"
                         : "bg-gray-200 text-[#666666]"
                         }`}
                     >
@@ -216,7 +234,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {orderData?.agent.primary_phone && (
                           <a
                             href={`tel:${orderData.agent.primary_phone}`}
-                            className={`${userType}-text text-[20px] font-alexandria font-light`}
+                            className="text-[#4290E9] text-[20px] font-alexandria font-light"
                           >
                             {orderData.agent.primary_phone}
                           </a>
@@ -224,7 +242,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                         {orderData?.agent.website && (
                           <a
                             href={orderData.agent.website}
-                            className={`${userType}-text text-[20px] font-alexandria font-light`}
+                            className="text-[#4290E9] text-[20px] font-alexandria font-light"
                             target="_blank"
                             rel="noreferrer"
                           >
@@ -267,7 +285,7 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                           cupidatat non proident, sunt in culpa qui officia
                           deserunt mollit anim id est laborum.
                         </p>
-                        <Button className={`w-max ${userType}-bg`}>
+                        <Button className="w-max bg-[#4290E9]">
                           View Feature Sheet
                         </Button>
                       </div>
@@ -292,8 +310,9 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                     delay={delay}
                     transition={transition}
                     audioUrl={audioUrl}
+                    api_images={currentTourPhotos}
                   />
-                  {uploadedImages.length > 0 && (
+                  {(uploadedImages.length > 0 || (currentTourPhotos?.length ?? 0) > 0) && (
                     <div className="grid grid-cols-6 gap-2 mt-4">
                       {uploadedImages.map((image, index) => (
                         <div
@@ -308,6 +327,19 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
                           />
                         </div>
                       ))}
+                      {currentTourPhotos?.map((image, index) => (
+                        <div
+                          key={index}
+                          className="w-full aspect-square overflow-hidden"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`${API_URL}/${image.file_path}`}
+                            alt={`Uploaded ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -315,40 +347,59 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
               {activeTab === "Videos" && (
                 <div className="w-full ">
                   <div className="p-4 pt-0">
+                    {/* Main video preview */}
                     <div className="mb-6 h-[95vh] w-full bg-black overflow-hidden">
                       <video
-                        src={
-                          mainVideo
-                            ? URL.createObjectURL(mainVideo)
-                            : selectedVideoFiles[0]?.file
-                              ? URL.createObjectURL(selectedVideoFiles[0].file)
-                              : undefined
-                        }
+                        src={mainVideo || undefined}
                         className="w-full h-full object-contain"
                         controls
                       />
                     </div>
-                    {selectedVideoFiles.length > 0 && (
+
+                    {/* Local uploaded videos */}
+                    {(selectedVideoFiles.length > 0 || (currentVideoFiles?.length ?? 0) > 0) && (
                       <div className="mt-4 w-full grid grid-cols-3 gap-5 p-3">
-                        {selectedVideoFiles.map((file, idx) => (
-                          <div
-                            key={idx}
-                            onClick={() => setMainVideo(file.file)}
-                            className=" h-auto relative"
-                          >
-                            <div className="relative w-full h-[240px] cursor-pointer">
-                              <video
-                                src={URL.createObjectURL(file.file)}
-                                className="w-full h-full object-cover"
-                              />
+                        {selectedVideoFiles.map((file, idx) => {
+                          const thumbSrc = URL.createObjectURL(file.file);
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => setMainVideo(thumbSrc)}
+                              className="h-auto relative"
+                            >
+                              <div className="relative w-full h-[240px] cursor-pointer">
+                                <video
+                                  src={thumbSrc}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
+                        {currentVideoFiles?.map((file, idx) => {
+                          const apiSrc = `${API_URL}/${file.file_path}`;
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => setMainVideo(apiSrc)}
+                              className="h-auto relative"
+                            >
+                              <div className="relative w-full h-[240px] cursor-pointer">
+                                <video
+                                  src={apiSrc}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
+
                   </div>
                 </div>
               )}
+
               {activeTab === "Floorplan" && (
                 <div className="w-full">
                   <TourFloorPlans type="confirm" />
@@ -356,19 +407,28 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
               )}
               {activeTab === "Matterport" && (
                 <div className="w-full flex flex-col items-center gap-10">
-                  {isValidUrl(brandedLink) && (
-                    <iframe
-                      src={brandedLink}
-                      className="w-[80%] h-[500px] border"
-                      allowFullScreen
-                    ></iframe>
+                  {brandedLinks.map(
+                    (link, idx) =>
+                      isValidUrl(link.link) && (
+                        <iframe
+                          key={`preview-branded-${idx}`}
+                          src={link.link}
+                          className="w-[80%] h-[500px] border"
+                          allowFullScreen
+                        ></iframe>
+                      )
                   )}
-                  {isValidUrl(unbrandedLink) && (
-                    <iframe
-                      src={unbrandedLink}
-                      className="w-[80%] h-[500px] border"
-                      allowFullScreen
-                    ></iframe>
+
+                  {unbrandedLinks.map(
+                    (link, idx) =>
+                      isValidUrl(link.link) && (
+                        <iframe
+                          key={`preview-unbranded-${idx}`}
+                          src={link.link}
+                          className="w-[80%] h-[500px] border"
+                          allowFullScreen
+                        ></iframe>
+                      )
                   )}
                 </div>
               )}

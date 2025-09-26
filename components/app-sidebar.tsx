@@ -61,6 +61,11 @@ const data = {
           icon: PanelTop,
         },
         {
+          title: "Vendor Billing",
+          url: "/dashboard/vendor-billing",
+          icon: PanelTop,
+        },
+        {
           title: "Sub Accounts",
           url: "/dashboard/sub-accounts",
           icon: SubAccounts,

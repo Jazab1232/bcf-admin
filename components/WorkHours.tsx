@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { useAppContext } from "@/app/context/AppContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropDownArrow } from "./Icons";
-import { ChevronDownIcon, ChevronUpIcon, Plus } from "lucide-react";
+import { ChevronDownIcon, Plus } from "lucide-react";
 import { VendorAddress, VendorCompany } from "@/app/dashboard/vendors/vendors";
 import { VendorService, VendorSettings, WorkHours } from "./VendorTable";
 import ServiceItem from "./ServiceItem";
@@ -35,6 +35,9 @@ interface Services {
         id: number
         title: string
         amount: string
+        cost?: number
+        adjustment_time?: string;
+
     }[]
 }
 
@@ -81,12 +84,6 @@ export type CurrentUser = {
 interface WorkDetailProps {
     currentUser: CurrentUser | null
     servicesData: Services[]
-    services: { serviceId: string; hourlyRate: number; timeNeeded: string; }[]
-    setServices: React.Dispatch<React.SetStateAction<{
-        serviceId: string;
-        hourlyRate: number;
-        timeNeeded: string;
-    }[]>>
     paymentPerKm: number | string;
     setPaymentPerKm: React.Dispatch<React.SetStateAction<number | string>>;
     fieldErrors: Record<string, string[]>
@@ -117,7 +114,19 @@ interface WorkHoursData {
     emailType: string;
 
 }
+interface ProductOption {
+    uuid: string;
+    title: string;
+    cost?: number;
+    adjustment_time?: string;
+}
 
+interface Service {
+    serviceId: string;
+    product_options: ProductOption[];
+    optionPrices: { [key: string]: number };
+    optionTimes: { [key: string]: string };
+}
 const timeNeededOptions = [
     'no adjustment',
     '5 Minutes less',
@@ -127,10 +136,20 @@ const timeNeededOptions = [
     '45 Minutes less',
 ];
 
-const VendorWorkHours = ({ currentUser, servicesData, services, setServices, setPaymentPerKm, paymentPerKm,
+const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPerKm,
     fieldErrors, enableServiceArea, setEnableServiceArea, forceServiceArea, setForceServiceArea,
-   providerId, address,  city,  province,  country,coords,  setmap_coordinates }: WorkDetailProps) => {
+    providerId, address, city, province, country, coords, setmap_coordinates }: WorkDetailProps) => {
+    const [isAddingService, setIsAddingService] = useState(false);
+    const [serviceId, setServiceId] = useState("");
+    const [showTimeFields, setShowTimeFields] = useState(false);
+    const [isBreakPopupOpen, setIsBreakPopupOpen] = useState(false);
+    const [breaks, setBreaks] = useState<Break[]>(currentUser?.additional_breaks || []);
+    const [selectedBreak, setSelectedBreak] = useState<Break | undefined>(undefined);
     const { userType } = useAppContext()
+    const [services, setServices] = useState<Service[]>([]);
+
+    const [tempOptionPrices, setTempOptionPrices] = useState<{ [key: string]: number }>({});
+    const [tempOptionTimes, setTempOptionTimes] = useState<{ [key: string]: string }>({});
     const [workHours, setWorkHours] = useState<WorkHoursData>({
         days: {
             sunday: { enabled: false, startTime: "8:00 AM", endTime: "5:00 PM", twilight: false },
@@ -150,14 +169,10 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
         googleSyncEnabled: false,
         emailType: "",
     });
-    const [isAddingService, setIsAddingService] = useState(false);
-    const [serviceId, setServiceId] = useState("");
-    const [showTimeFields, setShowTimeFields] = useState(false);
-    const [hourlyRate, setHourlyRate] = useState<number | ''>('');
-    const [timeNeeded, setTimeNeeded] = useState("no adjustment");
-    const [isBreakPopupOpen, setIsBreakPopupOpen] = useState(false);
-    const [breaks, setBreaks] = useState<Break[]>(currentUser?.additional_breaks || []);
-    const [selectedBreak, setSelectedBreak] = useState<Break | undefined>(undefined);
+
+
+    console.log('services', services);
+
 
     const handleDayToggle = (day: string) => {
         setWorkHours(prev => ({
@@ -206,59 +221,44 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
     };
 
 
-    const handleAddService = () => {
-        setIsAddingService(true);
+    const handleAddService = (id?: string) => {
+        const sId = id || serviceId;
+        if (!sId) return;
 
-        const selectedService = servicesData.find(s => s.uuid === serviceId);
-        const firstOption = selectedService?.product_options?.[0];
-        const finalHourlyRate = Number(hourlyRate) || Number(firstOption?.amount) || 0;
+        const selectedService = servicesData.find(s => s.uuid === sId);
+        if (!selectedService) return;
 
-        if (!serviceId || !timeNeeded) return;
+        const alreadyExists = services.some(s => s.serviceId === sId);
+        if (alreadyExists) return;
 
-        const newService = {
-            serviceId,
-            hourlyRate: finalHourlyRate,
-            timeNeeded,
+        const finalOptionPrices: { [key: string]: number } = {};
+        const finalOptionTimes: { [key: string]: string } = {};
+
+        selectedService.product_options?.forEach(option => {
+            finalOptionPrices[option.uuid] = option.cost || 0;
+            finalOptionTimes[option.uuid] = 'no adjustment';
+        });
+
+        const newService: Service = {
+            serviceId: sId,
+            product_options: selectedService.product_options || [],
+            optionPrices: finalOptionPrices,
+            optionTimes: finalOptionTimes
         };
 
-        setServices([...services, newService]);
-
+        setServices(prev => [...prev, newService]);
         setServiceId("");
-        setHourlyRate(0);
-        setTimeNeeded("no adjustment");
         setShowTimeFields(false);
+        setIsAddingService(false);
+        setTempOptionPrices({});
+        setTempOptionTimes({});
     };
 
-    useEffect(() => {
-        if (!serviceId || !hourlyRate || !timeNeeded) return;
-
-        const alreadyExists = services.some(
-            s =>
-                s.serviceId === serviceId &&
-                s.hourlyRate === hourlyRate &&
-                s.timeNeeded === timeNeeded
-        );
-
-        if (!alreadyExists) {
-            const newService = {
-                serviceId,
-                hourlyRate,
-                timeNeeded,
-            };
-
-            setServices(prev => [...prev, newService]);
-            setServiceId("");
-            setHourlyRate(0);
-            setTimeNeeded("");
-            setShowTimeFields(false);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [serviceId, hourlyRate, timeNeeded, services]);
 
     const handleServiceChange = (
         index: number,
-        field: 'hourlyRate' | 'timeNeeded' | 'serviceId',
-        value: string
+        field: 'serviceId' | 'optionPrices' | 'optionTimes',
+        value: string | { [key: string]: number } | { [key: string]: string }
     ) => {
         const updatedServices = [...services];
         updatedServices[index] = {
@@ -267,6 +267,11 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
         };
         setServices(updatedServices);
     };
+
+    const handleRemoveService = (index: number) => {
+        setServices(services.filter((_, i) => i !== index));
+    };
+
 
     const handleAddBreak = (newBreakData: Break) => {
         const newBreak: Break = {
@@ -292,11 +297,13 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
         setSelectedBreak(undefined);
     };
 
+
     console.log('currentUser', currentUser);
 
     return (
         <div className="w-full flex justify-center font-alexandria">
             <Accordion type="multiple" defaultValue={["hours", "service", 'timeOff', 'vendor', 'service-area']} className="w-full space-y-4">
+
                 <AccordionItem value="hours">
                     <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>WORK HOURS</AccordionTrigger>
                     <AccordionContent className="grid gap-4">
@@ -483,38 +490,45 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
                 </AccordionItem>
 
                 <AccordionItem value="service" className='border-none'>
-                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICES</AccordionTrigger>
+                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+                        SERVICES
+                    </AccordionTrigger>
                     <AccordionContent className="grid gap-4">
                         <div className='w-full flex flex-col items-center'>
-                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                <div className='grid grid-cols-2 gap-[16px]'>
-                                    <div className="col-span-2">
-                                        <div className='flex items-center justify-between'>
+                            <div className='w-[450px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                <div className='grid grid-cols-1 gap-[16px]'>
+                                    <div className="col-span-1">
+                                        <div className='flex items-center justify-between mb-4'>
                                             <p className='font-normal text-base text-[#666666]'>Services</p>
-                                            <div className='flex items-center gap-x-[10px] cursor-pointer' onClick={handleAddService}>
+                                            <div
+                                                className='flex items-center gap-x-[10px] cursor-pointer'
+                                                onClick={() => setIsAddingService(true)}
+                                            >
                                                 <p className='text-base font-semibold font-raleway text-[#6BAE41]'>Add</p>
                                                 <Plus className='w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm' />
                                             </div>
                                         </div>
                                     </div>
-                                    {(!currentUser || isAddingService) && (
-                                        <>
-                                            <div className="col-span-2">
-                                                <label htmlFor="serviceName" className="block text-sm font-normal">
+
+                                    {/* Add Service Form */}
+                                    {isAddingService && (
+                                        <div className="col-span-1 mb-0">
+                                            <div className="mb-4 p-4">
+                                                <label htmlFor="serviceName" className="block text-sm font-normal mb-2">
                                                     Service Name <span className="text-red-500">*</span>
                                                 </label>
                                                 <div className="flex items-center gap-x-[20px]">
                                                     <Select
                                                         value={serviceId}
-                                                        onValueChange={(value) => setServiceId(value)}
+                                                        onValueChange={(value) => {
+                                                            setServiceId(value);
+                                                            setTimeout(() => handleAddService(value), 0);
+                                                        }}
                                                     >
+
                                                         <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] data-[placeholder]:text-[#9ca3af] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
                                                             <SelectValue placeholder="Select Service Option Here" />
-                                                            <span className="custom-arrow">
-                                                                <DropDownArrow />
-                                                            </span>
                                                         </SelectTrigger>
-
                                                         <SelectContent>
                                                             {servicesData.map((option) => (
                                                                 <SelectItem key={option.uuid} value={option.uuid}>
@@ -523,92 +537,104 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
                                                             ))}
                                                         </SelectContent>
                                                     </Select>
+
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowTimeFields(!showTimeFields)}
-                                                        className="mt-[12px] text-[#4290E9] hover:text-[#4290E9] focus:outline-none"
+                                                        className=" rounded"
                                                     >
-                                                        {showTimeFields ? <ChevronUpIcon /> : <ChevronDownIcon />}
+                                                        {showTimeFields ? <ChevronDownIcon /> : <DropDownArrow />}
                                                     </button>
                                                 </div>
-
-                                                {showTimeFields &&
-                                                    <Accordion type="single" collapsible className="w-full text-[#666666]">
-                                                        {servicesData
-                                                            ?.find((service) => service.uuid === serviceId)
-                                                            ?.product_options?.map((option, index) => (
-                                                                <AccordionItem key={index} value={`item-${index}`}>
-                                                                    <AccordionTrigger className="text-[14px] text-[#666666]">
-                                                                        {option.title}
-                                                                    </AccordionTrigger>
-                                                                    <AccordionContent>
-                                                                        <div className="flex items-center gap-x-3 w-full px-2">
-                                                                            <div className="relative w-full">
-                                                                                <label
-                                                                                    htmlFor={`hourlyRate-${index}`}
-                                                                                    className="block text-sm font-normal"
-                                                                                >
-                                                                                    Package Price <span className="text-red-500">*</span>
-                                                                                </label>
-                                                                                <Input
-                                                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-                                                                                    id={`hourlyRate-${index}`}
-                                                                                    type="number"
-                                                                                    inputMode="decimal"
-                                                                                    value={option.amount}
-                                                                                    readOnly
-                                                                                    onChange={(e) => setHourlyRate(Number(e.target.value))}
-                                                                                />
-
-                                                                            </div>
-
-                                                                            <div className="relative w-full">
-                                                                                <Label
-                                                                                    htmlFor={`timeNeeded-${index}`}
-                                                                                    className="block text-sm font-normal"
-                                                                                >
-                                                                                    Time Adjustment<span className="text-red-500">*</span>
-                                                                                </Label>
-                                                                                <Select
-                                                                                    value={timeNeeded}
-                                                                                    onValueChange={(value) => setTimeNeeded(value)}
-                                                                                >
-                                                                                    <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 [&>svg]:hidden [&>span.custom-arrow>svg]:block">
-                                                                                        <SelectValue placeholder="Select Time" />
-                                                                                    </SelectTrigger>
-
-                                                                                    <SelectContent>
-                                                                                        {timeNeededOptions.map((opt, idx) => (
-                                                                                            <SelectItem key={idx} value={opt}>
-                                                                                                {opt}
-                                                                                            </SelectItem>
-                                                                                        ))}
-                                                                                    </SelectContent>
-                                                                                </Select>
-
-                                                                            </div>
-                                                                        </div>
-                                                                    </AccordionContent>
-                                                                </AccordionItem>
-                                                            ))}
-                                                    </Accordion>
-                                                }
                                             </div>
-                                        </>
+
+                                            {showTimeFields && serviceId && (
+                                                <div className="mt-1 px-3">
+                                                    <Accordion type="single" collapsible>
+                                                        {servicesData.find(s => s.uuid === serviceId)?.product_options?.map((option) => (
+                                                            <AccordionItem key={option.uuid} value={option.uuid}>
+                                                                <AccordionTrigger>
+                                                                    {option.title}
+                                                                </AccordionTrigger>
+                                                                <AccordionContent>
+                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-gray-50 rounded">
+                                                                        <div>
+                                                                            <Label htmlFor={`preview-price-${option.uuid}`} className="block text-xs font-normal mb-1">
+                                                                                Package Price <span className="text-red-500">*</span>
+                                                                            </Label>
+                                                                            <Input
+                                                                                id={`preview-price-${option.uuid}`}
+                                                                                type="number"
+                                                                                inputMode="decimal"
+                                                                                placeholder="Enter price"
+                                                                                value={tempOptionPrices[option.uuid] !== undefined ? tempOptionPrices[option.uuid] : (option.cost || 0)}
+                                                                                onChange={(e) => {
+                                                                                    const price = e.target.value === '' ? 0 : Number(e.target.value);
+                                                                                    setTempOptionPrices(prev => ({
+                                                                                        ...prev,
+                                                                                        [option.uuid]: price
+                                                                                    }));
+                                                                                }}
+                                                                                className="w-full h-[38px] bg-white border-[1px] border-[#BBBBBB] text-sm"
+                                                                            />
+                                                                        </div>
+
+                                                                        <div>
+                                                                            <Label htmlFor={`preview-time-${option.uuid}`} className="block text-xs font-normal mb-1">
+                                                                                Time Adjustment
+                                                                            </Label>
+                                                                            <Select
+                                                                                value={tempOptionTimes[option.uuid] || 'no adjustment'}
+                                                                                onValueChange={(value) => {
+                                                                                    setTempOptionTimes(prev => ({
+                                                                                        ...prev,
+                                                                                        [option.uuid]: value
+                                                                                    }));
+                                                                                }}
+                                                                            >
+                                                                                <SelectTrigger className="w-full h-[38px] bg-white border-[1px] border-[#BBBBBB] text-sm">
+                                                                                    <SelectValue placeholder="Select Time" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    {timeNeededOptions.map((opt, idx) => (
+                                                                                        <SelectItem key={idx} value={opt}>
+                                                                                            {opt}
+                                                                                        </SelectItem>
+                                                                                    ))}
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                    </div>
+                                                                </AccordionContent>
+                                                            </AccordionItem>
+                                                        ))}
+                                                    </Accordion>
+                                                </div>
+                                            )}
+
+                                        </div>
                                     )}
-                                    <div className='col-span-2'>
-                                        {services.length > 0 && (
-                                            <div>
+
+                                    <div className='col-span-1'>
+                                        {services.length > 0 ? (
+                                            <div className="space-y-2 flex flex-col items-center">
                                                 {services.map((service, index) => (
                                                     <ServiceItem
                                                         key={index}
                                                         index={index}
                                                         service={service}
-                                                        servicesData={servicesData} // Pass the service list
+                                                        servicesData={servicesData}
                                                         onChange={handleServiceChange}
+                                                        onRemove={handleRemoveService}
                                                     />
                                                 ))}
                                             </div>
+                                        ) : (
+                                            !isAddingService && (
+                                                <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+                                                    No services added yet. Click Add to get started.
+                                                </div>
+                                            )
                                         )}
                                     </div>
                                 </div>
@@ -780,6 +806,7 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
                         </div>
                     </AccordionContent>
                 </AccordionItem>
+
                 <AccordionItem value="service-area" className='border-none'>
                     <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
                     <AccordionContent className="grid gap-4">
@@ -819,8 +846,9 @@ const VendorWorkHours = ({ currentUser, servicesData, services, setServices, set
 
                     </AccordionContent>
                 </AccordionItem>
+
             </Accordion>
-        </div>
+        </div >
     );
 };
 

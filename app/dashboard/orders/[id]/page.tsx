@@ -161,7 +161,7 @@ function Page() {
     <div className="font-alexandria">
       {openEditPopup && userType === "vendor" &&
         <VendorOrderEdit
-          currentOrder={orderData ?? undefined} 
+          currentOrder={orderData ?? undefined}
           open={openEditPopup}
           onOpenChange={setOpenEditPopup}
         />
@@ -372,16 +372,16 @@ function Page() {
                       </div>
                     )}
                   </div>
-                  <div className="col-span-2 flex flex-col gap-[16px] mt-[40px]">
-                    <Button
-                      // onClick={() => router.push(`/dashboard/file-manager/${orderData?.uuid}`)}
-                      onClick={() => setOpenEditPopup(true)}
-                      className={`col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-85 font-raleway`}
-                    >
-                      Upgrade/Downgrade Order
-                    </Button>
+                  {userType === 'vendor' &&
+                    <div className="col-span-2 flex flex-col gap-[16px] mt-[40px]">
+                      <Button
+                        onClick={() => setOpenEditPopup(true)}
+                        className={`col-span-3 w-full md:w-full h-[32px] md:h-[32px] rounded-[3px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[14px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-85 font-raleway`}
+                      >
+                        Upgrade/Downgrade Order
+                      </Button>
 
-                  </div>
+                    </div>}
                 </div>
               </div>
 

@@ -109,7 +109,7 @@ const VendorForm = () => {
     const [billingCity, setBillingCity] = useState("");
     const [billingProvince, setBillingProvince] = useState("");
     const [billingCountry, setBillingCountry] = useState("CA");
-    const [vendorServicesId, setVendorServicesId] = useState("");
+    // const [vendorServicesId, setVendorServicesId] = useState("");
     const [password, setPassword] = useState("");
     const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false);
     const CompanyLogofileInputRef = useRef(null)
@@ -138,10 +138,10 @@ const VendorForm = () => {
     const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
     const [syncEmailType, setSyncEmailType] = useState('');
     const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
-    const [serviceId, setServiceId] = useState("");
-    const [hourlyRate, setHourlyRate] = useState<number | ''>('');
-    const [timeNeeded, setTimeNeeded] = useState("");
-    const [services, setServices] = useState<{ serviceId: string; hourlyRate: number; timeNeeded: string; }[]>([]);
+    // const [serviceId, setServiceId] = useState("");
+    // const [hourlyRate, setHourlyRate] = useState<number | ''>('');
+    // const [timeNeeded, setTimeNeeded] = useState("");
+    // const [services, setServices] = useState<{ serviceId: string; hourlyRate: number; timeNeeded: string; }[]>([]);
     const [servicesData, setServicesData] = useState<Services[]>([]);
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
     const [cards, setCards] = useState<PaymentCard[]>([]);
@@ -160,7 +160,6 @@ const VendorForm = () => {
     };
     const router = useRouter();
     console.log('current user', currentUser);
-    console.log('services', servicesData)
     const params = useParams();
     const userId = params?.id as string;
     useEffect(() => {
@@ -251,31 +250,31 @@ const VendorForm = () => {
         fetchPaymentMethods();
     }, [fetchPaymentMethods]);
 
-    useEffect(() => {
-        if (!serviceId || !hourlyRate || !timeNeeded) return;
+    // useEffect(() => {
+    //     if (!serviceId || !hourlyRate || !timeNeeded) return;
 
-        const alreadyExists = services.some(
-            s =>
-                s.serviceId === serviceId &&
-                s.hourlyRate === hourlyRate &&
-                s.timeNeeded === timeNeeded
-        );
+    //     const alreadyExists = services.some(
+    //         s =>
+    //             s.serviceId === serviceId &&
+    //             s.hourlyRate === hourlyRate &&
+    //             s.timeNeeded === timeNeeded
+    //     );
 
-        if (!alreadyExists) {
-            const newService = {
-                serviceId,
-                hourlyRate,
-                timeNeeded,
-            };
+    //     if (!alreadyExists) {
+    //         const newService = {
+    //             serviceId,
+    //             hourlyRate,
+    //             timeNeeded,
+    //         };
 
-            setServices(prev => [...prev, newService]);
+    //         setServices(prev => [...prev, newService]);
 
-            // Clear inputs after adding
-            setServiceId("");
-            setHourlyRate(0);
-            setTimeNeeded("");
-        }
-    }, [serviceId, hourlyRate, timeNeeded, services]);
+    //         // Clear inputs after adding
+    //         setServiceId("");
+    //         setHourlyRate(0);
+    //         setTimeNeeded("");
+    //     }
+    // }, [serviceId, hourlyRate, timeNeeded, services]);
 
     useEffect(() => {
         const token = localStorage.getItem("token")
@@ -414,20 +413,20 @@ const VendorForm = () => {
             if (currentUser.vendor_services) {
                 const firstService = currentUser.vendor_services[0];
                 if (firstService?.uuid) {
-                    setVendorServicesId(firstService.uuid);
+                    // setVendorServicesId(firstService.uuid);
                 }
             }
             // Services
             if (currentUser.vendor_services) {
-                const formattedServices = currentUser.vendor_services
-                    .filter(s => s.service?.uuid) // only include entries with service.uuid
-                    .map(s => ({
-                        serviceId: s.service!.uuid, // non-null because we filtered above
-                        hourlyRate: Number(s.hourly_rate),
-                        timeNeeded: `${s.time_needed} Minutes`,
-                    }));
+                // const formattedServices = currentUser.vendor_services
+                //     .filter(s => s.service?.uuid) // only include entries with service.uuid
+                //     .map(s => ({
+                //         serviceId: s.service!.uuid, // non-null because we filtered above
+                //         hourlyRate: Number(s.hourly_rate),
+                //         timeNeeded: `${s.time_needed} Minutes`,
+                //     }));
 
-                setServices(formattedServices);
+                // setServices(formattedServices);
             }
             setShowVendorName(currentUser.name_on_booking);
             setAdminReviewRequired(currentUser.review_files);
@@ -521,7 +520,6 @@ const VendorForm = () => {
             if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
                 formattedWebsite = 'https://' + formattedWebsite;
             }
-            console.log("service id", serviceId);
             const payload: VendorPayload = {
                 first_name: firstName,
                 last_name: lastName,
@@ -584,12 +582,12 @@ const VendorForm = () => {
                     // company_banner: companyBannerFile
                 },
 
-                services: services.map(s => ({
-                    uuid: vendorServicesId,
-                    service_id: s.serviceId,
-                    hourly_rate: s.hourlyRate,
-                    time_needed: parseInt(s.timeNeeded)
-                })),
+                // services: services.map(s => ({
+                //     uuid: vendorServicesId,
+                //     service_id: s.serviceId,
+                //     hourly_rate: s.hourlyRate,
+                //     time_needed: parseInt(s.timeNeeded)
+                // })),
                 settings: {
                     payment_per_km: Number(paymentPerKm),
                     enable_service_area: enableServiceArea ? 1 : 0,
@@ -1406,8 +1404,8 @@ const VendorForm = () => {
                     <VendorWorkHours
                         currentUser={Array.isArray(currentUser) ? currentUser[0] : currentUser}
                         servicesData={servicesData}
-                        services={services}
-                        setServices={setServices}
+                        // services={services}
+                        // setServices={setServices}
                         setPaymentPerKm={setPaymentPerKm}
                         paymentPerKm={paymentPerKm}
                         fieldErrors={fieldErrors}
