@@ -28,6 +28,7 @@ import BcfpStandard from "./BcfpStandard";
 import DownloadPdf from "./DownloadPdf";
 import BcfpStandard1 from "./BcfpStandard1";
 import BcfpStandard2 from "./BcfpStandard2";
+import BcfpStandard3 from "./BcfpStandard3";
 import { useAppContext } from "@/app/context/AppContext";
 
 interface TourSettingProps {
@@ -238,6 +239,9 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         </SelectItem>
                         <SelectItem value="BCFP Standard2">
                           BCFP Standard2
+                        </SelectItem>
+                        <SelectItem value="BCFP Standard3">
+                          BCFP Standard3
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -809,6 +813,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                 {selectedTemplate === "BCFP Standard" && <BcfpStandard orderData={orderData || null} />}
                 {selectedTemplate === "BCFP Standard1" && <BcfpStandard1 orderData={orderData || null} />}
                 {selectedTemplate === "BCFP Standard2" && <BcfpStandard2 orderData={orderData || null} />}
+                {selectedTemplate === "BCFP Standard3" && <BcfpStandard3 orderData={orderData || null} />}
               </div>
             </AccordionContent>
           </AccordionItem>

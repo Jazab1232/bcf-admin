@@ -3,17 +3,22 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check } from 'lucide-react';
+import { Check, CheckCircle2 } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
+import ManualPayment from './ManualPayment';
+import { useAppContext } from '@/app/context/AppContext';
 // import FileUploader from './FileUploader';
 
 function FileTab2({ currentService }: { currentService?: Services }) {
     const { links, setLinks, setPreviewFiles, filesData } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
+    const [openPayment, setOpenPayment] = useState(false);
+    const [success, setSuccess] = useState(false);
     const dragCounter = useRef(0);
 
+    const { userType } = useAppContext()
 
     const isValidUrl = (url: string) => {
         try {
@@ -36,40 +41,45 @@ function FileTab2({ currentService }: { currentService?: Services }) {
         (link) => link.type === "unbranded" && link.service?.uuid === currentService?.uuid
     )?.link;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleAddPayment = (paymentData: any) => {
+        console.log("Payment Added:", paymentData);
+        setSuccess(true);
+    };
 
     useEffect(() => {
-    if (currentService?.uuid) {
-        if (brandedApiLink) {
-            setLinks((prev) => {
-                const existingIndex = prev.findIndex(
-                    l => l.type === "branded" && l.service_id === currentService.uuid
-                );
-                if (existingIndex >= 0) {
-                    const updated = [...prev];
-                    updated[existingIndex] = { ...updated[existingIndex], link: brandedApiLink };
-                    return updated;
-                } else {
-                    return [...prev, { type: "branded", service_id: currentService.uuid, link: brandedApiLink }];
-                }
-            });
-        }
+        if (currentService?.uuid) {
+            if (brandedApiLink) {
+                setLinks((prev) => {
+                    const existingIndex = prev.findIndex(
+                        l => l.type === "branded" && l.service_id === currentService.uuid
+                    );
+                    if (existingIndex >= 0) {
+                        const updated = [...prev];
+                        updated[existingIndex] = { ...updated[existingIndex], link: brandedApiLink };
+                        return updated;
+                    } else {
+                        return [...prev, { type: "branded", service_id: currentService.uuid, link: brandedApiLink }];
+                    }
+                });
+            }
 
-        if (unbrandedApiLink) {
-            setLinks((prev) => {
-                const existingIndex = prev.findIndex(
-                    l => l.type === "unbranded" && l.service_id === currentService.uuid
-                );
-                if (existingIndex >= 0) {
-                    const updated = [...prev];
-                    updated[existingIndex] = { ...updated[existingIndex], link: unbrandedApiLink };
-                    return updated;
-                } else {
-                    return [...prev, { type: "unbranded", service_id: currentService.uuid, link: unbrandedApiLink }];
-                }
-            });
+            if (unbrandedApiLink) {
+                setLinks((prev) => {
+                    const existingIndex = prev.findIndex(
+                        l => l.type === "unbranded" && l.service_id === currentService.uuid
+                    );
+                    if (existingIndex >= 0) {
+                        const updated = [...prev];
+                        updated[existingIndex] = { ...updated[existingIndex], link: unbrandedApiLink };
+                        return updated;
+                    } else {
+                        return [...prev, { type: "unbranded", service_id: currentService.uuid, link: unbrandedApiLink }];
+                    }
+                });
+            }
         }
-    }
-}, [brandedApiLink, unbrandedApiLink, currentService?.uuid, setLinks]);
+    }, [brandedApiLink, unbrandedApiLink, currentService?.uuid, setLinks]);
 
 
     console.log('brandedLink', brandedApiLink, 'unbrandedApiLink', unbrandedApiLink);
@@ -171,10 +181,31 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                             {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                         </p>
                     </div>
-                    <div>
+                    <div className='flex justify-center items-center'>
                         <Button
                             onClick={() => setMediaUploaded(true)}
                             className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
+                        {userType === 'admin' &&
+                            <div className="p-4">
+                                {!success ? (
+                                    <Button
+                                        onClick={() => setOpenPayment(true)}
+                                        className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                    >
+                                        Add Manual Payment
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        // disabled
+                                        className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                    >
+                                        <CheckCircle2 className="w-5 h-5" />
+                                        Payment Added
+                                    </Button>
+                                )}
+
+                                <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
+                            </div>}
                     </div>
                 </div>
 

@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import FilePreviewModal from './FilePreviewModal';
-import { Check, X } from 'lucide-react';
+import { Check, CheckCircle2, X } from 'lucide-react';
 import { DownloadIcon } from '@/components/Icons';
 import { Button } from '@/components/ui/button';
 import FileUploader from './FileUploader';
@@ -10,6 +10,8 @@ import { Files, useFileManagerContext } from '../FileManagerContext ';
 import { toast } from 'sonner';
 import { Order } from '../../orders/page';
 import { UpdatePhotosData } from '../file-manager';
+import ManualPayment from './ManualPayment';
+import { useAppContext } from '@/app/context/AppContext';
 
 export interface SelectedFiles {
     file: File;
@@ -20,14 +22,26 @@ export interface SelectedFiles {
 
 }
 
+export interface PaymentData {
+    payment_type: "cheque" | "bank_transfer" | "cash"; // restrict to valid types
+    cheque_number?: string;
+    bank_name?: string;
+    transfer_ref?: string;
+    notes?: string;
+}
+
+
 function FileTab1({ currentService }: { currentService?: Services, orderData: Order | null }) {
     const [files, setFiles] = useState<File[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
     const { selectedFiles, setSelectedFiles, filesData } = useFileManagerContext();
+    const [openPayment, setOpenPayment] = useState(false);
+    const [success, setSuccess] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const dragCounter = useRef(0);
+    const { userType } = useAppContext()
     const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
     const handleFileInputClick = () => {
         setFiles([])
@@ -101,7 +115,11 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
         };
     }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
 
-
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleAddPayment = (paymentData: any) => {
+        console.log("Payment Added:", paymentData);
+        setSuccess(true);
+    };
     const handleSubmitToClient = async () => {
         if (!currentService?.uuid) return;
 
@@ -132,36 +150,35 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
     };
 
 
-    const handleDownload = async (url: string, name: string) => {
-        // If it's already a blob URL (starts with blob:)
-        if (url.startsWith('blob:') || url.startsWith('data:')) {
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = name;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            return;
-        }
+    const handleDownload = async (filePath: string, fileName: string) => {
+        // Build full file URL from env
+        const fileUrl = `${process.env.NEXT_PUBLIC_FILES_API_URL}/${filePath}`;
+        // Example:
+        // filePath = "tours/files/y5FI3wilFnYd50Q3ASC7Ldcs4S6MypYkZ4zP3ddt.png"
 
-        // otherwise fetch the file and download it
         try {
-            const response = await fetch(url, { mode: 'cors' });
-            const blob = await response.blob();
-            const blobUrl = window.URL.createObjectURL(blob);
+            const res = await fetch(fileUrl, {
+                // If auth token required, add headers here
+                // headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error(`Failed to fetch file ${res.status}`);
 
+            const blob = await res.blob();
             const link = document.createElement('a');
-            link.href = blobUrl;
-            link.download = name;
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName; // suggest a filename to browser
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
 
-            window.URL.revokeObjectURL(blobUrl);
-        } catch (error) {
-            console.error('Download error:', error);
+            // revoke URL after a short delay
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch (err) {
+            console.error('[Download Error]:', err);
         }
     };
+
+
 
 
 
@@ -189,13 +206,14 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
                         accept="image/*"
                         onChange={handleFileSelect}
                     />
+
                 </div>
                 <div>
                     <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : ''}</span>
                         {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                     </p>
                 </div>
-                <div>
+                <div className='flex justify-center items-center'>
                     <Button
                         onClick={() => {
                             handleSubmitToClient()
@@ -204,6 +222,29 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
                             // );
                         }}
                         className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                    {userType === 'admin' &&
+                        <div className="p-4">
+                            {!success ? (
+                                <Button
+                                    onClick={() => setOpenPayment(true)}
+                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                >
+                                    Add Manual Payment
+                                </Button>
+                            ) : (
+                                <Button
+                                    // disabled
+                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                >
+                                    <CheckCircle2 className="w-5 h-5" />
+                                    Payment Added
+                                </Button>
+                            )}
+
+                            {/* Popup */}
+                            <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
+                        </div>
+                    }
                 </div>
             </div>
             <div className="p-4">
@@ -241,9 +282,7 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
                                     <div className='col-span-2 flex items-center justify-between'>
                                         <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
                                         <span
-                                            onClick={() =>
-                                                handleDownload(`${API_URL}/${file.file_path}`, file.name)
-                                            }
+                                            onClick={() => handleDownload(file.file_path, file.name)}
                                             className='flex w-[24px] h-[24px] cursor-pointer hover:bg-gray-300'>
                                             <DownloadIcon width='24px' height='24px' fill='#6BAE41' />
                                         </span>
@@ -289,7 +328,7 @@ function FileTab1({ currentService }: { currentService?: Services, orderData: Or
                                         <span
                                             onClick={() => {
                                                 const objectUrl = URL.createObjectURL(file.file);
-                                                handleDownload(objectUrl, file.file.name);
+                                                // handleDownload(objectUrl, file.file.name);
                                                 URL.revokeObjectURL(objectUrl);
                                             }}
                                             className='flex w-[24px] h-[24px] cursor-pointer'>

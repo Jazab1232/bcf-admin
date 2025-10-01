@@ -1,13 +1,15 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import FilePreviewModal from './FilePreviewModal';
-import { Check, X } from 'lucide-react';
+import { Check, CheckCircle2, X } from 'lucide-react';
 import { DownloadIcon } from '@/components/Icons';
 import { Button } from '@/components/ui/button';
 import FileUploader from './FileUploader';
 import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
 import { toast } from 'sonner';
+import ManualPayment from './ManualPayment';
+import { useAppContext } from '@/app/context/AppContext';
 
 export interface SelectedFiles {
     file: File;
@@ -22,10 +24,13 @@ function Video({ currentService }: { currentService?: Services }) {
     const [files, setFiles] = useState<File[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
+    const [openPayment, setOpenPayment] = useState(false);
+    const [success, setSuccess] = useState(false);
     const { selectedVideoFiles, setSelectedVideoFiles, filesData } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const dragCounter = useRef(0);
+    const { userType } = useAppContext()
 
     const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
 
@@ -110,7 +115,11 @@ function Video({ currentService }: { currentService?: Services }) {
         };
     }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
 
-
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleAddPayment = (paymentData: any) => {
+        console.log("Payment Added:", paymentData);
+        setSuccess(true);
+    };
     return (
         <div>
             {dragging && (
@@ -137,7 +146,7 @@ function Video({ currentService }: { currentService?: Services }) {
                         {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
                     </p>
                 </div>
-                <div>
+                <div className='flex justify-center items-center'>
                     <Button
                         onClick={() => {
                             setMediaUploaded(true);
@@ -146,6 +155,27 @@ function Video({ currentService }: { currentService?: Services }) {
                             // );
                         }}
                         className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                    {userType === 'admin' &&
+                        <div className="p-4">
+                            {!success ? (
+                                <Button
+                                    onClick={() => setOpenPayment(true)}
+                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                >
+                                    Add Manual Payment
+                                </Button>
+                            ) : (
+                                <Button
+                                    // disabled
+                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                >
+                                    <CheckCircle2 className="w-5 h-5" />
+                                    Payment Added
+                                </Button>
+                            )}
+
+                            <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
+                        </div>}
                 </div>
             </div>
             <div className="p-4">

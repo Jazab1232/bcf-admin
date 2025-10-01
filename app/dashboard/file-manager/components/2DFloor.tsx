@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import HouseSheetModal from './HouseSheetModal';
 import { Order } from '../../orders/page';
-import { Check, X } from 'lucide-react';
+import { Check, CheckCircle2, X } from 'lucide-react';
 import { Area } from '../file-manager';
 import FileUploader from './FileUploader';
 import FilePreviewModal from './FilePreviewModal';
@@ -12,6 +12,7 @@ import { useFileManagerContext } from '../FileManagerContext ';
 import PhotoPreviewModal from './PhotoPreviewModal';
 import { DownloadIcon } from '@/components/Icons';
 import { useAppContext } from '@/app/context/AppContext';
+import ManualPayment from './ManualPayment';
 type Props = {
     orderData: Order | null;
     currentService?: Services;
@@ -32,6 +33,9 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(
         null
     );
+    const [openPayment, setOpenPayment] = useState(false);
+    const [success, setSuccess] = useState(false);
+
     const fileInputRef = React.useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const { userType } = useAppContext()
@@ -66,6 +70,11 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     //     setFiles(selectedFiles);
     // };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleAddPayment = (paymentData: any) => {
+        console.log("Payment Added:", paymentData);
+        setSuccess(true); // ✅ turns button green
+    };
     const currentServiceFiles = filesData?.files?.filter(file => file?.service?.uuid === currentService?.uuid);
 
 
@@ -165,7 +174,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                 )}
                 <div className='flex items-center gap-x-[14px]'>
                     {/* <Button className='w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Download All File</Button> */}
-                    <div>
+                    <div className='flex justify-center items-center'>
                         <Button
                             onClick={() => {
                                 setMediaUploaded(true);
@@ -174,6 +183,27 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                                 // );
                             }}
                             className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`} h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                        {userType === 'admin' && <div className="p-4">
+                            {!success ? (
+                                <Button
+                                    onClick={() => setOpenPayment(true)}
+                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                >
+                                    Add Manual Payment
+                                </Button>
+                            ) : (
+                                <Button
+                                    // disabled
+                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                >
+                                    <CheckCircle2 className="w-5 h-5" />
+                                    Payment Added
+                                </Button>
+                            )}
+
+                            {/* Popup */}
+                            <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
+                        </div>}
                     </div>
                     <input
                         type="file"
