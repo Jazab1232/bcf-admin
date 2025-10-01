@@ -63,6 +63,7 @@ const ServicesFrom = () => {
     const [openColorPicker, setOpenColorPicker] = useState(false);
     const [openColorPicker1, setOpenColorPicker1] = useState(false);
     const [selectedServices, setSelectedServices] = useState<string[]>([]);
+    const [discount, setDiscount] = useState<number>(0);
 
     const wrapperRef = useRef<HTMLDivElement | null>(null);
     const wrapperRef1 = useRef<HTMLDivElement | null>(null);
@@ -701,11 +702,39 @@ const ServicesFrom = () => {
                                             {categoryObject?.name.toLocaleLowerCase() === 'package' &&
                                                 <div className='w-full col-span-2'>
                                                     <div className='w-full'>
-                                                        <ServicesSelector
-                                                            servicesData={services}
-                                                            services={selectedServices}
-                                                            setServices={setSelectedServices}
+                                                        <label htmlFor="">Discount <span className="text-red-500">*</span></label>
+                                                        <Input
+                                                            type="number"
+                                                            min={-1} // allows clearing the input without defaulting to 0
+                                                            placeholder="Discount (Percentage)"
+                                                            className="px-3  w-full h-[42px] bg-[#eee] border border-[#BBBBBB] mt-[10px]"
+                                                            value={discount <= 0 ? "" : discount} // use your discount state here
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (val === "") {
+                                                                    setDiscount(0); // or null depending on your logic
+                                                                    return;
+                                                                }
+
+                                                                const parsed = parseInt(val, 10);
+                                                                if (!isNaN(parsed) && parsed > 0) {
+                                                                    setDiscount(parsed);
+                                                                }
+                                                            }}
                                                         />
+
+                                                    </div>
+                                                    <div className='w-full mt-[16px] '>
+                                                        <label htmlFor="">Add Services <span className="text-red-500">*</span></label>
+
+                                                        <div className='w-full'>
+                                                            <ServicesSelector
+                                                                servicesData={services}
+                                                                services={selectedServices}
+                                                                setServices={setSelectedServices}
+                                                            />
+                                                        </div>
                                                     </div>
                                                 </div>
 
