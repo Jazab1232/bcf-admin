@@ -829,68 +829,68 @@ const BcfpStandard = ({}: BcfpStandard) => {
             </div>
           </div>
           <div className="w-1/2 h-full flex flex-col gap-3">
-            <div className="absolute top-[50px] right-[50px] z-10 text-right w-[300px] flex flex-col gap-1">
+            <div className="absolute top-[50px] right-[50px] z-10 text-right w-[300px] flex flex-col gap-0">
               <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
               {/* By-Law Restrictions */}
-              <input
-                type="text"
+              <textarea
                 value={byLawRestrictions}
+                rows={1}
                 onChange={(e) => setByLawRestrictions(e.target.value)}
-                className="font-[400] !min-h-[20px] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[70%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="Pets Allowed w/Rest., Rentals Allowed"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">MAINTENANCE FEES:</div>
               {/* Maintenance Fees */}
-              <input
-                type="text"
+              <textarea
                 value={maintenanceFees}
+                rows={1}
                 onChange={(e) => setMaintenanceFees(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="$000.00"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">MAINTENANCE FEES INCLUDE:</div>
               {/* Maintenance Fees Include */}
-              <input
-                type="text"
+              <textarea
                 value={maintenanceFeesInclude}
+                rows={2}
                 onChange={(e) => setMaintenanceFeesInclude(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
-                placeholder="Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
+                className="font-[400] leading-[12px] font-alexandria text-[8px] text-white bg-transparent w-[92%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
+                placeholder="Gardening, Garbage  Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">FEATURES INCLUDED:</div>
               {/* Features Included */}
-              <input
-                type="text"
+              <textarea
                 value={featuresIncluded}
+                rows={1}
                 onChange={(e) => setFeaturesIncluded(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="Clothes Washer/Dryer/Fridge/Stove/DW, Drapes/Window Coverings"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">SITE INFLUENCES:</div>
               {/* Site Influences */}
-              <input
-                type="text"
+              <textarea
                 value={siteInfluences}
+                rows={1}
                 onChange={(e) => setSiteInfluences(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="Central Location, Golf Course Nearby, Recreation Nearby, Shopping Nearby"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">AMENITIES:</div>
               {/* Amenities */}
-              <input
-                type="text"
+              <textarea
                 value={amenities}
+                rows={1}
                 onChange={(e) => setAmenities(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="Exercise Centre, Garden, In Suite Laundry, Sauna/Steam Room"
               />
-              <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
+              <div className="text-white text-[12px] text-right">VIEW:</div>
               {/* View */}
-              <input
-                type="text"
+              <textarea
                 value={view}
+                rows={1}
                 onChange={(e) => setView(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-full focus:outline-none border-none placeholder-gray-300 text-right resize-none overflow-hidden"
+                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
                 placeholder="South & SW - Van Island"
               />
             </div>
