@@ -13,6 +13,8 @@ import PhotoPreviewModal from './PhotoPreviewModal';
 import { DownloadIcon } from '@/components/Icons';
 import { useAppContext } from '@/app/context/AppContext';
 import ManualPayment from './ManualPayment';
+import UpgradeServicePopup from './UpgradeServicePopup';
+import PayInvoiceModal from './PayInvoiceModal';
 type Props = {
     orderData: Order | null;
     currentService?: Services;
@@ -30,12 +32,12 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
     const [showAgain, setShowAgain] = useState(true);
     const [open, setOpen] = useState(false);
     const [openPreview, setOpenPreview] = useState(false);
-    const [pendingAction, setPendingAction] = useState<(() => void) | null>(
-        null
-    );
+    const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
     const [openPayment, setOpenPayment] = useState(false);
     const [success, setSuccess] = useState(false);
-
+    const [openUpgrade, setOpenUpgrade] = useState(false);
+    const [openPaymentModal, setOpenPaymentModal] = useState(false);
+    const [paymentSuccess, setPaymentSuccess] = useState(false);
     const fileInputRef = React.useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const { userType } = useAppContext()
@@ -160,6 +162,9 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
         };
     }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
 
+    const currentServiceOption = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
+
+    console.log('paymentSuccess', paymentSuccess);
 
 
     return (
@@ -175,26 +180,44 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                 <div className='flex items-center gap-x-[14px]'>
                     {/* <Button className='w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>Download All File</Button> */}
                     <div className='flex justify-center items-center'>
-                        <Button
-                            onClick={() => {
-                                setMediaUploaded(true);
-                                // setSelectedFiles(prev =>
-                                //  prev.map(file => ({ ...file, upload: true }))
-                                // );
-                            }}
-                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`} h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
-                        {userType === 'admin' && <div className="p-4">
+                        {userType !== 'agent' &&
+                            <Button
+                                onClick={() => {
+                                    setMediaUploaded(true);
+                                    // setSelectedFiles(prev =>
+                                    //  prev.map(file => ({ ...file, upload: true }))
+                                    // );
+                                }}
+                                className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`} h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                        }
+                        {userType === 'agent' &&
+                            <div className='flex flex-col justify-center items-center mr-4'>
+                                <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
+                                <p className='text-[#7D7D7D] text-[12px]'>{currentServiceOption?.option.title}</p>
+                            </div>
+                        }
+                        {userType === 'agent' &&
+                            <Button
+                                onClick={() => setOpenPaymentModal(true)}
+                                className={`h-[32px] w-[150px] flex justify-center items-center 
+                                    ${paymentSuccess
+                                        ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
+                                        : "bg-[#DC9600] hover:bg-[#eda304]"}`
+                                }>{paymentSuccess ? 'Paid' : 'UnPaid'}</Button>
+                        }
+                        <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
+                        {userType === 'admin' && <div className="pl-4">
                             {!success ? (
                                 <Button
                                     onClick={() => setOpenPayment(true)}
-                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer  h-[32px]"
                                 >
                                     Add Manual Payment
                                 </Button>
                             ) : (
                                 <Button
                                     // disabled
-                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white  h-[32px] flex items-center gap-2 cursor-default"
                                 >
                                     <CheckCircle2 className="w-5 h-5" />
                                     Payment Added
@@ -218,6 +241,12 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                     />
                     <FilePreviewModal type='floor_plans' open={openPreview} onOpenChange={() => { setOpenPreview(false) }} files={files} setSelectedFiles={setFloorFiles} serviceUuid={currentService?.uuid || ""} />
                 </div>
+            </div>
+            <div className='p-4 flex justify-end'>
+                <Button
+                    onClick={() => setOpenUpgrade(true)}
+                    className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
+                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentServiceOption?.option} />
             </div>
             <div className='px-[200px] pt-[54px]'>
                 <div className='px-[80px] pb-[60px] gap-y-6'>

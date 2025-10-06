@@ -3,27 +3,35 @@ import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
+import StyledInput from "./StyledInput";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
-const BcfpStandard = ({}: BcfpStandard) => {
+const BcfpStandard = ({ }: BcfpStandard) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedImage2, setSelectedImage2] = useState<string | null>(null);
   const [selectedImage3, setSelectedImage3] = useState<string | null>(null);
-
   const [imageMain, setImageMain] = useState<string | null>("");
-
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
-
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [propertyName, setPropertyName] = useState("");
+  const [amount, setAmount] = useState("");
   const [byLawRestrictions, setByLawRestrictions] = useState("");
   const [maintenanceFees, setMaintenanceFees] = useState("");
   const [maintenanceFeesInclude, setMaintenanceFeesInclude] = useState("");
   const [featuresIncluded, setFeaturesIncluded] = useState("");
   const [siteInfluences, setSiteInfluences] = useState("");
   const [amenities, setAmenities] = useState("");
+  const [mlsNumber, setMlsNumber] = useState("");
   const [view, setView] = useState("");
+  const [bedroom, setBedroom] = useState("");
+  const [bathroom, setBathroom] = useState("");
+  const [sqft, setSqft] = useState("");
+  const [builtYear, setBuiltYear] = useState("");
+  const [description, setDescription] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef2 = useRef<HTMLInputElement | null>(null);
@@ -166,10 +174,10 @@ const BcfpStandard = ({}: BcfpStandard) => {
           }}
         >
           <div className="min-h-[400px] w-full">
-            {selectedImage2 ? (
+            {selectedImage ? (
               <>
                 <Image
-                  src={selectedImage2}
+                  src={selectedImage}
                   alt="uploaded"
                   width={200}
                   height={300}
@@ -177,7 +185,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 />
                 <button
                   type="button"
-                  onClick={() => fileInputRef2.current?.click()}
+                  onClick={() => fileInputRef.current?.click()}
                   className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
@@ -185,7 +193,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </button>
                 <button
                   type="button"
-                  onClick={handleDelete2}
+                  onClick={handleDelete}
                   className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -194,7 +202,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef2.current?.click()}
+                onClick={() => fileInputRef.current?.click()}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -203,8 +211,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
             <input
               type="file"
               accept="image/*"
-              ref={fileInputRef2}
-              onChange={handleImageChange2}
+              ref={fileInputRef}
+              onChange={handleImageChange}
               className="hidden"
             />
           </div>
@@ -256,17 +264,41 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </div>
           <div className=" text-white leading-none text-center px-12 w-10/12">
-            <div className="font-semibold text-[20px] mb-1">
-              FIRSTNAME LASTNAME &nbsp;{" "}
-              <span className="font-thin">MACDONALD REALTY</span>
+            <div>
+              <div className="font-semibold text-[20px] flex gap-3">
+                <StyledInput
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className=" text-[28px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter full name" />
+                <StyledInput
+                  value={propertyName}
+                  onChange={(e) => setPropertyName(e.target.value)}
+                  className=" text-[16px] h-[16px] mt-2 font- bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="MACDONALD  Realty" />
+              </div>
+              <div className="font-semibold text-[20px] flex gap-3">
+                <StyledInput
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="font-semibold text-[16px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter amount" />
+                <StyledInput
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="font-thin text-[16px] h-[30px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="Enter email here" />
+              </div>
+
             </div>
-            <div className="font-thin text-[20px] mb-1 ">
-              604.000.0000 &nbsp;
-              <span>
-                <a href="mailto:FIRST@LAST.COM"> FIRST@LAST.COM</a>
-              </span>
+            <div className="w-full text-right">
+              <StyledInput
+                value={mlsNumber}
+                onChange={(e) => setMlsNumber(e.target.value)}
+                className="font-semibold text-[14px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                placeholder="Enter MLS number"
+              />
             </div>
-            <div className="font-semibold text-[20px] ">MLS#000000</div>
           </div>
           <div className=" text-white leading-none text-center px-12">
             <div className="text-start mt-3  font-thin flex">
@@ -333,18 +365,16 @@ const BcfpStandard = ({}: BcfpStandard) => {
         <div className="w-1/2 bg-gray-200 relative overflow-hidden flex items-center justify-center group">
           <div className="flex justify-center content-center absolute top-0 left-0 right-0 px-12 z-10">
             <div className="w-full text-start content-center">
-              <input
-                type="text"
+              <StyledInput
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="font-semibold text-[26px] text-white bg-transparent text-start w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                className="font-semibold text-[26px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
                 placeholder="Enter Title"
               />
-              <input
-                type="text"
+              <StyledInput
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                className="font-[400] font-alexandria text-[13px] text-white bg-transparent text-start w-full focus:outline-none border-none placeholder-gray-300"
+                className="font-semibold text-[13px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
                 placeholder="Enter Subtitle"
               />
             </div>
@@ -558,7 +588,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
         </div>
       </div>
 
-      <div className="flex items-stretch  h-[938px] relative">
+      <div className="flex items-stretch  min-h-[990px] relative">
         <div className="w-1/2 relative ">
           <svg
             width="400px"
@@ -669,7 +699,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
         </div>
         <div className="flex gap-4 z-10 tems-stretch absolute top-0 left-0 right-0 bottom-0 p-[50px]">
           <div className="w-1/2 h-full flex flex-col gap-4">
-            <div className="h-[500px] border-2 border-[#fff]">
+            <div className="h-[445px] border-2 border-[#fff]">
               <ImageBlock
                 image={imageMain}
                 fileRef={fileInputMainRef}
@@ -724,19 +754,62 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 />
               </div>
               <div className="w-fit flex flex-col gap-2">
-                <div className="font-bold text-[14px] text-[#226292]">
-                  0 BEDROOM • 0 BATHROOM • 000 SQ FT • BUILT IN 0000
+                <div className="font-bold text-[14px] text-[#226292] flex flex-wrap gap-2">
+                  <div className="inline">
+                    <StyledInput
+                      value={bedroom}
+                      onChange={(e) => setBedroom(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0"
+                    />
+                  </div>
+                  BEDROOM •
+                  <div className="inline">
+                    <StyledInput
+                      value={bathroom}
+                      onChange={(e) => setBathroom(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0"
+                    />
+                  </div>
+                  BATHROOM •
+                  <div className="inline">
+                    <StyledInput
+                      value={sqft}
+                      onChange={(e) => setSqft(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left h-[20px] w-[60px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="000"
+                    />
+                  </div>
+                  SQ FT •
+                  BUILT IN
+                  <div className="inline">
+                    <StyledInput
+                      value={builtYear}
+                      onChange={(e) => setBuiltYear(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left h-[30px] w-[80px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0000"
+                    />
+                  </div>
                 </div>
                 <div className="font-normal text-[14px] text-[#2C2E35]">
-                  On top of it all! Beautiful sub-penthouse in the well
+
+                </div>
+                <StyledInput
+                  value={description}
+                  rows={8}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="font-normal text-[14px] max-h-[300px] bg-transparent text-left focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="On top of it all! Beautiful sub-penthouse in the well
                   appointed CENTRO building. This centrally located 2 bedroom, 2
                   bathroom home boasts incredible, totally unobstructed VIEWS
                   overlooking Brighouse Park & to the South and South
                   Westproviding unhindered privacy. The perfect floorplan with
                   open concept living and cross unit bedrooms. Dark laminate
                   flooring, S/S appliances, Gas range and a large open
-                  ‘den/nook’ area perfect for the home office.
-                </div>
+                  ‘den/nook’ area perfect for the home office.."
+                />
+
               </div>
             </div>
             <div className="flex gap-4">
@@ -831,67 +904,65 @@ const BcfpStandard = ({}: BcfpStandard) => {
           <div className="w-1/2 h-full flex flex-col gap-3">
             <div className="absolute top-[50px] right-[50px] z-10 text-right w-[300px] flex flex-col gap-0">
               <div className="text-white text-[12px] text-right">BY-LAW RESTRICTIONS:</div>
-              {/* By-Law Restrictions */}
-              <textarea
+              <StyledInput
                 value={byLawRestrictions}
                 rows={1}
                 onChange={(e) => setByLawRestrictions(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[70%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
+                className="font-semibold text-[10px] bg-transparent text-white text-right h-[12px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
                 placeholder="Pets Allowed w/Rest., Rentals Allowed"
               />
               <div className="text-white text-[12px] text-right">MAINTENANCE FEES:</div>
-              {/* Maintenance Fees */}
-              <textarea
+              <StyledInput
                 value={maintenanceFees}
                 rows={1}
                 onChange={(e) => setMaintenanceFees(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
+                className="font-semibold text-[10px] text-white bg-transparent text-right h-[12px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
                 placeholder="$000.00"
               />
               <div className="text-white text-[12px] text-right">MAINTENANCE FEES INCLUDE:</div>
-              {/* Maintenance Fees Include */}
-              <textarea
+              <StyledInput
                 value={maintenanceFeesInclude}
                 rows={2}
                 onChange={(e) => setMaintenanceFeesInclude(e.target.value)}
-                className="font-[400] leading-[12px] font-alexandria text-[8px] text-white bg-transparent w-[92%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
+                className="font-semibold text-white text-[10px] bg-transparent  text-right h-auto min-h-[11px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
                 placeholder="Gardening, Garbage  Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
+
               />
               <div className="text-white text-[12px] text-right">FEATURES INCLUDED:</div>
-              {/* Features Included */}
-              <textarea
+              <StyledInput
                 value={featuresIncluded}
-                rows={1}
+                rows={2}
                 onChange={(e) => setFeaturesIncluded(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
-                placeholder="Clothes Washer/Dryer/Fridge/Stove/DW, Drapes/Window Coverings"
+                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[10px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                placeholder="Clothes"
+
               />
               <div className="text-white text-[12px] text-right">SITE INFLUENCES:</div>
-              {/* Site Influences */}
-              <textarea
+              <StyledInput
                 value={siteInfluences}
                 rows={1}
                 onChange={(e) => setSiteInfluences(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
-                placeholder="Central Location, Golf Course Nearby, Recreation Nearby, Shopping Nearby"
+                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[10px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                placeholder="Central Location, Golf Course Nearby"
+
               />
               <div className="text-white text-[12px] text-right">AMENITIES:</div>
-              {/* Amenities */}
-              <textarea
+              <StyledInput
                 value={amenities}
-                rows={1}
+                rows={2}
                 onChange={(e) => setAmenities(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
-                placeholder="Exercise Centre, Garden, In Suite Laundry, Sauna/Steam Room"
+                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[10px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                placeholder="Exercise Centre, Garden, In Suite Laundry"
               />
               <div className="text-white text-[12px] text-right">VIEW:</div>
               {/* View */}
-              <textarea
+              <StyledInput
                 value={view}
                 rows={1}
                 onChange={(e) => setView(e.target.value)}
-                className="font-[400] font-alexandria text-[8px] text-white bg-transparent w-[50%] focus:outline-none border-none placeholder-white item-end place-self-end text-right resize-none overflow-hidden"
-                placeholder="South & SW - Van Island"
+                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[10px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                placeholder="Soutn & SW - van island"
+
               />
             </div>
 

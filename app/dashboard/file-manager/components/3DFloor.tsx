@@ -9,13 +9,19 @@ import { Services } from '../../services/page';
 import { useFileManagerContext } from '../FileManagerContext ';
 import ManualPayment from './ManualPayment';
 import { useAppContext } from '@/app/context/AppContext';
+import { Order } from '../../orders/page';
+import UpgradeServicePopup from './UpgradeServicePopup';
+import PayInvoiceModal from './PayInvoiceModal';
 // import FileUploader from './FileUploader';
 
-function FileTab2({ currentService }: { currentService?: Services }) {
+function FileTab2({ currentService, orderData }: { currentService?: Services, orderData: Order | null }) {
     const { links, setLinks, setPreviewFiles, filesData } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [openPayment, setOpenPayment] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [openPaymentModal, setOpenPaymentModal] = useState(false);
+    const [paymentSuccess, setPaymentSuccess] = useState(false);
+    const [openUpgrade, setOpenUpgrade] = useState(false);
     const dragCounter = useRef(0);
 
     const { userType } = useAppContext()
@@ -40,6 +46,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
     const unbrandedApiLink = filesData?.links.find(
         (link) => link.type === "unbranded" && link.service?.uuid === currentService?.uuid
     )?.link;
+    const currentServiceOption = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleAddPayment = (paymentData: any) => {
@@ -161,43 +168,55 @@ function FileTab2({ currentService }: { currentService?: Services }) {
         <div className='font-alexandria w-full'>
 
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
-                <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
+                <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center  font-alexandria'>
                     <div>
-                        {/* <Button
 
-                            onClick={handleFileInputClick}
-                            className='bg-[#4290E9] h-[32px] w-[150px] flex justify-center items-center hover:bg-[#4999f5]'>Add File</Button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            multiple
-                            hidden
-                            accept="image/*"
-                            onChange={handleFileSelect}
-                        /> */}
                     </div>
                     <div>
-                        <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : '3D Tour'} </span>
-                            {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
+                        <p className='flex flex-col items-center'>
+                            <span className={`${userType}-text font-bold`}>
+                                {currentService ? currentService.name : '3D Tour'}
+                            </span>
+                            <span className='text-[12px] text-[#7D7D7D]'>{currentServiceOption?.option.title}</span>
+
                         </p>
                     </div>
                     <div className='flex justify-center items-center'>
-                        <Button
-                            onClick={() => setMediaUploaded(true)}
-                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
+                        {userType !== 'agent' &&
+                            <Button
+                                onClick={() => setMediaUploaded(true)}
+                                className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
+                        }
+                        {userType === 'agent' &&
+                            <div className='flex flex-col justify-center items-center mr-4'>
+                                <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
+                                <p className='text-[#7D7D7D] text-[12px]'>{currentServiceOption?.option.title}</p>
+                            </div>
+                        }
+                        {userType === 'agent' &&
+                            <Button
+                                onClick={() => setOpenPaymentModal(true)}
+                                className={`h-[32px] w-[150px] flex justify-center items-center 
+                                                                              ${paymentSuccess
+                                        ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
+                                        : "bg-[#DC9600] hover:bg-[#eda304]"}`
+                                }>{paymentSuccess ? 'Paid' : 'UnPaid'}</Button>
+                        }
+                        <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
+
                         {userType === 'admin' &&
-                            <div className="p-4">
+                            <div className="pl-4">
                                 {!success ? (
                                     <Button
                                         onClick={() => setOpenPayment(true)}
-                                        className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                        className={`${userType}-bg text-white hover-${userType}-bg cursor-pointer h-[32px]`}
                                     >
                                         Add Manual Payment
                                     </Button>
                                 ) : (
                                     <Button
                                         // disabled
-                                        className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                        className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default  h-[32px]"
                                     >
                                         <CheckCircle2 className="w-5 h-5" />
                                         Payment Added
@@ -209,6 +228,12 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                     </div>
                 </div>
 
+            </div>
+             <div className='p-4 flex justify-end'>
+                <Button
+                    onClick={() => setOpenUpgrade(true)}
+                    className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
+                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentServiceOption?.option} />
             </div>
             <div className='flex flex-col items-center justify-center my-4'>
                 <div className='w-[410px]'>
@@ -267,7 +292,7 @@ function FileTab2({ currentService }: { currentService?: Services }) {
                 </Accordion>
 
             </div>
-        </div>
+        </div >
     )
 }
 

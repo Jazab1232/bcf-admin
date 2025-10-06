@@ -3,6 +3,7 @@ import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import '../../../globals.css';
+import StyledInput from "./StyledInput";
 
 interface BcfpStandard {
   orderData: Order | null;
@@ -22,6 +23,10 @@ const BcfpStandard = ({ }: BcfpStandard) => {
   const [isFocused, setIsFocused] = useState(false);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [propertyName, setPropertyName] = useState("");
+  const [amount, setAmount] = useState("");
   const [description, setDescription] = useState(``);
   const [siteInfluences, setSiteInfluences] = useState("");
   const [grossTaxes, setGrossTaxes] = useState("");
@@ -131,70 +136,70 @@ const BcfpStandard = ({ }: BcfpStandard) => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-const ImageBlock = ({
-  image,
-  fileRef,
-  onChange,
-  onDelete,
-}: {
-  image: string | null;
-  fileRef: React.RefObject<HTMLInputElement | null>;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onDelete: () => void;
-}) => (
-  <div className="relative w-full h-full font-alexandria group">
-    {image ? (
-      <>
-        {/* Image */}
-        <Image
-          src={image}
-          alt="uploaded"
-          fill
-          className="object-cover rounded" // full height + crop
-        />
+  const ImageBlock = ({
+    image,
+    fileRef,
+    onChange,
+    onDelete,
+  }: {
+    image: string | null;
+    fileRef: React.RefObject<HTMLInputElement | null>;
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onDelete: () => void;
+  }) => (
+    <div className="relative w-full h-full font-alexandria group">
+      {image ? (
+        <>
+          {/* Image */}
+          <Image
+            src={image}
+            alt="uploaded"
+            fill
+            className="object-cover rounded" // full height + crop
+          />
 
-        {/* Edit button */}
-        <button
-          type="button"
+          {/* Edit button */}
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 
+                     opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+            title="Edit image"
+          >
+            <Pencil className="w-4 h-4 text-gray-700" />
+          </button>
+
+          {/* Delete button */}
+          <button
+            type="button"
+            onClick={onDelete}
+            className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 
+                     opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+            title="Delete image"
+          >
+            <Trash2 className="w-4 h-4 text-red-500" />
+          </button>
+        </>
+      ) : (
+        <div
           onClick={() => fileRef.current?.click()}
-          className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 
-                     opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-          title="Edit image"
-        >
-          <Pencil className="w-4 h-4 text-gray-700" />
-        </button>
-
-        {/* Delete button */}
-        <button
-          type="button"
-          onClick={onDelete}
-          className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 
-                     opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-          title="Delete image"
-        >
-          <Trash2 className="w-4 h-4 text-red-500" />
-        </button>
-      </>
-    ) : (
-      <div
-        onClick={() => fileRef.current?.click()}
-        className="w-full h-full bg-white text-gray-600 flex items-center justify-center cursor-pointer 
+          className="w-full h-full bg-white text-gray-600 flex items-center justify-center cursor-pointer 
                    border border-dashed border-gray-400 rounded"
-      >
-        Select Image
-      </div>
-    )}
+        >
+          Select Image
+        </div>
+      )}
 
-    {/* Hidden file input */}
-    <input
-      type="file"
-      accept="image/*"
-      ref={fileRef}
-      onChange={onChange}
-      className="hidden"
-    />
-  </div>
-);
+      {/* Hidden file input */}
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileRef}
+        onChange={onChange}
+        className="hidden"
+      />
+    </div>
+  );
 
   return (
     <div className="w-full items-center justify-center font-alexandria">
@@ -477,27 +482,48 @@ const ImageBlock = ({
           </div>
 
           <div className="w-1/2 text-white leading-none text-center">
-            <input
-              type="text"
+            <StyledInput
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="font-semibold text-[48px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-              placeholder="Enter Title"
-            />
-            <input
-              type="text"
+              className="font-semibold text-[48px] h-[55px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+              placeholder="Enter Title" />
+            <StyledInput
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              className="font-[400] font-alexandria text-[24px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300"
-              placeholder="Enter Subtitle"
-            />
+              className="font-semibold text-[28px] h-[55px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+              placeholder="Enter Subtitle" />
           </div>
         </div>
         <hr className="border-0 bg-[#fff] h-3 m-0" />
         <div className="bg-[#601730] h-[150px] justify-center w-full flex md:flex-row items-center py-2 md:py-0">
           <div className="w-1/2 text-white leading-none text-center px-12">
-            <div className="font-semibold text-[20px] ">FIRSTNAME LASTNAME &nbsp; <span className="font-thin">RE/MAX City Realty</span></div>
-            <div className="font-thin text-[20px] ">604.000.0000 &nbsp;<span><a href="mailto:FIRST@LAST.COM"> FIRST@LAST.COM</a></span></div>
+            <div>
+              <div className="font-semibold text-[20px] flex gap-3">
+                <StyledInput
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className=" text-[28px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter full name" />
+                <StyledInput
+                  value={propertyName}
+                  onChange={(e) => setPropertyName(e.target.value)}
+                  className=" text-[16px] h-[30px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="RE/MAX City Realty" />
+              </div>
+              <div className="font-semibold text-[20px] flex gap-1">
+                <StyledInput
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="font-semibold text-[16px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter amount" />
+                <StyledInput
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="font-thin text-[16px] h-[30px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="Enter email here" />
+              </div>
+
+            </div>
             <div className="text-center mt-3  font-thin flex">
               <span className="text-[8px]">All information deemed reliable but not guaranteed and should be independently verified. All properties are subject to prior sale, change or withdrawal. Neither listing broker(s) nor BC Floorplans
                 shall be responsible for any typographical errors, misinformation, misprints and shall be held totally harmless. </span>
@@ -585,22 +611,20 @@ const ImageBlock = ({
             <div className="flex">
               <div className="w-1/2 text-left">
                 <div className="font-bold text-[14px]">SITE INFLUENCES:</div>
-                <input
-                  type="text"
-                  placeholder="Enter Site Influences Here"
-                  className="bg-transparent text-[11px] font-thin leading-none w-full outline-none placeholder-white"
+                <StyledInput
                   value={siteInfluences}
                   onChange={(e) => setSiteInfluences(e.target.value)}
+                  className="font-semibold text-[12px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter Site Influences Here"
                 />
               </div>
               <div className="w-1/2 text-right">
                 <div className="font-bold text-[14px]">GROSS TAXES:</div>
-                <input
-                  type="text"
-                  placeholder="Enter Gross Taxes Here"
-                  className="bg-transparent text-[11px] font-thin leading-none w-full text-right outline-none placeholder-white"
+                <StyledInput
                   value={grossTaxes}
                   onChange={(e) => setGrossTaxes(e.target.value)}
+                  className="font-semibold text-[12px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter Gross Taxes Here"
                 />
               </div>
             </div>
@@ -608,22 +632,20 @@ const ImageBlock = ({
             <div className="flex">
               <div className="w-1/2 text-left">
                 <div className="font-bold text-[14px]">FEATURES INCLUDED:</div>
-                <input
-                  type="text"
-                  placeholder="Enter Features Here"
-                  className="bg-transparent text-[11px] font-thin leading-none w-full outline-none placeholder-white"
+                <StyledInput
                   value={featuresIncluded}
                   onChange={(e) => setFeaturesIncluded(e.target.value)}
+                  className="font-semibold text-[12px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter Features Here"
                 />
               </div>
               <div className="w-1/2 text-right">
                 <div className="font-bold text-[14px]">OUTDOOR AREAS:</div>
-                <input
-                  type="text"
-                  placeholder="Enter Outdoor Area Here"
-                  className="bg-transparent text-[11px] font-thin leading-none w-full text-right outline-none placeholder-white"
+                <StyledInput
                   value={outdoorAreas}
                   onChange={(e) => setOutdoorAreas(e.target.value)}
+                  className="font-semibold text-[12px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter Outdoor Area Here"
                 />
               </div>
             </div>
@@ -631,12 +653,11 @@ const ImageBlock = ({
             <div className="flex">
               <div className="w-1/2 text-left"></div>
               <div className="w-1/2 text-right">
-                <input
-                  type="text"
-                  placeholder="Enter MLS Number Here"
-                  className="bg-transparent font-bold text-[14px] w-full text-right outline-none placeholder:font-medium"
+                <StyledInput
                   value={mlsNumber}
                   onChange={(e) => setMlsNumber(e.target.value)}
+                  className="font-semibold text-[14px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Enter MLS number"
                 />
               </div>
             </div>

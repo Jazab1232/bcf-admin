@@ -121,27 +121,27 @@ const FileManager = () => {
         console.log('currentService', currentService);
 
         const category = currentService?.category?.name;
-      
+
 
         switch (category) {
             case 'Video':
-                return <div><Video currentService={currentService} /></div>;
+                return <div><Video currentService={currentService} orderData={orderData} /></div>;
             case 'Floor Plan':
                 return <Service orderData={orderData} currentService={currentService} />;
             case 'HDR Photos':
                 return <FileTab1 currentService={currentService} orderData={orderData} />;
             case '3d rendering':
-                return <FileTab2 currentService={currentService} />;
+                return <FileTab2 currentService={currentService} orderData={orderData} />;
             case 'drone':
                 return <FileTab1 currentService={currentService} orderData={orderData} />;
             case 'Staging':
-                return <FileTab2 currentService={currentService} />;
+                return <FileTab2 currentService={currentService} orderData={orderData} />;
             case 'Standard Photos':
                 return <FileTab1 currentService={currentService} orderData={orderData} />;
             case 'Twilight Photos':
                 return <FileTab1 currentService={currentService} orderData={orderData} />;
             case '3D Tour':
-                return <FileTab2 currentService={currentService} />;
+                return <FileTab2 currentService={currentService} orderData={orderData} />;
             default:
                 return <div className='flex justify-center font-alexandria mt-20'><p>Default Component</p></div>;
         }
@@ -286,7 +286,7 @@ const FileManager = () => {
                 <div className='flex items-center gap-x-2.5'>
                     <Button
                         onClick={handleUpload}
-                        className="w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] border-[#4290E9] bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] text-[#4290E9] flex gap-[5px] justify-center items-center hover:text-[#fff] hover:bg-[#4290E9]"
+                        className={`w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px]  border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] ${userType}-text flex gap-[5px] justify-center items-center hover:text-[#fff] hover-${userType}-bg ${userType}-button`}
                     >
                         Save Changes
                     </Button>

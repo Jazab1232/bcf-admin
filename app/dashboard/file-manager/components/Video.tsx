@@ -10,6 +10,9 @@ import { useFileManagerContext } from '../FileManagerContext ';
 import { toast } from 'sonner';
 import ManualPayment from './ManualPayment';
 import { useAppContext } from '@/app/context/AppContext';
+import { Order } from '../../orders/page';
+import UpgradeServicePopup from './UpgradeServicePopup';
+import PayInvoiceModal from './PayInvoiceModal';
 
 export interface SelectedFiles {
     file: File;
@@ -20,12 +23,15 @@ export interface SelectedFiles {
 
 }
 
-function Video({ currentService }: { currentService?: Services }) {
+function Video({ currentService, orderData }: { currentService?: Services, orderData: Order | null }) {
     const [files, setFiles] = useState<File[]>([]);
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
     const [openPayment, setOpenPayment] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [openUpgrade, setOpenUpgrade] = useState(false);
+    const [openPaymentModal, setOpenPaymentModal] = useState(false);
+    const [paymentSuccess, setPaymentSuccess] = useState(false);
     const { selectedVideoFiles, setSelectedVideoFiles, filesData } = useFileManagerContext();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
@@ -120,6 +126,9 @@ function Video({ currentService }: { currentService?: Services }) {
         console.log("Payment Added:", paymentData);
         setSuccess(true);
     };
+
+    const currentServiceOption = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
+
     return (
         <div>
             {dragging && (
@@ -131,7 +140,7 @@ function Video({ currentService }: { currentService?: Services }) {
                     <Button
 
                         onClick={handleFileInputClick}
-                        className='bg-[#4290E9] h-[32px] w-[150px] flex justify-center items-center hover:bg-[#4999f5]'>Add File</Button>
+                        className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -142,32 +151,55 @@ function Video({ currentService }: { currentService?: Services }) {
                     />
                 </div>
                 <div>
-                    <p className='flex flex-col'><span className='text-[#4290E9] font-bold'>{currentService ? currentService.name : ''}</span>
-                        {/* <span className='text-[12px] text-[#7D7D7D]'>20 Photos</span> */}
+                    <p className='flex flex-col items-center'>
+                        <span className={`${userType}-text font-bold`}>
+                            {currentService ? currentService.name : ''}
+                        </span>
+
+                        <span className='text-[12px] text-[#7D7D7D]'>{currentServiceOption?.option.title}</span>
                     </p>
                 </div>
                 <div className='flex justify-center items-center'>
-                    <Button
-                        onClick={() => {
-                            setMediaUploaded(true);
-                            // setSelectedVideoFiles(prev =>
-                            //     prev.map(file => ({ ...file, upload: true }))
-                            // );
-                        }}
-                        className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                    {userType !== 'agent' &&
+                        <Button
+                            onClick={() => {
+                                setMediaUploaded(true);
+                                // setSelectedVideoFiles(prev =>
+                                //     prev.map(file => ({ ...file, upload: true }))
+                                // );
+                            }}
+                            className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : 'bg-[#4290E9] hover:bg-[#4999f5]'}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
+                    }
+                    {userType === 'agent' &&
+                        <div className='flex flex-col justify-center items-center mr-4'>
+                            <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
+                            <p className='text-[#7D7D7D] text-[12px]'>{currentServiceOption?.option.title}</p>
+                        </div>
+                    }
+                    {userType === 'agent' &&
+                        <Button
+                            onClick={() => setOpenPaymentModal(true)}
+                            className={`h-[32px] w-[150px] flex justify-center items-center 
+                                                       ${paymentSuccess
+                                    ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
+                                    : "bg-[#DC9600] hover:bg-[#eda304]"}`
+                            }>{paymentSuccess ? 'Paid' : 'UnPaid'}</Button>
+                    }
+                    <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
+
                     {userType === 'admin' &&
-                        <div className="p-4">
+                        <div className="pl-4">
                             {!success ? (
                                 <Button
                                     onClick={() => setOpenPayment(true)}
-                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer"
+                                    className="bg-[#4290E9] text-white hover:bg-[#4999f5] cursor-pointer  h-[32px]"
                                 >
                                     Add Manual Payment
                                 </Button>
                             ) : (
                                 <Button
                                     // disabled
-                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default"
+                                    className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2  h-[32px] cursor-default"
                                 >
                                     <CheckCircle2 className="w-5 h-5" />
                                     Payment Added
@@ -177,6 +209,12 @@ function Video({ currentService }: { currentService?: Services }) {
                             <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
                         </div>}
                 </div>
+            </div>
+            <div className='p-4 flex justify-end'>
+                <Button
+                    onClick={() => setOpenUpgrade(true)}
+                    className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
+                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentServiceOption?.option} />
             </div>
             <div className="p-4">
                 {(filesForService.length === 0 && currentServiceFiles?.length === 0) && (
