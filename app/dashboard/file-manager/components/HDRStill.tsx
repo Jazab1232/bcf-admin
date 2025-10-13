@@ -14,6 +14,8 @@ import ManualPayment from './ManualPayment';
 import { useAppContext } from '@/app/context/AppContext';
 import UpgradeServicePopup from './UpgradeServicePopup';
 import PayInvoiceModal from './PayInvoiceModal';
+import AgentNotificationModal from './AgentNotificationModal';
+import ImagePopup from '@/components/ImagePopup';
 
 export interface SelectedFiles {
     file: File;
@@ -45,6 +47,9 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
     const [dragging, setDragging] = useState(false);
     const [openPaymentModal, setOpenPaymentModal] = useState(false);
     const [paymentSuccess, setPaymentSuccess] = useState(false);
+    const [showConfirmation, setShowConfirmation] = useState(false);
+    const [imagePopupOpen, setImagePopupOpen] = useState(false);
+    const [selectedImageUrl, setSelectedImageUrl] = useState<string>('');
     const dragCounter = useRef(0);
     const { userType } = useAppContext()
     const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
@@ -185,9 +190,10 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
         }
     };
 
-
-
-
+    const handleImageClick = (imageUrl: string) => {
+        setSelectedImageUrl(imageUrl);
+        setImagePopupOpen(true);
+    };
 
 
     return (
@@ -225,6 +231,7 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                     {userType !== 'agent' &&
                         <Button
                             onClick={() => {
+                                setShowConfirmation(true)
                                 handleSubmitToClient()
                                 // setSelectedFiles(prev =>
                                 //     prev.map(file => ({ ...file, upload: true }))
@@ -232,6 +239,12 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                             }}
                             className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Submit to Client'} </Button>
                     }
+                    <AgentNotificationModal
+                        open={showConfirmation}
+                        onClose={() => setShowConfirmation(false)}
+                        serviceDate={currentService ? currentService : null}
+                        orderData={orderData ? orderData : null}
+                    />
                     {userType === 'agent' &&
                         <div className='flex flex-col justify-center items-center mr-4'>
                             <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
@@ -274,7 +287,7 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                     }
                 </div>
             </div>
-             <div className='p-4 flex justify-end'>
+            <div className='p-4 flex justify-end'>
                 <Button
                     onClick={() => setOpenUpgrade(true)}
                     className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
@@ -295,6 +308,7 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                                     {/* eslint-disable @next/next/no-img-element */}
                                     <img
                                         src={`${API_URL}/${file.file_path}`}
+                                        onClick={() => handleImageClick(`${API_URL}/${file.file_path}`)}
                                         alt="preview"
                                         className="w-full h-full object-cover"
                                     />
@@ -329,6 +343,7 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                                     {/* eslint-disable @next/next/no-img-element */}
                                     <img
                                         src={URL.createObjectURL(file.file)}
+                                        onClick={() => handleImageClick(URL.createObjectURL(file.file))}
                                         alt="preview"
                                         className="w-full h-full object-cover"
                                     />
@@ -375,6 +390,11 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
                     </div>
                 )}
             </div>
+            <ImagePopup
+                imageUrl={selectedImageUrl}
+                open={imagePopupOpen}
+                onClose={() => setImagePopupOpen(false)}
+            />
         </div>
     );
 }

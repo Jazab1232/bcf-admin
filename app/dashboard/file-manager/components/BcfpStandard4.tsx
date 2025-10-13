@@ -3,11 +3,34 @@ import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
+import StyledInput from "./StyledInput";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
 const BcfpStandard = ({}: BcfpStandard) => {
+  const [byLawRestrictions, setByLawRestrictions] = useState("");
+  const [maintFees, setMaintFees] = useState("");
+  const [maintFeesInclude, setMaintFeesInclude] = useState("");
+  const [featuresIncluded, setFeaturesIncluded] = useState("");
+  const [siteInfluences, setSiteInfluences] = useState("");
+  const [amenities, setAmenities] = useState("");
+  const [view, setView] = useState("");
+  const [description, setDescription] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [propertyName, setPropertyName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [number, setNumber] = useState("");
+  const [addressCode, setAddressCode] = useState("");
+  const [roadName, setRoadName] = useState("");
+  const [cityLine, setCityLine] = useState("");
+  const [mlsNumber, setMlsNumber] = useState("");
+  const [bedroom, setBedroom] = useState("");
+  const [bathroom, setBathroom] = useState("");
+  const [sqft, setSqft] = useState("");
+  const [builtYear, setBuiltYear] = useState("");
+
   // --- States ---
   const [image1, setImage1] = useState<string | null>(null);
   const [image2, setImage2] = useState<string | null>(null);
@@ -347,10 +370,45 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </filter>
             </defs>
           </svg>
-          <div className="relative p-6 z-2">
-            <h2 className="font-bold text-[11px]"><span className="font-normal">CONTACT:</span> FIRSTNAME LASTNAME</h2>
-            <p className="text-[11px]">MACDONALD REALTY</p>
-            <p className="text-[11px]"><strong>PHONE:</strong> 604.000.0000 &nbsp; <strong>EMAIL:</strong> FIRST@LAST.COM</p>
+          <div className="relative p-6 z-2 text-black">
+            <div className="font-bold text-[11px]"><span className="font-normal">CONTACT:</span>
+            <StyledInput
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              rows={1}
+              className=" text-[11px] text-[#B3B394] h-[18px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[500]"
+              placeholder="FIRSTNAME LASTNAME"
+            />
+            </div>
+            <StyledInput
+              value={propertyName}
+              rows={1}
+              onChange={(e) => setPropertyName(e.target.value)}
+              className=" text-[11px] font-thin h-[18px] font- bg-transparent text-left text-black w-full focus:outline-none border-none placeholder-black placeholder:font-[200]"
+              placeholder="MACDONALD  Realty"
+            />
+            <div className="flex gap-2">
+              <div className="flex gap-2 text-black text-[11px]">
+                PHONE:
+                <StyledInput
+                  value={number}
+                  onChange={(e) => setNumber(e.target.value)}
+                  rows={1}
+                  className="font-thin inline text-[11px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[500]"
+                  placeholder="604.000.0000"
+                />
+              </div>
+              <div className="flex gap-2 text-black text-[11px]">
+                EMAIL:
+                <StyledInput
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  rows={1}
+                  className="font-thin inline text-[11px] h-[22px] bg-transparent text-left w-[180px] focus:outline-none border-none placeholder-black placeholder:font-[500]"
+                  placeholder="FIRST@LAST.COM"
+                />
+              </div>
+            </div>
             <p className="text-[6px] w-[67%] leading-tight">
               All information deemed reliable but not guaranteed and should be independently verified. All properties are subject to prior sale, change or withdrawal.
               Neither listing broker(s) nor BC Floor Plans shall be responsible for any typographical errors, misinformation, misprints and shall be held totally harmless.
@@ -738,13 +796,41 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </div>
         </div>
-        <div className=" text-white flex flex-col items-center justify-center py-10 space-y-2">
-          <div className="text-[30px] font-light tracking-wide mt-0">#000-0000</div>
-          <div className="text-[60px] font-light leading-none mt-0">Number 0 Road</div>
-          <div className="text-[13px] tracking-[2px] uppercase mt-0">
-            Brighouse South, Richmond
+        <div className="text-white flex flex-col items-center justify-center py-10 space-y-2">
+          <div className="tracking-wide mt-0 flex">#
+            <StyledInput
+              value={addressCode}
+              onChange={(e) => setAddressCode(e.target.value)}
+              className="font-light text-[30px] h-[30px] w-[150px] leading-none mt-0 bg-transparent text-[#FFF] text-left focus:outline-none border-none placeholder-[#FFF] placeholder:font-[200]"
+              placeholder="0000-0000"
+            />
           </div>
-          <div className="text-[30px] font-light mt-0">$000,000</div>
+          <div className="text-[60px] font-light leading-none mt-0 flex">
+            Number 
+            <StyledInput
+              value={roadName}
+              onChange={(e) => setRoadName(e.target.value)}
+              className="font-light text-[30px] h-[30px] leading-none mt-0 bg-transparent text-[#fff] text-center w-[65px] focus:outline-none border-none placeholder-[#fff] placeholder:font-[200]"
+              placeholder="0"
+            />
+            Road
+          </div>
+          <div className=" tracking-[2px] uppercase mt-0 flex justify-center">
+            <StyledInput
+              value={cityLine}
+              onChange={(e) => setCityLine(e.target.value)}
+              className="text-white text-[13px] h-[20px] bg-transparent text-center w-[300px] focus:outline-none border-none placeholder-[#FFF] placeholder:font-[200]"
+              placeholder="BRIGHOUSE SOUTH, RICHMOND"
+            />
+          </div>
+          <div className="text-[30px] font-light mt-0">
+            <StyledInput
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="font-semibold text-center text-[#fff] text-[30px] h-[40px] bg-transparent w-full focus:outline-none border-none placeholder-[#fff] placeholder:font-[500]"
+              placeholder="$000,000"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -883,12 +969,18 @@ const BcfpStandard = ({}: BcfpStandard) => {
             </div>
           </div>
           <div className="text-[10px] font-normal text-white italic relative z-10 leading-[1.6]">
-            <p>On top of it all! Beautiful sub-penthouse in the well appointed CENTRO building. This centrally located 2 bedroom, 2 bathroom home
+            <StyledInput
+              value={description}
+              rows={5}
+              onChange={(e) => setDescription(e.target.value)}
+              className="font-normal text-[10px] max-h-[300px] z-20 text-white leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-white placeholder:font-[500]"
+              placeholder="On top of it all! Beautiful sub-penthouse in the well appointed CENTRO building. This centrally located 2 bedroom, 2 bathroom home
                 boasts incredible, totally unobstructed VIEWS overlooking Brighouse Park & to the South and South Westproviding unhindered privacy.
                 The perfect floorplan with open concept living and cross unit bedrooms. Dark laminate flooring, S/S appliances, Gas range and a large
                 open ‘den/nook’ area perfect for the home office. Huge private balcony, great building amenities including exercise room, sauna, roof top
                 courtyard and outdoor kids playground. With parking, and storage locker and balance of the the 5-10 warranty, this home provides
-                nothing but exceptional value. Call today to set up your viewing.</p>
+                nothing but exceptional value. Call today to set up your viewing."
+            />
           </div>
         </div>
         <div className="w-1/2 flex gap-4">
@@ -1073,44 +1165,78 @@ const BcfpStandard = ({}: BcfpStandard) => {
               <div className="space-y-2 text-[8px]">
                 <div>
                   <span className="font-bold">BY-LAW RESTRICTIONS:</span>{" "}
-                  <span>Pets Allowed w/Rest., Rentals Allowed</span>
+                  <StyledInput
+                    value={byLawRestrictions}
+                    rows={1}
+                    onChange={(e) => setByLawRestrictions(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                    placeholder="Pets Allowed w/Rest., Rentals Allowed"
+                  />
                 </div>
                 <div>
                   <span className="font-bold">MAINT. FEES:</span>{" "}
-                  <span>$000.00</span>
+                  <StyledInput
+                    value={maintFees}
+                    rows={1}
+                    onChange={(e) => setMaintFees(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                    placeholder="$000.00"
+                  />
                 </div>
                 <div>
                   <span className="font-bold">MAINT. FEES INCLUDE:</span>
-                  <div>
-                    Gardening, Garbage Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker
-                  </div>
+                  <StyledInput
+                    value={maintFeesInclude}
+                    onChange={(e) => setMaintFeesInclude(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#ffffff] placeholder:font-[500]"
+                    placeholder="Gardening, Garbage Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
+                  />
                 </div>
                 <div>
                   <span className="font-bold">FEATURES INCLUDED:</span>
-                  <div>
-                    Clothes Washer/Dryer/Fridge/Stove/DW, Drapes/Window Coverings
-                  </div>
+                  <StyledInput
+                    value={featuresIncluded}
+                    onChange={(e) => setFeaturesIncluded(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#fff] placeholder:font-[500]"
+                    placeholder="Clothes Washer/Dryer/ Fridge/Stove/DW, Drapes/ Window Coverings"
+                  />
                 </div>
               </div>
               <div className="space-y-2 text-[8px]">
                 <div>
                   <span className="font-bold">SITE INFLUENCES:</span>
-                  <div>
-                    Central Location, Golf Course Nearby, Recreation Nearby, Shopping Nearby
-                  </div>
+                  <StyledInput
+                    value={siteInfluences}
+                    onChange={(e) => setSiteInfluences(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                    placeholder="Central Location, Golf Course Nearby, Recreation Nearby, Shopping Nearby"
+                  />
                 </div>
                 <div>
                   <span className="font-bold">AMENITIES:</span>
-                  <div>
-                    Exercise Centre, Garden, In Suite Laundry, Sauna/Steam Room
-                  </div>
+                  <StyledInput
+                    value={amenities}
+                    onChange={(e) => setAmenities(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                    placeholder="Exercise Centre, Garden, In Suite Laundry, Sauna/Steam Room"
+                  />
                 </div>
                 <div>
                   <span className="font-bold">VIEW:</span>{" "}
-                  <span>South &amp; SW - Van Isl.</span>
+                  <StyledInput
+                    value={view}
+                    rows={1}
+                    onChange={(e) => setView(e.target.value)}
+                    className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                    placeholder="South & SW - Van Isl."
+                  />
                 </div>
                 <div className="mt-0">
-                  <span className="font-bold">MLS#000000</span>
+                  <StyledInput
+                  value={mlsNumber}
+                  onChange={(e) => setMlsNumber(e.target.value)}
+                  className="font-semibold text-[8px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
+                  placeholder="Enter MLS here" />
                 </div>
               </div>
             </div>
@@ -1178,8 +1304,43 @@ const BcfpStandard = ({}: BcfpStandard) => {
         </filter>
         </defs>
       </svg>
-      <div className="font-bold text-white text-[27px] relative z-10 mt-8">
-        <p>0 B E D R O O M • 0 B AT H R O O M • 0 0 0 S Q F T • B U I LT I N 0 0 0 0 • $ 0 0 0 , 0 0 0</p>
+      <div className="font-bold text-white text-[27px] tracking-[4px] relative z-10 mt-8 flex">
+        <div className="inline">
+          <StyledInput
+            value={bedroom}
+            onChange={(e) => setBedroom(e.target.value)}
+            className="font-semibold text-[22px] bg-transparent text-left w-[40px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+            placeholder="0"
+          />
+        </div>
+        BEDROOM •
+        <div className="inline">
+          <StyledInput
+            value={bathroom}
+            onChange={(e) => setBathroom(e.target.value)}
+            className="font-semibold text-[22px] bg-transparent text-left w-[40px] h-[30px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+            placeholder="0"
+          />
+        </div>
+        BATHROOM •
+        <div className="inline">
+          <StyledInput
+            value={sqft}
+            onChange={(e) => setSqft(e.target.value)}
+            className="font-semibold text-[22px] bg-transparent text-left h-[20px] w-[65px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+            placeholder="000"
+          />
+        </div>
+        SQ FT •
+        <div className="inline">
+          <StyledInput
+            value={builtYear}
+            onChange={(e) => setBuiltYear(e.target.value)}
+            className="font-semibold text-[22px] bg-transparent text-left h-[30px] w-[65px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+            placeholder="0000"
+          />
+        </div>
+        BUILT IN
       </div>
     </div>
     </>
