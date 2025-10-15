@@ -220,7 +220,7 @@ export default function QuickViewCard({ type, data, onClose }: QuickViewCardProp
 
                         <div className="text-[#4290E9] font-[400] text-[15px]">
                             {(type === "notification") && (
-                                <div className="text-[24px] font-[400] text-[#666666]">{data.type}</div>
+                                <div className="text-[24px] font-[400] text-[#666666]"> {(data.type)?.replace(/_/g, ' ')?.replace(/\b\w/g, char => char.toUpperCase())} </div>
                             )}
                             {(type === "notification") && (
                                 <span className="text-[15px] font-[400] text-[#666666] ]  ">Contact: <span className="text-[#4290E9]">{data.order_details.agent.first_name} {data.order_details.agent.last_name} </span></span>
