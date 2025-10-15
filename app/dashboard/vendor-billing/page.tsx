@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import BillingDialog from "@/components/BillingDialog";
 import { useAppContext } from "@/app/context/AppContext";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Get } from "../orders/orders";
 import { toast } from "sonner";
 import { payVendor } from "./vendorBilling";
@@ -94,7 +94,7 @@ interface ServiceForVendor {
     slots: Slot[];
     status?: 'COMPLETE' | 'PENDING' | string;
     uuid?: string;
-    vendor_payment?: { stripe_transfer_id: string, uuid: string }
+    vendor_payment?: { stripe_transfer_id: string, uuid: string , invoice_url:string}
 }
 const Page = () => {
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -234,7 +234,7 @@ const Page = () => {
                             svcRecord?.name ||
                             `Service ${sid}`,
                         slots: slotsForService.filter((s) => s.vendor_id === vendorId),
-                         amount: svcRecord?.amount || 0, 
+                        amount: svcRecord?.amount || 0,
                     };
 
                     vendorEntry.orders.get(order.id)!.services.push(serviceForVendor);
@@ -531,6 +531,23 @@ const Page = () => {
                                                                                                             'Pay Now'
                                                                                                         )}
                                                                                                     </button>
+                                                                                                    {svc.vendor_payment?.invoice_url &&
+                                                                                                        <div className="flex items-center gap-2">
+                                                                                                            <ExternalLink className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                                                                                                            <a
+                                                                                                                href={svc.vendor_payment?.invoice_url}
+                                                                                                                target="_blank"
+                                                                                                                rel="noopener noreferrer"
+                                                                                                                className="text-blue-500 hover:text-blue-700 hover:underline truncate max-w-[200px]"
+                                                                                                                title={svc.vendor_payment?.invoice_url}
+                                                                                                            >
+                                                                                                                {svc.vendor_payment?.invoice_url ?
+                                                                                                                    svc.vendor_payment.invoice_url.replace(/^https?:\/\//, '').substring(0, 30) + '...'
+                                                                                                                    : 'No URL'
+                                                                                                                }
+                                                                                                            </a>
+                                                                                                        </div>
+                                                                                                    }
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
