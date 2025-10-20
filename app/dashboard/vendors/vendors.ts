@@ -16,7 +16,7 @@ export interface VendorSettings {
 export interface VendorCompany {
   name: string;
   website: string;
-  vendor_id?: number
+  vendor_id?: number;
   // company_logo: File | null;
   // company_banner: File | null;
 }
@@ -149,7 +149,6 @@ function payloadToFormData(payload: VendorPayload): FormData {
         });
       } else if (key === "coordinates") {
         formData.append(key, JSON.stringify(value));
-
       }
     } else if (typeof value === "object") {
       if (key === "work_hours") {
@@ -256,7 +255,7 @@ export async function Get(token: string) {
     if (!response.ok) {
       throw new Error(
         SubAccountData.message ||
-        `Request failed with status ${response.status}`
+          `Request failed with status ${response.status}`
       );
     }
 
@@ -394,8 +393,6 @@ export async function GetServices(token: string) {
   }
 }
 
-
-
 // utils/distanceCalculator.ts
 export async function calculateDistance(
   originAddress: string,
@@ -462,7 +459,6 @@ export async function calculateDistance(
   }
 }
 
-
 // lib/api/stripeAPI.ts
 
 export interface StripeConnectResponse {
@@ -472,17 +468,20 @@ export interface StripeConnectResponse {
   error?: string;
 }
 
-export const connectStripe = async (token: string): Promise<StripeConnectResponse> => {
+export const connectStripe = async (
+  token: string,
+  vendorId: string
+): Promise<StripeConnectResponse> => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
     const response = await fetch(`${API_URL}/vendor/stripe/connect`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-
+      body: JSON.stringify({ vendor_id: vendorId }),
     });
 
     if (!response.ok) {
@@ -499,10 +498,10 @@ export const connectStripe = async (token: string): Promise<StripeConnectRespons
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
-    console.error('Stripe connect error:', error);
+    console.error("Stripe connect error:", error);
     return {
       success: false,
-      error: error.message || 'Failed to connect Stripe',
+      error: error.message || "Failed to connect Stripe",
     };
   }
 };
