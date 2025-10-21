@@ -1590,8 +1590,11 @@ const VendorForm = () => {
                             ))}
                           </div>
                           <button
+                            // onClick={(e) => {
+                            //   if (!currentUser?.stripe_account_id)
+                            //     handleConnectStripe(e);
+                            // }}
                             onClick={(e) => {
-                              if (!currentUser?.stripe_account_id)
                                 handleConnectStripe(e);
                             }}
                             // disabled={
