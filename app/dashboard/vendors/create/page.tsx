@@ -1594,10 +1594,10 @@ const VendorForm = () => {
                               if (!currentUser?.stripe_account_id)
                                 handleConnectStripe(e);
                             }}
-                            disabled={
-                              isStripeLoading ||
-                              !!currentUser?.stripe_account_id
-                            }
+                            // disabled={
+                            //   isStripeLoading ||
+                            //   !!currentUser?.stripe_account_id
+                            // }
                             className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                           >
                             {isStripeLoading ? (
