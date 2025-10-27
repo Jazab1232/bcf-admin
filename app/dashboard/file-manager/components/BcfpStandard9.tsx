@@ -600,81 +600,90 @@ const BcfpStandard = ({ }: BcfpStandard) => {
             </defs>
           </svg>
 
-          <div className="w-full h-full justify-center content-center"
-          onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
-            >
-            {image3 ? (
-              <>
-                <div
-                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
-                  onMouseDown={handleMouseDown}
-                  style={{
-                    transform: `scale(${scale}) translate(${position.x / scale}px, ${position.y / scale}px)`,
-                    transition: dragging ? "none" : "transform 0.2s ease-out",
-                  }}
-                >
-                  <Image
-                    src={image3}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                {/* Zoom Controls */}
-                  <div className="absolute z-10 bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("in")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("out")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom Out"
-                    >
-                      <ZoomOut className="w-4 h-4 text-gray-700" />
-                    </button>
-                  </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef3.current?.click()}
-                  className="absolute top-1/3 right-10 bg-white p-1 rounded-full shadow  opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Edit image"
-                >
-                  <Pencil className="w-4 h-4 text-gray-700" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete3}
-                  className="absolute top-1/3 right-2 bg-white p-1 rounded-full shadow  opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Delete image"
-                >
-                  <Trash className="w-4 h-4 text-red-500" />
-                </button>
-              </>
-            ) : (
-              <div
-                onClick={() => fileInputRef3.current?.click()}
-                className="w-full relative z-10 h-[500px] text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-              >
-                Select Image
-              </div>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef3}
-              onChange={handleImageChange3}
-              className="hidden"
-            />
-          </div>
+          <div
+  className={`w-full h-full justify-center content-center relative transition-all duration-200 ${
+    dragging ? "z-10 opacity-50" : ""
+  }`}
+  onMouseMove={handleMouseMove}
+  onMouseUp={handleMouseUp}
+  onMouseLeave={handleMouseLeave}
+>
+  {image3 ? (
+    <>
+      <div
+        className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+        onMouseDown={handleMouseDown}
+        style={{
+          transform: `scale(${scale}) translate(${position.x / scale}px, ${
+            position.y / scale
+          }px)`,
+          transition: dragging ? "none" : "transform 0.2s ease-out",
+        }}
+      >
+        <Image
+          src={image3}
+          alt="uploaded"
+          width={200}
+          height={300}
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      {/* Zoom Controls */}
+      <div className="absolute z-10 bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+        <button
+          type="button"
+          onClick={() => handleZoom("in")}
+          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+          title="Zoom In"
+        >
+          <ZoomIn className="w-4 h-4 text-gray-700" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleZoom("out")}
+          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+          title="Zoom Out"
+        >
+          <ZoomOut className="w-4 h-4 text-gray-700" />
+        </button>
+      </div>
+
+      {/* Edit/Delete Buttons */}
+      <button
+        type="button"
+        onClick={() => fileInputRef3.current?.click()}
+        className="absolute top-1/3 right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+        title="Edit image"
+      >
+        <Pencil className="w-4 h-4 text-gray-700" />
+      </button>
+      <button
+        type="button"
+        onClick={handleDelete3}
+        className="absolute top-1/3 right-2 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+        title="Delete image"
+      >
+        <Trash className="w-4 h-4 text-red-500" />
+      </button>
+    </>
+  ) : (
+    <div
+      onClick={() => fileInputRef3.current?.click()}
+      className="w-full relative z-10 h-[500px] text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+    >
+      Select Image
+    </div>
+  )}
+  <input
+    type="file"
+    accept="image/*"
+    ref={fileInputRef3}
+    onChange={handleImageChange3}
+    className="hidden"
+  />
+</div>
+
 
           <svg
             width="100%"

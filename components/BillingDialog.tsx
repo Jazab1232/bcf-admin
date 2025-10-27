@@ -43,7 +43,7 @@ const BillingDialog: React.FC<Props> = ({
 
         <div className="flex items-start gap-3">
           <AlertDialogDescription className="text-[14px] font-[400] text-[#7D7D7D] ">
-            <p className="mb-3 font-[400] text-[16px]">Janet Janetson account is in arrears.</p>
+            <p className="mb-3 font-[400] text-[16px]">Musawar Ahmed account is in arrears.</p>
             <p className="mb-3"><span className="text-[#E06D5E] font-semibold">$430.80</span> is owed since Mar 3, 2025.</p>
             <p className="">Automated reminder emails have been sent.</p>
           </AlertDialogDescription>
