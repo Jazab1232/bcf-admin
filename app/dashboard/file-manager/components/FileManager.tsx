@@ -2,7 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import React, { useEffect, useState } from "react";
 import { BackArrow } from "@/components/Icons";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GetOneOrder } from "../../orders/orders";
 import Service from "./2DFloor";
 import { Order, Slot } from "../../orders/page";
@@ -56,11 +56,17 @@ const FileManager = () => {
   const params = useParams();
   const orderId = params?.id as string;
   const [showInvoiceDialog, setShowInvoiceDialog] = useState(false);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const serviceIdFromURL = searchParams.get("serviceId");
+  const fullUrl = `/dashboard${pathname.replace("/dashboard", "")}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
     const currentVendorUUID = userInfo?.uuid;
-    const userType = localStorage.getItem("userType"); // "vendor" or something else
+    const userType = localStorage.getItem("userType");
 
     if (!token) {
       console.log("Token not found.");
@@ -72,31 +78,31 @@ const FileManager = () => {
         const order = data.data;
         setOrderData(order);
 
-        // If user is a vendor → filter services
+        let filteredServices = order.services;
+
         if (userType === "vendor") {
-          // Collect service IDs for this vendor using vendor.uuid
           const vendorServiceIds = order.slots
             ?.filter((slot: Slot) => slot.vendor?.uuid === currentVendorUUID)
             .map((slot: Slot) => slot.service_id);
 
           const uniqueVendorServiceIds = Array.from(new Set(vendorServiceIds));
-
-          // Filter services array
-          const filteredServices = order.services?.filter(
+          filteredServices = order.services?.filter(
             (srv: { service_id: number }) =>
               uniqueVendorServiceIds.includes(srv.service_id)
           );
+        }
 
-          setServices(filteredServices);
-          setActiveTab(filteredServices?.[0]?.service?.uuid || "");
+        setServices(filteredServices);
+
+        if (serviceIdFromURL) {
+          setActiveTab(serviceIdFromURL);
         } else {
-          // Non-vendor user → show all services
-          setServices(order.services);
-          setActiveTab(order.services?.[0]?.service?.uuid || "");
+          setActiveTab(filteredServices?.[0]?.service?.uuid || "");
         }
       })
       .catch((err) => console.log(err.message));
-  }, [orderId]);
+
+  }, [orderId, serviceIdFromURL]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -260,19 +266,19 @@ const FileManager = () => {
           setFilesData(filesData.data[0]);
           setInterval(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.slide_delay || 3000)
+            (filesData.data[0].slide_show.slide_delay || 3000)
           );
           setSelectedAudioTrack(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.background_audio || "none")
+            (filesData.data[0].slide_show.background_audio || "none")
           );
           setTransition(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.transitions || "fade-in")
+            (filesData.data[0].slide_show.transitions || "fade-in")
           );
           setDelay(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.slide_delay || 3000)
+            (filesData.data[0].slide_show.slide_delay || 3000)
           );
         }
       } catch (error) {
@@ -343,6 +349,7 @@ const FileManager = () => {
           currentService={currentService} // Pass the actual service object
           activeTab={activeTab}
           userType={userType}
+          url={fullUrl}
         />
         <div className="flex items-center gap-x-4">
           <div
@@ -414,12 +421,16 @@ const FileManager = () => {
               return (
                 <div
                   key={service.service.uuid}
-                  onClick={() => setActiveTab(service.service.uuid)}
-                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                    isActive
-                      ? `${userType}-bg text-white ${userType}-border`
-                      : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
-                  }`}
+                  onClick={() => {
+                    setActiveTab(service.service.uuid)
+                    const params = new URLSearchParams(searchParams.toString());
+                    params.set("serviceId", service.service.uuid);
+                    router.replace(`?${params.toString()}`);
+                  }}
+                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${isActive
+                    ? `${userType}-bg text-white ${userType}-border`
+                    : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
+                    }`}
                 >
                   {service.service.name}
                 </div>
@@ -428,24 +439,31 @@ const FileManager = () => {
 
             <div
               key="tour"
-              onClick={() => setActiveTab("tour")}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                activeTab === "tour"
-                  ? `${userType}-bg text-white ${userType}-border`
-                  : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-              }`}
+              onClick={() => {
+                setActiveTab("tour");
+                const params = new URLSearchParams(searchParams.toString());
+                params.delete("serviceId"); // remove serviceId param
+                router.replace(`?${params.toString()}`);
+              }}
+              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "tour"
+                ? `${userType}-bg text-white ${userType}-border`
+                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
+                }`}
             >
               Tour
             </div>
-
             <div
               key="CreateFeatureSheet"
-              onClick={() => setActiveTab("CreateFeatureSheet")}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                activeTab === "CreateFeatureSheet"
-                  ? `${userType}-bg text-white ${userType}-border`
-                  : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-              }`}
+              onClick={() => {
+                setActiveTab("CreateFeatureSheet");
+                const params = new URLSearchParams(searchParams.toString());
+                params.delete("serviceId"); // remove serviceId param
+                router.replace(`?${params.toString()}`);
+              }}
+              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "CreateFeatureSheet"
+                ? `${userType}-bg text-white ${userType}-border`
+                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
+                }`}
             >
               Create Feature Sheet
             </div>

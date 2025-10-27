@@ -359,6 +359,7 @@ export async function UpdateFloorPhotosData(
 export async function createPayment(
   order: Order,
   token: string,
+  url: string,
   options?: {
     serviceId?: string;
     paymentType?: "full" | "service";
@@ -378,6 +379,7 @@ export async function createPayment(
 
     const body = {
       agent_uuid: order.agent.uuid,
+      url,
       amount: order.amount,
       currency: "USD",
       order_id: order.id,

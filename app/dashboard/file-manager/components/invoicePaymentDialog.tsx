@@ -27,6 +27,7 @@ interface InvoicePaymentDialogProps {
   currentService?: CurrentServiceType | null;
   activeTab: string;
   userType: string;
+  url: string
 }
 
 const InvoicePaymentDialog: React.FC<InvoicePaymentDialogProps> = ({
@@ -34,11 +35,13 @@ const InvoicePaymentDialog: React.FC<InvoicePaymentDialogProps> = ({
   onClose,
   orderData,
   currentService,
-  activeTab, // This is now used for debugging/logging
+  activeTab,
   userType,
+  url
 }) => {
   const [paymentType, setPaymentType] = useState<"full" | "service">("full");
   const [isProcessing, setIsProcessing] = useState(false);
+  console.log('url', url);
 
   // Safely calculate amounts - ensure they are numbers
   const fullAmount = Number(orderData?.amount) || 0;
@@ -128,11 +131,13 @@ const InvoicePaymentDialog: React.FC<InvoicePaymentDialogProps> = ({
           agent: orderData.agent || undefined,
         };
 
-        await createPayment(paymentOrder, token, {
+        await createPayment(paymentOrder, token,
+          url, {
           serviceId: serviceId,
           paymentType: paymentTypeParam,
           serviceName: serviceNameParam,
-        });
+        }
+        );
       }
     } catch (error) {
       console.error("Payment error:", error);
@@ -173,9 +178,8 @@ const InvoicePaymentDialog: React.FC<InvoicePaymentDialogProps> = ({
             className="space-y-4"
           >
             <div
-              className={`flex items-center space-x-2 px-4 border rounded-md bg-gray-50 cursor-pointer ${
-                serviceAmount <= 0 ? "opacity-50" : ""
-              }`}
+              className={`flex items-center space-x-2 px-4 border rounded-md bg-gray-50 cursor-pointer ${serviceAmount <= 0 ? "opacity-50" : ""
+                }`}
             >
               <RadioGroupItem
                 value="service"
