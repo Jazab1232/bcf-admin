@@ -16,7 +16,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Calendar, File, LogOut, PanelTop, Search, Settings, Sliders, UserCheck } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Admin, BackArrow, Listings, SubAccounts, Vendors } from "./Icons";
+import { Admin, BackArrow, Listings, MatterportIcon, SubAccounts, Vendors } from "./Icons";
 import { Logout } from "@/app/(auth)/logout";
 import { useAppContext } from "@/app/context/AppContext";
 import SafeLink from "./SafeLink";
@@ -49,6 +49,11 @@ const data = {
           title: "Services",
           url: "/dashboard/services",
           icon: Settings,
+        },
+        {
+          title: "Matterport",
+          url: "/dashboard/matterport",
+          icon: MatterportIcon,
         },
         {
           title: "Notifications",
@@ -164,7 +169,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ...group,
       title: userType === "agent" && group.title === "GENERAL" ? "SETTINGS" : group.title,
       items: group.items.filter(item => {
-        // Special handling for Sub Accounts
+        
+        if (item.url === "/dashboard/matterport" && userType !== "admin") {
+          return false;
+        }
+
+
         if (item.url === "/dashboard/sub-accounts") {
           return (userType === "admin" && group.title === "PEOPLE") ||
             (userType === "agent" && group.title === "DATA");

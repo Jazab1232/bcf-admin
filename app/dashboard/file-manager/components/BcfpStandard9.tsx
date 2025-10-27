@@ -1,4 +1,4 @@
-import { House, Pencil, Trash } from "lucide-react";
+import { House, Pencil, Trash, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
@@ -34,6 +34,10 @@ const BcfpStandard = ({ }: BcfpStandard) => {
   const [image1, setImage1] = useState<string | null>(null);
   const [image2, setImage2] = useState<string | null>(null);
   const [image3, setImage3] = useState<string | null>(null);
+  const [scale, setScale] = useState(1); // zoom level
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [dragging, setDragging] = useState(false);
+    const lastPosition = useRef({ x: 0, y: 0 });
   const [image4, setImage4] = useState<string | null>(null);
   const [image5, setImage5] = useState<string | null>(null);
   const [image6, setImage6] = useState<string | null>(null);
@@ -86,16 +90,49 @@ const BcfpStandard = ({ }: BcfpStandard) => {
   };
 
   const handleDelete3 = () => {
-    setImage3(null);
-    if (fileInputRef3.current) fileInputRef3.current.value = "";
-  };
-  const handleImageChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage3(imageURL);
-    }
-  };
+      setImage3(null);
+      setScale(1);
+      setPosition({ x: 0, y: 0 });
+      if (fileInputRef3.current) fileInputRef3.current.value = "";
+    };
+  
+    const handleImageChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.files && event.target.files[0]) {
+        const file = event.target.files[0];
+        const imageURL = URL.createObjectURL(file);
+        setImage3(imageURL);
+      }
+    };
+  
+    const handleZoom = (direction: "in" | "out") => {
+      setScale((prev) => {
+        const newScale = direction === "in" ? prev + 0.1 : prev - 0.1;
+        // reset position when fully zoomed out
+        if (newScale <= 1) setPosition({ x: 0, y: 0 });
+        return Math.min(Math.max(newScale, 1), 3);
+      });
+    };
+  
+    const handleMouseDown = (e: React.MouseEvent) => {
+      if (scale <= 1) return; // only allow drag when zoomed in
+      setDragging(true);
+      lastPosition.current = { x: e.clientX, y: e.clientY };
+    };
+  
+    const handleMouseMove = (e: React.MouseEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastPosition.current.x;
+      const dy = e.clientY - lastPosition.current.y;
+  
+      setPosition((prev) => {
+        const newPos = { x: prev.x + dx, y: prev.y + dy };
+        return newPos;
+      });
+      lastPosition.current = { x: e.clientX, y: e.clientY };
+    };
+  
+    const handleMouseUp = () => setDragging(false);
+    const handleMouseLeave = () => setDragging(false);
 
   const handleDelete4 = () => {
     setImage4(null);
@@ -507,7 +544,7 @@ const BcfpStandard = ({ }: BcfpStandard) => {
             viewBox="0 0 632 418"
             fill="none"
             preserveAspectRatio="none"
-            className="absolute top-0 right-0 left-0 w-full"
+            className="absolute top-0 right-0 left-0 w-full z-[1]"
           >
             {/* Wavy path (using the original fixed coordinates) */}
             <path
@@ -563,16 +600,48 @@ const BcfpStandard = ({ }: BcfpStandard) => {
             </defs>
           </svg>
 
-          <div className="w-full h-full justify-center content-center">
+          <div className="w-full h-full justify-center content-center"
+          onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseLeave}
+            >
             {image3 ? (
               <>
-                <Image
-                  src={image3}
-                  alt="uploaded"
-                  width={200}
-                  height={300}
-                  className="w-full h-full object-cover"
-                />
+                <div
+                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                  onMouseDown={handleMouseDown}
+                  style={{
+                    transform: `scale(${scale}) translate(${position.x / scale}px, ${position.y / scale}px)`,
+                    transition: dragging ? "none" : "transform 0.2s ease-out",
+                  }}
+                >
+                  <Image
+                    src={image3}
+                    alt="uploaded"
+                    width={200}
+                    height={300}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                {/* Zoom Controls */}
+                  <div className="absolute z-10 bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
                 <button
                   type="button"
                   onClick={() => fileInputRef3.current?.click()}
