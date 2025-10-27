@@ -122,7 +122,7 @@ const FileManager = () => {
     }
     const currentService = servicesData?.find((srv) => srv.uuid === activeTab);
 
-    console.log("servicesData", servicesData);
+    console.log("currentService", currentService);
     console.log("currentService", currentService);
 
     const category = currentService?.category?.name;
@@ -181,8 +181,8 @@ const FileManager = () => {
     const serviceFromOrder = orderData?.services?.find(
       (srv: OrerServices) => srv.service?.uuid === activeTab
     );
-    console.log("serviceFromData what is inside", serviceFromData);
-    console.log("serviceFromOrder what is inside", serviceFromOrder);
+    console.log("serviceFromOrder", serviceFromOrder);
+    console.log("Services from order what is inside", serviceFromOrder);
     // If no service found at all, return null
     if (!serviceFromData && !serviceFromOrder) {
       return null;
@@ -194,7 +194,7 @@ const FileManager = () => {
       amount: Number(
         serviceFromOrder?.amount !== undefined ? serviceFromOrder?.amount : 0
       ),
-      uuid: serviceFromData?.uuid,
+      uuid: serviceFromOrder?.uuid,
     };
   };
   interface CurrentServiceType {
