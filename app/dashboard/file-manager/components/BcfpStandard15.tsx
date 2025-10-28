@@ -37,7 +37,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const lastPosition = useRef({ x: 0, y: 0 });
-  // const [image2, setImage2] = useState<string | null>(null);
+  const [image2, setImage2] = useState<string | null>(null);
   // const [image3, setImage3] = useState<string | null>(null);
   const [image4, setImage4] = useState<string | null>(null);
   const [image5, setImage5] = useState<string | null>(null);
@@ -118,17 +118,17 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const handleMouseLeave = () => setDragging(false);
 
 
-  // const handleDelete2 = () => {
-  //   setImage2(null);
-  //   if (fileInputRef2.current) fileInputRef2.current.value = "";
-  // };
-  // const handleImageChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage2(imageURL);
-  //   }
-  // };
+  const handleDelete2 = () => {
+    setImage2(null);
+    if (fileInputRef2.current) fileInputRef2.current.value = "";
+  };
+  const handleImageChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const file = event.target.files[0];
+      const imageURL = URL.createObjectURL(file);
+      setImage2(imageURL);
+    }
+  };
 
   // const handleDelete3 = () => {
   //   setImage3(null);
@@ -301,7 +301,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
   return (
     <>
       <div className="flex">
-        <div className="w-[60%] py-[40px] pl-[70px] pr-[20px] relative bg-[#229AD6]">
+        <div className="w-[70%] py-[40px] pl-[70px] pr-[20px] relative bg-[#229AD6]">
           <div className="text-[28px] justify-center font-light leading-none mt-0 text-[#ffffff] flex">
             <span className="text-[16px]">#</span>
             <span className="inline">
@@ -332,7 +332,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </div>
           <div
-            className="w-[700px] h-[400px] border-2 border-white relative overflow-hidden flex items-center justify-center group select-none bg-black/10"
+            className="w-[700px] h-[400px] border-2 border-white relative overflow-hidden flex items-center justify-self-center justify-center group select-none bg-black/10"
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseLeave}
@@ -697,7 +697,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
           </div>
           <hr className="absolute top-0 right-2 border-l-4 border-white border-dotted h-full w-0" />
         </div>
-        <div className="w-[40%] pr-[70px] pl-[20px] py-[40px] bg-[#72C3EC]">
+        <div className="w-[30%] pr-[70px] pl-[20px] py-[40px] bg-[#72C3EC]">
           <div className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group">
             {image9 ? (
               <>
@@ -825,8 +825,58 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </div>
             </div>
           </div>
+          <div className="group z-10">
+            <div className="w-[220px] h-[125px] relative bg-white shadow-md">
+              {/* logo */}
+              {image2 ? (
+                <>
+                  <Image
+                    src={image2}
+                    alt="selected"
+                    width={200}
+                    height={300}
+                    className="w-full h-full object-cover "
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef2.current?.click()}
+                    className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Edit image"
+                  >
+                    <Pencil className="w-4 h-4 text-gray-700" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDelete2}
+                    className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Delete image"
+                  >
+                    <Trash className="w-4 h-4 text-red-500" />
+                  </button>
+                </>
+              ) : (
+                <div
+                  onClick={() => fileInputRef2.current?.click()}
+                  className="w-full h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                >
+                  Select Image
+                </div>
+              )}
+
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef2}
+                onChange={handleImageChange2}
+                className="hidden"
+              />
+            </div>
+          </div>
         </div>
       </div>
+      <div className=""></div>
 
       
     </>

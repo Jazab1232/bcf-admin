@@ -2,7 +2,12 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import React, { useEffect, useState } from "react";
 import { BackArrow } from "@/components/Icons";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { GetOneOrder } from "../../orders/orders";
 import Service from "./2DFloor";
 import { Order, Slot } from "../../orders/page";
@@ -59,8 +64,54 @@ const FileManager = () => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const serviceIdFromURL = searchParams.get("serviceId");
-  const fullUrl = `/dashboard${pathname.replace("/dashboard", "")}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-    }`;
+  const fullUrl = `/dashboard${pathname.replace("/dashboard", "")}${
+    searchParams.toString() ? `?${searchParams.toString()}` : ""
+  }`;
+
+  useEffect(() => {
+    const sessionId = searchParams.get("session_id");
+    if (!sessionId) return; // no payment session to process
+
+    const processStripePayment = async () => {
+      toast.info("Processing your payment, please wait...");
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/stripe/session?session_id=${sessionId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+            },
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || result.error || "Payment processing failed"
+          );
+        }
+
+        toast.success("Payment processed successfully! ");
+
+        // remove session_id from URL
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("session_id");
+        router.replace(`?${params.toString()}`);
+      } catch (error) {
+        console.error("Stripe session error:", error);
+        toast.error(
+          error instanceof Error
+            ? error.message || "Unable to verify payment session."
+            : "Unable to verify payment session."
+        );
+      }
+    };
+
+    processStripePayment();
+  }, [searchParams, router]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -101,7 +152,6 @@ const FileManager = () => {
         }
       })
       .catch((err) => console.log(err.message));
-
   }, [orderId, serviceIdFromURL]);
 
   useEffect(() => {
@@ -266,19 +316,19 @@ const FileManager = () => {
           setFilesData(filesData.data[0]);
           setInterval(
             filesData.data[0].slide_show &&
-            (filesData.data[0].slide_show.slide_delay || 3000)
+              (filesData.data[0].slide_show.slide_delay || 3000)
           );
           setSelectedAudioTrack(
             filesData.data[0].slide_show &&
-            (filesData.data[0].slide_show.background_audio || "none")
+              (filesData.data[0].slide_show.background_audio || "none")
           );
           setTransition(
             filesData.data[0].slide_show &&
-            (filesData.data[0].slide_show.transitions || "fade-in")
+              (filesData.data[0].slide_show.transitions || "fade-in")
           );
           setDelay(
             filesData.data[0].slide_show &&
-            (filesData.data[0].slide_show.slide_delay || 3000)
+              (filesData.data[0].slide_show.slide_delay || 3000)
           );
         }
       } catch (error) {
@@ -422,15 +472,16 @@ const FileManager = () => {
                 <div
                   key={service.service.uuid}
                   onClick={() => {
-                    setActiveTab(service.service.uuid)
+                    setActiveTab(service.service.uuid);
                     const params = new URLSearchParams(searchParams.toString());
                     params.set("serviceId", service.service.uuid);
                     router.replace(`?${params.toString()}`);
                   }}
-                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${isActive
-                    ? `${userType}-bg text-white ${userType}-border`
-                    : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
-                    }`}
+                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
+                    isActive
+                      ? `${userType}-bg text-white ${userType}-border`
+                      : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
+                  }`}
                 >
                   {service.service.name}
                 </div>
@@ -445,10 +496,11 @@ const FileManager = () => {
                 params.delete("serviceId"); // remove serviceId param
                 router.replace(`?${params.toString()}`);
               }}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "tour"
-                ? `${userType}-bg text-white ${userType}-border`
-                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-                }`}
+              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
+                activeTab === "tour"
+                  ? `${userType}-bg text-white ${userType}-border`
+                  : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
+              }`}
             >
               Tour
             </div>
@@ -460,10 +512,11 @@ const FileManager = () => {
                 params.delete("serviceId"); // remove serviceId param
                 router.replace(`?${params.toString()}`);
               }}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "CreateFeatureSheet"
-                ? `${userType}-bg text-white ${userType}-border`
-                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-                }`}
+              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
+                activeTab === "CreateFeatureSheet"
+                  ? `${userType}-bg text-white ${userType}-border`
+                  : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
+              }`}
             >
               Create Feature Sheet
             </div>

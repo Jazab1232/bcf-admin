@@ -276,51 +276,6 @@ const BcfpStandard = ({}: BcfpStandard) => {
               onChange={(e) => handleImageChange("image1", e)}
               className="hidden"
             />
-
-            <div className="absolute top-4 place-items-center w-[80%] m-auto place-self-center">
-              <div className="text-[#2C2E35] font-bold text-[16px] text-center w-[90%]">
-                ON TOP OF IT ALL! BEAUTIFUL SUB-PENTHOUSE IN THE WELL APPOINTED
-                CENTRO BUILDING.
-              </div>
-              <div className="font-bold text-[14px] text-[#2C2E35] flex flex-wrap gap-2">
-                <div className="inline">
-                  <StyledInput
-                    value={bedroom}
-                    onChange={(e) => setBedroom(e.target.value)}
-                    className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                    placeholder="0"
-                  />
-                </div>
-                BEDROOM |
-                <div className="inline">
-                  <StyledInput
-                    value={bathroom}
-                    onChange={(e) => setBathroom(e.target.value)}
-                    className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                    placeholder="0"
-                  />
-                </div>
-                BATHROOM |
-                <div className="inline">
-                  <StyledInput
-                    value={sqft}
-                    onChange={(e) => setSqft(e.target.value)}
-                    className="font-semibold text-[13px] bg-transparent text-left h-[20px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                    placeholder="000"
-                  />
-                </div>
-                SQ FT |
-                <div className="inline">
-                  <StyledInput
-                    value={builtYear}
-                    onChange={(e) => setBuiltYear(e.target.value)}
-                    className="font-semibold text-[13px] bg-transparent text-left h-[30px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                    placeholder="0000"
-                  />
-                </div>
-                BUILT IN
-              </div>
-            </div>
           </div>
 
           <div className="my-3 w-[200px] h-[100] relative group overflow-hidden">
@@ -616,7 +571,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
             {images.image3 ? (
               <>
                 <div
-                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing relative group-hover:z-10 group-hover:opacity-50"
                   onMouseDown={(e) => handleMouseDown("image3", e)}
                   style={{
                     transform: `scale(${scale.image3}) translate(${
@@ -637,7 +592,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </div>
 
                 {/* Zoom Controls */}
-                <div className="absolute z-10 bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                <div className="absolute z-[22] bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
                     onClick={() => handleZoom("image3", "in")}
@@ -660,7 +615,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 <button
                   type="button"
                   onClick={() => fileInputRef3.current?.click()}
-                  className="absolute top-1/3 right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  className="absolute z-[22] top-1/3 right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
@@ -668,7 +623,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 <button
                   type="button"
                   onClick={() => handleDelete("image3", fileInputRef3)}
-                  className="absolute top-1/3 right-2 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  className="absolute z-[22] top-1/3 right-2 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
                   <Trash className="w-4 h-4 text-red-500" />
@@ -744,8 +699,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </linearGradient>
             </defs>
           </svg>
-          <div className="absolute bottom-2 right-0 left-3">
-            <div className="my-3 w-[200px] h-[100] relative group">
+          <div className="absolute bottom-2 right-0 left-3 z-20">
+            <div className="my-3 w-[200px] h-[100] relative overflow-hidden group">
               {/* logo */}
               <div
                 onMouseDown={(e) => handleMouseDown("image4", e)}
@@ -1021,6 +976,51 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 onChange={(e) => handleImageChange("image5", e)}
                 className="hidden"
               />
+
+              <div className="absolute top-4 place-items-center w-[80%] m-auto place-self-center">
+                <div className="text-[#2C2E35] font-bold text-[16px] text-center w-[90%]">
+                  ON TOP OF IT ALL! BEAUTIFUL SUB-PENTHOUSE IN THE WELL APPOINTED
+                  CENTRO BUILDING.
+                </div>
+                <div className="font-bold text-[14px] text-[#2C2E35] flex flex-wrap gap-2">
+                  <div className="inline">
+                    <StyledInput
+                      value={bedroom}
+                      onChange={(e) => setBedroom(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0"
+                    />
+                  </div>
+                  BEDROOM |
+                  <div className="inline">
+                    <StyledInput
+                      value={bathroom}
+                      onChange={(e) => setBathroom(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0"
+                    />
+                  </div>
+                  BATHROOM |
+                  <div className="inline">
+                    <StyledInput
+                      value={sqft}
+                      onChange={(e) => setSqft(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left h-[20px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="000"
+                    />
+                  </div>
+                  SQ FT |
+                  <div className="inline">
+                    <StyledInput
+                      value={builtYear}
+                      onChange={(e) => setBuiltYear(e.target.value)}
+                      className="font-semibold text-[13px] bg-transparent text-left h-[30px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                      placeholder="0000"
+                    />
+                  </div>
+                  BUILT IN
+                </div>
+              </div>
             </div>
             <div className="flex gap-4">
               <div
