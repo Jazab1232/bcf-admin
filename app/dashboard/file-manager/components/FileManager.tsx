@@ -145,15 +145,21 @@ const FileManager = () => {
 
         setServices(filteredServices);
 
-        if (serviceIdFromURL) {
-          setActiveTab(serviceIdFromURL);
-        } else {
+        if (!serviceIdFromURL) {
+          if (activeTab === "tour" || activeTab === "CreateFeatureSheet")
+            return;
           setActiveTab(filteredServices?.[0]?.service?.uuid || "");
         }
       })
       .catch((err) => console.log(err.message));
-  }, [orderId, serviceIdFromURL]);
+  }, [orderId]);
 
+  useEffect(() => {
+    if (serviceIdFromURL) {
+      if (activeTab === "tour" || activeTab === "CreateFeatureSheet") return;
+      setActiveTab(serviceIdFromURL);
+    }
+  }, [serviceIdFromURL]);
   useEffect(() => {
     const token = localStorage.getItem("token");
 
