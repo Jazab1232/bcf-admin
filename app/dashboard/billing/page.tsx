@@ -17,87 +17,34 @@ import {
 } from "@/components/ui/select";
 import BillingDialog from "@/components/BillingDialog";
 import { useAppContext } from "@/app/context/AppContext";
-import { BillingItem, ServiceItem } from "./billing";
+import { BillingItem } from "./billing";
 import { getBillings } from "./billing";
-
-// const billings = [
-//   {
-//     id: "0001",
-//     createdby: "Kira Kiravarga",
-//     ServicesOrdered: "Standard Photos (20)",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$1119.00",
-//     status: "UNPAID",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0010",
-//     createdby: "Aidan Golding",
-//     ServicesOrdered: "Standard Photos (30)",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$50.00",
-//     status: "UNPAID",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0015",
-//     createdby: "Al Sorensen",
-//     ServicesOrdered: "Standard Photos (20)",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$300.00",
-//     status: "Arrears",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0022",
-//     createdby: "Janet Janetson",
-//     ServicesOrdered: "3D Floor Plans",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$780.00",
-//     status: "PAID",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0122",
-//     createdby: "Grayden Grayson",
-//     ServicesOrdered: "Commute Payout",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$5000.00",
-//     status: "PAID",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0125",
-//     createdby: "Test Agent",
-//     ServicesOrdered: "Standard Photos (30)",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$230.00",
-//     status: "UNPAID",
-//     added: "Mar 14, 2025",
-//   },
-//   {
-//     id: "0001",
-//     createdby: "Kira Kiravarga",
-//     ServicesOrdered: "Standard Photos (30)",
-//     ServiceTime: "Mar 23  9:00 AM - 10:00 AM",
-//     total: "$780.00",
-//     status: "PAID",
-//     added: "Mar 14, 2025",
-//   },
-// ];
-
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { OrderSlots } from "./billing";
 const Page = () => {
   const [billings, setBillings] = useState<BillingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [showAgain, setShowAgain] = useState(true);
+  const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const { userType } = useAppContext();
+
+  // Filter states
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [vendorFilter, setVendorFilter] = useState<string>("all");
+  const [agentFilter, setAgentFilter] = useState<string>("all");
+  const [addressFilter, setAddressFilter] = useState<string>("");
 
   const confirmAndExecute = () => {
     pendingAction?.();
     setPendingAction(null);
   };
+
+  const toggleRow = (index: number) => {
+    setExpandedRow(expandedRow === index ? null : index);
+  };
+
   useEffect(() => {
     const loadBillings = async () => {
       try {
@@ -114,167 +61,459 @@ const Page = () => {
     loadBillings();
   }, []);
 
-  // const handleQuickView = () => {
-  //     setShowCard(true);
-  // };
-  // const options = [
-  //     { label: "Edit", onClick: () => console.log("Edit clicked") },
-  //     {
-  //         label: "Quick View", onClick: () => {
-  //             handleQuickView()
-  //             setType("listing")
-  //         }
-  //     },
-  //     {
-  //         label: "Delete",
-  //         onClick: () => console.log("Deleted!"),
-  //         confirm: true,
-  //     },
-  // ];
+  // Get unique values for filters
+  const uniqueVendors = Array.from(
+    new Set(
+      billings.flatMap((billing) =>
+        billing.slots.map((slot) => slot.vendor_name).filter(Boolean)
+      )
+    )
+  );
+
+  const uniqueAgents = Array.from(
+    new Set(billings.map((billing) => billing.agent_name).filter(Boolean))
+  );
+
+  // Filter billings based on selected filters
+  const filteredBillings = billings.filter((billing) => {
+    // Status filter
+    if (statusFilter !== "all" && billing.status !== statusFilter) {
+      return false;
+    }
+
+    // Vendor filter
+    if (
+      vendorFilter !== "all" &&
+      !billing.slots.some((slot) => slot.vendor_name === vendorFilter)
+    ) {
+      return false;
+    }
+
+    // Agent filter
+    if (agentFilter !== "all" && billing.agent_name !== agentFilter) {
+      return false;
+    }
+
+    // Address filter
+    if (
+      addressFilter &&
+      !billing.slots.some((slot) =>
+        `${slot.location} ${slot.address}`
+          .toLowerCase()
+          .includes(addressFilter.toLowerCase())
+      )
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  const getOrderInvoiceUrl = (billing: BillingItem) => {
+    // Use the order-level invoices array
+    if (billing.invoices && billing.invoices.length > 0) {
+      return billing.invoices[0]?.invoice_url || null;
+    }
+    return null;
+  };
+
+  const formatTime = (timeStr: string) => {
+    if (!timeStr) return "—";
+    return timeStr.slice(0, 5); // Get HH:MM format
+  };
+
+  const computeCombinedTime = (slots: OrderSlots[]) => {
+    if (!slots || slots.length === 0) return "—";
+
+    const sorted = [...slots].sort(
+      (a, b) =>
+        new Date(`1970-01-01T${a.start_time}`).getTime() -
+        new Date(`1970-01-01T${b.start_time}`).getTime()
+    );
+
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+
+    const start = formatTime(first.start_time);
+    const end = formatTime(last.end_time);
+
+    const startDate = new Date(`1970-01-01T${first.start_time}`);
+    const endDate = new Date(`1970-01-01T${last.end_time}`);
+    const diffMin = Math.max(
+      0,
+      Math.round((endDate.getTime() - startDate.getTime()) / 60000)
+    );
+
+    return `${start} - ${end} (${diffMin} minutes)`;
+  };
 
   return (
     <div>
       <div
-        className="w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
+        className="w-full h-[80px] bg-[#E4E4E4] font-alexandria z-10 relative flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
       >
-        <p
-          className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}
-        >
-          Billing (5)
+        <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
+          Billing ({filteredBillings.length})
         </p>
-        <Select onValueChange={(value) => console.log(value)}>
-          <SelectTrigger
-            className={`w-[174px]  h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] ${
-              userType === "admin"
-                ? "[&>svg]:text-[#4290E9]"
-                : userType === "agent"
-                ? "[&>svg]:text-[#6BAE41]"
-                : "[&>svg]:text-[#4290E9]"
-            }  [&>svg]:opacity-100`}
-          >
-            <SelectValue placeholder="All Invoices" />
-          </SelectTrigger>
-          <SelectContent className="bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]">
-            <SelectItem
-              value="allinvoices"
-              className="p-0 px-[16px] mb-[9px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer"
-            >
-              All Invoices
-            </SelectItem>
-            <SelectItem
-              value="Unpaid"
-              className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer"
-            >
-              Unpaid
-            </SelectItem>
-            <SelectItem
-              value="townhouse"
-              className="p-0 px-[16px]  hover:!bg-transparent focus:!bg-transparent !bg-transparent cursor-pointer"
-            >
-              Draft
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        
       </div>
+
+      {/* Filters Section */}
+      <div className="p-4 bg-gray-50 border-b">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Status Filter */}
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Status
+            </label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="paid">Paid</SelectItem>
+                <SelectItem value="unpaid">Unpaid</SelectItem>
+                <SelectItem value="partial">Partial</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Vendor Filter */}
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Vendor
+            </label>
+            <Select value={vendorFilter} onValueChange={setVendorFilter}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Filter by vendor" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Vendors</SelectItem>
+                {uniqueVendors.map((vendor) => (
+                  <SelectItem key={vendor} value={vendor}>
+                    {vendor}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Agent Filter */}
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Agent
+            </label>
+            <Select value={agentFilter} onValueChange={setAgentFilter}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Filter by agent" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Agents</SelectItem>
+                {uniqueAgents.map((agent) => (
+                  <SelectItem key={agent} value={agent ? agent : ""}>
+                    {agent}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Address Filter */}
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Address
+            </label>
+            <input
+              type="text"
+              placeholder="Search address..."
+              value={addressFilter}
+              onChange={(e) => setAddressFilter(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="w-full relative">
         <Table className="font-alexandria px-0 overflow-x-auto whitespace-nowrap">
           <TableHeader>
             <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
-                #
+                Order ID
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                Created By
+                Agent
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                Services Ordered
+                Address
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                Service Time
+                Total Amount
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                Total
+                Paid Amount
+              </TableHead>
+              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                Pending Amount
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#7D7D7D] text-center">
                 Status
               </TableHead>
-              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                Added
+              <TableHead className="text-[14px] font-[700] text-[#7D7D7D] text-center">
+                Actions
               </TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
-            {billings.length === 0 ? (
+            {loading ? (
               <TableRow>
-                <TableCell colSpan={5}>
-                  {loading ? "Loading..." : "No billings available."}
+                <TableCell
+                  colSpan={8}
+                  className="py-10 text-center text-gray-500 text-lg"
+                >
+                  Loading Data...
+                </TableCell>
+              </TableRow>
+            ) : filteredBillings.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={8}
+                  className="py-10 text-center text-gray-500 text-lg"
+                >
+                  No billings found.
                 </TableCell>
               </TableRow>
             ) : (
-              billings.map((billing, i) => (
-                <TableRow
-                  key={i}
-                  onClick={() => {
-                    setConfirmOpen(true);
-                  }}
-                >
-                  <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                    {billing.order_id}
-                  </TableCell>
-                  <TableCell
-                    className={`text-[15px] py-[19px] font-[400] ${userType}-text`}
-                  >
-                    {billing.agent_name || "N/A"}
-                  </TableCell>
-                  <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                    {Array.isArray(billing.services)
-                      ? billing.services.map((s, idx) => (
-                          <div key={idx}>{s.service_name}</div>
-                        ))
-                      : JSON.parse(billing.services || "[]").map(
-                          (s: ServiceItem, idx: number) => (
-                            <div key={idx}>{s.service_name}</div>
-                          )
-                        )}
-                  </TableCell>
+              filteredBillings.map((billing, index) => {
+                const orderInvoiceUrl = getOrderInvoiceUrl(billing);
+                const address = billing.slots[0]
+                  ? `${billing.slots[0].location} ${billing.slots[0].address}`
+                  : "N/A";
 
-                  <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                    {`${billing.slots[0]?.start_time} - ${
-                      billing.slots[billing.slots.length - 1]?.end_time
-                    }` || "N/A"}
-                  </TableCell>
-                  <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                    {billing.total_amount.toLocaleString("en-US", {
-                      style: "currency",
-                      currency: "USD",
-                    })}
-                  </TableCell>
-                  <TableCell className="text-[10px] py-[19px] px-[20px] text-center font-[400] text-[#7D7D7D] ">
-                    <label
-                      className={`px-[7px] py-[1.5px] text-white rounded-[10px] leading-[100%] 
-                        ${
-                          billing.status === "paid"
-                            ? "!bg-[#6BAE41]"
-                            : billing.status === "pending"
-                            ? "!bg-[#DC9600]"
-                            : billing.total_amount > billing.paid_amount
-                            ? "!bg-[#E06D5E]"
-                            : ""
-                        }`}
+                return (
+                  <React.Fragment key={billing.order_uuid}>
+                    {/* Main Order Row */}
+                    <TableRow
+                      onClick={() => toggleRow(index)}
+                      className="cursor-pointer hover:bg-gray-100"
                     >
-                      {billing.status}
-                    </label>
-                  </TableCell>
-                  <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
-                    {billing.last_payment_date || billing.created_at || "N/A"}
-                  </TableCell>
-                </TableRow>
-              ))
+                      <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                        #{billing.order_id}
+                      </TableCell>
+                      <TableCell
+                        className={`text-[15px] py-[19px] font-[400] ${userType}-text`}
+                      >
+                        {billing.agent_name || "N/A"}
+                      </TableCell>
+                      <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                        {address}
+                      </TableCell>
+                      <TableCell className="text-[15px] py-[19px] font-[400] text-[#7D7D7D]">
+                        {billing.total_amount.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </TableCell>
+                      <TableCell className="text-[15px] py-[19px] font-[400] text-green-600">
+                        {billing.total_paid.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </TableCell>
+                      <TableCell className="text-[15px] py-[19px] font-[400] text-red-600">
+                        {billing.remaining_amount.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </TableCell>
+                      <TableCell className="text-[10px] py-[19px] px-[20px] text-center font-[400] text-[#7D7D7D]">
+                        <label
+                          className={`px-[7px] py-[1.5px] text-white rounded-[10px] leading-[100%] 
+                              ${
+                                billing.status === "paid"
+                                  ? "!bg-[#6BAE41]" // green
+                                  : billing.status === "unpaid"
+                                  ? "!bg-[#E06D5E]" // red
+                                  : billing.status === "partial"
+                                  ? "!bg-[#DC9600]" // orange (partial)
+                                  : "!bg-[#E06D5E]"
+                              }`}
+                        >
+                          {billing.status}
+                        </label>
+                      </TableCell>
+                      <TableCell className="w-[40px] text-center">
+                        {expandedRow === index ? (
+                          <ChevronUp className="h-5 w-5 text-gray-600" />
+                        ) : (
+                          <ChevronDown className="h-5 w-5 text-gray-600" />
+                        )}
+                      </TableCell>
+                    </TableRow>
+
+                    {/* Expanded Services Row */}
+                    {expandedRow === index && (
+                      <TableRow className="bg-gray-50">
+                        <TableCell colSpan={8} className="p-0">
+                          <div className="overflow-hidden transition-all duration-300 p-6">
+                            <div className="space-y-4">
+                              {/* Order Summary */}
+                              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                                <h3 className="font-semibold text-lg mb-3">
+                                  Order Summary
+                                </h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                                  <div>
+                                    <p className="text-gray-600">
+                                      Service Time
+                                    </p>
+                                    <p className="font-medium">
+                                      {computeCombinedTime(billing.slots)}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-gray-600">Vendors</p>
+                                    <p className="font-medium">
+                                      {Array.from(
+                                        new Set(
+                                          billing.slots.map(
+                                            (slot) => slot.vendor_name
+                                          )
+                                        )
+                                      ).join(", ")}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-gray-600">
+                                      Created Date
+                                    </p>
+                                    <p className="font-medium">
+                                      {new Date(
+                                        billing.created_at
+                                      ).toLocaleDateString()}
+                                    </p>
+                                  </div>
+                                  {orderInvoiceUrl && (
+                                    <div>
+                                      <p className="text-gray-600">
+                                        Order Invoice
+                                      </p>
+                                      <a
+                                        href={orderInvoiceUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                                      >
+                                        <ExternalLink className="w-4 h-4" />
+                                        View Invoice
+                                      </a>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Services List */}
+                              <div className="space-y-3">
+                                <h3 className="font-semibold text-lg">
+                                  Services ({billing.services.length})
+                                </h3>
+                                {billing.services.map((service) => (
+                                  <div
+                                    key={service.service_id}
+                                    className="border rounded-lg bg-white p-4 shadow-sm hover:shadow-md transition"
+                                  >
+                                    <div className="flex justify-between items-start">
+                                      <div className="flex-1">
+                                        <div className="flex items-center gap-4 mb-2">
+                                          <p className="font-semibold text-gray-800">
+                                            {service.service_name}
+                                          </p>
+                                          <span
+                                            className={`px-2 py-1 text-xs rounded-full text-white
+                                              ${
+                                                service.status ===
+                                                  "completed" ||
+                                                service.status === "paid"
+                                                  ? "bg-green-500"
+                                                  : service.status === "pending"
+                                                  ? "bg-yellow-500"
+                                                  : service.status ===
+                                                    "cancelled"
+                                                  ? "bg-red-500"
+                                                  : "bg-gray-500"
+                                              }`}
+                                          >
+                                            {service.status}
+                                          </span>
+                                        </div>
+                                        <p className="text-sm text-gray-600">
+                                          Amount:{" "}
+                                          {service.amount.toLocaleString(
+                                            "en-US",
+                                            {
+                                              style: "currency",
+                                              currency: "USD",
+                                            }
+                                          )}
+                                        </p>
+
+                                        {/* Service-specific invoices */}
+                                        {service.related_invoices &&
+                                          service.related_invoices.length >
+                                            0 && (
+                                            <div className="mt-2 space-y-1">
+                                              {service.related_invoices.map(
+                                                (invoice, invoiceIndex) => (
+                                                  <div
+                                                    key={invoiceIndex}
+                                                    className="flex items-center gap-2"
+                                                  >
+                                                    <ExternalLink className="w-3 h-3 text-blue-500 flex-shrink-0" />
+                                                    <a
+                                                      href={invoice.invoice_url}
+                                                      target="_blank"
+                                                      rel="noopener noreferrer"
+                                                      className="text-blue-500 hover:text-blue-700 text-sm truncate"
+                                                      title={
+                                                        invoice.invoice_url
+                                                      }
+                                                    >
+                                                      Service Invoice{" "}
+                                                      {invoiceIndex + 1}
+                                                    </a>
+                                                    <span className="text-xs text-gray-500">
+                                                      (
+                                                      {new Date(
+                                                        invoice.paid_at
+                                                      ).toLocaleDateString()}
+                                                      )
+                                                    </span>
+                                                  </div>
+                                                )
+                                              )}
+                                            </div>
+                                          )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </React.Fragment>
+                );
+              })
             )}
           </TableBody>
         </Table>
       </div>
+
       <BillingDialog
         open={confirmOpen}
         setOpen={setConfirmOpen}

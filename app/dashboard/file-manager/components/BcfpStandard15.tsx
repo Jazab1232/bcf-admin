@@ -17,11 +17,11 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const [amenities, setAmenities] = useState("");
   const [view, setView] = useState("");
   const [description, setDescription] = useState("");
-  // const [fullName, setFullName] = useState("");
-  // const [email, setEmail] = useState("");
-  // const [propertyName, setPropertyName] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [propertyName, setPropertyName] = useState("");
   // const [amount, setAmount] = useState("");
-  // const [number, setNumber] = useState("");
+  const [number, setNumber] = useState("");
   const [addressCode, setAddressCode] = useState("");
   const [roadName, setRoadName] = useState("");
   const [cityLine, setCityLine] = useState("");
@@ -874,9 +874,118 @@ const BcfpStandard = ({}: BcfpStandard) => {
               />
             </div>
           </div>
+          <div className="flex gap-4">
+            <div className="">
+              <span className="text-[20px] text-[#B3B394]">CONTACT:</span>
+              <StyledInput
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className=" text-[20px] text-[#B3B394] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+                placeholder="FIRSTNAME LASTNAME"
+              />
+              <StyledInput
+                value={propertyName}
+                onChange={(e) => setPropertyName(e.target.value)}
+                className=" text-[20px] font-thin h-[22px] font- bg-transparent text-left text-white w-full focus:outline-none border-none placeholder-white placeholder:font-[200]"
+                placeholder="MACDONALD  Realty"
+              />
+              <div className="flex gap-2 font-normal text-[20px] text-white">
+                Phone:
+                <StyledInput
+                  value={number}
+                  onChange={(e) => setNumber(e.target.value)}
+                  className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+                  placeholder="604.000.0000"
+                />
+              </div>
+              <div className="flex gap-2 font-normal text-[20px] text-white">
+                Email:
+                <StyledInput
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[200]"
+                  placeholder="Enter email here"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div className=""></div>
+      <div className="flex flex-col mt-2">
+        <div className="bg-[#229AD6] pt-[54px] pb-2">
+          <div className="text-[28px] justify-center font-light leading-none mt-0 text-[#ffffff] flex">
+            <span className="text-[16px]">#</span>
+            <span className="inline">
+              <StyledInput
+                value={addressCode}
+                onChange={(e) => setAddressCode(e.target.value)}
+                className="font-light text-[28px] h-[30px] w-[150px] leading-none mt-0 bg-transparent text-[#ffffff] text-left focus:outline-none border-none placeholder-[#ffffff] placeholder:font-[200]"
+                placeholder="0000-0000"
+              />
+            </span>
+            <span className="text-[#ffffff] flex">
+              Number
+              <StyledInput
+                value={roadName}
+                onChange={(e) => setRoadName(e.target.value)}
+                className="font-light text-[28px] h-[30px] leading-none mt-0 bg-transparent text-[#ffffff] text-center w-[65px] focus:outline-none border-none placeholder-[#ffffff] placeholder:font-[200]"
+                placeholder="0"
+              />
+              Road
+            </span>
+          </div>
+          <hr className="h-3 rotate-180 border-t-4 border-white border-dotted " />
+        </div>
+        <div className="group z-10 px-[80px]">
+            <div className="w-full h-auto relative bg-white">
+              {/* logo */}
+              {image2 ? (
+                <>
+                  <Image
+                    src={image2}
+                    alt="selected"
+                    width={200}
+                    height={300}
+                    className="w-full h-full object-cover "
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef2.current?.click()}
+                    className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Edit image"
+                  >
+                    <Pencil className="w-4 h-4 text-gray-700" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDelete2}
+                    className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Delete image"
+                  >
+                    <Trash className="w-4 h-4 text-red-500" />
+                  </button>
+                </>
+              ) : (
+                <div
+                  onClick={() => fileInputRef2.current?.click()}
+                  className="w-full h-[700px] bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                >
+                  Select Image
+                </div>
+              )}
+
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef2}
+                onChange={handleImageChange2}
+                className="hidden"
+              />
+            </div>
+          </div>
+      </div>
 
       
     </>
