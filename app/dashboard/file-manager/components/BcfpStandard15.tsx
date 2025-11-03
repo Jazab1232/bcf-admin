@@ -130,18 +130,6 @@ const BcfpStandard = ({}: BcfpStandard) => {
     }
   };
 
-  // const handleDelete3 = () => {
-  //   setImage3(null);
-  //   if (fileInputRef3.current) fileInputRef3.current.value = "";
-  // };
-  // const handleImageChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage3(imageURL);
-  //   }
-  // };
-
   const handleDelete4 = () => {
     setImage4(null);
     if (fileInputRef4.current) fileInputRef4.current.value = "";
@@ -190,18 +178,6 @@ const BcfpStandard = ({}: BcfpStandard) => {
     }
   };
 
-  // const handleDelete8 = () => {
-  //   setImage8(null);
-  //   if (fileInputRef8.current) fileInputRef8.current.value = "";
-  // };
-  // const handleImageChange8 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage8(imageURL);
-  //   }
-  // };
-
   const handleDelete9 = () => {
     setImage9(null);
     if (fileInputRef9.current) fileInputRef9.current.value = "";
@@ -214,89 +190,6 @@ const BcfpStandard = ({}: BcfpStandard) => {
     }
   };
 
-  // const handleDelete10 = () => {
-  //   setImage10(null);
-  //   if (fileInputRef10.current) fileInputRef10.current.value = "";
-  // };
-  // const handleImageChange10 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage10(imageURL);
-  //   }
-  // };
-
-  // const handleDelete11 = () => {
-  //   setImage11(null);
-  //   if (fileInputRef11.current) fileInputRef11.current.value = "";
-  // };
-  // const handleImageChange11 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage11(imageURL);
-  //   }
-  // };
-
-  // const handleDelete12 = () => {
-  //   setImage12(null);
-  //   if (fileInputRef12.current) fileInputRef12.current.value = "";
-  // };
-  // const handleImageChange12 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage12(imageURL);
-  //   }
-  // };
-
-  // const handleDelete13 = () => {
-  //   setImage13(null);
-  //   if (fileInputRef13.current) fileInputRef13.current.value = "";
-  // };
-  // const handleImageChange13 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage13(imageURL);
-  //   }
-  // };
-
-  // const handleDelete14 = () => {
-  //   setImage14(null);
-  //   if (fileInputRef14.current) fileInputRef14.current.value = "";
-  // };
-  // const handleImageChange14 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage14(imageURL);
-  //   }
-  // };
-
-  // const handleDelete15 = () => {
-  //   setImage15(null);
-  //   if (fileInputRef15.current) fileInputRef15.current.value = "";
-  // };
-  // const handleImageChange15 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage15(imageURL);
-  //   }
-  // };
-
-  // const handleDelete16 = () => {
-  //   setImage15(null);
-  //   if (fileInputRef15.current) fileInputRef15.current.value = "";
-  // };
-  // const handleImageChange16 = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.files && event.target.files[0]) {
-  //     const file = event.target.files[0];
-  //     const imageURL = URL.createObjectURL(file);
-  //     setImage16(imageURL);
-  //   }
-  // };
 
   return (
     <>

@@ -4,11 +4,12 @@ import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
+import FileManagerGallery from "./fileManagerGallery";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
-const BcfpStandard = ({}: BcfpStandard) => {
+const BcfpStandard = ({ orderData }: BcfpStandard) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [propertyName, setPropertyName] = useState("");
@@ -46,6 +47,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
     image12: null as string | null,
     image13: null as string | null,
   });
+console.log('images',images.image1);
 
   const [scale, setScale] = useState({
     image1: 1,
@@ -110,7 +112,9 @@ const BcfpStandard = ({}: BcfpStandard) => {
     image12: { x: 0, y: 0 },
     image13: { x: 0, y: 0 },
   });
-
+  const [showImageSourceModal, setShowImageSourceModal] = useState(false);
+  const [currentImageSlot, setCurrentImageSlot] = useState<string | null>(null);
+  const [showGallery, setShowGallery] = useState(false);
   // --- Refs ---
   const fileInputRef1 = useRef<HTMLInputElement | null>(null);
   const fileInputRef2 = useRef<HTMLInputElement | null>(null);
@@ -125,6 +129,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const fileInputRef11 = useRef<HTMLInputElement | null>(null);
   const fileInputRef12 = useRef<HTMLInputElement | null>(null);
   const fileInputRef13 = useRef<HTMLInputElement | null>(null);
+  console.log('orderData', orderData);
+  console.log('currentImageSlot', currentImageSlot);
 
   // --- Handlers ---
   const handleImageChange = (
@@ -186,8 +192,155 @@ const BcfpStandard = ({}: BcfpStandard) => {
     setDragging((prev) => ({ ...prev, [key]: false }));
   };
 
+  const handleImageSourceSelect = (source: 'local' | 'gallery') => {
+    setShowImageSourceModal(false);
+
+    if (source === 'local') {
+      switch (currentImageSlot) {
+        case 'image1':
+          fileInputRef1.current?.click();
+          break;
+        case 'image2':
+          fileInputRef2.current?.click();
+          break;
+        case 'image3':
+          fileInputRef3.current?.click();
+          break;
+        case 'image4':
+          fileInputRef4.current?.click();
+          break;
+        case 'image5':
+          fileInputRef5.current?.click();
+          break;
+        case 'image6':
+          fileInputRef6.current?.click();
+          break;
+        case 'image7':
+          fileInputRef7.current?.click();
+          break;
+        case 'image8':
+          fileInputRef8.current?.click();
+          break;
+        case 'image9':
+          fileInputRef9.current?.click();
+          break;
+        case 'image10':
+          fileInputRef10.current?.click();
+          break;
+        case 'image11':
+          fileInputRef11.current?.click();
+          break;
+        case 'image12':
+          fileInputRef12.current?.click();
+          break;
+        case 'image13':
+          fileInputRef13.current?.click();
+          break;
+        default:
+          break;
+      }
+    } else if (source === 'gallery') {
+      setShowGallery(true);
+    }
+  };
+
+  const handleGalleryImageSelect = (imageUrl: string) => {
+    if (!currentImageSlot) return;
+console.log('imageUrl',imageUrl);
+
+    switch (currentImageSlot) {
+      case 'image1':
+        setImages(prev => ({ ...prev, image1: imageUrl }));
+        break;
+      case 'image2':
+        setImages(prev => ({ ...prev, image2: imageUrl }));
+        break;
+      case 'image3':
+        setImages(prev => ({ ...prev, image3: imageUrl }));
+        break;
+      case 'image4':
+        setImages(prev => ({ ...prev, image4: imageUrl }));
+        break;
+      case 'image5':
+        setImages(prev => ({ ...prev, image5: imageUrl }));
+        break;
+      case 'image6':
+        setImages(prev => ({ ...prev, image6: imageUrl }));
+        break;
+      case 'image7':
+        setImages(prev => ({ ...prev, image7: imageUrl }));
+        break;
+      case 'image8':
+        setImages(prev => ({ ...prev, image8: imageUrl }));
+        break;
+      case 'image9':
+        setImages(prev => ({ ...prev, image9: imageUrl }));
+        break;
+      case 'image10':
+        setImages(prev => ({ ...prev, image10: imageUrl }));
+        break;
+      case 'image11':
+        setImages(prev => ({ ...prev, image11: imageUrl }));
+        break;
+      case 'image12':
+        setImages(prev => ({ ...prev, image12: imageUrl }));
+        break;
+      case 'image13':
+        setImages(prev => ({ ...prev, image13: imageUrl }));
+        break;
+      default:
+        break;
+    }
+    setShowGallery(false);
+    setCurrentImageSlot(null);
+  };
+
+  const openImageSourceModal = (imageSlot: string) => {
+    setCurrentImageSlot(imageSlot);
+    setShowImageSourceModal(true);
+  };
   return (
     <div className="w-full items-center justify-center font-alexandria">
+
+      {showImageSourceModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
+            <h3 className="text-lg font-semibold mb-4">Select Image Source</h3>
+            <div className="flex gap-4">
+              <button
+                onClick={() => handleImageSourceSelect('local')}
+                className="flex-1 bg-[#4290E9] text-white py-2 px-4 rounded hover:bg-[#4290e9ea] transition-colors"
+              >
+                Upload
+              </button>
+              <button
+                onClick={() => handleImageSourceSelect('gallery')}
+                className="flex-1 bg-[#6BAE41] text-white py-2 px-4 rounded hover:bg-[#6bae41ea] transition-colors"
+              >
+                From Gallery
+              </button>
+            </div>
+            <button
+              onClick={() => setShowImageSourceModal(false)}
+              className="w-full mt-4 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showGallery && (
+        <FileManagerGallery
+          isOpen={showGallery}
+          onClose={() => {
+            setShowGallery(false);
+            setCurrentImageSlot(null);
+          }}
+          onImageSelect={handleGalleryImageSelect}
+        />
+      )}
+
       <div className="">
         <div className=""> </div>
       </div>
@@ -207,6 +360,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
             {images.image1 ? (
               <>
                 <Image
+                unoptimized
                   src={images.image1}
                   alt="uploaded"
                   width={200}
@@ -217,12 +371,11 @@ const BcfpStandard = ({}: BcfpStandard) => {
                     cursor: dragging.image1
                       ? "grabbing"
                       : scale.image1 > 1
-                      ? "grab"
-                      : "default",
+                        ? "grab"
+                        : "default",
                   }}
                 />
 
-                {/* Zoom Controls with Lucide Icons */}
                 <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
@@ -244,7 +397,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                 <button
                   type="button"
-                  onClick={() => fileInputRef1.current?.click()}
+                  onClick={() => openImageSourceModal('image1')}
                   className="absolute top-[110px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
@@ -262,7 +415,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef1.current?.click()}
+                onClick={() => openImageSourceModal('image1')}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -278,6 +431,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </div>
 
+
           <div className="my-3 w-[200px] h-[100] relative group overflow-hidden">
             {/* logo */}
             <div
@@ -289,6 +443,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               {images.image2 ? (
                 <>
                   <Image
+                  unoptimized
                     src={images.image2}
                     alt="selected"
                     width={200}
@@ -299,8 +454,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                       cursor: dragging.image2
                         ? "grabbing"
                         : scale.image2 > 1
-                        ? "grab"
-                        : "default",
+                          ? "grab"
+                          : "default",
                     }}
                   />
 
@@ -326,7 +481,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => fileInputRef2.current?.click()}
+                    // onClick={() => fileInputRef2.current?.click()}
+                    onClick={() => openImageSourceModal('image2')}
                     className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
@@ -344,7 +500,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef2.current?.click()}
+                  // onClick={() => fileInputRef2.current?.click()}
+                  onClick={() => openImageSourceModal('image2')}
                   className="w-[200px] h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -574,15 +731,15 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing relative group-hover:z-10 group-hover:opacity-50"
                   onMouseDown={(e) => handleMouseDown("image3", e)}
                   style={{
-                    transform: `scale(${scale.image3}) translate(${
-                      position.image3.x / scale.image3
-                    }px, ${position.image3.y / scale.image3}px)`,
+                    transform: `scale(${scale.image3}) translate(${position.image3.x / scale.image3
+                      }px, ${position.image3.y / scale.image3}px)`,
                     transition: dragging.image3
                       ? "none"
                       : "transform 0.2s ease-out",
                   }}
                 >
                   <Image
+                  unoptimized
                     src={images.image3}
                     alt="uploaded"
                     width={200}
@@ -614,7 +771,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {/* Edit/Delete Buttons */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef3.current?.click()}
+                  // onClick={() => fileInputRef3.current?.click()}
+                  onClick={() => openImageSourceModal('image3')}
                   className="absolute z-[22] top-1/3 right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
@@ -631,7 +789,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef3.current?.click()}
+                // onClick={() => fileInputRef3.current?.click()}
+                onClick={() => openImageSourceModal('image3')}
                 className="w-full relative z-10 h-[500px] text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -711,6 +870,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image4 ? (
                   <>
                     <Image
+                    unoptimized
                       src={images.image4}
                       alt="selected"
                       width={200}
@@ -721,8 +881,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                         cursor: dragging.image4
                           ? "grabbing"
                           : scale.image4 > 1
-                          ? "grab"
-                          : "default",
+                            ? "grab"
+                            : "default",
                       }}
                     />
 
@@ -748,7 +908,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef4.current?.click()}
+                      // onClick={() => fileInputRef4.current?.click()}
+                      onClick={() => openImageSourceModal('image4')}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -766,7 +927,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef4.current?.click()}
+                    // onClick={() => fileInputRef4.current?.click()}
+                    onClick={() => openImageSourceModal('image4')}
                     className="w-[200px] h-[100px] bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -909,6 +1071,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               {images.image5 ? (
                 <>
                   <Image
+                  unoptimized
                     src={images.image5}
                     alt="uploaded"
                     width={200}
@@ -919,8 +1082,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                       cursor: dragging.image5
                         ? "grabbing"
                         : scale.image5 > 1
-                        ? "grab"
-                        : "default",
+                          ? "grab"
+                          : "default",
                     }}
                   />
 
@@ -946,7 +1109,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => fileInputRef5.current?.click()}
+                    // onClick={() => fileInputRef5.current?.click()}
+                    onClick={() => openImageSourceModal('image5')}
                     className="absolute top-5 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
@@ -963,7 +1127,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef5.current?.click()}
+                  onClick={() => openImageSourceModal('image5')}
+                  // onClick={() => fileInputRef5.current?.click()}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -1033,6 +1198,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image6 ? (
                   <>
                     <Image
+                    unoptimized
                       src={images.image6}
                       alt="uploaded"
                       width={200}
@@ -1043,8 +1209,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                         cursor: dragging.image6
                           ? "grabbing"
                           : scale.image6 > 1
-                          ? "grab"
-                          : "default",
+                            ? "grab"
+                            : "default",
                       }}
                     />
 
@@ -1070,7 +1236,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef6.current?.click()}
+                      onClick={() => openImageSourceModal('image6')}
+                      // onClick={() => fileInputRef6.current?.click()}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1087,7 +1254,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef6.current?.click()}
+                    onClick={() => openImageSourceModal('image6')}
+                    // onClick={() => fileInputRef6.current?.click()}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1111,6 +1279,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image7 ? (
                   <>
                     <Image
+                    unoptimized
                       src={images.image7}
                       alt="uploaded"
                       width={200}
@@ -1121,8 +1290,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                         cursor: dragging.image7
                           ? "grabbing"
                           : scale.image7 > 1
-                          ? "grab"
-                          : "default",
+                            ? "grab"
+                            : "default",
                       }}
                     />
 
@@ -1148,7 +1317,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef7.current?.click()}
+                      onClick={() => openImageSourceModal('image7')}
+                      // onClick={() => fileInputRef7.current?.click()}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1165,7 +1335,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef7.current?.click()}
+                    onClick={() => openImageSourceModal('image7')}
+
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1192,6 +1363,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image8 ? (
                   <>
                     <Image
+                    unoptimized
                       src={images.image8}
                       alt="uploaded"
                       width={200}
@@ -1202,8 +1374,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                         cursor: dragging.image8
                           ? "grabbing"
                           : scale.image8 > 1
-                          ? "grab"
-                          : "default",
+                            ? "grab"
+                            : "default",
                       }}
                     />
 
@@ -1229,7 +1401,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef8.current?.click()}
+                      onClick={() => openImageSourceModal('image8')}
+
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1246,7 +1419,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef8.current?.click()}
+                    onClick={() => openImageSourceModal('image8')}
+
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1365,6 +1539,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   {images.image9 ? (
                     <>
                       <Image
+                      unoptimized
                         src={images.image9}
                         alt="uploaded"
                         width={200}
@@ -1375,8 +1550,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                           cursor: dragging.image9
                             ? "grabbing"
                             : scale.image9 > 1
-                            ? "grab"
-                            : "default",
+                              ? "grab"
+                              : "default",
                         }}
                       />
 
@@ -1402,7 +1577,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => fileInputRef9.current?.click()}
+                        onClick={() => openImageSourceModal('image9')}
+
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1419,7 +1595,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => fileInputRef9.current?.click()}
+                      onClick={() => openImageSourceModal('image9')}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                     >
                       Select Image
@@ -1443,6 +1619,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   {images.image10 ? (
                     <>
                       <Image
+                      unoptimized
                         src={images.image10}
                         alt="uploaded"
                         width={200}
@@ -1453,8 +1630,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                           cursor: dragging.image10
                             ? "grabbing"
                             : scale.image10 > 1
-                            ? "grab"
-                            : "default",
+                              ? "grab"
+                              : "default",
                         }}
                       />
 
@@ -1480,7 +1657,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => fileInputRef10.current?.click()}
+                        onClick={() => openImageSourceModal('image10')}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1497,7 +1674,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => fileInputRef10.current?.click()}
+                      onClick={() => openImageSourceModal('image10')}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                     >
                       Select Image
@@ -1521,6 +1698,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   {images.image11 ? (
                     <>
                       <Image
+                      unoptimized
                         src={images.image11}
                         alt="uploaded"
                         width={200}
@@ -1531,8 +1709,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                           cursor: dragging.image11
                             ? "grabbing"
                             : scale.image11 > 1
-                            ? "grab"
-                            : "default",
+                              ? "grab"
+                              : "default",
                         }}
                       />
 
@@ -1558,7 +1736,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => fileInputRef11.current?.click()}
+                        onClick={() => openImageSourceModal('image11')}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1575,7 +1753,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => fileInputRef11.current?.click()}
+                      onClick={() => openImageSourceModal('image11')}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                     >
                       Select Image
@@ -1599,6 +1777,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   {images.image12 ? (
                     <>
                       <Image
+                      unoptimized
                         src={images.image12}
                         alt="uploaded"
                         width={200}
@@ -1609,8 +1788,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                           cursor: dragging.image12
                             ? "grabbing"
                             : scale.image12 > 1
-                            ? "grab"
-                            : "default",
+                              ? "grab"
+                              : "default",
                         }}
                       />
 
@@ -1636,7 +1815,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => fileInputRef12.current?.click()}
+                        onClick={() => openImageSourceModal('image12')}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1653,7 +1832,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => fileInputRef12.current?.click()}
+                      onClick={() => openImageSourceModal('image12')}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                     >
                       Select Image
@@ -1680,6 +1859,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image13 ? (
                   <>
                     <Image
+                    unoptimized
                       src={images.image13}
                       alt="selected"
                       width={200}
@@ -1690,8 +1870,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                         cursor: dragging.image13
                           ? "grabbing"
                           : scale.image13 > 1
-                          ? "grab"
-                          : "default",
+                            ? "grab"
+                            : "default",
                       }}
                     />
 
@@ -1717,7 +1897,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef13.current?.click()}
+                      onClick={() => openImageSourceModal('image13')}
                       className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1735,7 +1915,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef13.current?.click()}
+                    onClick={() => openImageSourceModal('image13')}
                     className="w-full h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
