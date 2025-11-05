@@ -4,14 +4,16 @@ import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
+import FileManagerGallery from "./fileManagerGallery";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
-const BcfpStandard = ({}: BcfpStandard) => {
+const BcfpStandard = ({ orderData }: BcfpStandard) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [propertyName, setPropertyName] = useState("");
+  const [number, setNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [byLawRestrictions, setByLawRestrictions] = useState("");
   const [maintenanceFees, setMaintenanceFees] = useState("");
@@ -46,6 +48,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
     image12: null as string | null,
     image13: null as string | null,
   });
+  console.log("images", images.image1);
 
   const [scale, setScale] = useState({
     image1: 1,
@@ -110,7 +113,9 @@ const BcfpStandard = ({}: BcfpStandard) => {
     image12: { x: 0, y: 0 },
     image13: { x: 0, y: 0 },
   });
-
+  const [showImageSourceModal, setShowImageSourceModal] = useState(false);
+  const [currentImageSlot, setCurrentImageSlot] = useState<string | null>(null);
+  const [showGallery, setShowGallery] = useState(false);
   // --- Refs ---
   const fileInputRef1 = useRef<HTMLInputElement | null>(null);
   const fileInputRef2 = useRef<HTMLInputElement | null>(null);
@@ -125,6 +130,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const fileInputRef11 = useRef<HTMLInputElement | null>(null);
   const fileInputRef12 = useRef<HTMLInputElement | null>(null);
   const fileInputRef13 = useRef<HTMLInputElement | null>(null);
+  console.log("orderData", orderData);
+  console.log("currentImageSlot", currentImageSlot);
 
   // --- Handlers ---
   const handleImageChange = (
@@ -186,8 +193,155 @@ const BcfpStandard = ({}: BcfpStandard) => {
     setDragging((prev) => ({ ...prev, [key]: false }));
   };
 
+  const handleImageSourceSelect = (source: "local" | "gallery") => {
+    setShowImageSourceModal(false);
+
+    if (source === "local") {
+      switch (currentImageSlot) {
+        case "image1":
+          fileInputRef1.current?.click();
+          break;
+        case "image2":
+          fileInputRef2.current?.click();
+          break;
+        case "image3":
+          fileInputRef3.current?.click();
+          break;
+        case "image4":
+          fileInputRef4.current?.click();
+          break;
+        case "image5":
+          fileInputRef5.current?.click();
+          break;
+        case "image6":
+          fileInputRef6.current?.click();
+          break;
+        case "image7":
+          fileInputRef7.current?.click();
+          break;
+        case "image8":
+          fileInputRef8.current?.click();
+          break;
+        case "image9":
+          fileInputRef9.current?.click();
+          break;
+        case "image10":
+          fileInputRef10.current?.click();
+          break;
+        case "image11":
+          fileInputRef11.current?.click();
+          break;
+        case "image12":
+          fileInputRef12.current?.click();
+          break;
+        case "image13":
+          fileInputRef13.current?.click();
+          break;
+        default:
+          break;
+      }
+    } else if (source === "gallery") {
+      setShowGallery(true);
+    }
+  };
+
+  const handleGalleryImageSelect = (imageUrl: string) => {
+    if (!currentImageSlot) return;
+    console.log("imageUrl", imageUrl);
+
+    switch (currentImageSlot) {
+      case "image1":
+        setImages((prev) => ({ ...prev, image1: imageUrl }));
+        break;
+      case "image2":
+        setImages((prev) => ({ ...prev, image2: imageUrl }));
+        break;
+      case "image3":
+        setImages((prev) => ({ ...prev, image3: imageUrl }));
+        break;
+      case "image4":
+        setImages((prev) => ({ ...prev, image4: imageUrl }));
+        break;
+      case "image5":
+        setImages((prev) => ({ ...prev, image5: imageUrl }));
+        break;
+      case "image6":
+        setImages((prev) => ({ ...prev, image6: imageUrl }));
+        break;
+      case "image7":
+        setImages((prev) => ({ ...prev, image7: imageUrl }));
+        break;
+      case "image8":
+        setImages((prev) => ({ ...prev, image8: imageUrl }));
+        break;
+      case "image9":
+        setImages((prev) => ({ ...prev, image9: imageUrl }));
+        break;
+      case "image10":
+        setImages((prev) => ({ ...prev, image10: imageUrl }));
+        break;
+      case "image11":
+        setImages((prev) => ({ ...prev, image11: imageUrl }));
+        break;
+      case "image12":
+        setImages((prev) => ({ ...prev, image12: imageUrl }));
+        break;
+      case "image13":
+        setImages((prev) => ({ ...prev, image13: imageUrl }));
+        break;
+      default:
+        break;
+    }
+    setShowGallery(false);
+    setCurrentImageSlot(null);
+  };
+
+  const openImageSourceModal = (imageSlot: string) => {
+    setCurrentImageSlot(imageSlot);
+    setShowImageSourceModal(true);
+  };
+
   return (
-    <div className="w-full items-center justify-center font-alexandria">
+    <div className="w-full items-center justify-center relative font-alexandria">
+      {showImageSourceModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
+            <h3 className="text-lg font-semibold mb-4">Select Image Source</h3>
+            <div className="flex gap-4">
+              <button
+                onClick={() => handleImageSourceSelect("local")}
+                className="flex-1 bg-[#4290E9] text-white py-2 px-4 rounded hover:bg-[#4290e9ea] transition-colors"
+              >
+                Upload
+              </button>
+              <button
+                onClick={() => handleImageSourceSelect("gallery")}
+                className="flex-1 bg-[#6BAE41] text-white py-2 px-4 rounded hover:bg-[#6bae41ea] transition-colors"
+              >
+                From Gallery
+              </button>
+            </div>
+            <button
+              onClick={() => setShowImageSourceModal(false)}
+              className="w-full mt-4 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showGallery && (
+        <FileManagerGallery
+          isOpen={showGallery}
+          onClose={() => {
+            setShowGallery(false);
+            setCurrentImageSlot(null);
+          }}
+          onImageSelect={handleGalleryImageSelect}
+        />
+      )}
+
       <div className="relative w-full flex flex-col">
         <svg
           viewBox="0 0 631.26 828.16"
@@ -242,7 +396,12 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </mask>
           <g mask="url(#mask1_0_1)">
-            <rect y={491.16} width={630} height={337} fill="url(#pattern1_0_1)" />
+            <rect
+              y={491.16}
+              width={630}
+              height={337}
+              fill="url(#pattern1_0_1)"
+            />
           </g>
           <defs>
             <pattern
@@ -251,7 +410,10 @@ const BcfpStandard = ({}: BcfpStandard) => {
               width={1}
               height={1}
             >
-              <use xlinkHref="#image0_0_1" transform="scale(0.0015873 0.0025641)" />
+              <use
+                xlinkHref="#image0_0_1"
+                transform="scale(0.0015873 0.0025641)"
+              />
             </pattern>
             <pattern
               id="pattern1_0_1"
@@ -259,7 +421,10 @@ const BcfpStandard = ({}: BcfpStandard) => {
               width={1}
               height={1}
             >
-              <use xlinkHref="#image1_0_1" transform="scale(0.0015873 0.00296736)" />
+              <use
+                xlinkHref="#image1_0_1"
+                transform="scale(0.0015873 0.00296736)"
+              />
             </pattern>
             <clipPath id="clip0_0_1">
               <rect
@@ -285,285 +450,110 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </defs>
         </svg>
-        <div className=""> </div>
-      </div>
-      <div>
-        
-      </div>
-
-      <div className="flex items-stretch ">
-        <div
-          className="w-1/2 flex flex-col relative overflow-hidden items-center justify-center  p-[50px]"
-          style={{ background: "#2AA5B9" }}
-        >
-          <div
-            className="h-[640px] w-full group relative overflow-hidden"
-            onMouseDown={(e) => handleMouseDown("image1", e)}
-            onMouseMove={(e) => handleMouseMove("image1", e)}
-            onMouseUp={() => handleMouseUp("image1")}
-            onMouseLeave={() => handleMouseLeave("image1")}
-          >
-            {images.image1 ? (
-              <>
-                <Image
-                  src={images.image1}
-                  alt="uploaded"
-                  width={200}
-                  height={300}
-                  className="w-full h-full object-cover transition-transform duration-150"
-                  style={{
-                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                    cursor: dragging.image1
-                      ? "grabbing"
-                      : scale.image1 > 1
-                      ? "grab"
-                      : "default",
-                  }}
-                />
-
-                {/* Zoom Controls with Lucide Icons */}
-                <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                  <button
-                    type="button"
-                    onClick={() => handleZoom("image1", "in")}
-                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                    title="Zoom In"
-                  >
-                    <ZoomIn className="w-4 h-4 text-gray-700" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleZoom("image1", "out")}
-                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                    title="Zoom Out"
-                  >
-                    <ZoomOut className="w-4 h-4 text-gray-700" />
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef1.current?.click()}
-                  className="absolute top-[110px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Edit image"
-                >
-                  <Pencil className="w-4 h-4 text-gray-700" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDelete("image1", fileInputRef1)}
-                  className="absolute top-[110px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Delete image"
-                >
-                  <Trash className="w-4 h-4 text-red-500" />
-                </button>
-              </>
-            ) : (
-              <div
-                onClick={() => fileInputRef1.current?.click()}
-                className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+        <div className="absolute bottom-0 left-0 flex flex-col z-10 px-[70px] pb-[70px]">
+          <span className="text-[20px] text-[#B3B394]">CONTACT:</span>
+          <StyledInput
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className=" text-[20px] text-[#B3B394] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+            placeholder="FIRSTNAME LASTNAME"
+          />
+          <StyledInput
+            value={propertyName}
+            onChange={(e) => setPropertyName(e.target.value)}
+            className=" text-[20px] font-thin h-[22px] font- bg-transparent text-left text-white w-full focus:outline-none border-none placeholder-white placeholder:font-[200]"
+            placeholder="MACDONALD  Realty"
+          />
+          <div className="flex gap-2 font-normal text-[20px] text-white">
+            Phone:
+            <StyledInput
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+              placeholder="604.000.0000"
+            />
+          </div>
+          <div className="flex gap-2 font-normal text-[20px] text-white">
+            Email:
+            <StyledInput
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[200]"
+              placeholder="Enter email here"
+            />
+          </div>
+          <div className="flex gap-2 font-normal text-nowrap text-[20px] text-white">
+            MLS #
+            <StyledInput
+              value={mlsNumber}
+              onChange={(e) => setMlsNumber(e.target.value)}
+              className="font-thin text-[20px]  h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+              placeholder="V981073"
+            />
+          </div>
+          <div className="relative justify-self-center flex gap-2  py-2 z-2 text-[#ffffff]">
+            <p className="text-[12px] font-thin leading-tight">
+              All information deemed reliable but not guaranteed and should be
+              independently veriﬁed. All properties are subject to prior sale,
+              change or withdrawal. Neither listing broker(s) nor BC Floorplans
+              shall be responsible for any typographical errors, misinformation,
+              misprints and shall be held totally harmless.
+            </p>
+            <span className="flex flex-col">
+              <House className="w-4 h-4" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 8 8"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                Select Image
-              </div>
-            )}
-
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef1}
-              onChange={(e) => handleImageChange("image1", e)}
-              className="hidden"
-            />
-          </div>
-
-          <div className="my-3 w-[200px] h-[100] relative group overflow-hidden">
-            {/* logo */}
-            <div
-              onMouseDown={(e) => handleMouseDown("image2", e)}
-              onMouseMove={(e) => handleMouseMove("image2", e)}
-              onMouseUp={() => handleMouseUp("image2")}
-              onMouseLeave={() => handleMouseLeave("image2")}
-            >
-              {images.image2 ? (
-                <>
-                  <Image
-                    src={images.image2}
-                    alt="selected"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover rounded transition-transform duration-150"
-                    style={{
-                      transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
-                      cursor: dragging.image2
-                        ? "grabbing"
-                        : scale.image2 > 1
-                        ? "grab"
-                        : "default",
-                    }}
-                  />
-
-                  {/* Zoom Controls */}
-                  <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("image2", "in")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("image2", "out")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom Out"
-                    >
-                      <ZoomOut className="w-4 h-4 text-gray-700" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef2.current?.click()}
-                    className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Edit image"
-                  >
-                    <Pencil className="w-4 h-4 text-gray-700" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete("image2", fileInputRef2)}
-                    className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Delete image"
-                  >
-                    <Trash className="w-4 h-4 text-red-500" />
-                  </button>
-                </>
-              ) : (
-                <div
-                  onClick={() => fileInputRef2.current?.click()}
-                  className="w-[200px] h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                >
-                  Select Image
-                </div>
-              )}
-            </div>
-
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef2}
-              onChange={(e) => handleImageChange("image2", e)}
-              className="hidden"
-            />
-          </div>
-          <div className=" text-white leading-none text-center px-12 w-10/12">
-            <div>
-              <div className="font-semibold text-[20px] flex gap-3">
-                <StyledInput
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className=" text-[28px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                  placeholder="Enter full name"
+                <path
+                  d="M1.07208 6.90507H1.20908C1.29908 6.90507 1.36508 6.90507 1.41708 6.95207C1.46108 6.99307 1.48508 7.04807 1.48508 7.11207C1.48508 7.22007 1.40508 7.30107 1.28408 7.30107H1.19308L1.47508 7.75507H1.58608L1.35708 7.38907C1.48808 7.37607 1.58608 7.25507 1.58608 7.11207C1.58608 7.01407 1.53908 6.91807 1.46108 6.86707C1.39608 6.81707 1.32508 6.81007 1.23408 6.81007H0.981079V7.75507H1.07208V6.90507Z"
+                  fill="#ffffff"
                 />
-                <StyledInput
-                  value={propertyName}
-                  onChange={(e) => setPropertyName(e.target.value)}
-                  className=" text-[16px] h-[16px] mt-2 font- bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
-                  placeholder="MACDONALD  Realty"
+                <path
+                  d="M1.93073 6.81015V7.75415H2.41973V7.66515H2.02373V7.32915H2.41973V7.23415H2.02373V6.90415H2.41973V6.81015H1.93073Z"
+                  fill="#ffffff"
                 />
-              </div>
-              <div className="font-semibold text-[20px] flex gap-3">
-                <StyledInput
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="font-semibold text-[16px] h-[30px] bg-transparent text-right w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                  placeholder="Enter amount"
+                <path
+                  d="M3.04311 6.81015L2.67511 7.75415H2.77411L2.88611 7.45715H3.30711L3.42011 7.75415H3.51911L3.15411 6.81015H3.04311ZM3.09611 6.89915L3.27511 7.37315H2.92011L3.09611 6.89915Z"
+                  fill="#ffffff"
                 />
-                <StyledInput
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="font-thin text-[16px] h-[30px] bg-transparent text-left w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
-                  placeholder="Enter email here"
+                <path
+                  d="M3.7901 6.81015V7.75415H4.2151V7.66515H3.8821V6.81015H3.7901Z"
+                  fill="#ffffff"
                 />
-              </div>
-            </div>
-            <div className="w-full text-right">
-              <StyledInput
-                value={mlsNumber}
-                onChange={(e) => setMlsNumber(e.target.value)}
-                className="font-semibold text-[14px] bg-transparent text-center w-full focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Enter MLS number"
-              />
-            </div>
-          </div>
-          <div className=" text-white leading-none text-center px-12">
-            <div className="text-start mt-3  font-thin flex">
-              <span className="text-[8px]">
-                All information deemed reliable but not guaranteed and should be
-                independently verified. All properties are subject to prior
-                sale, change or withdrawal. Neither listing broker(s) nor BC
-                Floor Plans shall be responsible for any typographical errors,
-                misinformation, misprints and shall be held totally harmless.
-              </span>
-              <span className="flex mt-2">
-                <House className="w-4 h-4" />
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 8 8"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M1.07208 6.90507H1.20908C1.29908 6.90507 1.36508 6.90507 1.41708 6.95207C1.46108 6.99307 1.48508 7.04807 1.48508 7.11207C1.48508 7.22007 1.40508 7.30107 1.28408 7.30107H1.19308L1.47508 7.75507H1.58608L1.35708 7.38907C1.48808 7.37607 1.58608 7.25507 1.58608 7.11207C1.58608 7.01407 1.53908 6.91807 1.46108 6.86707C1.39608 6.81707 1.32508 6.81007 1.23408 6.81007H0.981079V7.75507H1.07208V6.90507Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M1.93073 6.81015V7.75415H2.41973V7.66515H2.02373V7.32915H2.41973V7.23415H2.02373V6.90415H2.41973V6.81015H1.93073Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M3.04311 6.81015L2.67511 7.75415H2.77411L2.88611 7.45715H3.30711L3.42011 7.75415H3.51911L3.15411 6.81015H3.04311ZM3.09611 6.89915L3.27511 7.37315H2.92011L3.09611 6.89915Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M3.7901 6.81015V7.75415H4.2151V7.66515H3.8821V6.81015H3.7901Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M4.39758 6.81015V6.90415H4.58758V7.75415H4.67958V6.90415H4.86958V6.81015H4.39758Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M5.06702 7.27662C5.06702 7.56062 5.27402 7.77362 5.54502 7.77362C5.68702 7.77362 5.80902 7.71862 5.90602 7.61262C5.99002 7.52262 6.03102 7.41062 6.03102 7.27662C6.03102 7.14462 5.98202 7.02362 5.88502 6.93162C5.79302 6.83962 5.68002 6.79162 5.54802 6.79162C5.41702 6.79162 5.30602 6.83962 5.21402 6.92862C5.11902 7.02362 5.06702 7.14462 5.06702 7.27662ZM5.16202 7.27662C5.16202 7.16162 5.22002 7.04762 5.30702 6.97162C5.37602 6.91262 5.45902 6.88262 5.54502 6.88262C5.76502 6.88262 5.93702 7.06462 5.93702 7.27662C5.93702 7.50762 5.76502 7.68462 5.55402 7.68462C5.33602 7.68462 5.16202 7.51362 5.16202 7.27662Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M6.43873 6.90507H6.57373C6.66173 6.90507 6.72973 6.90507 6.77973 6.95207C6.82773 6.99307 6.84873 7.04807 6.84873 7.11207C6.84873 7.22007 6.76873 7.30107 6.64773 7.30107H6.55773L6.83973 7.75507H6.94873L6.71973 7.38907C6.85373 7.37607 6.94873 7.25507 6.94873 7.11207C6.94873 7.01407 6.90173 6.91807 6.82773 6.86707C6.75973 6.81707 6.68873 6.81007 6.60073 6.81007H6.34473V7.75507H6.43873V6.90507Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M0.880005 6.474H6.89398V0.460997H0.880005V6.474ZM4.07703 1.183H4.74799C5.36499 1.245 5.81501 1.728 5.80701 2.328C5.80201 2.92 5.35999 3.386 4.74799 3.449H4.07703V1.183ZM3.42798 5.714H1.73199V1.178H3.42798V5.714ZM4.07703 5.724V3.467L6.427 5.724H4.07703Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M7.07922 6.6356C7.03422 6.6356 6.99122 6.6546 6.96222 6.6886C6.92922 6.7186 6.91022 6.7646 6.91022 6.8076C6.91022 6.8516 6.92722 6.8956 6.96222 6.9276C6.99122 6.9616 7.03422 6.9776 7.07922 6.9776C7.12522 6.9776 7.16922 6.9616 7.20322 6.9276C7.23322 6.8956 7.25122 6.8546 7.25122 6.8076C7.25122 6.7626 7.23322 6.7186 7.20322 6.6886C7.16922 6.6546 7.12722 6.6356 7.07922 6.6356ZM7.23322 6.8076C7.23322 6.8516 7.21822 6.8856 7.19022 6.9156C7.15922 6.9436 7.11922 6.9586 7.07922 6.9586C7.03922 6.9586 7.00322 6.9436 6.97422 6.9156C6.94422 6.8856 6.92922 6.8466 6.92922 6.8076C6.92922 6.7696 6.94422 6.7286 6.97422 6.6976C7.00322 6.6706 7.03822 6.6546 7.07922 6.6546C7.12122 6.6546 7.15922 6.6706 7.19022 6.7016C7.21622 6.7286 7.23322 6.7656 7.23322 6.8076ZM7.08722 6.7066H7.01222V6.9016H7.04322V6.8156H7.08822L7.13122 6.9016H7.16522L7.11922 6.8106C7.15022 6.8076 7.16722 6.7896 7.16722 6.7626C7.16722 6.7236 7.14122 6.7066 7.08722 6.7066ZM7.07922 6.7256C7.11822 6.7256 7.13822 6.7366 7.13822 6.7646C7.13822 6.7896 7.11822 6.7976 7.07922 6.7976H7.04322V6.7256H7.07922Z"
-                    fill="white"
-                  />
-                </svg>
-              </span>
-            </div>
-            <div className="text-start font-semibold text-[10px] mt-1">
-              DESIGNED AND PRINTED BY BC FLOOR PLANS
-            </div>
+                <path
+                  d="M4.39758 6.81015V6.90415H4.58758V7.75415H4.67958V6.90415H4.86958V6.81015H4.39758Z"
+                  fill="#ffffff"
+                />
+                <path
+                  d="M5.06702 7.27662C5.06702 7.56062 5.27402 7.77362 5.54502 7.77362C5.68702 7.77362 5.80902 7.71862 5.90602 7.61262C5.99002 7.52262 6.03102 7.41062 6.03102 7.27662C6.03102 7.14462 5.98202 7.02362 5.88502 6.93162C5.79302 6.83962 5.68002 6.79162 5.54802 6.79162C5.41702 6.79162 5.30602 6.83962 5.21402 6.92862C5.11902 7.02362 5.06702 7.14462 5.06702 7.27662ZM5.16202 7.27662C5.16202 7.16162 5.22002 7.04762 5.30702 6.97162C5.37602 6.91262 5.45902 6.88262 5.54502 6.88262C5.76502 6.88262 5.93702 7.06462 5.93702 7.27662C5.93702 7.50762 5.76502 7.68462 5.55402 7.68462C5.33602 7.68462 5.16202 7.51362 5.16202 7.27662Z"
+                  fill="#ffffff"
+                />
+                <path
+                  d="M6.43873 6.90507H6.57373C6.66173 6.90507 6.72973 6.90507 6.77973 6.95207C6.82773 6.99307 6.84873 7.04807 6.84873 7.11207C6.84873 7.22007 6.76873 7.30107 6.64773 7.30107H6.55773L6.83973 7.75507H6.94873L6.71973 7.38907C6.85373 7.37607 6.94873 7.25507 6.94873 7.11207C6.94873 7.01407 6.90173 6.91807 6.82773 6.86707C6.75973 6.81707 6.68873 6.81007 6.60073 6.81007H6.34473V7.75507H6.43873V6.90507Z"
+                  fill="#ffffff"
+                />
+                <path
+                  d="M0.880005 6.474H6.89398V0.460997H0.880005V6.474ZM4.07703 1.183H4.74799C5.36499 1.245 5.81501 1.728 5.80701 2.328C5.80201 2.92 5.35999 3.386 4.74799 3.449H4.07703V1.183ZM3.42798 5.714H1.73199V1.178H3.42798V5.714ZM4.07703 5.724V3.467L6.427 5.724H4.07703Z"
+                  fill="#ffffff"
+                />
+                <path
+                  d="M7.07922 6.6356C7.03422 6.6356 6.99122 6.6546 6.96222 6.6886C6.92922 6.7186 6.91022 6.7646 6.91022 6.8076C6.91022 6.8516 6.92722 6.8956 6.96222 6.9276C6.99122 6.9616 7.03422 6.9776 7.07922 6.9776C7.12522 6.9776 7.16922 6.9616 7.20322 6.9276C7.23322 6.8956 7.25122 6.8546 7.25122 6.8076C7.25122 6.7626 7.23322 6.7186 7.20322 6.6886C7.16922 6.6546 7.12722 6.6356 7.07922 6.6356ZM7.23322 6.8076C7.23322 6.8516 7.21822 6.8856 7.19022 6.9156C7.15922 6.9436 7.11922 6.9586 7.07922 6.9586C7.03922 6.9586 7.00322 6.9436 6.97422 6.9156C6.94422 6.8856 6.92922 6.8466 6.92922 6.8076C6.92922 6.7696 6.94422 6.7286 6.97422 6.6976C7.00322 6.6706 7.03822 6.6546 7.07922 6.6546C7.12122 6.6546 7.15922 6.6706 7.19022 6.7016C7.21622 6.7286 7.23322 6.7656 7.23322 6.8076ZM7.08722 6.7066H7.01222V6.9016H7.04322V6.8156H7.08822L7.13122 6.9016H7.16522L7.11922 6.8106C7.15022 6.8076 7.16722 6.7896 7.16722 6.7626C7.16722 6.7236 7.14122 6.7066 7.08722 6.7066ZM7.07922 6.7256C7.11822 6.7256 7.13822 6.7366 7.13822 6.7646C7.13822 6.7896 7.11822 6.7976 7.07922 6.7976H7.04322V6.7256H7.07922Z"
+                  fill="#ffffff"
+                />
+              </svg>
+            </span>
           </div>
         </div>
-        <div className="w-1/2 bg-gray-200 relative overflow-hidden flex items-center justify-center group">
-          <div className="flex justify-center content-center absolute top-8 left-0 right-0 px-12 z-20">
-            <div className="w-full">
+        <div className=""> </div>
+      </div>
+      <div className="flex flex-col absolute top-0 py-[50px] px-[70px] w-full gap-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex flex-col items-center">
               <div className="text-[28px] font-light leading-none mt-0 text-white flex justify-center">
                 <span className="text-[16px]">#</span>
                 <span className="inline">
@@ -585,11 +575,13 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   Road
                 </span>
               </div>
+            </div>
+            <div className="flex justify-between">
               <div className="text-white text-[10px] justify-self-center">
                 <StyledInput
                   value={cityLine}
                   onChange={(e) => setCityLine(e.target.value)}
-                  className="text-white text-[10px] h-[20px] bg-transparent text-left w-[150px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  className="text-white text-[12px] h-[20px] bg-transparent text-left w-[170px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
                   placeholder="BRIGHOUSE SOUTH, RICHMOND"
                 />
               </div>
@@ -597,211 +589,405 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 <StyledInput
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="font-light text-[28px] h-[30px] w-[150px] leading-none mt-0 bg-transparent text-white text-left focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  className="font-light text-[16px] h-[30px] w-[150px] leading-none mt-0 bg-transparent text-white text-right focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
                   placeholder="$000,000"
                 />
               </div>
             </div>
           </div>
-
-          <svg
-            width="100%"
-            height="418"
-            viewBox="0 0 632 418"
-            fill="none"
-            preserveAspectRatio="none"
-            className="absolute top-0 right-0 left-0 w-full z-[1]"
-          >
-            <path
-              d="M0.692032 115.581L631.688 101L630.405 418C630.405 418 587.402 78.0195 0.688049 173.546L0.692032 115.581Z"
-              fill="#FFFFFF"
-              fillOpacity="0.5"
-            />
-
-            <mask
-              id="mask0_72_1672"
-              style={{ maskType: "luminance" }}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="0"
-              width="632"
-              height="405"
-            >
-              <path
-                d="M0 0L0.799988 146.9C590.8 64.1 631.3 404.8 631.3 404.8V0H0Z"
-                fill="white"
-              />
-            </mask>
-
-            <g mask="url(#mask0_72_1672)">
-              <rect
-                x="0"
-                y="0"
-                width="632"
-                height="418"
-                fill="url(#paint0_linear_72_1672)"
-              />
-            </g>
-
-            <defs>
-              <linearGradient
-                id="paint0_linear_72_1672"
-                x1="0"
-                y1="0"
-                x2="1"
-                y2="0"
-                gradientUnits="objectBoundingBox"
+          <div>
+            <div className="my-3 w-[200px] h-[110] relative overflow-hidden group">
+              {/* logo */}
+              <div
+                onMouseDown={(e) => handleMouseDown("image1", e)}
+                onMouseMove={(e) => handleMouseMove("image1", e)}
+                onMouseUp={() => handleMouseUp("image1")}
+                onMouseLeave={() => handleMouseLeave("image1")}
               >
-                <stop stopColor="#2AA5B9" />
-                <stop offset="0.391667" stopColor="#2AA5B9" />
-                <stop offset="0.515476" stopColor="#2AA5B9" />
-                <stop offset="0.892857" stopColor="#2AA5B9" />
-                <stop offset="1" stopColor="#2AA5B9" />
-              </linearGradient>
-            </defs>
-          </svg>
+                {images.image1 ? (
+                  <>
+                    <Image
+                      unoptimized
+                      src={images.image1}
+                      alt="selected"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
+                        cursor: dragging.image1
+                          ? "grabbing"
+                          : scale.image1 > 1
+                          ? "grab"
+                          : "default",
+                      }}
+                    />
 
-          <div
-            className="w-full h-full justify-center content-center relative transition-all duration-200 group"
-            onMouseMove={(e) => handleMouseMove("image3", e)}
-            onMouseUp={() => handleMouseUp("image3")}
-            onMouseLeave={() => handleMouseLeave("image3")}
-          >
-            {images.image3 ? (
-              <>
-                <div
-                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing relative group-hover:z-10 group-hover:opacity-50"
-                  onMouseDown={(e) => handleMouseDown("image3", e)}
-                  style={{
-                    transform: `scale(${scale.image3}) translate(${
-                      position.image3.x / scale.image3
-                    }px, ${position.image3.y / scale.image3}px)`,
-                    transition: dragging.image3
-                      ? "none"
-                      : "transform 0.2s ease-out",
-                  }}
-                >
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image1", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image1", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      // onClick={() => fileInputRef4.current?.click()}
+                      onClick={() => openImageSourceModal("image1")}
+                      className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Edit image"
+                    >
+                      <Pencil className="w-4 h-4 text-gray-700" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Delete image"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </>
+                ) : (
+                  <div
+                    // onClick={() => fileInputRef4.current?.click()}
+                    onClick={() => openImageSourceModal("image1")}
+                    className="w-[200px] h-[100px] bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                  >
+                    Select Image
+                  </div>
+                )}
+              </div>
+
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef1}
+                onChange={(e) => handleImageChange("image1", e)}
+                className="hidden"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-10 ">
+          <div className="w-[65%] flex flex-col gap-4">
+            <div
+              className="h-[700px] w-full group border-2 border-[#fff] relative overflow-hidden"
+              onMouseDown={(e) => handleMouseDown("image2", e)}
+              onMouseMove={(e) => handleMouseMove("image2", e)}
+              onMouseUp={() => handleMouseUp("image2")}
+              onMouseLeave={() => handleMouseLeave("image2")}
+            >
+              {images.image2 ? (
+                <>
                   <Image
-                    src={images.image3}
+                    unoptimized
+                    src={images.image2}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
+                      cursor: dragging.image2
+                        ? "grabbing"
+                        : scale.image2 > 1
+                        ? "grab"
+                        : "default",
+                    }}
+                  />
+
+                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image2", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image2", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openImageSourceModal("image2")}
+                    className="absolute top-[110px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Edit image"
+                  >
+                    <Pencil className="w-4 h-4 text-gray-700" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete("image2", fileInputRef2)}
+                    className="absolute top-[110px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    title="Delete image"
+                  >
+                    <Trash className="w-4 h-4 text-red-500" />
+                  </button>
+                </>
+              ) : (
+                <div
+                  onClick={() => openImageSourceModal("image2")}
+                  className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                >
+                  Select Image
+                </div>
+              )}
+
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef2}
+                onChange={(e) => handleImageChange("image2", e)}
+                className="hidden"
+              />
+            </div>
+            <div className="mt-2">
+              <div className="font-bold text-[24px] text-[#2B648E] flex flex-wrap gap-2">
+                <div className="inline">
+                  <StyledInput
+                    value={bedroom}
+                    onChange={(e) => setBedroom(e.target.value)}
+                    className="font-semibold text-[24px] bg-transparent text-left w-[30px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                    placeholder="0"
                   />
                 </div>
-
-                {/* Zoom Controls */}
-                <div className="absolute z-[22] bottom-[50px] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                  <button
-                    type="button"
-                    onClick={() => handleZoom("image3", "in")}
-                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                    title="Zoom In"
-                  >
-                    <ZoomIn className="w-4 h-4 text-gray-700" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleZoom("image3", "out")}
-                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                    title="Zoom Out"
-                  >
-                    <ZoomOut className="w-4 h-4 text-gray-700" />
-                  </button>
+                BEDROOM •
+                <div className="inline">
+                  <StyledInput
+                    value={bathroom}
+                    onChange={(e) => setBathroom(e.target.value)}
+                    className="font-semibold text-[24px] bg-transparent text-left w-[30px] h-[20px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                    placeholder="0"
+                  />
                 </div>
-
-                {/* Edit/Delete Buttons */}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef3.current?.click()}
-                  className="absolute z-[22] top-1/3 right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Edit image"
-                >
-                  <Pencil className="w-4 h-4 text-gray-700" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete("image3", fileInputRef3)}
-                  className="absolute z-[22] top-1/3 right-2 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  title="Delete image"
-                >
-                  <Trash className="w-4 h-4 text-red-500" />
-                </button>
-              </>
-            ) : (
-              <div
-                onClick={() => fileInputRef3.current?.click()}
-                className="w-full relative z-10 h-[500px] text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-              >
-                Select Image
+                BATHROOM •
+                <div className="inline">
+                  <StyledInput
+                    value={sqft}
+                    onChange={(e) => setSqft(e.target.value)}
+                    className="font-semibold text-[24px] bg-transparent text-left h-[20px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                    placeholder="000"
+                  />
+                </div>
+                SQ FT • BUILT IN
+                <div className="inline">
+                  <StyledInput
+                    value={builtYear}
+                    onChange={(e) => setBuiltYear(e.target.value)}
+                    className="font-semibold text-[24px] bg-transparent text-left h-[30px] w-[65px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                    placeholder="0000"
+                  />
+                </div>
               </div>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef3}
-              onChange={(e) => handleImageChange("image3", e)}
-              className="hidden"
-            />
+            </div>
+            <div className="">
+              <StyledInput
+                value={description}
+                rows={7}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full font-normal text-[18px] z-20 text-[#231F20] leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-grey placeholder:font-[500]"
+                placeholder="On top of it all! Beautiful sub-penthouse in the well appointed CENTRO building.
+                  This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally
+                  unobstructed VIEWS overlooking Brighouse Park & to the South and South
+                  Westproviding unhindered privacy. The perfect floorplan with open concept
+                  living and cross unit bedrooms. Dark laminate ﬂooring, S/S appliances, Gas range
+                  and a large open ‘den/nook’ area perfect for the home ofﬁce. Huge private
+                  balcony, great building amenities including exercise room, sauna, roof top
+                  courtyard and outdoor kids playground. With parking, and storage locker and
+                  balance of the the 5-10 warranty, this home provides nothing but exceptional
+                  value. Call today to set up your viewing."
+              />
+            </div>
+            <div className="flex flex-col gap-2 mt-2">
+              <div className="text-[#2B648E] text-[18px] flex">
+                <span className="text-nowrap font-bold">
+                  BY-LAW RESTRICTIONS:{" "}
+                </span>
+                <StyledInput
+                  value={byLawRestrictions}
+                  rows={1}
+                  onChange={(e) => setByLawRestrictions(e.target.value)}
+                  className="font-semibold text-[16px] text-left bg-transparent text-[#2B648E]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Pets Allowed w/Rest., Rentals Allowed"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] w-fit flex">
+                <div className="text-nowrap font-bold">MAINT.FEES: </div>
+                <StyledInput
+                  value={maintenanceFees}
+                  rows={1}
+                  onChange={(e) => setMaintenanceFees(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="$000.00"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] flex">
+                <div className="text-nowrap font-bold">
+                  MAINTENANCE FEES INCLUDE:{" "}
+                </div>
+                <StyledInput
+                  value={maintenanceFeesInclude}
+                  rows={2}
+                  onChange={(e) => setMaintenanceFeesInclude(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Gardening, Garbage  Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] flex">
+                <div className="text-nowrap font-bold">FEATURES INCLUDED: </div>
+                <StyledInput
+                  value={featuresIncluded}
+                  rows={1}
+                  onChange={(e) => setFeaturesIncluded(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Clothes Washer/Dryer/Fridge/Stove/DW, Drapes/Window Coverings"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] flex gap-1 pl-4">
+                <div className="text-nowrap font-bold">SITE INFLUENCES: </div>
+                <StyledInput
+                  value={siteInfluences}
+                  rows={1}
+                  onChange={(e) => setSiteInfluences(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Central Location, Golf Course Nearby"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] flex gap-1 pl-8">
+                <div className="text-nowrap font-bold">AMENITIES: </div>
+                <StyledInput
+                  value={amenities}
+                  rows={1}
+                  onChange={(e) => setAmenities(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Exercise Centre, Garden, In Suite Laundry"
+                />
+              </div>
+
+              <div className="text-[#2B648E] text-[18px] flex gap-1 pl-12">
+                <div className="text-nowrap font-bold">VIEW: </div>
+                <StyledInput
+                  value={view}
+                  rows={1}
+                  onChange={(e) => setView(e.target.value)}
+                  className="font-semibold text-[16px] text-left text-[#2B648E] bg-transparent focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
+                  placeholder="Soutn & SW - van island"
+                />
+              </div>
+            </div>
           </div>
-
-          <svg
-            width="100%"
-            height="319"
-            viewBox="0 0 634 319"
-            fill="none"
-            preserveAspectRatio="none"
-            className="absolute bottom-0 -right-1 left-0 w-full"
-          >
-            <path
-              d="M633.05 280.308L4.3773 293L0.0778809 -2.80029e-06C0.0778809 -2.80029e-06 43.2047 299.058 633.078 215.36L633.05 280.308Z"
-              fill="#FFFFFF"
-              fillOpacity="0.5"
-            />
-
-            <mask
-              id="mask0_73_1690"
-              style={{ maskType: "luminance" }}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="6"
-              width="634"
-              height="313"
-            >
-              <path
-                d="M0 318.802H633.441V239.402C41.4401 313.502 0.802701 6.00183 0.802701 6.00183L0 318.802Z"
-                fill="white"
-              />
-            </mask>
-
-            <g mask="url(#mask0_73_1690)">
-              <path
-                d="M633.441 -509.198H-630.832V318.802H633.441V-509.198Z"
-                fill="url(#paint0_linear_73_1690)"
-              />
-            </g>
-
-            <defs>
-              <linearGradient
-                id="paint0_linear_73_1690"
-                x1="633.441"
-                y1="308.014"
-                x2="0.837279"
-                y2="308.014"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#2AA5B9" />
-                <stop offset="0.391667" stopColor="#2AA5B9" />
-                <stop offset="0.515476" stopColor="#2AA5B9" />
-                <stop offset="0.892857" stopColor="#2AA5B9" />
-                <stop offset="1" stopColor="#2AA5B9" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="absolute bottom-2 right-0 left-3 z-20">
-            <div className="my-3 w-[200px] h-[100] relative overflow-hidden group">
-              {/* logo */}
+          <div className="w-[35%]">
+            <div className="grid grid-cols-1 gap-4">
               <div
+                className="w-full h-[270px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image3", e)}
+                onMouseMove={(e) => handleMouseMove("image3", e)}
+                onMouseUp={() => handleMouseUp("image3")}
+                onMouseLeave={() => handleMouseLeave("image3")}
+              >
+                {images.image3 ? (
+                  <>
+                    <Image
+                      unoptimized
+                      src={images.image3}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image3}) translate(${position.image3.x}px, ${position.image3.y}px)`,
+                        cursor: dragging.image3
+                          ? "grabbing"
+                          : scale.image3 > 1
+                          ? "grab"
+                          : "default",
+                      }}
+                    />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image3", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image3", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openImageSourceModal("image3")}
+                      className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Edit image"
+                    >
+                      <Pencil className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete("image3", fileInputRef3)}
+                      className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Delete image"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </>
+                ) : (
+                  <div
+                    onClick={() => openImageSourceModal("image3")}
+                    className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                  >
+                    Select Image
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef3}
+                  onChange={(e) => handleImageChange("image3", e)}
+                  className="hidden"
+                />
+              </div>
+              <div
+                className="w-full h-[270px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
                 onMouseDown={(e) => handleMouseDown("image4", e)}
                 onMouseMove={(e) => handleMouseMove("image4", e)}
                 onMouseUp={() => handleMouseUp("image4")}
@@ -810,8 +996,9 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image4 ? (
                   <>
                     <Image
+                      unoptimized
                       src={images.image4}
-                      alt="selected"
+                      alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
@@ -847,13 +1034,12 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef4.current?.click()}
+                      onClick={() => openImageSourceModal("image4")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
-
                     <button
                       type="button"
                       onClick={() => handleDelete("image4", fileInputRef4)}
@@ -865,265 +1051,101 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef4.current?.click()}
-                    className="w-[200px] h-[100px] bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                    onClick={() => openImageSourceModal("image4")}
+                    className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
                   </div>
                 )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef4}
+                  onChange={(e) => handleImageChange("image4", e)}
+                  className="hidden"
+                />
               </div>
-
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef4}
-                onChange={(e) => handleImageChange("image4", e)}
-                className="hidden"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-stretch  min-h-[990px] relative bg-[#B3B394]">
-        <div className="w-1/2 relative ">
-          <svg
-            width="400px"
-            height="100%"
-            viewBox="0 0 569 828"
-            fill="none"
-            preserveAspectRatio="none"
-            className="absolute top-0 right-0 bottom-0 w-full h-full"
-          >
-            <path
-              d="M64.9235 -3.07471L42.1565 822.334L568.239 827.848C568.239 827.848 31.2785 771.359 181.536 -3.13971L64.9235 -3.07471Z"
-              fill="#FFFFFF"
-              fillOpacity="0.5"
-            />
-
-            <mask
-              id="mask0_77_1804"
-              style={{ maskType: "luminance" }}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="0"
-              width="558"
-              height="828"
-            >
-              <path
-                d="M0.333252 0V828L557.333 827C557.333 827 12.8333 773.9 143.933 0H0.333252Z"
-                fill="white"
-              />
-            </mask>
-
-            <g mask="url(#mask0_77_1804)">
-              <path
-                d="M1260.33 0V828H0.333249V0H1260.33Z"
-                fill="url(#paint0_linear_77_1804)"
-              />
-            </g>
-
-            <defs>
-              <linearGradient
-                id="paint0_linear_77_1804"
-                x1="22.4077"
-                y1="-0.318146"
-                x2="22.4077"
-                y2="826.954"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#2AA5B9" />
-                <stop offset="0.391667" stopColor="#2AA5B9" />
-                <stop offset="0.515476" stopColor="#2AA5B9" />
-                <stop offset="0.892857" stopColor="#2AA5B9" />
-                <stop offset="1" stopColor="#2AA5B9" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div className="w-1/2 relative ">
-          <svg
-            width="100%"
-            height="100%"
-            viewBox="0 0 692 828"
-            fill="none"
-            preserveAspectRatio="none"
-            className="absolute top-0 bottom-0 left-0 w-full h-full"
-          >
-            <path
-              d="M607.291 828.48L637.013 -3.89404L0.845947 -1.79901C0.845947 -1.79901 683.097 54.4949 490.964 828.559L607.291 828.48Z"
-              fill="#FFFFFF"
-              fillOpacity="0.5"
-            />
-
-            <mask
-              id="mask0_77_1803"
-              style={{ maskType: "luminance" }}
-              maskUnits="userSpaceOnUse"
-              x="40"
-              y="0"
-              width="652"
-              height="828"
-            >
-              <path
-                d="M40.0332 0C168.833 20.2 687.233 144.5 538.533 827L691.333 828V0H40.0332Z"
-                fill="white"
-              />
-            </mask>
-
-            <g mask="url(#mask0_77_1803)">
-              <path
-                d="M-568.667 828V4.1431e-05H691.333V828H-568.667Z"
-                fill="url(#paint0_linear_77_1803)"
-              />
-            </g>
-
-            <defs>
-              <linearGradient
-                id="paint0_linear_77_1803"
-                x1="661.929"
-                y1="826.95"
-                x2="661.929"
-                y2="-3.59994"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#2AA5B9" />
-                <stop offset="0.391667" stopColor="#2AA5B9" />
-                <stop offset="0.515476" stopColor="#2AA5B9" />
-                <stop offset="0.892857" stopColor="#2AA5B9" />
-                <stop offset="1" stopColor="#2AA5B9" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div className="flex gap-4 z-10 tems-stretch absolute top-0 left-0 right-0 bottom-0 p-[50px]">
-          <div className="w-1/2 h-full flex flex-col gap-4">
-            <div
-              className="w-full h-[445px] bg-white border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
-              onMouseDown={(e) => handleMouseDown("image5", e)}
-              onMouseMove={(e) => handleMouseMove("image5", e)}
-              onMouseUp={() => handleMouseUp("image5")}
-              onMouseLeave={() => handleMouseLeave("image5")}
-            >
-              {images.image5 ? (
-                <>
-                  <Image
-                    src={images.image5}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover transition-transform duration-150"
-                    style={{
-                      transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
-                      cursor: dragging.image5
-                        ? "grabbing"
-                        : scale.image5 > 1
-                        ? "grab"
-                        : "default",
-                    }}
-                  />
-
-                  {/* Zoom Controls */}
-                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("image5", "in")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleZoom("image5", "out")}
-                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                      title="Zoom Out"
-                    >
-                      <ZoomOut className="w-4 h-4 text-gray-700" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef5.current?.click()}
-                    className="absolute top-5 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Edit image"
-                  >
-                    <Pencil className="w-4 h-4 text-gray-700" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete("image5", fileInputRef5)}
-                    className="absolute top-5 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Delete image"
-                  >
-                    <Trash className="w-4 h-4 text-red-500" />
-                  </button>
-                </>
-              ) : (
-                <div
-                  onClick={() => fileInputRef5.current?.click()}
-                  className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                >
-                  Select Image
-                </div>
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef5}
-                onChange={(e) => handleImageChange("image5", e)}
-                className="hidden"
-              />
-
-              <div className="absolute top-4 place-items-center w-[80%] m-auto place-self-center">
-                <div className="text-[#2C2E35] font-bold text-[16px] text-center w-[90%]">
-                  ON TOP OF IT ALL! BEAUTIFUL SUB-PENTHOUSE IN THE WELL APPOINTED
-                  CENTRO BUILDING.
-                </div>
-                <div className="font-bold text-[14px] text-[#2C2E35] flex flex-wrap gap-2">
-                  <div className="inline">
-                    <StyledInput
-                      value={bedroom}
-                      onChange={(e) => setBedroom(e.target.value)}
-                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                      placeholder="0"
-                    />
-                  </div>
-                  BEDROOM |
-                  <div className="inline">
-                    <StyledInput
-                      value={bathroom}
-                      onChange={(e) => setBathroom(e.target.value)}
-                      className="font-semibold text-[13px] bg-transparent text-left w-[20px] h-[20px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                      placeholder="0"
-                    />
-                  </div>
-                  BATHROOM |
-                  <div className="inline">
-                    <StyledInput
-                      value={sqft}
-                      onChange={(e) => setSqft(e.target.value)}
-                      className="font-semibold text-[13px] bg-transparent text-left h-[20px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                      placeholder="000"
-                    />
-                  </div>
-                  SQ FT |
-                  <div className="inline">
-                    <StyledInput
-                      value={builtYear}
-                      onChange={(e) => setBuiltYear(e.target.value)}
-                      className="font-semibold text-[13px] bg-transparent text-left h-[30px] w-[45px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                      placeholder="0000"
-                    />
-                  </div>
-                  BUILT IN
-                </div>
-              </div>
-            </div>
-            <div className="flex gap-4">
               <div
-                className="w-1/2 h-[200px] border-2 border-[#fff] relative overflow-hidden flex items-center justify-center group"
+                className="w-full h-[270px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image5", e)}
+                onMouseMove={(e) => handleMouseMove("image5", e)}
+                onMouseUp={() => handleMouseUp("image5")}
+                onMouseLeave={() => handleMouseLeave("image5")}
+              >
+                {images.image5 ? (
+                  <>
+                    <Image
+                      unoptimized
+                      src={images.image5}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
+                        cursor: dragging.image5
+                          ? "grabbing"
+                          : scale.image5 > 1
+                          ? "grab"
+                          : "default",
+                      }}
+                    />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image5", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image5", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openImageSourceModal("image5")}
+                      className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Edit image"
+                    >
+                      <Pencil className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete("image5", fileInputRef5)}
+                      className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                      title="Delete image"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </>
+                ) : (
+                  <div
+                    onClick={() => openImageSourceModal("image5")}
+                    className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                  >
+                    Select Image
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef5}
+                  onChange={(e) => handleImageChange("image5", e)}
+                  className="hidden"
+                />
+              </div>
+              <div
+                className="w-full h-[270px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
                 onMouseDown={(e) => handleMouseDown("image6", e)}
                 onMouseMove={(e) => handleMouseMove("image6", e)}
                 onMouseUp={() => handleMouseUp("image6")}
@@ -1132,6 +1154,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image6 ? (
                   <>
                     <Image
+                      unoptimized
                       src={images.image6}
                       alt="uploaded"
                       width={200}
@@ -1139,7 +1162,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
                         transform: `scale(${scale.image6}) translate(${position.image6.x}px, ${position.image6.y}px)`,
-                        cursor: dragging.image6
+                        cursor: dragging.image12
                           ? "grabbing"
                           : scale.image6 > 1
                           ? "grab"
@@ -1169,7 +1192,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef6.current?.click()}
+                      onClick={() => openImageSourceModal("image6")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1186,7 +1209,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef6.current?.click()}
+                    onClick={() => openImageSourceModal("image6")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1201,7 +1224,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 />
               </div>
               <div
-                className="w-1/2 h-[200px] border-2 border-[#fff] relative overflow-hidden flex items-center justify-center group"
+                className="w-full h-[270px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
                 onMouseDown={(e) => handleMouseDown("image7", e)}
                 onMouseMove={(e) => handleMouseMove("image7", e)}
                 onMouseUp={() => handleMouseUp("image7")}
@@ -1210,6 +1233,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {images.image7 ? (
                   <>
                     <Image
+                      unoptimized
                       src={images.image7}
                       alt="uploaded"
                       width={200}
@@ -1247,11 +1271,11 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => fileInputRef7.current?.click()}
+                      onClick={() => openImageSourceModal("image7")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
-                      <Pencil className="w-4 h-4 text-[#fff]" fill="#ccc" />
+                      <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
                     <button
                       type="button"
@@ -1264,7 +1288,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef7.current?.click()}
+                    onClick={() => openImageSourceModal("image7")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1279,578 +1303,245 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 />
               </div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div className="flex gap-4 ">
-              <div
-                className="w-[400px] border-2 border-[#fff] relative overflow-hidden flex items-center justify-center group"
-                onMouseDown={(e) => handleMouseDown("image8", e)}
-                onMouseMove={(e) => handleMouseMove("image8", e)}
-                onMouseUp={() => handleMouseUp("image8")}
-                onMouseLeave={() => handleMouseLeave("image8")}
-              >
-                {images.image8 ? (
-                  <>
-                    <Image
-                      src={images.image8}
-                      alt="uploaded"
-                      width={200}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-150"
-                      style={{
-                        transform: `scale(${scale.image8}) translate(${position.image8.x}px, ${position.image8.y}px)`,
-                        cursor: dragging.image8
-                          ? "grabbing"
-                          : scale.image8 > 1
-                          ? "grab"
-                          : "default",
-                      }}
-                    />
-
-                    {/* Zoom Controls */}
-                    <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                      <button
-                        type="button"
-                        onClick={() => handleZoom("image8", "in")}
-                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                        title="Zoom In"
-                      >
-                        <ZoomIn className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleZoom("image8", "out")}
-                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut className="w-4 h-4 text-gray-700" />
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef8.current?.click()}
-                      className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                      title="Edit image"
-                    >
-                      <Pencil className="w-4 h-4 text-gray-700" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete("image8", fileInputRef8)}
-                      className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                      title="Delete image"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </>
-                ) : (
-                  <div
-                    onClick={() => fileInputRef8.current?.click()}
-                    className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                  >
-                    Select Image
-                  </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  ref={fileInputRef8}
-                  onChange={(e) => handleImageChange("image8", e)}
-                  className="hidden"
-                />
-              </div>
-              <div className="w-fit flex flex-col gap-2">
-                <div className="font-normal text-[14px] text-[#2C2E35]"></div>
+      <div className="relative w-full flex flex-col group">
+        <div className="absolute top-10 right-[70px] z-20">
+          <div className="flex flex-col items-center">
+            <div className="text-[28px] font-light leading-none mt-0 text-white flex justify-center">
+              <span className="text-[16px]">#</span>
+              <span className="inline">
                 <StyledInput
-                  value={description}
-                  rows={8}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="font-normal text-[14px] max-h-[300px] w-[280px] bg-transparent text-left focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                  placeholder="On top of it all! Beautiful sub-penthouse in the well
-                  appointed CENTRO building. This centrally located 2 bedroom, 2
-                  bathroom home boasts incredible, totally unobstructed VIEWS
-                  overlooking Brighouse Park & to the South and South
-                  Westproviding unhindered privacy. The perfect floorplan with
-                  open concept living and cross unit bedrooms. Dark laminate
-                  flooring, S/S appliances, Gas range and a large open
-                  'den/nook' area perfect for the home office.."
+                  value={addressCode}
+                  onChange={(e) => setAddressCode(e.target.value)}
+                  className="font-light text-[28px] h-[30px] w-[150px] leading-none mt-0 bg-transparent text-white text-left focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="0000-0000"
                 />
-              </div>
+              </span>
+              <span className="text-white flex uppercase">
+                Number
+                <StyledInput
+                  value={roadName}
+                  onChange={(e) => setRoadName(e.target.value)}
+                  className="font-light text-[28px] h-[30px] leading-none mt-0 bg-transparent text-white text-center w-[65px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                  placeholder="0"
+                />
+                Road
+              </span>
             </div>
           </div>
-          <div className="w-1/2 h-full flex gap-3">
-            <div className="absolute top-[50px] right-[50px] z-10 text-right w-[300px] flex flex-col gap-0 items-end">
-              <div className="text-white text-[12px] text-right w-fit">
-                BY-LAW RESTRICTIONS:
-              </div>
+          <div className="flex justify-end ">
+            <div className="text-white text-[10px] justify-self-center">
               <StyledInput
-                value={byLawRestrictions}
-                rows={1}
-                onChange={(e) => setByLawRestrictions(e.target.value)}
-                className="font-semibold text-[10px] bg-transparent text-white text-right h-[15px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Pets Allowed w/Rest., Rentals Allowed"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                MAINTENANCE FEES:
-              </div>
-              <StyledInput
-                value={maintenanceFees}
-                rows={1}
-                onChange={(e) => setMaintenanceFees(e.target.value)}
-                className="font-semibold text-[10px] text-white bg-transparent text-right h-[15px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="$000.00"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                MAINTENANCE FEES INCLUDE:
-              </div>
-              <StyledInput
-                value={maintenanceFeesInclude}
-                rows={2}
-                onChange={(e) => setMaintenanceFeesInclude(e.target.value)}
-                className="font-semibold text-white text-[10px] bg-transparent  text-right h-auto min-h-[11px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Gardening, Garbage  Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                FEATURES INCLUDED:
-              </div>
-              <StyledInput
-                value={featuresIncluded}
-                rows={2}
-                onChange={(e) => setFeaturesIncluded(e.target.value)}
-                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[15px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Clothes"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                SITE INFLUENCES:
-              </div>
-              <StyledInput
-                value={siteInfluences}
-                rows={1}
-                onChange={(e) => setSiteInfluences(e.target.value)}
-                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[15px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Central Location, Golf Course Nearby"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                AMENITIES:
-              </div>
-              <StyledInput
-                value={amenities}
-                rows={2}
-                onChange={(e) => setAmenities(e.target.value)}
-                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[15px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Exercise Centre, Garden, In Suite Laundry"
-              />
-              <div className="text-white text-[12px] text-right w-fit">
-                VIEW:
-              </div>
-              {/* View */}
-              <StyledInput
-                value={view}
-                rows={1}
-                onChange={(e) => setView(e.target.value)}
-                className="font-semibold text-white text-[8px] bg-transparent  text-right h-[15px] min-h-[10px]  focus:outline-none border-none placeholder-gray-300 placeholder:font-[500]"
-                placeholder="Soutn & SW - van island"
+                value={cityLine}
+                onChange={(e) => setCityLine(e.target.value)}
+                className="text-white text-[15px] h-[20px] bg-transparent text-right w-[250px] focus:outline-none border-none placeholder-gray-300 placeholder:font-[200]"
+                placeholder="BRIGHOUSE SOUTH, RICHMOND"
               />
             </div>
-            <div className="w-1/2">
-              <div className="grid grid-cols-1 gap-4">
-                <div
-                  className="w-full h-[210px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image9", e)}
-                  onMouseMove={(e) => handleMouseMove("image9", e)}
-                  onMouseUp={() => handleMouseUp("image9")}
-                  onMouseLeave={() => handleMouseLeave("image9")}
-                >
-                  {images.image9 ? (
-                    <>
-                      <Image
-                        src={images.image9}
-                        alt="uploaded"
-                        width={200}
-                        height={300}
-                        className="w-full h-full object-cover transition-transform duration-150"
-                        style={{
-                          transform: `scale(${scale.image9}) translate(${position.image9.x}px, ${position.image9.y}px)`,
-                          cursor: dragging.image9
-                            ? "grabbing"
-                            : scale.image9 > 1
-                            ? "grab"
-                            : "default",
-                        }}
-                      />
-
-                      {/* Zoom Controls */}
-                      <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image9", "in")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom In"
-                        >
-                          <ZoomIn className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image9", "out")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom Out"
-                        >
-                          <ZoomOut className="w-4 h-4 text-gray-700" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef9.current?.click()}
-                        className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Edit image"
-                      >
-                        <Pencil className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete("image9", fileInputRef9)}
-                        className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Delete image"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </>
-                  ) : (
-                    <div
-                      onClick={() => fileInputRef9.current?.click()}
-                      className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                    >
-                      Select Image
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef9}
-                    onChange={(e) => handleImageChange("image9", e)}
-                    className="hidden"
-                  />
-                </div>
-                <div
-                  className="w-full h-[210px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image10", e)}
-                  onMouseMove={(e) => handleMouseMove("image10", e)}
-                  onMouseUp={() => handleMouseUp("image10")}
-                  onMouseLeave={() => handleMouseLeave("image10")}
-                >
-                  {images.image10 ? (
-                    <>
-                      <Image
-                        src={images.image10}
-                        alt="uploaded"
-                        width={200}
-                        height={300}
-                        className="w-full h-full object-cover transition-transform duration-150"
-                        style={{
-                          transform: `scale(${scale.image10}) translate(${position.image10.x}px, ${position.image10.y}px)`,
-                          cursor: dragging.image10
-                            ? "grabbing"
-                            : scale.image10 > 1
-                            ? "grab"
-                            : "default",
-                        }}
-                      />
-
-                      {/* Zoom Controls */}
-                      <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image10", "in")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom In"
-                        >
-                          <ZoomIn className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image10", "out")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom Out"
-                        >
-                          <ZoomOut className="w-4 h-4 text-gray-700" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef10.current?.click()}
-                        className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Edit image"
-                      >
-                        <Pencil className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete("image10", fileInputRef10)}
-                        className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Delete image"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </>
-                  ) : (
-                    <div
-                      onClick={() => fileInputRef10.current?.click()}
-                      className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                    >
-                      Select Image
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef10}
-                    onChange={(e) => handleImageChange("image10", e)}
-                    className="hidden"
-                  />
-                </div>
-                <div
-                  className="w-full h-[210px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image11", e)}
-                  onMouseMove={(e) => handleMouseMove("image11", e)}
-                  onMouseUp={() => handleMouseUp("image11")}
-                  onMouseLeave={() => handleMouseLeave("image11")}
-                >
-                  {images.image11 ? (
-                    <>
-                      <Image
-                        src={images.image11}
-                        alt="uploaded"
-                        width={200}
-                        height={300}
-                        className="w-full h-full object-cover transition-transform duration-150"
-                        style={{
-                          transform: `scale(${scale.image11}) translate(${position.image11.x}px, ${position.image11.y}px)`,
-                          cursor: dragging.image11
-                            ? "grabbing"
-                            : scale.image11 > 1
-                            ? "grab"
-                            : "default",
-                        }}
-                      />
-
-                      {/* Zoom Controls */}
-                      <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image11", "in")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom In"
-                        >
-                          <ZoomIn className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image11", "out")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom Out"
-                        >
-                          <ZoomOut className="w-4 h-4 text-gray-700" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef11.current?.click()}
-                        className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Edit image"
-                      >
-                        <Pencil className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete("image11", fileInputRef11)}
-                        className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Delete image"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </>
-                  ) : (
-                    <div
-                      onClick={() => fileInputRef11.current?.click()}
-                      className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                    >
-                      Select Image
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef11}
-                    onChange={(e) => handleImageChange("image11", e)}
-                    className="hidden"
-                  />
-                </div>
-                <div
-                  className="w-full h-[210px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image12", e)}
-                  onMouseMove={(e) => handleMouseMove("image12", e)}
-                  onMouseUp={() => handleMouseUp("image12")}
-                  onMouseLeave={() => handleMouseLeave("image12")}
-                >
-                  {images.image12 ? (
-                    <>
-                      <Image
-                        src={images.image12}
-                        alt="uploaded"
-                        width={200}
-                        height={300}
-                        className="w-full h-full object-cover transition-transform duration-150"
-                        style={{
-                          transform: `scale(${scale.image12}) translate(${position.image12.x}px, ${position.image12.y}px)`,
-                          cursor: dragging.image12
-                            ? "grabbing"
-                            : scale.image12 > 1
-                            ? "grab"
-                            : "default",
-                        }}
-                      />
-
-                      {/* Zoom Controls */}
-                      <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image12", "in")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom In"
-                        >
-                          <ZoomIn className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleZoom("image12", "out")}
-                          className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                          title="Zoom Out"
-                        >
-                          <ZoomOut className="w-4 h-4 text-gray-700" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef12.current?.click()}
-                        className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Edit image"
-                      >
-                        <Pencil className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete("image12", fileInputRef12)}
-                        className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                        title="Delete image"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </>
-                  ) : (
-                    <div
-                      onClick={() => fileInputRef12.current?.click()}
-                      className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                    >
-                      Select Image
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef12}
-                    onChange={(e) => handleImageChange("image12", e)}
-                    className="hidden"
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="w-1/2 flex flex-col justify-end">
+          </div>
+        </div>
+        <svg
+          viewBox="0 0 634 819"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          xmlnsXlink="http://www.w3.org/1999/xlink"
+          className="w-full h-full z-10"
+        >
+          <g clipPath="url(#clip0_490_7741)">
+            <path
+              d="M631 772.5L3.40317 786.148L1.96216 597.068C1.96216 597.068 43.3123 789.714 631 730.5V772.5Z"
+              fill="#00AEEF"
+            />
+            <path
+              d="M1.08723 32.053L634 18L632.254 303C632.254 303 589.614 -2.59341 1 84.1671L1.08723 32.053Z"
+              fill="#00AEEF"
+            />
+          </g>
+          <mask
+            id="mask0_490_7741"
+            style={{
+              maskType: "luminance",
+            }}
+            maskUnits="userSpaceOnUse"
+            x={1}
+            y={604}
+            width={630}
+            height={207}
+          >
+            <path
+              d="M1 811H631V757.613C42.165 806.399 1.796 604 1.796 604L1 811Z"
+              fill="white"
+            />
+          </mask>
+          <g mask="url(#mask0_490_7741)">
+            <rect
+              x={1}
+              y={604}
+              width={630}
+              height={207}
+              fill="url(#pattern0_490_7741)"
+            />
+          </g>
+          <mask
+            id="mask1_490_7741"
+            style={{
+              maskType: "luminance",
+            }}
+            maskUnits="userSpaceOnUse"
+            x={0}
+            y={0}
+            width={631}
+            height={294}
+          >
+            <path
+              d="M0 0L0.797263 65.958C590.566 -7.14 631 293.4 631 293.4V0H0Z"
+              fill="white"
+            />
+          </mask>
+          <g mask="url(#mask1_490_7741)">
+            <rect
+              y={-8}
+              width={631}
+              height={302}
+              fill="url(#pattern1_490_7741)"
+            />
+          </g>
+          <defs>
+            <pattern
+              id="pattern0_490_7741"
+              patternContentUnits="objectBoundingBox"
+              width={1}
+              height={1}
+            >
+              <use
+                xlinkHref="#image0_490_7741"
+                transform="scale(0.0015873 0.00483092)"
+              />
+            </pattern>
+            <pattern
+              id="pattern1_490_7741"
+              patternContentUnits="objectBoundingBox"
+              width={1}
+              height={1}
+            >
+              <use
+                xlinkHref="#image1_490_7741"
+                transform="scale(0.0015873 0.00331126)"
+              />
+            </pattern>
+            <clipPath id="clip0_490_7741">
+              <rect
+                width={631}
+                height={768}
+                fill="white"
+                transform="translate(0 18)"
+              />
+            </clipPath>
+            <image
+              id="image0_490_7741"
+              width={630}
+              height={207}
+              preserveAspectRatio="none"
+              xlinkHref="data:image/png;base64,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"
+            />
+            <image
+              id="image1_490_7741"
+              width={630}
+              height={302}
+              preserveAspectRatio="none"
+              xlinkHref="data:image/png;base64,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"
+            />
+          </defs>
+        </svg>
+        <div
+          className="w-[80%] h-[80%] overflow-hidden justify-center content-center absolute transition-all duration-200 group"
+          onMouseMove={(e) => handleMouseMove("image8", e)}
+          onMouseUp={() => handleMouseUp("image8")}
+          onMouseLeave={() => handleMouseLeave("image8")}
+          style={{ alignSelf: "anchor-center", justifySelf: "anchor-center" }}
+        >
+          {images.image8 ? (
+            <>
               <div
-                className="w-full h-[500px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image13", e)}
-                onMouseMove={(e) => handleMouseMove("image13", e)}
-                onMouseUp={() => handleMouseUp("image13")}
-                onMouseLeave={() => handleMouseLeave("image13")}
+                className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing relative group-hover:z-10 group-hover:opacity-50"
+                onMouseDown={(e) => handleMouseDown("image8", e)}
+                style={{
+                  transform: `scale(${scale.image8}) translate(${
+                    position.image8.x / scale.image8
+                  }px, ${position.image8.y / scale.image8}px)`,
+                  transition: dragging.image8
+                    ? "none"
+                    : "transform 0.3s ease-out",
+                }}
               >
-                {images.image13 ? (
-                  <>
-                    <Image
-                      src={images.image13}
-                      alt="selected"
-                      width={200}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-150"
-                      style={{
-                        transform: `scale(${scale.image13}) translate(${position.image13.x}px, ${position.image13.y}px)`,
-                        cursor: dragging.image13
-                          ? "grabbing"
-                          : scale.image13 > 1
-                          ? "grab"
-                          : "default",
-                      }}
-                    />
-
-                    {/* Zoom Controls */}
-                    <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
-                      <button
-                        type="button"
-                        onClick={() => handleZoom("image13", "in")}
-                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                        title="Zoom In"
-                      >
-                        <ZoomIn className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleZoom("image13", "out")}
-                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut className="w-4 h-4 text-gray-700" />
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef13.current?.click()}
-                      className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                      title="Edit image"
-                    >
-                      <Pencil className="w-4 h-4 text-gray-700" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDelete("image13", fileInputRef13)}
-                      className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                      title="Delete image"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </>
-                ) : (
-                  <div
-                    onClick={() => fileInputRef13.current?.click()}
-                    className="w-full h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
-                  >
-                    Select Image
-                  </div>
-                )}
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  ref={fileInputRef13}
-                  onChange={(e) => handleImageChange("image13", e)}
-                  className="hidden"
+                <Image
+                  unoptimized
+                  src={images.image8}
+                  alt="uploaded"
+                  width={200}
+                  height={300}
+                  className="w-full h-full object-cover"
                 />
               </div>
+
+              {/* Zoom Controls */}
+              <div className="absolute z-[22] bottom-[100px] right-8 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={() => handleZoom("image8", "in")}
+                  className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                  title="Zoom In"
+                >
+                  <ZoomIn className="w-4 h-4 text-gray-700" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleZoom("image8", "out")}
+                  className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                  title="Zoom Out"
+                >
+                  <ZoomOut className="w-4 h-4 text-gray-700" />
+                </button>
+              </div>
+
+              {/* Edit/Delete Buttons */}
+              <button
+                type="button"
+                // onClick={() => fileInputRef3.current?.click()}
+                onClick={() => openImageSourceModal("image8")}
+                className="absolute z-[22] top-[100px] right-20 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                title="Edit image"
+              >
+                <Pencil className="w-4 h-4 text-gray-700" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete("image8", fileInputRef8)}
+                className="absolute z-[22] top-[100px] right-10 bg-white p-1 rounded-full shadow opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                title="Delete image"
+              >
+                <Trash className="w-4 h-4 text-red-500" />
+              </button>
+            </>
+          ) : (
+            <div
+              // onClick={() => fileInputRef3.current?.click()}
+              onClick={() => openImageSourceModal("image8")}
+              className="w-full relative z-10 h-[800px] text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+            >
+              Select Image
             </div>
-          </div>
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef8}
+            onChange={(e) => handleImageChange("image8", e)}
+            className="hidden"
+          />
         </div>
       </div>
     </div>
