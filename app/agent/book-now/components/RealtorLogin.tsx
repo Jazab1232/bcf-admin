@@ -16,10 +16,9 @@ import { useAppContext } from "@/app/context/AppContext";
 interface RealtorSignInModalProps {
     open: boolean;
     setOpen: (value: boolean) => void;
-    setagentSession: (value: string) => void;
 }
 
-export const RealtorSignInModal: React.FC<RealtorSignInModalProps> = ({ open, setOpen, setagentSession }) => {
+export const RealtorSignInModal: React.FC<RealtorSignInModalProps> = ({ open, setOpen }) => {
     const [email, setEmail] = React.useState('')
     const [password, setPassword] = React.useState('')
     const [errors, setErrors] = React.useState<{ email: boolean; password: boolean }>({
@@ -50,9 +49,9 @@ export const RealtorSignInModal: React.FC<RealtorSignInModalProps> = ({ open, se
 
             console.log('Login successful:', response);
             toast.success('Login successfully')
-            setagentSession(response.data.token)
             localStorage.setItem('agentSession', response.data.token);
             localStorage.setItem('token', response.data.token);
+            localStorage.setItem('userType', response.data.type === 'user' ? 'admin' : response.data.type)
             localStorage.setItem('userInfo', JSON.stringify(response.data.user));
             setUserType(response.data.type === 'user' ? 'admin' : response.data.type)
             setIsLoading(false)

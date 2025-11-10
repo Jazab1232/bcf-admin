@@ -46,13 +46,7 @@ const Contact = () => {
     const [editingNote, setEditingNote] = useState<AgentNote | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const [showSignIn, setShowSignIn] = useState(false);
-    const [agentSession, setagentSession] = useState('');
-    console.log('agentSession', agentSession);
 
-    useEffect(() => {
-        const session = localStorage.getItem('agentSession')
-        setagentSession(session ?? '')
-    }, [])
 
     const token = localStorage.getItem('token')
 
@@ -260,7 +254,7 @@ const Contact = () => {
                 <div className='w-full flex flex-col items-center'>
                     <div className='w-full md:w-[410px] pt-[32px] pb-[100px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                         <div>
-                            {!agentSession && !token &&
+                            {!token &&
                                 <Button
                                     onClick={() => setShowSignIn(true)}
                                     className='bg-[#4290E9] w-[180px] h-[35px] rounded-[6px] hover:bg-[#509ffa]'>
@@ -613,7 +607,7 @@ const Contact = () => {
                                                                     className="w-full h-[42px] p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] text-[#666666] font-medium"
                                                                     value={userName}
                                                                 />
-                                                                {token &&
+                                                                {token && userType !=='agent' &&
                                                                     (
                                                                         isEditing ? (
                                                                             editingNote?.internal === "true" ? (
@@ -743,7 +737,7 @@ const Contact = () => {
                     </div>
                 </div >
             </div >
-            <RealtorSignInModal open={showSignIn} setOpen={setShowSignIn} setagentSession={setagentSession} />
+            <RealtorSignInModal open={showSignIn} setOpen={setShowSignIn}/>
         </div >
     )
 }

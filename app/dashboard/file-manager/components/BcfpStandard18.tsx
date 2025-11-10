@@ -910,24 +910,20 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           </div>
           <div className="flex gap-4 px-[80px]">
             <div className="w-[40%]">
-              <div className="relative ">
-                
-                <div className="text-[10px] justify-self-center mt-4 font-normal text-[#ffffff] italic relative z-10 leading-[1.6]">
-                  <StyledInput
-                    value={description}
-                    rows={7}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="font-normal text-[16px] max-h-[300px] z-20 text-[#ffffff] leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-[#ffffff] placeholder:font-[500]"
-                    placeholder="This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally unobstructed VIEWS
-                    overlooking Brighouse Park & to the South and South Westproviding unhindered privacy. The perfect
-                    floorplan with open concept living and cross unit bedrooms. Dark laminate flooring, S/S appliances,
-                    Gas range and a large open ‘den/nook’ area perfect for the home office. Huge private balcony, great
-                    building amenities including exercise room, sauna, roof top courtyard and outdoor kids playground.
-                    With parking, and storage locker and balance of the the 5-10 warranty, this home provides nothing
-                    but exceptional value. Call today to set up your viewing. MLS # 000000"
-                  />
-                  
-                </div>
+              <div className="text-[10px] w-full justify-self-center mt-4 font-normal text-[#ffffff] italic relative z-10 leading-[1.6]">
+                <StyledInput
+                  value={description}
+                  rows={9}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="font-normal text-[16px] z-20 text-[#ffffff] leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-[#ffffff]"
+                  placeholder="This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally unobstructed VIEWS
+                  overlooking Brighouse Park & to the South and South Westproviding unhindered privacy. The perfect
+                  floorplan with open concept living and cross unit bedrooms. Dark laminate flooring, S/S appliances,
+                  Gas range and a large open ‘den/nook’ area perfect for the home office. Huge private balcony, great
+                  building amenities including exercise room, sauna, roof top courtyard and outdoor kids playground.
+                  With parking, and storage locker and balance of the the 5-10 warranty, this home provides nothing
+                  but exceptional value. Call today to set up your viewing. MLS # 000000"
+                />
               </div>
             </div>
             <div className="w-[60%] flex">

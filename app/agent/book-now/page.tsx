@@ -93,9 +93,9 @@ function Page() {
                 {active === 'property' &&
                     <div className='flex justify-center mt-[40px]'>
                         <div className="flex items-start justify-between w-[60%]">
-                            <button className="bg-[#4290E9] hover:bg-[#4290E9] text-white font-medium px-4 py-2 rounded-md">
+                            {/* <button className="bg-[#4290E9] hover:bg-[#4290E9] text-white font-medium px-4 py-2 rounded-md">
                                 Realtor Sign In
-                            </button>
+                            </button> */}
 
                             <div className="text-sm text-[#666666] leading-tight">
                                 <p className="font-[700] text-[12px]">MEMBER SIGN IN</p>
