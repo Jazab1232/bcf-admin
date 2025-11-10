@@ -40,6 +40,7 @@ interface CalendarProps {
   scheduleOverrideMap: Record<number, 0 | 1>;
   recommendTimeMap: Record<number, 0 | 1>;
   setSelectedDate: (date: string) => void;
+  vendorDistances: Record<string, number>;
 }
 
 
@@ -117,10 +118,19 @@ function generateAllDaySlots(date: string, interval = 15): Slots[] {
   return slots;
 }
 
+function getDistanceColor(distance: number | undefined): string {
+  if (distance === undefined || distance === null) return "#CCCCCC";
+  if (distance === 0) return "#2BC6FF";
+  if (distance <= 15) return "#FD7DFF";
+  if (distance <= 30) return "#E8B611";
+  if (distance <= 45) return "#E2F202";
+  if (distance <= 60) return "#9900A7";
+  return "#171484";
+}
 
 
 
-export default function OneDayCalendar({ setSelectedDate, selectedVendors, vendorColors, service, showAllVendorsMap, scheduleOverrideMap, recommendTimeMap, calendarIdx }: CalendarProps) {
+export default function OneDayCalendar({ setSelectedDate, selectedVendors, vendorColors, service, showAllVendorsMap, scheduleOverrideMap, recommendTimeMap, calendarIdx, vendorDistances }: CalendarProps) {
   const {
     selectedSlots,
     setSelectedSlots,
@@ -484,13 +494,17 @@ export default function OneDayCalendar({ setSelectedDate, selectedVendors, vendo
     setShowVendorModal(false);
   };
 
-  const vendorColorStyles = Object.entries(vendorColors)
-    .map(([uuid, color]) => `
-    .vendor-${uuid}::before {
-      background-color: ${color} !important;
-    }
-  `)
+  const vendorColorStyles = Object.entries(vendorDistances as Record<string, number>)
+    .map(([uuid, distance]) => {
+      const color = getDistanceColor(distance);
+      return `
+      .vendor-${uuid}::before {
+        background-color: ${color} !important;
+      }
+    `;
+    })
     .join('\n');
+
 
   return (
     <div className="mt-[20px] relative custom-scrollbar" style={{

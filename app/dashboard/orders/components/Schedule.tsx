@@ -72,14 +72,14 @@ const Schedule = () => {
     const [data, setData] = useState<TwilightResponse | null>(null);
     const [filteredVendorsByService, setFilteredVendorsByService] = useState<Record<string, VendorData[]>>({});
     const [selectedDate, setSelectedDate] = useState<string>('');
+    const [vendorDistances, setVendorDistances] = useState<Record<string, number>>({});
+    console.log('vendorDistances', vendorDistances);
 
     const {
         selectedCurrentListing,
     } = useOrderContext();
+    console.log('selectedCurrentListing', selectedCurrentListing);
 
-    console.log('selectedDate', selectedDate);
-
-    console.log('twilight data', data);
     const { selectedServices } = useOrderContext();
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -175,7 +175,7 @@ const Schedule = () => {
         }
 
         loadTwilight();
-    }, [selectedCurrentListing,selectedDate]);
+    }, [selectedCurrentListing, selectedDate]);
 
     const formatLocalTime = (utcTime: string, fixedTimeZone: string = "America/Vancouver") => {
         if (!utcTime) return "—";
@@ -193,6 +193,80 @@ const Schedule = () => {
             return "Invalid time";
         }
     };
+
+    async function calculateAllVendorDistances(
+        address: string,
+        availableVendors: VendorData[]
+    ) {
+        if (!window.google || !window.google.maps) return;
+
+        const service = new window.google.maps.DistanceMatrixService();
+        const destinations: string[] = [];
+        const vendorUUIDs: string[] = [];
+
+        availableVendors.forEach((vendor) => {
+            const originAddress = vendor?.addresses?.find(
+                (addr) => addr.type === "start_location"
+            );
+
+            if (
+                originAddress?.address_line_1 &&
+                originAddress?.city &&
+                originAddress?.province &&
+                originAddress?.country
+            ) {
+                const fullAddress = `${originAddress.address_line_1}, ${originAddress.city}, ${originAddress.province}, ${originAddress.country}`;
+                destinations.push(fullAddress);
+                vendorUUIDs.push(vendor.uuid || "");
+            }
+        });
+
+        if (destinations.length === 0) return;
+
+        const estimatedTimes: Record<string, number> = {};
+
+        await new Promise<void>((resolve) => {
+            service.getDistanceMatrix(
+                {
+                    origins: [address],
+                    destinations,
+                    travelMode: window.google.maps.TravelMode.DRIVING,
+                },
+                (response, status) => {
+                    if (status === "OK" && response?.rows?.[0]?.elements?.length) {
+                        response.rows[0].elements.forEach((element, i) => {
+                            const vendorUUID = vendorUUIDs[i];
+                            if (vendorUUID && element.status === "OK") {
+                                const durationInMinutes = Math.ceil(
+                                    element.duration.value / 60
+                                );
+                                estimatedTimes[vendorUUID] = durationInMinutes;
+                            }
+                        });
+                    } else {
+                        console.error("Distance Matrix failed:", status, response);
+                    }
+                    resolve();
+                }
+            );
+        });
+
+        setVendorDistances((prev) => ({ ...prev, ...estimatedTimes }));
+    }
+
+
+    useEffect(() => {
+        if (!selectedCurrentListing || !filteredVendorsByService) return;
+
+        const listingAddress = `${selectedCurrentListing.address}, ${selectedCurrentListing.city}, ${selectedCurrentListing.province}, ${selectedCurrentListing.country}`;
+
+        Object.values(filteredVendorsByService).forEach((vendors) => {
+            if (vendors?.length > 0) {
+                calculateAllVendorDistances(listingAddress, vendors);
+            }
+        });
+    }, [selectedCurrentListing, filteredVendorsByService]);
+
 
     return (
         <div className='font-alexandria'>
@@ -287,19 +361,26 @@ const Schedule = () => {
                                         <SelectContent>
                                             <SelectItem value="all">All Vendors</SelectItem>
                                             {service.uuid && filteredVendorsByService[service.uuid]?.length ? (
-                                                filteredVendorsByService[service.uuid]!.map((vendor, vidx) => (
-                                                    <SelectItem key={vidx} value={vendor.uuid ?? ''}>
-                                                        {vendor.first_name} {vendor.last_name}
-                                                    </SelectItem>
-                                                ))
+                                                filteredVendorsByService[service.uuid]!.map((vendor, vidx) => {
+                                                    const travelTime = vendorDistances[vendor.uuid ?? ''];
+                                                    return (
+                                                        <SelectItem className='flex justify-between' key={vidx} value={vendor.uuid ?? ''}>
+                                                            <span>{vendor.first_name} {vendor.last_name}</span>
+                                                            <span>{travelTime !== undefined && (
+                                                                <span className="text-gray-500 text-[12px] ml-2">
+                                                                    ({travelTime} min)
+                                                                </span>
+                                                            )}</span>
+                                                        </SelectItem>
+                                                    );
+                                                })
                                             ) : (
                                                 <SelectItem value="none" disabled>
                                                     No vendors available for this service in the selected area
                                                 </SelectItem>
                                             )}
-
-
                                         </SelectContent>
+
 
                                     </Select>
 
@@ -339,6 +420,7 @@ const Schedule = () => {
                                             showAllVendors={showAllVendors}
                                             scheduleOverride={scheduleOverride}
                                             setSelectedDate={setSelectedDate}
+                                            vendorDistances={vendorDistances}
                                         //serviceDuration={productOption?.service_duration ?? 0}
                                         />
                                     </div>

@@ -82,7 +82,7 @@ function Page() {
   const { userType } = useAppContext();
   const [openDetails, setOpenDetails] = useState(false);
   const [agentData, setAgentData] = useState<Agent[]>([]);
-
+  const [isChecked, setIsChecked] = useState(true);
   const router = useRouter();
   const params = useParams();
   const orderId = params?.id as string;
@@ -394,7 +394,11 @@ function Page() {
                     {(userType === 'admin' || userType === 'agent') && (
                       <div className='grid grid-cols-2 gap-[16px] font-[400] text-[#666666] text-[14px] justify-items-end'>
                         <p>Require payment before releasing materials</p>
-                        <Switch className=' data-[state=checked]:bg-[#6BAE41]' />
+                        <Switch
+                          checked={isChecked}
+                          onCheckedChange={setIsChecked}
+                          className='data-[state=checked]:bg-[#6BAE41]'
+                        />
                       </div>
                     )}
                   </div>

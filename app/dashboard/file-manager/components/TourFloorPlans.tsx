@@ -196,7 +196,13 @@ function TourFloorPlans({ type = "" }) {
     (f) => f.name === selectedImageId
   );
 
-
+  if ((!floorFiles || floorFiles?.length === 0) && (!currentTourFloorFiles || currentTourFloorFiles?.length === 0)) {
+    return (
+      <div className="font-alexandria w-full h-[50vh] text-gray-500 flex justify-center items-center">
+        <p>No Floor Photo found — please add Floor Photos or select a Floor Plan service.</p>
+      </div>
+    );
+  }
 
   return (
     <div className={`w-full h-auto font-alexandria bg-gray-100 py-6  ${type !== "confirm" ? "pl-6" : "pl-0 mt-[75px] pt-0"}`}>

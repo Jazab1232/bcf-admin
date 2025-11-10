@@ -152,6 +152,7 @@ const FileManager = () => {
         }
       })
       .catch((err) => console.log(err.message));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
   useEffect(() => {
@@ -159,6 +160,7 @@ const FileManager = () => {
       if (activeTab === "tour" || activeTab === "CreateFeatureSheet") return;
       setActiveTab(serviceIdFromURL);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceIdFromURL]);
   useEffect(() => {
     const token = localStorage.getItem("token");

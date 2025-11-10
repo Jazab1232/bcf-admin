@@ -286,11 +286,13 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
         console.log('slots payload', slotsPayload)
         console.log('discount', discounts)
         console.log('payload services', servicesPayload)
+        const currentAgent = JSON.parse(localStorage.getItem('userInfo') ?? '{}');
+
         try {
             const token = localStorage.getItem('token') || '';
 
             const payload: OrderPayload = {
-                agent_id: selectedAgentId || "",
+                agent_id: selectedAgentId || currentAgent.uuid,
                 property_id: selectedListingId || "",
                 amount: total,
                 order_status: "Processing",
@@ -620,6 +622,18 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
 
                                     </div>
                                 </div>
+                                {!userType &&
+                                    <div className='col-span-2'>
+                                        <button
+                                            disabled={isLoading}
+                                            type="button"
+                                            onClick={handleSubmitOrder}
+                                            className={`bg-[#4290E9] font-raleway text-white rounded-[3px] hover:bg-[#4290E9] w-full h-[30px] font-[600] text-[14px]`}
+                                        >
+                                            Submit Order
+                                        </button>
+                                    </div>
+                                }
                                 <div className='col-span-2'>
                                     <button
                                         disabled={isLoading}
@@ -630,6 +644,7 @@ const Confirmation = forwardRef<OrderConfirmationHandle>((props, ref) => {
                                         Submit Order
                                     </button>
                                 </div>
+
                             </div>
                         )}
 

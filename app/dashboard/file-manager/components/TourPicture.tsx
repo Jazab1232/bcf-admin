@@ -64,6 +64,13 @@ function TourPicture() {
     return files.upload === true;
   });
 
+  if ((!currentTourPhotos || currentTourPhotos?.length === 0) && (!selectedFiles || selectedFiles.length === 0)) {
+    return (
+      <div className="font-alexandria w-full h-[50vh] text-gray-500 flex justify-center items-center">
+        <p>No Photo found — please add Photos or select a Photo service.</p>
+      </div>
+    );
+  }
   return (
     <div>
       <Accordion
@@ -73,7 +80,7 @@ function TourPicture() {
       >
         <AccordionItem value="item-1">
           <AccordionTrigger className="px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600] uppercase [&>svg]:text-[#4290E9]  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current">
-            Arrange Photos (26)
+            Arrange Photos ({selectedFiles.length + (currentTourPhotos?.length ?? 0)})
           </AccordionTrigger>
           <AccordionContent>
             <div>

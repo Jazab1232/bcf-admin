@@ -12,6 +12,8 @@ import { GetUser } from '../orders';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useAppContext } from '@/app/context/AppContext';
+import { Button } from '@/components/ui/button';
+import { RealtorSignInModal } from '@/app/agent/book-now/components/RealtorLogin';
 
 const Contact = () => {
     const {
@@ -43,6 +45,17 @@ const Contact = () => {
     const [openAddNotesDialog, setOpenAddNotesDialog] = useState(false);
     const [editingNote, setEditingNote] = useState<AgentNote | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const [showSignIn, setShowSignIn] = useState(false);
+    const [agentSession, setagentSession] = useState('');
+    console.log('agentSession', agentSession);
+
+    useEffect(() => {
+        const session = localStorage.getItem('agentSession')
+        setagentSession(session ?? '')
+    }, [])
+
+    const token = localStorage.getItem('token')
+
     const removeAdmin = () => setAdminEmail("");
     const handleAdd = () => {
         const email = coAgentEmail.trim();
@@ -73,7 +86,6 @@ const Contact = () => {
         setPercentage('');
     };
 
-    console.log('agentNotes', agentNotes);
 
 
     const handleRemove = (index: number) => {
@@ -247,6 +259,15 @@ const Contact = () => {
             <div className="grid gap-4">
                 <div className='w-full flex flex-col items-center'>
                     <div className='w-full md:w-[410px] pt-[32px] pb-[100px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                        <div>
+                            {!agentSession && !token &&
+                                <Button
+                                    onClick={() => setShowSignIn(true)}
+                                    className='bg-[#4290E9] w-[180px] h-[35px] rounded-[6px] hover:bg-[#509ffa]'>
+                                    Login
+                                </Button>
+                            }
+                        </div>
                         <div className='grid grid-cols-2 gap-[32px]'>
                             {openDropdown && (
                                 <div className='col-span-2'>
@@ -303,24 +324,26 @@ const Contact = () => {
                             )
 
                             }
-                            <div className='col-span-2 flex items-center justify-between'>
-                                <label className='flex items-center gap-x-[10px] cursor-pointer'>
-                                    <input
-                                        type="checkbox"
-                                        checked={isSplitInvoice}
-                                        onChange={(e) => {
-                                            setIsSplitInvoice(e.target.checked);
-                                            setDraftCoAgents([]);
-                                            setCoAgents([]);
-                                        }}
+                            {token != null &&
+                                <div className='col-span-2 flex items-center justify-between'>
+                                    <label className='flex items-center gap-x-[10px] cursor-pointer'>
+                                        <input
+                                            type="checkbox"
+                                            checked={isSplitInvoice}
+                                            onChange={(e) => {
+                                                setIsSplitInvoice(e.target.checked);
+                                                setDraftCoAgents([]);
+                                                setCoAgents([]);
+                                            }}
 
-                                        className={`w-[18px] h-[18px] ${userType === 'admin' ? 'accent-[#4290E9]' : 'accent-[#6BAE41]'}  rounded-sm border border-[#CCCCCC]`}
-                                    />
-                                    <span className='text-base font-semibold font-raleway text-[#666666]'>
-                                        Split Invoice
-                                    </span>
-                                </label>
-                            </div>
+                                            className={`w-[18px] h-[18px] ${userType === 'admin' ? 'accent-[#4290E9]' : 'accent-[#6BAE41]'}  rounded-sm border border-[#CCCCCC]`}
+                                        />
+                                        <span className='text-base font-semibold font-raleway text-[#666666]'>
+                                            Split Invoice
+                                        </span>
+                                    </label>
+                                </div>
+                            }
                             <div className="col-span-2">
                                 <div className='flex items-center justify-between'>
                                     <p >Co Agents</p>
@@ -590,25 +613,28 @@ const Contact = () => {
                                                                     className="w-full h-[42px] p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] text-[#666666] font-medium"
                                                                     value={userName}
                                                                 />
-                                                                {isEditing ? (
-                                                                    editingNote?.internal === "true" ? (
-                                                                        <p className="text-[#7D7D7D] text-[16px]">
-                                                                            This note is for Internal Use only. Agent will not be able to see or access Note.
-                                                                        </p>
-                                                                    ) : (
-                                                                        <p className="text-[#E06D5E] text-[16px]">
-                                                                            These notes will be viewable by AGENT.
-                                                                        </p>
-                                                                    )
-                                                                ) : activeTab === "appointment" ? (
-                                                                    <p className="text-[#E06D5E] text-[16px]">
-                                                                        These notes will be viewable by AGENT.
-                                                                    </p>
-                                                                ) : (
-                                                                    <p className="text-[#7D7D7D] text-[16px]">
-                                                                        This note is for Internal Use only. Agent will not be able to see or access Note.
-                                                                    </p>
-                                                                )}
+                                                                {token &&
+                                                                    (
+                                                                        isEditing ? (
+                                                                            editingNote?.internal === "true" ? (
+                                                                                <p className="text-[#7D7D7D] text-[16px]">
+                                                                                    This note is for Internal Use only. Agent will not be able to see or access Note.
+                                                                                </p>
+                                                                            ) : (
+                                                                                <p className="text-[#E06D5E] text-[16px]">
+                                                                                    These notes will be viewable by AGENT.
+                                                                                </p>
+                                                                            )
+                                                                        ) : activeTab === "appointment" ? (
+                                                                            <p className="text-[#E06D5E] text-[16px]">
+                                                                                These notes will be viewable by AGENT.
+                                                                            </p>
+                                                                        ) : (
+                                                                            <p className="text-[#7D7D7D] text-[16px]">
+                                                                                This note is for Internal Use only. Agent will not be able to see or access Note.
+                                                                            </p>
+                                                                        ))
+                                                                }
                                                                 <textarea
                                                                     className="h-[180px] w-full p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] text-[#666666]"
                                                                     value={tempNotes}
@@ -647,7 +673,7 @@ const Contact = () => {
                                                 setInternal(false);
                                             }}
                                             className={`px-5 py-1 text-[13px] rounded-[6px] font-bold rounded-l-md transition-colors duration-200 h-[30px]
-  ${activeTab === "appointment" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
+                                            ${activeTab === "appointment" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                                         >
 
                                             Appointment Notes
@@ -658,7 +684,7 @@ const Contact = () => {
                                                 setInternal(true);
                                             }}
                                             className={`px-5 py-1 text-[13px] rounded-[6px] font-bold rounded-l-md transition-colors duration-200 h-[30px]
-  ${activeTab === "agent" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
+                                            ${activeTab === "agent" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                                         >
 
                                             Notes on Agent
@@ -717,6 +743,7 @@ const Contact = () => {
                     </div>
                 </div >
             </div >
+            <RealtorSignInModal open={showSignIn} setOpen={setShowSignIn} setagentSession={setagentSession} />
         </div >
     )
 }
