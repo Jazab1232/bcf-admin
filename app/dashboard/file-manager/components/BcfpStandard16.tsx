@@ -5,6 +5,7 @@ import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
 import FileManagerGallery from "./fileManagerGallery";
+import ImageSourceModal from "./ImageSourceModal";
 
 interface BcfpStandard {
   orderData: Order | null;
@@ -304,31 +305,10 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
   return (
     <div className="w-full items-center justify-center relative font-alexandria">
       {showImageSourceModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
-            <h3 className="text-lg font-semibold mb-4">Select Image Source</h3>
-            <div className="flex gap-4">
-              <button
-                onClick={() => handleImageSourceSelect("local")}
-                className="flex-1 bg-[#4290E9] text-white py-2 px-4 rounded hover:bg-[#4290e9ea] transition-colors"
-              >
-                Upload
-              </button>
-              <button
-                onClick={() => handleImageSourceSelect("gallery")}
-                className="flex-1 bg-[#6BAE41] text-white py-2 px-4 rounded hover:bg-[#6bae41ea] transition-colors"
-              >
-                From Gallery
-              </button>
-            </div>
-            <button
-              onClick={() => setShowImageSourceModal(false)}
-              className="w-full mt-4 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+        <ImageSourceModal
+          onClose={() => setShowImageSourceModal(false)}
+          onSelectSource={handleImageSourceSelect}
+        />
       )}
 
       {showGallery && (

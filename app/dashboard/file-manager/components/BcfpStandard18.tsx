@@ -5,6 +5,7 @@ import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
 import FileManagerGallery from "./fileManagerGallery";
+import ImageSourceModal from "./ImageSourceModal";
 
 interface BcfpStandard {
   orderData: Order | null;
@@ -304,31 +305,10 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
   return (
     <div className="w-full items-center justify-center relative font-alexandria">
       {showImageSourceModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
-            <h3 className="text-lg font-semibold mb-4">Select Image Source</h3>
-            <div className="flex gap-4">
-              <button
-                onClick={() => handleImageSourceSelect("local")}
-                className="flex-1 bg-[#4290E9] text-white py-2 px-4 rounded hover:bg-[#4290e9ea] transition-colors"
-              >
-                Upload
-              </button>
-              <button
-                onClick={() => handleImageSourceSelect("gallery")}
-                className="flex-1 bg-[#6BAE41] text-white py-2 px-4 rounded hover:bg-[#6bae41ea] transition-colors"
-              >
-                From Gallery
-              </button>
-            </div>
-            <button
-              onClick={() => setShowImageSourceModal(false)}
-              className="w-full mt-4 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+        <ImageSourceModal
+          onClose={() => setShowImageSourceModal(false)}
+          onSelectSource={handleImageSourceSelect}
+        />
       )}
 
       {showGallery && (
@@ -369,8 +349,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       : "default",
                   }}
                 />
-  
-                <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+
+                <div className="absolute bottom-3 left-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
                     onClick={() => handleZoom("image1", "in")}
@@ -388,20 +368,20 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <ZoomOut className="w-4 h-4 text-gray-700" />
                   </button>
                 </div>
-  
+
                 <button
                   type="button"
                   onClick={() => openImageSourceModal("image1")}
-                  className="absolute top-[150px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  className="absolute top-[10px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
-  
+
                 <button
                   type="button"
                   onClick={() => handleDelete("image1", fileInputRef1)}
-                  className="absolute top-[150px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  className="absolute top-[10px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
                   <Trash className="w-4 h-4 text-red-500" />
@@ -415,45 +395,45 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 Select Image
               </div>
             )}
-  
+
             <input
               type="file"
               accept="image/*"
-              ref={fileInputRef2}
+              ref={fileInputRef1}
               onChange={(e) => handleImageChange("image1", e)}
               className="hidden"
             />
           </div>
           <div
             className="h-[230px] w-full group border-2 border-[#fff] relative overflow-hidden"
-            onMouseDown={(e) => handleMouseDown("image1", e)}
-            onMouseMove={(e) => handleMouseMove("image1", e)}
-            onMouseUp={() => handleMouseUp("image1")}
-            onMouseLeave={() => handleMouseLeave("image1")}
+            onMouseDown={(e) => handleMouseDown("image2", e)}
+            onMouseMove={(e) => handleMouseMove("image2", e)}
+            onMouseUp={() => handleMouseUp("image2")}
+            onMouseLeave={() => handleMouseLeave("image2")}
           >
-            {images.image1 ? (
+            {images.image2 ? (
               <>
                 <Image
                   unoptimized
-                  src={images.image1}
+                  src={images.image2}
                   alt="uploaded"
                   width={200}
                   height={300}
                   className="w-full h-full object-cover transition-transform duration-150"
                   style={{
-                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                    cursor: dragging.image1
+                    transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
+                    cursor: dragging.image2
                       ? "grabbing"
-                      : scale.image1 > 1
+                      : scale.image2 > 1
                       ? "grab"
                       : "default",
                   }}
                 />
-  
+
                 <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "in")}
+                    onClick={() => handleZoom("image2", "in")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom In"
                   >
@@ -461,27 +441,27 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "out")}
+                    onClick={() => handleZoom("image2", "out")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom Out"
                   >
                     <ZoomOut className="w-4 h-4 text-gray-700" />
                   </button>
                 </div>
-  
+
                 <button
                   type="button"
-                  onClick={() => openImageSourceModal("image1")}
-                  className="absolute top-[150px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => openImageSourceModal("image2")}
+                  className="absolute top-[10px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
-  
+
                 <button
                   type="button"
-                  onClick={() => handleDelete("image1", fileInputRef1)}
-                  className="absolute top-[150px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => handleDelete("image2", fileInputRef2)}
+                  className="absolute top-[10px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
                   <Trash className="w-4 h-4 text-red-500" />
@@ -489,51 +469,51 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => openImageSourceModal("image1")}
+                onClick={() => openImageSourceModal("image2")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
               </div>
             )}
-  
+
             <input
               type="file"
               accept="image/*"
               ref={fileInputRef2}
-              onChange={(e) => handleImageChange("image1", e)}
+              onChange={(e) => handleImageChange("image2", e)}
               className="hidden"
             />
           </div>
           <div
             className="h-[230px] w-full group border-2 border-[#fff] relative overflow-hidden"
-            onMouseDown={(e) => handleMouseDown("image1", e)}
-            onMouseMove={(e) => handleMouseMove("image1", e)}
-            onMouseUp={() => handleMouseUp("image1")}
-            onMouseLeave={() => handleMouseLeave("image1")}
+            onMouseDown={(e) => handleMouseDown("image3", e)}
+            onMouseMove={(e) => handleMouseMove("image3", e)}
+            onMouseUp={() => handleMouseUp("image3")}
+            onMouseLeave={() => handleMouseLeave("image3")}
           >
-            {images.image1 ? (
+            {images.image3 ? (
               <>
                 <Image
                   unoptimized
-                  src={images.image1}
+                  src={images.image3}
                   alt="uploaded"
                   width={200}
                   height={300}
                   className="w-full h-full object-cover transition-transform duration-150"
                   style={{
-                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                    cursor: dragging.image1
+                    transform: `scale(${scale.image3}) translate(${position.image3.x}px, ${position.image3.y}px)`,
+                    cursor: dragging.image3
                       ? "grabbing"
-                      : scale.image1 > 1
+                      : scale.image3 > 1
                       ? "grab"
                       : "default",
                   }}
                 />
-  
+
                 <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "in")}
+                    onClick={() => handleZoom("image3", "in")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom In"
                   >
@@ -541,27 +521,27 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "out")}
+                    onClick={() => handleZoom("image3", "out")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom Out"
                   >
                     <ZoomOut className="w-4 h-4 text-gray-700" />
                   </button>
                 </div>
-  
+
                 <button
                   type="button"
-                  onClick={() => openImageSourceModal("image1")}
-                  className="absolute top-[150px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => openImageSourceModal("image3")}
+                  className="absolute top-[10px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
-  
+
                 <button
                   type="button"
-                  onClick={() => handleDelete("image1", fileInputRef1)}
-                  className="absolute top-[150px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => handleDelete("image3", fileInputRef3)}
+                  className="absolute top-[10px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
                   <Trash className="w-4 h-4 text-red-500" />
@@ -569,51 +549,51 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => openImageSourceModal("image1")}
+                onClick={() => openImageSourceModal("image3")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
               </div>
             )}
-  
+
             <input
               type="file"
               accept="image/*"
-              ref={fileInputRef2}
-              onChange={(e) => handleImageChange("image1", e)}
+              ref={fileInputRef3}
+              onChange={(e) => handleImageChange("image3", e)}
               className="hidden"
             />
           </div>
           <div
             className="h-[230px] w-full group border-2 border-[#fff] relative overflow-hidden"
-            onMouseDown={(e) => handleMouseDown("image1", e)}
-            onMouseMove={(e) => handleMouseMove("image1", e)}
-            onMouseUp={() => handleMouseUp("image1")}
-            onMouseLeave={() => handleMouseLeave("image1")}
+            onMouseDown={(e) => handleMouseDown("image4", e)}
+            onMouseMove={(e) => handleMouseMove("image4", e)}
+            onMouseUp={() => handleMouseUp("image4")}
+            onMouseLeave={() => handleMouseLeave("image4")}
           >
-            {images.image1 ? (
+            {images.image4 ? (
               <>
                 <Image
                   unoptimized
-                  src={images.image1}
+                  src={images.image4}
                   alt="uploaded"
                   width={200}
                   height={300}
                   className="w-full h-full object-cover transition-transform duration-150"
                   style={{
-                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                    cursor: dragging.image1
+                    transform: `scale(${scale.image4}) translate(${position.image4.x}px, ${position.image4.y}px)`,
+                    cursor: dragging.image4
                       ? "grabbing"
-                      : scale.image1 > 1
+                      : scale.image4 > 1
                       ? "grab"
                       : "default",
                   }}
                 />
-  
+
                 <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "in")}
+                    onClick={() => handleZoom("image4", "in")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom In"
                   >
@@ -621,27 +601,27 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "out")}
+                    onClick={() => handleZoom("image4", "out")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom Out"
                   >
                     <ZoomOut className="w-4 h-4 text-gray-700" />
                   </button>
                 </div>
-  
+
                 <button
                   type="button"
-                  onClick={() => openImageSourceModal("image1")}
-                  className="absolute top-[150px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => openImageSourceModal("image4")}
+                  className="absolute top-[10px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
-  
+
                 <button
                   type="button"
-                  onClick={() => handleDelete("image1", fileInputRef1)}
-                  className="absolute top-[150px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => handleDelete("image4", fileInputRef4)}
+                  className="absolute top-[10px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
                   <Trash className="w-4 h-4 text-red-500" />
@@ -649,18 +629,18 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => openImageSourceModal("image1")}
+                onClick={() => openImageSourceModal("image4")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
               </div>
             )}
-  
+
             <input
               type="file"
               accept="image/*"
-              ref={fileInputRef2}
-              onChange={(e) => handleImageChange("image1", e)}
+              ref={fileInputRef4}
+              onChange={(e) => handleImageChange("image4", e)}
               className="hidden"
             />
           </div>
@@ -669,25 +649,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           <div className="absolute place-self-center group z-20">
             <div
               className="w-[200px] h-[130px] relative border-2 border-[#fff] bg-white shadow-md group overflow-hidden"
-              onMouseDown={(e) => handleMouseDown("image6", e)}
-              onMouseMove={(e) => handleMouseMove("image6", e)}
-              onMouseUp={() => handleMouseUp("image6")}
-              onMouseLeave={() => handleMouseLeave("image6")}
+              onMouseDown={(e) => handleMouseDown("image5", e)}
+              onMouseMove={(e) => handleMouseMove("image5", e)}
+              onMouseUp={() => handleMouseUp("image5")}
+              onMouseLeave={() => handleMouseLeave("image5")}
             >
-              {images.image6 ? (
+              {images.image5 ? (
                 <>
                   <Image
                     unoptimized
-                    src={images.image6}
+                    src={images.image5}
                     alt="uploaded"
                     width={200}
                     height={300}
                     className="w-full h-full object-cover transition-transform duration-150"
                     style={{
-                      transform: `scale(${scale.image6}) translate(${position.image6.x}px, ${position.image6.y}px)`,
-                      cursor: dragging.image6
+                      transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
+                      cursor: dragging.image5
                         ? "grabbing"
-                        : scale.image6 > 1
+                        : scale.image5 > 1
                         ? "grab"
                         : "default",
                     }}
@@ -697,7 +677,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="absolute bottom-2 right-2 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                     <button
                       type="button"
-                      onClick={() => handleZoom("image6", "in")}
+                      onClick={() => handleZoom("image5", "in")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom In"
                     >
@@ -705,7 +685,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleZoom("image6", "out")}
+                      onClick={() => handleZoom("image5", "out")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom Out"
                     >
@@ -715,7 +695,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => openImageSourceModal("image6")}
+                    onClick={() => openImageSourceModal("image5")}
                     className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
@@ -723,7 +703,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete("image6", fileInputRef6)}
+                    onClick={() => handleDelete("image5", fileInputRef5)}
                     className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -732,7 +712,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => openImageSourceModal("image6")}
+                  onClick={() => openImageSourceModal("image5")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -741,8 +721,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <input
                 type="file"
                 accept="image/*"
-                ref={fileInputRef6}
-                onChange={(e) => handleImageChange("image6", e)}
+                ref={fileInputRef5}
+                onChange={(e) => handleImageChange("image5", e)}
                 className="hidden"
               />
             </div>
@@ -759,7 +739,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 />
               </div>
               <div className="text-[13px] font-light leading-none mt-0 flex items-center">
-                Number 
+                Number
                 <StyledInput
                   value={roadName}
                   onChange={(e) => setRoadName(e.target.value)}
@@ -782,34 +762,34 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           </div>
           <div
             className="h-[700px] w-full group border-2 border-[#fff] relative overflow-hidden"
-            onMouseDown={(e) => handleMouseDown("image1", e)}
-            onMouseMove={(e) => handleMouseMove("image1", e)}
-            onMouseUp={() => handleMouseUp("image1")}
-            onMouseLeave={() => handleMouseLeave("image1")}
+            onMouseDown={(e) => handleMouseDown("image6", e)}
+            onMouseMove={(e) => handleMouseMove("image6", e)}
+            onMouseUp={() => handleMouseUp("image6")}
+            onMouseLeave={() => handleMouseLeave("image6")}
           >
-            {images.image1 ? (
+            {images.image6 ? (
               <>
                 <Image
                   unoptimized
-                  src={images.image1}
+                  src={images.image6}
                   alt="uploaded"
                   width={200}
                   height={300}
                   className="w-full h-full object-cover transition-transform duration-150"
                   style={{
-                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                    cursor: dragging.image1
+                    transform: `scale(${scale.image6}) translate(${position.image6.x}px, ${position.image6.y}px)`,
+                    cursor: dragging.image6
                       ? "grabbing"
-                      : scale.image1 > 1
+                      : scale.image6 > 1
                       ? "grab"
                       : "default",
                   }}
                 />
 
-                <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                <div className="absolute bottom-14 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "in")}
+                    onClick={() => handleZoom("image6", "in")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom In"
                   >
@@ -817,7 +797,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleZoom("image1", "out")}
+                    onClick={() => handleZoom("image6", "out")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom Out"
                   >
@@ -827,7 +807,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                 <button
                   type="button"
-                  onClick={() => openImageSourceModal("image1")}
+                  onClick={() => openImageSourceModal("image6")}
                   className="absolute top-[150px] right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
@@ -836,7 +816,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                 <button
                   type="button"
-                  onClick={() => handleDelete("image1", fileInputRef1)}
+                  onClick={() => handleDelete("image6", fileInputRef6)}
                   className="absolute top-[150px] right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -845,7 +825,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => openImageSourceModal("image1")}
+                onClick={() => openImageSourceModal("image6")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -855,8 +835,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
             <input
               type="file"
               accept="image/*"
-              ref={fileInputRef2}
-              onChange={(e) => handleImageChange("image1", e)}
+              ref={fileInputRef6}
+              onChange={(e) => handleImageChange("image6", e)}
               className="hidden"
             />
             <div className="absolute bottom-0 right-0 left-0 w-full py-2 place-items-center place-self-center bg-white/75 z-10">
@@ -896,7 +876,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     placeholder="0000"
                   />
                 </div>
-                • 
+                •
                 <div className="inline">
                   <StyledInput
                     value={amount}
@@ -908,12 +888,12 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </div>
             </div>
           </div>
-          <div className="flex gap-4 px-[80px]">
-            <div className="w-[40%]">
+          <div className="flex gap-4 px-[80px] pt-[30px]">
+            <div className="w-[55%]">
               <div className="text-[10px] w-full justify-self-center mt-4 font-normal text-[#ffffff] italic relative z-10 leading-[1.6]">
                 <StyledInput
                   value={description}
-                  rows={9}
+                  rows={7}
                   onChange={(e) => setDescription(e.target.value)}
                   className="font-normal text-[16px] z-20 text-[#ffffff] leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-[#ffffff]"
                   placeholder="This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally unobstructed VIEWS
@@ -926,11 +906,11 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 />
               </div>
             </div>
-            <div className="w-[60%] flex">
+            <div className="w-[45%] flex">
               <div className="w-1/2">
                 <div className="space-y-2 text-[8px]">
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       BY-LAW RESTRICTIONS:
                     </span>
                     <StyledInput
@@ -941,7 +921,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     />
                   </div>
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       MAINT. FEES:
                     </span>
                     <StyledInput
@@ -952,18 +932,20 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     />
                   </div>
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       MAINT. FEES INCLUDE:
                     </span>
                     <StyledInput
                       value={maintenanceFeesInclude}
-                      onChange={(e) => setMaintenanceFeesInclude(e.target.value)}
+                      onChange={(e) =>
+                        setMaintenanceFeesInclude(e.target.value)
+                      }
                       className="font-normal text-[12px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
                       placeholder="Gardening, Garbage Pickup, Gas, Hot Water, Management, Recreation Facility, Other, Caretaker"
                     />
                   </div>
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       FEATURES INCLUDED:
                     </span>
                     <StyledInput
@@ -978,7 +960,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <div className="w-1/2">
                 <div className="space-y-2 text-[8px]">
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       SITE INFLUENCES:
                     </span>
                     <StyledInput
@@ -989,7 +971,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     />
                   </div>
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       AMENITIES:
                     </span>
                     <StyledInput
@@ -1000,7 +982,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     />
                   </div>
                   <div>
-                    <span className="font-bold text-[#B3B394] text-[16px]">
+                    <span className="font-bold text-[#ffffff] text-[16px]">
                       VIEW:
                     </span>
                     <StyledInput
@@ -1008,48 +990,6 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       onChange={(e) => setView(e.target.value)}
                       className="font-normal text-[12px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#FFFFFF] placeholder:font-[500]"
                       placeholder="South & SW - Van Isl."
-                    />
-                  </div>
-                </div>
-              </div>
-              
-              <div className="text-[#B3B394] ">
-                <div className="font-bold text-[16px] flex flex-col gap-1">
-                  <span className="font-normal">CONTACT:</span>
-                  <StyledInput
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    rows={1}
-                    className=" text-[16px] text-[#B3B394] h-[18px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#B3B394] placeholder:font-[500]"
-                    placeholder="FIRSTNAME LASTNAME"
-                  />
-                </div>
-                <StyledInput
-                  value={propertyName}
-                  rows={1}
-                  onChange={(e) => setPropertyName(e.target.value)}
-                  className=" text-[12px] font-thin h-[18px] font- bg-transparent text-left text-white w-full focus:outline-none border-none placeholder-white placeholder:font-[200]"
-                  placeholder="MACDONALD  Realty"
-                />
-                <div className="">
-                  <div className="flex gap-2 text-white text-[12px]">
-                    PHONE:
-                    <StyledInput
-                      value={number}
-                      onChange={(e) => setNumber(e.target.value)}
-                      rows={1}
-                      className="font-thin inline text-[12px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
-                      placeholder="604.000.0000"
-                    />
-                  </div>
-                  <div className="flex gap-2 text-white text-[11px]">
-                    EMAIL:
-                    <StyledInput
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      rows={1}
-                      className="font-thin inline text-[11px] h-[22px] bg-transparent text-left w-[180px] focus:outline-none border-none placeholder-white placeholder:font-[500]"
-                      placeholder="FIRST@LAST.COM"
                     />
                   </div>
                 </div>
@@ -1117,15 +1057,57 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               </filter>
             </defs>
           </svg>
-          <div className="text-left text-black text-[16px]  flex absolute z-10 bottom-10 left-20 w-full">
-            <div className="relative px-4 py-2 z-2 w-[60%] gap-1 flex justify-self-center text-[#2C2E35]">
+          <div className="text-left text-black text-[16px]  flex flex-col absolute z-10 bottom-10 left-20 w-full">
+            <div className="text-[#2C2E35] ">
+              <div className="font-bold text-[16px] flex gap-1 w-[35%]">
+                <span className="font-normal">CONTACT:</span>
+                <StyledInput
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  rows={1}
+                  className=" text-[16px] text-[#2C2E35] h-[18px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#2C2E35] "
+                  placeholder="FIRSTNAME LASTNAME"
+                />
+              </div>
+              <div className="w-[35%]">
+                <StyledInput
+                  value={propertyName}
+                  rows={1}
+                  onChange={(e) => setPropertyName(e.target.value)}
+                  className=" text-[12px] font-normal w-full h-[18px] font- bg-transparent text-left text-[#2C2E35] focus:outline-none border-none placeholder-[#2C2E35] "
+                  placeholder="MACDONALD  Realty"
+                />
+              </div>
+              <div className="w-[35%]">
+                <div className="flex gap-2 text-[#2C2E35] text-[12px]">
+                  PHONE:
+                  <StyledInput
+                    value={number}
+                    onChange={(e) => setNumber(e.target.value)}
+                    rows={1}
+                    className="font-thin inline text-[12px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#2C2E35] placeholder:font-[500]"
+                    placeholder="604.000.0000"
+                  />
+                </div>
+                <div className="flex gap-2 text-[#2C2E35] text-[11px]">
+                  EMAIL:
+                  <StyledInput
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    rows={1}
+                    className="font-thin inline text-[11px] h-[22px] bg-transparent text-left w-[180px] focus:outline-none border-none placeholder-[#2C2E35] placeholder:font-[500]"
+                    placeholder="FIRST@LAST.COM"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="relative py-2 z-2 w-[60%] gap-1 flex justify-self-center text-[#2C2E35]">
               <p className="text-[10px] leading-tight">
-                All information deemed reliable but not guaranteed and
-                should be independently verified. All properties are subject
-                to prior sale, change or withdrawal. Neither listing
-                broker(s) nor BC Floor Plans shall be responsible for any
-                typographical errors, misinformation, misprints and shall be
-                held totally harmless.
+                All information deemed reliable but not guaranteed and should be
+                independently verified. All properties are subject to prior
+                sale, change or withdrawal. Neither listing broker(s) nor BC
+                Floor Plans shall be responsible for any typographical errors,
+                misinformation, misprints and shall be held totally harmless.
               </p>
               <span className="flex flex-col mt-1">
                 <House className="w-4 h-4" />
@@ -1178,8 +1160,6 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           </div>
         </div>
       </div>
-
-      
 
       <div className="relative w-full flex flex-col group bg-[#43454B]">
         <div className="relative px-20 pt-20">
@@ -1271,7 +1251,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
             />
           </div>
         </div>
-          
+
         <div className="relative mt-[35px]">
           <svg
             viewBox="163 79 631 114"

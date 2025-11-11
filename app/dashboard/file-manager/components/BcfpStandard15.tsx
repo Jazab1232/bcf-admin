@@ -4,11 +4,13 @@ import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
+import ImageSourceModal from "./ImageSourceModal";
+import FileManagerGallery from "./fileManagerGallery";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
-const BcfpStandard = ({}: BcfpStandard) => {
+const BcfpStandard = ({ orderData }: BcfpStandard) => {
   const [byLawRestrictions, setByLawRestrictions] = useState("");
   const [maintFees, setMaintFees] = useState("");
   const [maintFeesInclude, setMaintFeesInclude] = useState("");
@@ -31,168 +33,294 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const [sqft, setSqft] = useState("");
   const [builtYear, setBuiltYear] = useState("");
 
-  // --- States ---
-  const [image1, setImage1] = useState<string | null>(null);
-  const [scale, setScale] = useState(1); // zoom level
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const lastPosition = useRef({ x: 0, y: 0 });
-  const [image2, setImage2] = useState<string | null>(null);
-  // const [image3, setImage3] = useState<string | null>(null);
-  const [image4, setImage4] = useState<string | null>(null);
-  const [image5, setImage5] = useState<string | null>(null);
-  const [image6, setImage6] = useState<string | null>(null);
-  const [image7, setImage7] = useState<string | null>(null);
-  // const [image8, setImage8] = useState<string | null>(null);
-  const [image9, setImage9] = useState<string | null>(null);
-  // const [image10, setImage10] = useState<string | null>(null);
-  // const [image11, setImage11] = useState<string | null>(null);
-  // const [image12, setImage12] = useState<string | null>(null);
-  // const [image13, setImage13] = useState<string | null>(null);
-  // const [image14, setImage14] = useState<string | null>(null);
-  // const [image15, setImage15] = useState<string | null>(null);
-  // const [image16, setImage16] = useState<string | null>(null);
+  // --- images States ---
+  const [images, setImages] = useState({
+    image1: null as string | null,
+    image2: null as string | null,
+    image3: null as string | null,
+    image4: null as string | null,
+    image5: null as string | null,
+    image6: null as string | null,
+    image7: null as string | null,
+    image8: null as string | null,
+    image9: null as string | null,
+    image10: null as string | null,
+    image11: null as string | null,
+    image12: null as string | null,
+    image13: null as string | null,
+  });
+  console.log("images", images.image1);
 
+  const [scale, setScale] = useState({
+    image1: 1,
+    image2: 1,
+    image3: 1,
+    image4: 1,
+    image5: 1,
+    image6: 1,
+    image7: 1,
+    image8: 1,
+    image9: 1,
+    image10: 1,
+    image11: 1,
+    image12: 1,
+    image13: 1,
+  });
+
+  const [position, setPosition] = useState({
+    image1: { x: 0, y: 0 },
+    image2: { x: 0, y: 0 },
+    image3: { x: 0, y: 0 },
+    image4: { x: 0, y: 0 },
+    image5: { x: 0, y: 0 },
+    image6: { x: 0, y: 0 },
+    image7: { x: 0, y: 0 },
+    image8: { x: 0, y: 0 },
+    image9: { x: 0, y: 0 },
+    image10: { x: 0, y: 0 },
+    image11: { x: 0, y: 0 },
+    image12: { x: 0, y: 0 },
+    image13: { x: 0, y: 0 },
+  });
+
+  const [dragging, setDragging] = useState({
+    image1: false,
+    image2: false,
+    image3: false,
+    image4: false,
+    image5: false,
+    image6: false,
+    image7: false,
+    image8: false,
+    image9: false,
+    image10: false,
+    image11: false,
+    image12: false,
+    image13: false,
+  });
+
+  const lastPosition = useRef({
+    image1: { x: 0, y: 0 },
+    image2: { x: 0, y: 0 },
+    image3: { x: 0, y: 0 },
+    image4: { x: 0, y: 0 },
+    image5: { x: 0, y: 0 },
+    image6: { x: 0, y: 0 },
+    image7: { x: 0, y: 0 },
+    image8: { x: 0, y: 0 },
+    image9: { x: 0, y: 0 },
+    image10: { x: 0, y: 0 },
+    image11: { x: 0, y: 0 },
+    image12: { x: 0, y: 0 },
+    image13: { x: 0, y: 0 },
+  });
+  const [showImageSourceModal, setShowImageSourceModal] = useState(false);
+  const [currentImageSlot, setCurrentImageSlot] = useState<string | null>(null);
+  const [showGallery, setShowGallery] = useState(false);
   // --- Refs ---
   const fileInputRef1 = useRef<HTMLInputElement | null>(null);
   const fileInputRef2 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef3 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef3 = useRef<HTMLInputElement | null>(null);
   const fileInputRef4 = useRef<HTMLInputElement | null>(null);
   const fileInputRef5 = useRef<HTMLInputElement | null>(null);
   const fileInputRef6 = useRef<HTMLInputElement | null>(null);
   const fileInputRef7 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef8 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef8 = useRef<HTMLInputElement | null>(null);
   const fileInputRef9 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef10 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef11 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef12 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef13 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef14 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef15 = useRef<HTMLInputElement | null>(null);
-  // const fileInputRef16 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef10 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef11 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef12 = useRef<HTMLInputElement | null>(null);
+  const fileInputRef13 = useRef<HTMLInputElement | null>(null);
+  console.log("orderData", orderData);
+  console.log("currentImageSlot", currentImageSlot);
 
   // --- Handlers ---
-  const handleDelete1 = () => {
-    setImage1(null);
-    setScale(1);
-    setPosition({ x: 0, y: 0 });
-    if (fileInputRef1.current) fileInputRef1.current.value = "";
-  };
-
-  const handleImageChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage1(imageURL);
+  const handleImageChange = (
+    key: keyof typeof images,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const url = URL.createObjectURL(file);
+      setImages((prev) => ({ ...prev, [key]: url }));
     }
   };
 
-  const handleZoom = (direction: "in" | "out") => {
+  const handleDelete = (
+    key: keyof typeof images,
+    ref: React.RefObject<HTMLInputElement | null>
+  ) => {
+    setImages((prev) => ({ ...prev, [key]: null }));
+    setScale((prev) => ({ ...prev, [key]: 1 }));
+    setPosition((prev) => ({ ...prev, [key]: { x: 0, y: 0 } }));
+    if (ref.current) ref.current.value = "";
+  };
+
+  const handleZoom = (key: keyof typeof images, direction: "in" | "out") => {
     setScale((prev) => {
-      const newScale = direction === "in" ? prev + 0.1 : prev - 0.1;
-      // reset position when fully zoomed out
-      if (newScale <= 1) setPosition({ x: 0, y: 0 });
-      return Math.min(Math.max(newScale, 1), 3);
+      const newScale = direction === "in" ? prev[key] + 0.1 : prev[key] - 0.1;
+      const bounded = Math.min(Math.max(newScale, 1), 3);
+      if (bounded <= 1) {
+        setPosition((p) => ({ ...p, [key]: { x: 0, y: 0 } }));
+      }
+      return { ...prev, [key]: bounded };
     });
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (scale <= 1) return; // only allow drag when zoomed in
-    setDragging(true);
-    lastPosition.current = { x: e.clientX, y: e.clientY };
+  const handleMouseDown = (key: keyof typeof images, e: React.MouseEvent) => {
+    if (scale[key] <= 1) return;
+    setDragging((prev) => ({ ...prev, [key]: true }));
+    lastPosition.current[key] = { x: e.clientX, y: e.clientY };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastPosition.current.x;
-    const dy = e.clientY - lastPosition.current.y;
+  const handleMouseMove = (key: keyof typeof images, e: React.MouseEvent) => {
+    if (!dragging[key]) return;
+    const dx = e.clientX - lastPosition.current[key].x;
+    const dy = e.clientY - lastPosition.current[key].y;
 
-    setPosition((prev) => {
-      const newPos = { x: prev.x + dx, y: prev.y + dy };
-      return newPos;
-    });
-    lastPosition.current = { x: e.clientX, y: e.clientY };
+    setPosition((prev) => ({
+      ...prev,
+      [key]: { x: prev[key].x + dx, y: prev[key].y + dy },
+    }));
+
+    lastPosition.current[key] = { x: e.clientX, y: e.clientY };
   };
 
-  const handleMouseUp = () => setDragging(false);
-  const handleMouseLeave = () => setDragging(false);
-
-
-  const handleDelete2 = () => {
-    setImage2(null);
-    if (fileInputRef2.current) fileInputRef2.current.value = "";
+  const handleMouseUp = (key: keyof typeof images) => {
+    setDragging((prev) => ({ ...prev, [key]: false }));
   };
-  const handleImageChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage2(imageURL);
+
+  const handleMouseLeave = (key: keyof typeof images) => {
+    setDragging((prev) => ({ ...prev, [key]: false }));
+  };
+
+  const handleImageSourceSelect = (source: "local" | "gallery") => {
+    setShowImageSourceModal(false);
+
+    if (source === "local") {
+      switch (currentImageSlot) {
+        case "image1":
+          fileInputRef1.current?.click();
+          break;
+        case "image2":
+          fileInputRef2.current?.click();
+          break;
+        case "image3":
+          fileInputRef3.current?.click();
+          break;
+        case "image4":
+          fileInputRef4.current?.click();
+          break;
+        case "image5":
+          fileInputRef5.current?.click();
+          break;
+        case "image6":
+          fileInputRef6.current?.click();
+          break;
+        case "image7":
+          fileInputRef7.current?.click();
+          break;
+        case "image8":
+          fileInputRef8.current?.click();
+          break;
+        case "image9":
+          fileInputRef9.current?.click();
+          break;
+        case "image10":
+          fileInputRef10.current?.click();
+          break;
+        case "image11":
+          fileInputRef11.current?.click();
+          break;
+        case "image12":
+          fileInputRef12.current?.click();
+          break;
+        case "image13":
+          fileInputRef13.current?.click();
+          break;
+        default:
+          break;
+      }
+    } else if (source === "gallery") {
+      setShowGallery(true);
     }
   };
 
-  const handleDelete4 = () => {
-    setImage4(null);
-    if (fileInputRef4.current) fileInputRef4.current.value = "";
-  };
-  const handleImageChange4 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage4(imageURL);
+  const handleGalleryImageSelect = (imageUrl: string) => {
+    if (!currentImageSlot) return;
+    console.log("imageUrl", imageUrl);
+
+    switch (currentImageSlot) {
+      case "image1":
+        setImages((prev) => ({ ...prev, image1: imageUrl }));
+        break;
+      case "image2":
+        setImages((prev) => ({ ...prev, image2: imageUrl }));
+        break;
+      case "image3":
+        setImages((prev) => ({ ...prev, image3: imageUrl }));
+        break;
+      case "image4":
+        setImages((prev) => ({ ...prev, image4: imageUrl }));
+        break;
+      case "image5":
+        setImages((prev) => ({ ...prev, image5: imageUrl }));
+        break;
+      case "image6":
+        setImages((prev) => ({ ...prev, image6: imageUrl }));
+        break;
+      case "image7":
+        setImages((prev) => ({ ...prev, image7: imageUrl }));
+        break;
+      case "image8":
+        setImages((prev) => ({ ...prev, image8: imageUrl }));
+        break;
+      case "image9":
+        setImages((prev) => ({ ...prev, image9: imageUrl }));
+        break;
+      case "image10":
+        setImages((prev) => ({ ...prev, image10: imageUrl }));
+        break;
+      case "image11":
+        setImages((prev) => ({ ...prev, image11: imageUrl }));
+        break;
+      case "image12":
+        setImages((prev) => ({ ...prev, image12: imageUrl }));
+        break;
+      case "image13":
+        setImages((prev) => ({ ...prev, image13: imageUrl }));
+        break;
+      default:
+        break;
     }
+    setShowGallery(false);
+    setCurrentImageSlot(null);
   };
 
-  const handleDelete5 = () => {
-    setImage5(null);
-    if (fileInputRef5.current) fileInputRef5.current.value = "";
+  const openImageSourceModal = (imageSlot: string) => {
+    setCurrentImageSlot(imageSlot);
+    setShowImageSourceModal(true);
   };
-  const handleImageChange5 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage5(imageURL);
-    }
-  };
-
-  const handleDelete6 = () => {
-    setImage6(null);
-    if (fileInputRef6.current) fileInputRef6.current.value = "";
-  };
-  const handleImageChange6 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage6(imageURL);
-    }
-  };
-
-  const handleDelete7 = () => {
-    setImage7(null);
-    if (fileInputRef7.current) fileInputRef7.current.value = "";
-  };
-  const handleImageChange7 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage7(imageURL);
-    }
-  };
-
-  const handleDelete9 = () => {
-    setImage9(null);
-    if (fileInputRef9.current) fileInputRef9.current.value = "";
-  };
-  const handleImageChange9 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage9(imageURL);
-    }
-  };
-
 
   return (
     <>
+      {showImageSourceModal && (
+        <ImageSourceModal
+          onClose={() => setShowImageSourceModal(false)}
+          onSelectSource={handleImageSourceSelect}
+        />
+      )}
+
+      {showGallery && (
+        <FileManagerGallery
+          isOpen={showGallery}
+          onClose={() => {
+            setShowGallery(false);
+            setCurrentImageSlot(null);
+          }}
+          onImageSelect={handleGalleryImageSelect}
+        />
+      )}
       <div className="flex">
         <div className="w-[70%] py-[40px] pl-[70px] pr-[20px] relative bg-[#229AD6]">
           <div className="text-[28px] justify-center font-light leading-none mt-0 text-[#ffffff] flex">
@@ -226,22 +354,27 @@ const BcfpStandard = ({}: BcfpStandard) => {
           </div>
           <div
             className="w-[700px] h-[400px] border-2 border-white relative overflow-hidden flex items-center justify-self-center justify-center group select-none bg-black/10"
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
+            onMouseMove={(e) => handleMouseMove("image1", e)}
+            onMouseUp={() => handleMouseUp("image1")}
+            onMouseLeave={() => handleMouseLeave("image1")}
           >
-            {image1 ? (
+            {images.image1 ? (
               <>
                 <div
                   className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
-                  onMouseDown={handleMouseDown}
+                  onMouseDown={(e) => handleMouseDown("image1", e)}
                   style={{
-                    transform: `scale(${scale}) translate(${position.x / scale}px, ${position.y / scale}px)`,
-                    transition: dragging ? "none" : "transform 0.2s ease-out",
+                    transform: `scale(${scale.image1}) translate(${
+                      position.image1.x / scale.image1
+                    }px, ${position.image1.y / scale.image1}px)`,
+                    transition: dragging.image1
+                      ? "none"
+                      : "transform 0.2s ease-out",
                   }}
                 >
                   <Image
-                    src={image1}
+                    unoptimized
+                    src={images.image1}
                     alt="uploaded"
                     width={700}
                     height={400}
@@ -253,7 +386,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                   <button
                     type="button"
-                    onClick={() => handleZoom("in")}
+                    onClick={() => handleZoom("image1", "in")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom In"
                   >
@@ -261,7 +394,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleZoom("out")}
+                    onClick={() => handleZoom("image1", "out")}
                     className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                     title="Zoom Out"
                   >
@@ -272,7 +405,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 {/* Edit & Delete */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef1.current?.click()}
+                  onClick={() => openImageSourceModal("image1")}
                   className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
@@ -281,7 +414,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                 <button
                   type="button"
-                  onClick={handleDelete1}
+                  onClick={() => handleDelete("image1", fileInputRef1)}
                   className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -290,7 +423,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef1.current?.click()}
+                onClick={() => openImageSourceModal("image1")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -301,10 +434,11 @@ const BcfpStandard = ({}: BcfpStandard) => {
               type="file"
               accept="image/*"
               ref={fileInputRef1}
-              onChange={handleImageChange1}
+              onChange={(e) => handleImageChange("image1", e)}
               className="hidden"
             />
           </div>
+
           <div className="font-bold text-[18px] mt-3 text-[#FFFFFF] flex flex-wrap justify-center gap-2">
             <div className="inline">
               <StyledInput
@@ -332,8 +466,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 placeholder="000"
               />
             </div>
-            SQ FT •
-            BUILT IN
+            SQ FT • BUILT IN
             <div className="inline">
               <StyledInput
                 value={builtYear}
@@ -362,27 +495,69 @@ const BcfpStandard = ({}: BcfpStandard) => {
             />
           </div>
           <div className="grid grid-cols-2 gap-3 w-[700px] justify-self-center mt-4">
-            <div className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-              {image4 ? (
+            <div
+              className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group select-none bg-black/10"
+              onMouseMove={(e) => handleMouseMove("image4", e)}
+              onMouseUp={() => handleMouseUp("image4")}
+              onMouseLeave={() => handleMouseLeave("image4")}
+            >
+              {images.image4 ? (
                 <>
-                  <Image
-                    src={image4}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover"
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                    onMouseDown={(e) => handleMouseDown("image4", e)}
+                    style={{
+                      transform: `scale(${scale.image4}) translate(${
+                        position.image4.x / scale.image4
+                      }px, ${position.image4.y / scale.image4}px)`,
+                      transition: dragging.image4
+                        ? "none"
+                        : "transform 0.2s ease-out",
+                    }}
+                  >
+                    <Image
+                      unoptimized
+                      src={images.image4}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image4", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image4", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit & Delete */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef2.current?.click()}
+                    onClick={() => openImageSourceModal("image4")}
                     className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
                   <button
                     type="button"
-                    onClick={handleDelete4}
+                    onClick={() => handleDelete("image4", fileInputRef4)}
                     className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -391,41 +566,85 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef4.current?.click()}
+                  onClick={() => openImageSourceModal("image4")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
                 </div>
               )}
+
               <input
                 type="file"
                 accept="image/*"
                 ref={fileInputRef4}
-                onChange={handleImageChange4}
+                onChange={(e) => handleImageChange("image4", e)}
                 className="hidden"
               />
             </div>
-            <div className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-              {image5 ? (
+
+            <div
+              className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group select-none bg-black/10"
+              onMouseMove={(e) => handleMouseMove("image5", e)}
+              onMouseUp={() => handleMouseUp("image5")}
+              onMouseLeave={() => handleMouseLeave("image5")}
+            >
+              {images.image5 ? (
                 <>
-                  <Image
-                    src={image5}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover"
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                    onMouseDown={(e) => handleMouseDown("image5", e)}
+                    style={{
+                      transform: `scale(${scale.image5}) translate(${
+                        position.image5.x / scale.image5
+                      }px, ${position.image5.y / scale.image5}px)`,
+                      transition: dragging.image5
+                        ? "none"
+                        : "transform 0.2s ease-out",
+                    }}
+                  >
+                    <Image
+                      unoptimized
+                      src={images.image5}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image5", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image5", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit & Delete */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef5.current?.click()}
+                    onClick={() => openImageSourceModal("image5")}
                     className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
                   <button
                     type="button"
-                    onClick={handleDelete5}
+                    onClick={() => handleDelete("image5", fileInputRef5)}
                     className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -434,41 +653,84 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef5.current?.click()}
+                  onClick={() => openImageSourceModal("image5")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
                 </div>
               )}
+
               <input
                 type="file"
                 accept="image/*"
                 ref={fileInputRef5}
-                onChange={handleImageChange5}
+                onChange={(e) => handleImageChange("image5", e)}
                 className="hidden"
               />
             </div>
-            <div className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-              {image6 ? (
+            <div
+              className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group select-none bg-black/10"
+              onMouseMove={(e) => handleMouseMove("image6", e)}
+              onMouseUp={() => handleMouseUp("image6")}
+              onMouseLeave={() => handleMouseLeave("image6")}
+            >
+              {images.image6 ? (
                 <>
-                  <Image
-                    src={image6}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover"
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                    onMouseDown={(e) => handleMouseDown("image6", e)}
+                    style={{
+                      transform: `scale(${scale.image6}) translate(${
+                        position.image6.x / scale.image6
+                      }px, ${position.image6.y / scale.image6}px)`,
+                      transition: dragging.image6
+                        ? "none"
+                        : "transform 0.2s ease-out",
+                    }}
+                  >
+                    <Image
+                      unoptimized
+                      src={images.image6}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-3 left-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image6", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image6", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit & Delete */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef6.current?.click()}
+                    onClick={() => openImageSourceModal("image6")}
                     className="absolute top-4 left-2 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
                   <button
                     type="button"
-                    onClick={handleDelete6}
+                    onClick={() => handleDelete("image6", fileInputRef6)}
                     className="absolute top-4 left-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -477,41 +739,84 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef6.current?.click()}
+                  onClick={() => openImageSourceModal("image6")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
                 </div>
               )}
+
               <input
                 type="file"
                 accept="image/*"
                 ref={fileInputRef6}
-                onChange={handleImageChange6}
+                onChange={(e) => handleImageChange("image6", e)}
                 className="hidden"
               />
             </div>
-            <div className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-              {image7 ? (
+            <div
+              className="w-full h-[180px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group select-none bg-black/10"
+              onMouseMove={(e) => handleMouseMove("image7", e)}
+              onMouseUp={() => handleMouseUp("image7")}
+              onMouseLeave={() => handleMouseLeave("image7")}
+            >
+              {images.image7 ? (
                 <>
-                  <Image
-                    src={image7}
-                    alt="uploaded"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover"
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                    onMouseDown={(e) => handleMouseDown("image7", e)}
+                    style={{
+                      transform: `scale(${scale.image7}) translate(${
+                        position.image7.x / scale.image7
+                      }px, ${position.image7.y / scale.image7}px)`,
+                      transition: dragging.image7
+                        ? "none"
+                        : "transform 0.2s ease-out",
+                    }}
+                  >
+                    <Image
+                      unoptimized
+                      src={images.image7}
+                      alt="uploaded"
+                      width={200}
+                      height={300}
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image7", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image7", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit & Delete */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef7.current?.click()}
+                    onClick={() => openImageSourceModal("image7")}
                     className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
                   <button
                     type="button"
-                    onClick={handleDelete7}
+                    onClick={() => handleDelete("image7", fileInputRef7)}
                     className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -520,17 +825,18 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef7.current?.click()}
+                  onClick={() => openImageSourceModal("image7")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
                 </div>
               )}
+
               <input
                 type="file"
                 accept="image/*"
                 ref={fileInputRef7}
-                onChange={handleImageChange7}
+                onChange={(e) => handleImageChange("image7", e)}
                 className="hidden"
               />
             </div>
@@ -584,34 +890,79 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </svg>
             </span>
             <p className="text-[10px] font-thin leading-tight">
-              All information deemed reliable but not guaranteed and should be independently verified. All properties are subject to prior sale, change or withdrawal.
-              Neither listing broker(s) nor BC Floor Plans shall be responsible for any typographical errors, misinformation, misprints and shall be held totally harmless.
+              All information deemed reliable but not guaranteed and should be
+              independently verified. All properties are subject to prior sale,
+              change or withdrawal. Neither listing broker(s) nor BC Floor Plans
+              shall be responsible for any typographical errors, misinformation,
+              misprints and shall be held totally harmless.
             </p>
           </div>
           <hr className="absolute top-0 right-2 border-l-4 border-white border-dotted h-full w-0" />
         </div>
         <div className="w-[30%] pr-[70px] pl-[20px] py-[40px] bg-[#72C3EC]">
-          <div className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group">
-            {image9 ? (
+          <div
+            className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group select-none bg-black/10"
+            onMouseMove={(e) => handleMouseMove("image9", e)}
+            onMouseUp={() => handleMouseUp("image9")}
+            onMouseLeave={() => handleMouseLeave("image9")}
+          >
+            {images.image9 ? (
               <>
-                <Image
-                  src={image9}
-                  alt="uploaded"
-                  width={200}
-                  height={300}
-                  className="w-full h-full object-cover"
-                />
+                <div
+                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                  onMouseDown={(e) => handleMouseDown("image9", e)}
+                  style={{
+                    transform: `scale(${scale.image9}) translate(${
+                      position.image9.x / scale.image9
+                    }px, ${position.image9.y / scale.image9}px)`,
+                    transition: dragging.image9
+                      ? "none"
+                      : "transform 0.2s ease-out",
+                  }}
+                >
+                  <Image
+                    unoptimized
+                    src={images.image9}
+                    alt="uploaded"
+                    width={200}
+                    height={300}
+                    className="w-full h-full object-cover pointer-events-none"
+                  />
+                </div>
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image9", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image9", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit & Delete */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef9.current?.click()}
+                  onClick={() => openImageSourceModal("image9")}
                   className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
+
                 <button
                   type="button"
-                  onClick={handleDelete9}
+                  onClick={() => handleDelete("image9", fileInputRef9)}
                   className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -620,20 +971,22 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef9.current?.click()}
+                onClick={() => openImageSourceModal("image9")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
               </div>
             )}
+
             <input
               type="file"
               accept="image/*"
               ref={fileInputRef9}
-              onChange={handleImageChange9}
+              onChange={(e) => handleImageChange("image9", e)}
               className="hidden"
             />
           </div>
+
           <div className="grid grid-cols-2 text-white">
             <div>
               <div>
@@ -719,22 +1072,61 @@ const BcfpStandard = ({}: BcfpStandard) => {
             </div>
           </div>
           <div className="group z-10">
-            <div className="w-[220px] h-[125px] relative bg-white shadow-md">
-              {/* logo */}
-              {image2 ? (
+            <div
+              className="w-full h-auto relative bg-white group select-none overflow-hidden"
+              onMouseMove={(e) => handleMouseMove("image2", e)}
+              onMouseUp={() => handleMouseUp("image2")}
+              onMouseLeave={() => handleMouseLeave("image2")}
+            >
+              {images.image2 ? (
                 <>
-                  <Image
-                    src={image2}
-                    alt="selected"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover "
-                  />
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                    onMouseDown={(e) => handleMouseDown("image2", e)}
+                    style={{
+                      transform: `scale(${scale.image2}) translate(${
+                        position.image2.x / scale.image2
+                      }px, ${position.image2.y / scale.image2}px)`,
+                      transition: dragging.image2
+                        ? "none"
+                        : "transform 0.2s ease-out",
+                    }}
+                  >
+                    <Image
+                      unoptimized
+                      src={images.image2}
+                      alt="selected"
+                      width={700}
+                      height={700}
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  </div>
 
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image2", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image2", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit & Delete */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef2.current?.click()}
-                    className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    onClick={() => openImageSourceModal("image2")}
+                    className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
@@ -742,8 +1134,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={handleDelete2}
-                    className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                    onClick={() => handleDelete("image2", fileInputRef2)}
+                    className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
                     <Trash className="w-4 h-4 text-red-500" />
@@ -751,8 +1143,8 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef2.current?.click()}
-                  className="w-full h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                  onClick={() => openImageSourceModal("image2")}
+                  className="w-full h-[700px] bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
                 </div>
@@ -762,7 +1154,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 type="file"
                 accept="image/*"
                 ref={fileInputRef2}
-                onChange={handleImageChange2}
+                onChange={(e) => handleImageChange("image2", e)}
                 className="hidden"
               />
             </div>
@@ -830,57 +1222,94 @@ const BcfpStandard = ({}: BcfpStandard) => {
           <hr className="h-3 rotate-180 border-t-4 border-white border-dotted " />
         </div>
         <div className="group z-10 px-[80px]">
-            <div className="w-full h-auto relative bg-white">
-              {/* logo */}
-              {image2 ? (
-                <>
-                  <Image
-                    src={image2}
-                    alt="selected"
-                    width={200}
-                    height={300}
-                    className="w-full h-full object-cover "
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef2.current?.click()}
-                    className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Edit image"
-                  >
-                    <Pencil className="w-4 h-4 text-gray-700" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleDelete2}
-                    className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                    title="Delete image"
-                  >
-                    <Trash className="w-4 h-4 text-red-500" />
-                  </button>
-                </>
-              ) : (
+          <div
+            className="w-full h-auto relative bg-white group select-none overflow-hidden"
+            onMouseMove={(e) => handleMouseMove("image8", e)}
+            onMouseUp={() => handleMouseUp("image8")}
+            onMouseLeave={() => handleMouseLeave("image8")}
+          >
+            {images.image8 ? (
+              <>
                 <div
-                  onClick={() => fileInputRef2.current?.click()}
-                  className="w-full h-[700px] bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+                  className="w-full h-full flex items-center justify-center transition-transform duration-100 cursor-grab active:cursor-grabbing"
+                  onMouseDown={(e) => handleMouseDown("image8", e)}
+                  style={{
+                    transform: `scale(${scale.image8}) translate(${
+                      position.image8.x / scale.image8
+                    }px, ${position.image8.y / scale.image8}px)`,
+                    transition: dragging.image8
+                      ? "none"
+                      : "transform 0.2s ease-out",
+                  }}
                 >
-                  Select Image
+                  <Image
+                    unoptimized
+                    src={images.image8}
+                    alt="selected"
+                    width={700}
+                    height={700}
+                    className="w-full h-full object-cover pointer-events-none"
+                  />
                 </div>
-              )}
 
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef2}
-                onChange={handleImageChange2}
-                className="hidden"
-              />
-            </div>
+                {/* Zoom Controls */}
+                <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image8", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image8", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit & Delete */}
+                <button
+                  type="button"
+                  onClick={() => openImageSourceModal("image8")}
+                  className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  title="Edit image"
+                >
+                  <Pencil className="w-4 h-4 text-gray-700" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete("image8", fileInputRef8)}
+                  className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  title="Delete image"
+                >
+                  <Trash className="w-4 h-4 text-red-500" />
+                </button>
+              </>
+            ) : (
+              <div
+                onClick={() => openImageSourceModal("image8")}
+                className="w-full h-[700px] bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
+              >
+                Select Image
+              </div>
+            )}
+
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef8}
+              onChange={(e) => handleImageChange("image8", e)}
+              className="hidden"
+            />
           </div>
+        </div>
       </div>
-
-      
     </>
   );
 };
