@@ -47,7 +47,7 @@ export interface ResetPassword {
   current_password: string;
 }
 
-function payloadToFormData(payload: AgentPayload): FormData {
+export function payloadToFormData(payload: AgentPayload): FormData {
   const formData = new FormData();
 
   Object.entries(payload).forEach(([key, value]) => {

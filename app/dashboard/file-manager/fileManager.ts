@@ -259,3 +259,26 @@ export async function UpdateFloorPhotosData(
 
     return response.json();
 }
+
+export async function DownloadFile(
+    token: string,
+    fileUuid: string
+) {
+    const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/tours/files/${fileUuid}/download`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        }
+    );
+
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || `Upload failed with status ${response.status}`);
+    }
+
+    return response
+}

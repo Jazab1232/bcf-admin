@@ -11,7 +11,7 @@ import { toast } from 'sonner'
 import { SaveModal } from '@/components/SaveModal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import CategoryDialog from '@/components/CategoryDialog'
-import { CleanedProductOption, CreateService, GetCategories, GetOneService, GetServices, UpdateService } from '../services'
+import { CleanedProductOption, CreatePackage, CreateService, GetCategories, GetOneService, GetServices, UpdateService } from '../services'
 import { useParams, useRouter } from 'next/navigation'
 import { Services } from '../page'
 import DropdownActions from '@/components/DropdownActions'
@@ -93,13 +93,7 @@ const ServicesFrom = () => {
     const { isDirty, setIsDirty } = useUnsaved();
     useUnsavedChangesWarning(isDirty)
     const isPopulatingData = useRef(false);
-
-
-    console.log('categoryObject', categoryObject);
-    console.log('category', category);
-    console.log('services', services);
-    console.log('selectedServices', selectedServices);
-
+    const isPackageCategory = categoryObject?.name.toLowerCase() === 'package';
 
     const addOption = () => {
         setOptions([
@@ -228,69 +222,6 @@ const ServicesFrom = () => {
         };
     }, []);
 
-    // const handleUpdateVendorStatus = async (
-    //     vendorServiceUuid: string,
-    //     status: boolean,
-    //     serviceUuid: string
-    // ) => {
-    //     try {
-    //         const token = localStorage.getItem('token') || '';
-
-    //         const payload = {
-    //             status,
-    //             _method: 'POST',
-    //         };
-
-    //         const response = await UpdateVendorServiceStatus(vendorServiceUuid, payload, token);
-
-    //         toast.success('Vendor service status updated successfully');
-
-    //         setCurrentService((prev) =>
-    //             prev && prev.uuid === serviceUuid
-    //                 ? {
-    //                     ...prev,
-    //                     vendor_services: prev.vendor_services.map((vs) =>
-    //                         vs.uuid === vendorServiceUuid ? { ...vs, status } : vs
-    //                     ),
-    //                 }
-    //                 : prev
-    //         );
-    //         return response;
-    //     } catch (error: unknown) {
-    //         if (error instanceof Error) {
-    //             console.error(error.message);
-    //             toast.error(error.message || 'Failed to update vendor status');
-    //         }
-    //     }
-    // };
-
-    // const handleDelete = async (vendorServiceUuid: string) => {
-    //     try {
-    //         const token = localStorage.getItem('token') || '';
-    //         await DeleteVendorService(vendorServiceUuid, token);
-
-    //         toast.success('Service deleted successfully');
-    //         setCurrentService((prev) =>
-    //             prev
-    //                 ? {
-    //                     ...prev,
-    //                     vendor_services: prev.vendor_services.filter(
-    //                         (vs) => vs.uuid !== vendorServiceUuid
-    //                     ),
-    //                 }
-    //                 : prev
-    //         );
-    //     } catch (error) {
-    //         if (error instanceof Error) {
-    //             console.error('Delete failed:', error.message);
-    //             toast.error(error.message || 'Failed to delete user');
-    //         } else {
-    //             console.error('Delete failed:', error);
-    //             toast.error('Failed to delete service');
-    //         }
-    //     }
-    // };
-
     const handleDeleteOption = (uuid?: string) => {
         if (!currentService) return;
 
@@ -326,93 +257,104 @@ const ServicesFrom = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         try {
-            //setIsLoading(true)
+            setIsLoading(true);
             const token = localStorage.getItem("token") || "";
 
-            const isOptionValid = (opt: ProductOption) => {
-                return (
-                    opt.title?.trim() !== '' ||
-                    !!opt.amount ||
-                    !!opt.service_duration ||
-                    !!opt.quantity ||
-                    !!opt.sq_ft_rate ||
-                    (opt.sq_ft_range?.trim() !== '')
-                );
-            };
-
-            const allOptions = [
-                ...(currentService?.product_options || []),
-                ...options.filter(isOptionValid)
-            ];
-            const cleanedProductOptions: CleanedProductOption[] = allOptions.map(option => {
-                const baseOption: CleanedProductOption = {
-                    title: option.title,
-                    amount: option.amount,
-                    min_price: option.min_price
-
+            // For Package Category
+            if (isPackageCategory) {
+                const packagePayload = {
+                    name: serviceName,
+                    discount: Number(discount),
+                    service_ids: selectedServices,
+                    status: 0
                 };
-                if (option.min_price !== undefined && option.min_price !== null && Number(option.min_price) !== 0) {
-                    baseOption.min_price = option.min_price;
+
+                if (ServiceId) {
+                    // await UpdateService(packagePayload, token, ServiceId);
+                    toast.success("Package updated successfully");
+                } else {
+                    // Create package
+                    await CreatePackage(packagePayload, token);
+                    toast.success("Package created successfully");
                 }
-                if (categoryObject?.type.includes('area')) {
-                    baseOption.sq_ft_rate = option.sq_ft_rate?.toString();
-                    baseOption.sq_ft_range = option.sq_ft_range?.toString();
-                }
-
-                if (categoryObject?.type.includes('quantity')) {
-                    baseOption.quantity = option.quantity;
-                }
-
-                if (Number(categoryObject?.duration) == 1) {
-                    baseOption.service_duration = option.service_duration;
-                }
-
-                return baseOption;
-            });
-
-            const combinedAddOns = [
-                ...(currentService?.service_add_ons || []),
-                ...addOns
-            ];
-
-            const cleanedAddOns = combinedAddOns.filter(addon =>
-                addon.title?.trim() !== '' || addon.amount?.toString().trim() !== ''
-            );
-
-
-
-            const payload = {
-                name: serviceName,
-                category_id: category,
-                description: ServiceDescription,
-                background_color: `#${background.replace(/^#/, "")}`,
-                // background_color: background,
-                border_color: `#${border.replace(/^#/, "")}`,
-                // border_color: border,
-                thumbnail: thumbnailFile,
-                product_options: cleanedProductOptions,
-                add_ons: cleanedAddOns
-            };
-
-            console.log('payload', payload);
-
-            if (ServiceId) {
-                await UpdateService(payload, token, ServiceId);
-                toast.success("Service updated successfully");
-                setIsLoading(true)
-                setOpen(true)
-                router.push('/dashboard/services');
-                setIsLoading(false)
-                setIsDirty(false)
-            } else {
-                await CreateService(payload, token);
-                toast.success("Service created successfully");
-                setIsLoading(true)
-                setOpen(true)
-                router.push('/dashboard/services');
-                setIsLoading(false)
-                setIsDirty(false)
             }
+            // For Regular Service Category
+            else {
+                const isOptionValid = (opt: ProductOption) => {
+                    return (
+                        opt.title?.trim() !== '' ||
+                        !!opt.amount ||
+                        !!opt.service_duration ||
+                        !!opt.quantity ||
+                        !!opt.sq_ft_rate ||
+                        (opt.sq_ft_range?.trim() !== '')
+                    );
+                };
+
+                const allOptions = [
+                    ...(currentService?.product_options || []),
+                    ...options.filter(isOptionValid)
+                ];
+                const cleanedProductOptions: CleanedProductOption[] = allOptions.map(option => {
+                    const baseOption: CleanedProductOption = {
+                        title: option.title,
+                        amount: option.amount,
+                        min_price: option.min_price
+                    };
+
+                    if (option.min_price !== undefined && option.min_price !== null && Number(option.min_price) !== 0) {
+                        baseOption.min_price = option.min_price;
+                    }
+                    if (categoryObject?.type.includes('area')) {
+                        baseOption.sq_ft_rate = option.sq_ft_rate?.toString();
+                        baseOption.sq_ft_range = option.sq_ft_range?.toString();
+                    }
+
+                    if (categoryObject?.type.includes('quantity')) {
+                        baseOption.quantity = option.quantity;
+                    }
+
+                    if (Number(categoryObject?.duration) == 1) {
+                        baseOption.service_duration = option.service_duration;
+                    }
+
+                    return baseOption;
+                });
+
+                const combinedAddOns = [
+                    ...(currentService?.service_add_ons || []),
+                    ...addOns
+                ];
+
+                const cleanedAddOns = combinedAddOns.filter(addon =>
+                    addon.title?.trim() !== '' || addon.amount?.toString().trim() !== ''
+                );
+
+                const payload = {
+                    name: serviceName,
+                    category_id: category,
+                    description: ServiceDescription,
+                    background_color: `#${background.replace(/^#/, "")}`,
+                    border_color: `#${border.replace(/^#/, "")}`,
+                    thumbnail: thumbnailFile,
+                    product_options: cleanedProductOptions,
+                    add_ons: cleanedAddOns
+                };
+
+                if (ServiceId) {
+                    await UpdateService(payload, token, ServiceId);
+                    toast.success("Service updated successfully");
+                } else {
+                    await CreateService(payload, token);
+                    toast.success("Service created successfully");
+                }
+            }
+
+            setOpen(true);
+            router.push('/dashboard/services');
+            setIsLoading(false);
+            setIsDirty(false);
+
         } catch (error) {
             setIsLoading(false);
             setOpen(false);
@@ -425,7 +367,6 @@ const ServicesFrom = () => {
                 const normalizedErrors: Record<string, string[]> = {};
 
                 Object.entries(apiError.errors).forEach(([key, messages]) => {
-                    // Keep the full key, including dot-notation (e.g., product_options.0.title)
                     if (!normalizedErrors[key]) {
                         normalizedErrors[key] = [];
                     }
@@ -433,9 +374,6 @@ const ServicesFrom = () => {
                 });
 
                 setFieldErrors(normalizedErrors);
-
-                // const firstError = Object.values(normalizedErrors).flat()[0];
-                // toast.error(firstError || 'Validation error');
                 toast.error('Validation error kindly re-check your form');
             } else if (error instanceof Error) {
                 toast.error(error.message);
@@ -444,8 +382,10 @@ const ServicesFrom = () => {
                 toast.error('Failed to submit user data');
             }
         }
-
     };
+
+    console.log('selectedServices', selectedServices);
+
 
     return (
         <div className='font-alexandria pb-[80px]'>

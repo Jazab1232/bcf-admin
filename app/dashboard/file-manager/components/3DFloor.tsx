@@ -48,7 +48,7 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
     const unbrandedApiLink = filesData?.links.find(
         (link) => link.type === "unbranded" && link.service?.uuid === currentService?.uuid
     )?.link;
-    const currentServiceOption = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
+    const currentBookedService = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleAddPayment = (paymentData: any) => {
@@ -179,7 +179,7 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
                             <span className={`${userType}-text font-bold`}>
                                 {currentService ? currentService.name : '3D Tour'}
                             </span>
-                            <span className='text-[12px] text-[#7D7D7D]'>{currentServiceOption?.option.title}</span>
+                            <span className='text-[12px] text-[#7D7D7D]'>{currentBookedService?.option.title}</span>
 
                         </p>
                     </div>
@@ -200,18 +200,17 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
                         />
                         {userType === 'agent' &&
                             <div className='flex flex-col justify-center items-center mr-4'>
-                                <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
-                                <p className='text-[#7D7D7D] text-[12px]'>{currentServiceOption?.option.title}</p>
+                                <p className='text-[18px] text-[#6BAE41]'>${currentBookedService?.option.amount}</p>
+                                <p className='text-[#7D7D7D] text-[12px]'>{currentBookedService?.option.title}</p>
                             </div>
                         }
                         {userType === 'agent' &&
                             <Button
-                                onClick={() => setOpenPaymentModal(true)}
                                 className={`h-[32px] w-[150px] flex justify-center items-center 
-                                                                              ${paymentSuccess
+                                                                                                ${paymentSuccess
                                         ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
                                         : "bg-[#DC9600] hover:bg-[#eda304]"}`
-                                }>{paymentSuccess ? 'Paid' : 'UnPaid'}</Button>
+                                }>{currentBookedService?.payment_status == 'PAID' ? 'Paid' : 'UnPaid'}</Button>
                         }
                         <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
 
@@ -244,7 +243,7 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
                 <Button
                     onClick={() => setOpenUpgrade(true)}
                     className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
-                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentServiceOption?.option} />
+                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentBookedService?.option} />
             </div>
             <div className='flex flex-col items-center justify-center my-4'>
                 <div className='w-[410px]'>
@@ -252,6 +251,7 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
                     <Input
                         className='w-full h-[42px] text-[#666666]'
                         value={brandedLink}
+                        readOnly={userType === 'agent'}
                         onChange={(e) => handleLinkChange("branded", e.target.value)}
                     />
                 </div>
@@ -261,6 +261,7 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
                     <Input
                         className='w-full h-[42px] text-[#666]'
                         value={unbrandedLink}
+                        readOnly={userType === 'agent'}
                         onChange={(e) => handleLinkChange("unbranded", e.target.value)}
                     />
                 </div>

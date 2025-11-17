@@ -58,6 +58,12 @@ interface ServicePayload {
     updated_at?: string;
     add_ons?: AddOns[]
 }
+interface PackagePayload {
+    name: string;
+    discount: number;
+    service_ids: string[];
+    status?: boolean | number;
+}
 export interface UpdateServicePayload {
     status?: boolean,
 
@@ -114,6 +120,30 @@ function payloadToFormData(payload: ServicePayload): FormData {
 
 
 export function categoryPayloadToFormData(payload: CategoryPayload): FormData {
+    const formData = new FormData();
+
+    for (const [key, value] of Object.entries(payload)) {
+        if (
+            value === undefined ||
+            value === null ||
+            value === '' ||
+            (Array.isArray(value) && value.length === 0)
+        ) {
+            continue;
+        }
+
+        if (Array.isArray(value)) {
+            value.forEach((item, index) => {
+                formData.append(`${key}[${index}]`, item);
+            });
+        } else {
+            formData.append(key, String(value));
+        }
+    }
+
+    return formData;
+}
+export function packagePayloadToFormData(payload: PackagePayload): FormData {
     const formData = new FormData();
 
     for (const [key, value] of Object.entries(payload)) {
@@ -219,6 +249,56 @@ export async function CreateService(payload: ServicePayload, token: string) {
 
     const formData = payloadToFormData(payload)
     const response = await fetch(`${API_URL}/services`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed');
+        (error as FetchErrors).errors = data.errors;
+        throw error;
+    }
+
+    return data;
+}
+
+export async function GetPackages(token: string) {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    try {
+        const response = await fetch(`${API_URL}/packages`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || `Request failed with status ${response.status}`);
+        }
+
+        const adminData = await response.json();
+        return adminData;
+    } catch (error) {
+        console.error("Failed to fetch admin data:", error);
+        throw error;
+    }
+}
+
+export async function CreatePackage(payload: PackagePayload, token: string) {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    console.log('payload', payload);
+
+    const formData = packagePayloadToFormData(payload)
+    const response = await fetch(`${API_URL}/packages`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,

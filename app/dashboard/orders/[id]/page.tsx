@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { TriangleAlert } from "lucide-react";
 //import Link from 'next/link';
 import React, { useEffect, useState } from "react";
-import { GetOneOrder, GetVendors } from "../orders";
+import {  EditOrderStatus, GetOneOrder, GetVendors } from "../orders";
 import { useParams, useRouter } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
@@ -21,6 +21,7 @@ import VendorOrderEdit from "../components/VendorOrderEdit";
 import OrderDetailView from "../components/OrderDetailView";
 import { Agent } from "@/components/AgentTable";
 import { GetAgents } from "../../calendar/calendar";
+import { toast } from "sonner";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -83,6 +84,11 @@ function Page() {
   const [openDetails, setOpenDetails] = useState(false);
   const [agentData, setAgentData] = useState<Agent[]>([]);
   const [isChecked, setIsChecked] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  // const [confirmOpen1, setConfirmOpen1] = useState(false);
+  // const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null);
+
+
   const router = useRouter();
   const params = useParams();
   const orderId = params?.id as string;
@@ -182,6 +188,41 @@ function Page() {
   }
   const uniqueVendors = Array.from(uniqueVendorsMap.values());
 
+
+  const handleSubmit = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.log("Token not found.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const payload = {
+        order_status: order_status,
+        lock_materials: isChecked,
+        property_website: property_website,
+        mls_property: mls_property,
+        vendor_uuid: selectedVendors,
+        _method: 'PUT' 
+      };
+
+      await EditOrderStatus(orderId, payload, token);
+
+      // const updatedOrder = await GetOneOrder(token, orderId);
+      // setOrderData(updatedOrder.data);
+
+      toast.success("Order updated successfully")
+
+    } catch (error) {
+      console.error("Error updating order:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+
   return (
     <div className="font-alexandria">
       {openEditPopup && userType === "vendor" &&
@@ -210,12 +251,9 @@ function Page() {
           >
             Edit Order
           </Button>
-          {/* <Button
+          <Button
             disabled={isLoading}
-            onClick={() => {
-              setPendingAction1(() => handleSubmit);
-              setConfirmOpen1(true);
-            }}
+            onClick={handleSubmit}
             className="w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]"
           >
             {isLoading ? (
@@ -239,10 +277,10 @@ function Page() {
                 <span className="sr-only">Loading...</span>
               </div>
             ) : (
-              ""
+              "Save Changes"
             )}
-            Save Changes{" "}
-          </Button> */}
+            
+          </Button>
 
         </div>
       </div>

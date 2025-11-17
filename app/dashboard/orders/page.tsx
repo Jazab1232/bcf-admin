@@ -177,6 +177,7 @@ export type OrderService = {
     optionName: string;
     service_id: number;
     uuid: string;
+    payment_status?: string
     option: {
         id: number;
         uuid: string;

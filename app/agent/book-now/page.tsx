@@ -9,8 +9,8 @@ import Contact from '@/app/dashboard/orders/components/Contact';
 import Confirmation from '@/app/dashboard/orders/components/Confirmation';
 
 function Page() {
-    const tabs = ["property", "services", "schedule", "contact", "order"];
-    const [active, setActive] = useState("property");
+    const tabs = ["services", "property", "schedule", "contact", "order"];
+    const [active, setActive] = useState("services");
     const agentSession = localStorage.getItem('agentSession')
     const handleNext = () => {
         const currentIndex = tabs.indexOf(active);
@@ -29,12 +29,11 @@ function Page() {
     };
 
     const isValid = () => {
-        if (active === 'property') {
+        if (active === 'services') {
             return true
-        } else if (active === 'services') {
+        } else if (active === 'property') {
             return true
         } else if (active === 'schedule') {
-
             return true;
         } else if (active === 'contact') {
             return true;
@@ -53,18 +52,18 @@ function Page() {
                 <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                     <div className="flex gap-2">
                         <button
+                            //onClick={() => setActive("services")}
+                            className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
+                                     ${active === "services" ? `bg-[#4290E9] text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
+                        >
+                            SERVICES
+                        </button>
+                        <button
                             //onClick={() => setActive("property")}
                             className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                              ${active === "property" ? `bg-[#4290E9] text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                         >
                             PROPERTY
-                        </button>
-                        <button
-                            //onClick={() => setActive("services")}
-                            className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                                 ${active === "services" ? `bg-[#4290E9] text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
-                        >
-                            SERVICES
                         </button>
                         <button
                             //onClick={() => setActive("schedule")}
@@ -109,7 +108,7 @@ function Page() {
                 }
                 <div className='flex justify-center'>
                     <div className='flex justify-end gap-2 py-[40px] w-[60%]'>
-                        {active !== "property" && (
+                        {active !== "services" && (
                             <Button
                                 onClick={handleBack}
                                 className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] border-[#4290E9] bg-white  text-[#4290E9] hover:bg-[#4290E9] hover:text-white text-[14px] md:text-[16px] font-[400] flex gap-[5px] items-center`}
@@ -131,14 +130,14 @@ function Page() {
                 </div>
 
                 <div className='px-10'>
+                    {active === "services" && (
+                        <div>
+                            <Services showAll={true} />
+                        </div>
+                    )}
                     {active === "property" && (
                         <div>
                             <Property />
-                        </div>
-                    )}
-                    {active === "services" && (
-                        <div>
-                            <Services />
                         </div>
                     )}
                     {active === "schedule" && (

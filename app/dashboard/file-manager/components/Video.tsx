@@ -15,6 +15,7 @@ import UpgradeServicePopup from './UpgradeServicePopup';
 import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import DownloadModal from './DownloadModal';
+import { DownloadFile } from '../fileManager';
 
 export interface SelectedFiles {
     file: File;
@@ -131,8 +132,34 @@ function Video({ currentService, orderData }: { currentService?: Services, order
         setSuccess(true);
     };
 
-    const currentServiceOption = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
+    const currentBookedService = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
 
+    const handledownloadFile = async (fileUuid: string, fileName: string) => {
+        try {
+            const token = localStorage.getItem('token') ?? "";
+
+            const response = await DownloadFile(token, fileUuid);
+
+            if (!response.ok) throw new Error(`Download failed: ${response.statusText}`);
+
+            // Convert the response directly to blob
+            const blob = await response.blob();
+
+            // Create a temporary URL and trigger download
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+
+        } catch (err) {
+            console.error('Download error:', err);
+            toast.error('Download failed. Please try again.');
+        }
+    };
     return (
         <div>
             {dragging && (
@@ -141,18 +168,23 @@ function Video({ currentService, orderData }: { currentService?: Services, order
             )}
             <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
                 <div>
-                    <Button
+                    {userType !== 'agent' && (
+                        <div>
+                            <Button
 
-                        onClick={handleFileInputClick}
-                        className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        multiple
-                        hidden
-                        accept="video/*"
-                        onChange={handleFileSelect}
-                    />
+                                onClick={handleFileInputClick}
+                                className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Add File</Button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                hidden
+                                accept="image/*"
+                                onChange={handleFileSelect}
+                            />
+                        </div>
+
+                    )}
                 </div>
                 <div>
                     <p className='flex flex-col items-center'>
@@ -160,17 +192,30 @@ function Video({ currentService, orderData }: { currentService?: Services, order
                             {currentService ? currentService.name : ''}
                         </span>
 
-                        <span className='text-[12px] text-[#7D7D7D]'>{currentServiceOption?.option.title}</span>
+                        <span className='text-[12px] text-[#7D7D7D]'>{currentBookedService?.option.title}</span>
                     </p>
                 </div>
                 <div className='flex justify-center items-center gap-x-[14px]'>
-                    {userType !== 'vendor' &&
+                    {(userType === 'agent') && currentBookedService?.payment_status === "PAID" && (
                         <Button
                             onClick={() => {
                                 setShowDownloadModal(true);
                             }}
-                            className={`${`${userType}-bg hover-${userType}-bg`} h-[32px] w-[150px] flex justify-center items-center cursor-pointer`}>Download Files </Button>
-                    }
+                            className={`${userType}-bg hover-${userType}-bg h-[32px] w-[150px] flex justify-center items-center cursor-pointer`}
+                        >
+                            Download Files
+                        </Button>
+                    )}
+                    {userType === 'admin' && (
+                        <Button
+                            onClick={() => {
+                                setShowDownloadModal(true);
+                            }}
+                            className={`${userType}-bg hover-${userType}-bg h-[32px] w-[150px] flex justify-center items-center cursor-pointer`}
+                        >
+                            Download Files
+                        </Button>
+                    )}
                     {userType !== 'agent' &&
                         <Button
                             onClick={() => {
@@ -190,18 +235,18 @@ function Video({ currentService, orderData }: { currentService?: Services, order
                     />
                     {userType === 'agent' &&
                         <div className='flex flex-col justify-center items-center mr-4'>
-                            <p className='text-[18px] text-[#6BAE41]'>${currentServiceOption?.option.amount}</p>
-                            <p className='text-[#7D7D7D] text-[12px]'>{currentServiceOption?.option.title}</p>
+                            <p className='text-[18px] text-[#6BAE41]'>${currentBookedService?.option.amount}</p>
+                            <p className='text-[#7D7D7D] text-[12px]'>{currentBookedService?.option.title}</p>
                         </div>
                     }
                     {userType === 'agent' &&
                         <Button
-                            onClick={() => setOpenPaymentModal(true)}
+                            // onClick={() => setOpenPaymentModal(true)}
                             className={`h-[32px] w-[150px] flex justify-center items-center 
-                                                       ${paymentSuccess
+                                                                                             ${paymentSuccess
                                     ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
                                     : "bg-[#DC9600] hover:bg-[#eda304]"}`
-                            }>{paymentSuccess ? 'Paid' : 'UnPaid'}</Button>
+                            }>{currentBookedService?.payment_status == 'PAID' ? 'Paid' : 'UnPaid'}</Button>
                     }
                     <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
 
@@ -232,7 +277,7 @@ function Video({ currentService, orderData }: { currentService?: Services, order
                 <Button
                     onClick={() => setOpenUpgrade(true)}
                     className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
-                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentServiceOption?.option} />
+                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentBookedService?.option} />
             </div>
             <div className="p-4">
                 {(filesForService.length === 0 && currentServiceFiles?.length === 0) && (
@@ -276,7 +321,8 @@ function Video({ currentService, orderData }: { currentService?: Services, order
                                     <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.file.name}</p>
                                     <div className='col-span-2 flex items-center justify-between'>
                                         <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
-                                        <span className='flex w-[24px] h-[24px] cursor-pointer'>
+                                        <span
+                                            className='flex w-[24px] h-[24px] cursor-not-allowed opacity-50'>
                                             <DownloadIcon width='24px' height='24px' fill='#6BAE41' />
                                         </span>
                                     </div>
@@ -317,9 +363,14 @@ function Video({ currentService, orderData }: { currentService?: Services, order
                                     <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.name}</p>
                                     <div className='col-span-2 flex items-center justify-between'>
                                         <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
-                                        <span className='flex w-[24px] h-[24px] cursor-pointer'>
-                                            <DownloadIcon width='24px' height='24px' fill='#6BAE41' />
-                                        </span>
+                                        {userType === 'agent' && currentBookedService?.payment_status === "PAID" &&
+                                            <span
+                                                onClick={() => handledownloadFile(file.uuid, file.name)}
+                                                className="flex w-[24px] h-[24px] cursor-pointer hover:bg-gray-300"
+                                            >
+                                                <DownloadIcon width="24px" height="24px" fill="#6BAE41" />
+                                            </span>
+                                        }
                                     </div>
                                 </div>
                             </div>

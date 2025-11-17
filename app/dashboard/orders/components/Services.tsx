@@ -41,7 +41,7 @@ const DISCOUNT_PACKAGES = [
 ];
 
 
-const Services = () => {
+const Services = ({ showAll }: { showAll: boolean }) => {
     const {
         selectedServices,
         setSelectedServices,
@@ -69,7 +69,6 @@ const Services = () => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-
         if (!token) {
             console.log("Token not found.");
             return;
@@ -78,47 +77,46 @@ const Services = () => {
         GetServices(token)
             .then((data) => {
                 const fetched = Array.isArray(data.data) ? data.data : [];
-                console.log('fetched services', fetched);
-                // const filteredServices = fetched.filter((service: Services) => service.status !== false);
 
                 const filteredServices = fetched.filter((service: Services) => {
                     if (service.status === false) return false;
+
                     const hasMatchingOption = service.product_options?.some((option) => {
                         if (!option.sq_ft_range || typeof option.sq_ft_range !== "string") return false;
 
                         const [minStr, maxStr] = option.sq_ft_range.split("-").map((s) => s.trim());
-
                         const min = parseInt(minStr, 10);
                         const max = parseInt(maxStr, 10);
-
 
                         if (isNaN(min) || isNaN(max)) return false;
 
                         return (
-                            listingData && listingData?.square_footage >= min &&
-                            listingData?.square_footage <= max
+                            listingData &&
+                            listingData.square_footage >= min &&
+                            listingData.square_footage <= max
                         );
                     });
 
                     return hasMatchingOption;
                 });
 
-                setServicesData(filteredServices);
+                // ✅ Use the same data for display and grouping
+                const finalData = showAll ? fetched : filteredServices;
+                setServicesData(finalData);
 
-                const grouped = filteredServices.reduce((acc: Record<string, Services[]>, service: Services) => {
+                const grouped = finalData.reduce((acc: Record<string, Services[]>, service: Services) => {
                     const category = service.category?.name ?? "";
-                    if (!acc[category]) {
-                        acc[category] = [];
-                    }
+                    if (!acc[category]) acc[category] = [];
                     acc[category].push(service);
                     return acc;
-                }, {} as Record<string, Services[]>);
+                }, {});
 
                 const defaults = Object.keys(grouped).map((_, idx) => `group-${idx}`);
                 setAccordionDefaults(defaults);
             })
             .catch((err) => console.log(err.message));
-    }, [listingData]);
+    }, [listingData, showAll]);
+
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -161,9 +159,6 @@ const Services = () => {
 
     const totalPrice = rawTotalPrice - discount;
 
-
-    console.log('servicesData', servicesData);
-    console.log('selected Service', selectedServices)
     return (
         <div className='px-[10px] flex flex-col gap-[15px] font-alexandria'>
 
@@ -216,6 +211,7 @@ const Services = () => {
                                                     setSelectedServices={setSelectedServices}
                                                     service={service}
                                                     squareFootage={listingData?.square_footage ?? 0}
+                                                    showAll={showAll}
                                                 />
                                             ))}
                                         </div>

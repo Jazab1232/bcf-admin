@@ -40,6 +40,15 @@ export interface OrderPayload {
     date: string;
   }[];
 }
+export interface EditOrderPayload {
+  order_status?: "Processing" | "Completed" | "Cancelled" | string;
+  payment_status?: "UNPAID" | "PAID" | string;
+  lock_materials?: boolean,
+  property_website?: string,
+  mls_property?: string,
+  vendor_uuid?: string,
+
+}
 type AgentNote = {
   note: string;
   name: string;
@@ -65,6 +74,46 @@ export interface ResetPassword {
   current_password: string;
 }
 function payloadToFormData(payload: OrderPayload): FormData {
+  const formData = new FormData();
+
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+
+    if (value instanceof File) {
+      formData.append(key, value);
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        if (
+          key === "co_agents" ||
+          key === "services" ||
+          key === "discounts" ||
+          key === "notes" ||
+          key === "slots"
+        ) {
+          Object.entries(item).forEach(([subKey, subVal]) => {
+            if (subVal !== undefined && subVal !== null) {
+              formData.append(`${key}[${index}][${subKey}]`, String(subVal));
+            }
+          });
+        } else {
+          // ✅ Handles notes and any other string array like notes[0], notes[1]
+          formData.append(`${key}[${index}]`, String(item));
+        }
+      });
+    } else if (typeof value === "object") {
+      Object.entries(value).forEach(([subKey, subVal]) => {
+        if (subVal !== undefined && subVal !== null) {
+          formData.append(`${key}[${subKey}]`, String(subVal));
+        }
+      });
+    } else {
+      formData.append(key, String(value));
+    }
+  });
+
+  return formData;
+}
+function EditOrderPayloadToFormData(payload: EditOrderPayload): FormData {
   const formData = new FormData();
 
   Object.entries(payload).forEach(([key, value]) => {
@@ -135,6 +184,32 @@ export async function Edit(
 ) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
+
+  const response = await fetch(`${API_URL}/orders/${orderId}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
+}
+export async function EditOrderStatus(
+  orderId: string,
+  payload: EditOrderPayload,
+  token: string
+) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  const formData = EditOrderPayloadToFormData(payload);
 
   const response = await fetch(`${API_URL}/orders/${orderId}`, {
     method: "POST",

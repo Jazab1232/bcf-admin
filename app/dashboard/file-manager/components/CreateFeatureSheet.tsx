@@ -36,7 +36,6 @@ import BcfpStandard14 from "./BcfpStandard14";
 import BcfpStandard15 from "./BcfpStandard15";
 import BcfpStandard16 from "./BcfpStandard16";
 import BcfpStandard17 from "./BcfpStandard17";
-import BcfpStandard18 from "./BcfpStandard18";
 import { useAppContext } from "@/app/context/AppContext";
 
 interface TourSettingProps {
@@ -57,15 +56,28 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState("");
   const [realtorPreview, setRealtorPreview] = useState<string | null>(null);
   const realtorInputRef = useRef<HTMLInputElement | null>(null);
-  console.log('selectedTemplate', selectedTemplate);
+  const [customPdf, setCustomPdf] = useState<{ name: string; url: string } | null>(null);
+  const [uploadedPdfs, setUploadedPdfs] = useState<{ name: string; url: string }[]>([]);
+  const [activeTab, setActiveTab] = useState<'listing' | 'tabloid'>('listing');
 
   const templateImages = [
-    "BCFPStandard2",
-    "BCFPStandard3",
-    "BCFPStandard4",
-    "BCFPStandard6",
-    "BCFPStandard7",
+    { id: "BCFPStandard2", type: "listing" },
+    { id: "BCFPStandard3", type: "listing" },
+    { id: "BCFPStandard4", type: "listing" },
+    { id: "BCFPStandard6", type: "listing" },
+    { id: "BCFPStandard7", type: "listing" },
+    { id: "BCFPStandard8", type: "listing" },
+    { id: "BCFPStandard9", type: "listing" },
+    { id: "BCFPStandard10", type: "tabloid" },
+    { id: "BCFPStandard11", type: "tabloid" },
+    { id: "BCFPStandard12", type: "tabloid" },
+    { id: "BCFPStandard13", type: "tabloid" },
+    { id: "BCFPStandard14", type: "tabloid" },
+    { id: "BCFPStandard15", type: "tabloid" },
+    { id: "BCFPStandard16", type: "tabloid" },
+    { id: "BCFPStandard17", type: "tabloid" },
   ];
+
 
   const triggerRealtorInput = () => {
     realtorInputRef.current?.click();
@@ -134,6 +146,63 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     };
   }, []);
 
+
+
+  const handlePdfUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (file) {
+      const pdfUrl = URL.createObjectURL(file);
+      const pdfData = { name: file.name, url: pdfUrl };
+
+      setCustomPdf(pdfData);
+      setSelectedTemplate(file.name);
+
+      // Add to uploaded PDFs list if not already present
+      setUploadedPdfs(prev => {
+        const exists = prev.find(pdf => pdf.name === file.name);
+        if (!exists) {
+          return [...prev, pdfData];
+        }
+        return prev;
+      });
+    }
+  };
+  const handleTemplateChange = (template: string) => {
+    setSelectedTemplate(template);
+
+    // If it's a custom PDF, find and set it
+    if (template !== "BCFPStandard" && !template.startsWith("BCFPStandard")) {
+      const pdf = uploadedPdfs.find(pdf => pdf.name === template);
+      if (pdf) {
+        setCustomPdf(pdf);
+      }
+    } else {
+      setCustomPdf(null);
+    }
+  };
+
+  const templateOptions = [
+    "BCFPStandard",
+    "BCFPStandard1",
+    "BCFPStandard2",
+    "BCFPStandard3",
+    "BCFPStandard4",
+    "BCFPStandard6",
+    "BCFPStandard7",
+    "BCFPStandard8",
+    "BCFPStandard9",
+    "BCFPStandard10",
+    "BCFPStandard11",
+    "BCFPStandard12",
+    "BCFPStandard13",
+    "BCFPStandard14",
+    "BCFPStandard15",
+    "BCFPStandard16",
+    "BCFPStandard17",
+    ...uploadedPdfs.map(pdf => pdf.name)
+  ];
+
   return (
     <div className="w-full h-auto">
       <div className="flex justify-between h-[60px] items-center bg-[#E4E4E4] px-4">
@@ -163,38 +232,86 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
           </button>
         </div>
       </div>
-      {!selectedTemplate &&
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-20 mt-20 mb-20 h-auto px-20">
-          {templateImages.map((tpl) => (
-            <div key={tpl} className="flex flex-col gap-2">
-              <div className="text-start">
-                <p className="text-[24px]  text-[#666666]">{tpl}</p>
-                <p className="text-[15px]  text-[#4290E9] hover:underline cursor-pointer"
-                  onClick={() => setSelectedTemplate(tpl)}>
-                  Edit Feature Sheet
-                </p>
-              </div>
-              <div
-                onClick={() => setSelectedTemplate(tpl)}
-                className={`cursor-pointer border-2 rounded-lg overflow-hidden hover:scale-[1.03] transition-transform ${selectedTemplate === tpl
-                  ? "border-blue-500 shadow-md"
-                  : "border-gray-300"
-                  }`}
-              >
-                <Image
-                  src={`/${tpl}.png`}
-                  alt={tpl}
-                  width={300}
-                  height={200}
-                  className="w-full h-auto object-cover"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          ))}
 
+      {!selectedTemplate && (
+        <div className="flex flex-col items-center w-full">
+
+          <div className="flex gap-[20px] justify-center items-center bg-[#E4E4E4] w-full h-[60px] border-t-[1px] border-[#BBBBBB]">
+            <button
+              onClick={() => setActiveTab('listing')}
+              className={`flex items-center w-[200px] justify-center font-medium text-sm transition-colors h-[40px] rounded-[6px] ${activeTab === 'listing'
+                ? `text-white border-b-2 ${userType}-bg`
+                : 'bg-[#EEEEEE] hover:text-gray-700'
+                }`}
+            >
+              Listing Flyers
+            </button>
+            <button
+              onClick={() => setActiveTab('tabloid')}
+              className={`flex items-center w-[200px] justify-center font-medium text-sm transition-colors h-[40px] rounded-[6px] ${activeTab === 'tabloid'
+                ? `text-white border-b-2  ${userType}-bg`
+                : 'bg-[#EEEEEE] hover:text-gray-700'
+                }`}
+            >
+              Tabloid Feature Sheet
+            </button>
+          </div>
+
+          <div className="mt-10">
+            <button
+              onClick={() => document.getElementById("custom-pdf-upload")?.click()}
+              className="px-6 py-2 bg-[#4290E9] text-white rounded-md text-sm font-medium hover:bg-[#3578c6]"
+            >
+              + Upload Feature Sheet
+            </button>
+            <input
+              id="custom-pdf-upload"
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={handlePdfUpload}
+            />
+
+          </div>
         </div>
-      }
+      )}
+
+
+      {!selectedTemplate && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-20 mt-8 mb-20 h-auto px-20">
+          {templateImages
+            .filter(template => template.type === activeTab)
+            .map((template) => (
+              <div key={template.id} className="flex flex-col gap-2">
+                <div className="text-start">
+                  <p className="text-[24px] text-[#666666]">{template.id}</p>
+                  <p
+                    className="text-[15px] text-[#4290E9] hover:underline cursor-pointer"
+                    onClick={() => setSelectedTemplate(template.id)}
+                  >
+                    Edit Feature Sheet
+                  </p>
+                </div>
+                <div
+                  onClick={() => setSelectedTemplate(template.id)}
+                  className={`cursor-pointer border-2 rounded-lg overflow-hidden hover:scale-[1.03] transition-transform ${selectedTemplate === template.id
+                    ? "border-blue-500 shadow-md"
+                    : "border-gray-300"
+                    }`}
+                >
+                  <Image
+                    src={`/${template.id}.png`}
+                    alt={template.id}
+                    width={300}
+                    height={200}
+                    className="w-full h-auto object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
       {selectedTemplate &&
         <form>
           <Accordion
@@ -340,69 +457,37 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                         <label htmlFor="">Template</label>
                         <Select
                           value={selectedTemplate}
-                          onValueChange={setSelectedTemplate}
+                          onValueChange={handleTemplateChange}
                         >
                           <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                            <SelectValue placeholder="Select Priority Hosted Expiry" />
+                            <SelectValue placeholder="Select Template" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="BCFPStandard">
-                              BCFP Standard
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard1">
-                              BCFP Standard1
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard2">
-                              BCFP Standard2
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard3">
-                              BCFP Standard3
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard4">
-                              BCFP Standard4
-                            </SelectItem>
-                            {/* <SelectItem value="BCFP Standard5">
-                            BCFP Standard5
-                          </SelectItem> */}
-                            <SelectItem value="BCFPStandard6">
-                              BCFP Standard6
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard7">
-                              BCFP Standard7
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard8">
-                              BCFP Standard8
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard9">
-                              BCFP Standard9
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard10">
-                              BCFP Standard10
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard11">
-                              BCFP Standard11
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard12">
-                              BCFP Standard12
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard13">
-                              BCFP Standard13
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard14">
-                              BCFP Standard14
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard15">
-                              BCFP Standard15
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard16">
-                              BCFP Standard16
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard17">
-                              BCFP Standard17
-                            </SelectItem>
-                            <SelectItem value="BCFPStandard18">
-                              BCFP Standard18
-                            </SelectItem>
+                            {/* Standard Templates */}
+                            <div className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase">
+                              Standard Templates
+                            </div>
+                            {templateOptions
+                              .filter(opt => opt.startsWith("BCFPStandard"))
+                              .map((template) => (
+                                <SelectItem key={template} value={template}>
+                                  {template}
+                                </SelectItem>
+                              ))}
+
+                            {/* Uploaded PDFs */}
+                            {uploadedPdfs.length > 0 && (
+                              <>
+                                <div className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase mt-2">
+                                  Uploaded Sheets
+                                </div>
+                                {uploadedPdfs.map((pdf) => (
+                                  <SelectItem key={pdf.name} value={pdf.name}>
+                                    {pdf.name}
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>
@@ -506,7 +591,21 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   Feature Sheet Preview
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="grid gap-4">
+              <AccordionContent className="grid gap-4 !overflow-visible !max-h-full">
+                {customPdf && (
+                  <div id="pdf-section" className="w-full bg-white" style={{ height: '400vh' }}>
+                    <iframe
+                      src={`${customPdf.url}#toolbar=0&navpanes=0&scrollbar=0`}
+                      className="w-full h-full border-none"
+                      style={{
+                        overflow: 'hidden',
+                        minHeight: '100vh'
+                      }}
+                      title="Custom Feature Sheet PDF"
+                    />
+                  </div>
+                )}
+
                 <div id="pdf-section" style={{ fontFamily: "'Alexandria', sans-serif" }}>
                   {selectedTemplate === "BCFPStandard" && <BcfpStandard orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard1" && <BcfpStandard1 orderData={orderData || null} />}
@@ -526,7 +625,6 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   {selectedTemplate === "BCFPStandard15" && <BcfpStandard15 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard16" && <BcfpStandard16 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard17" && <BcfpStandard17 orderData={orderData || null} />}
-                  {selectedTemplate === "BCFPStandard18" && <BcfpStandard18 orderData={orderData || null} />}
                 </div>
               </AccordionContent>
             </AccordionItem>

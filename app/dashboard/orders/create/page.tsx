@@ -341,7 +341,7 @@ const OrderForm = () => {
                 )}
                 {active === "services" && (
                     <div>
-                        <Services />
+                        <Services showAll={false} />
                     </div>
                 )}
                 {active === "schedule" && (
