@@ -299,15 +299,16 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     : "border-gray-300"
                     }`}
                 >
-                  <Image
-                    unoptimized
-                    src={`/${template.id}.png`}
-                    alt={template.id}
-                    width={300}
-                    height={200}
-                    className="w-full h-auto object-cover"
-                    loading="lazy"
-                  />
+                  <div
+                    className="w-full h-[400px] bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(/${template.id}.png)`,
+                      backgroundSize: 'contain'
+                    }}
+                  >
+
+                  </div>
+
                 </div>
               </div>
             ))}
