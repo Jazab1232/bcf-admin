@@ -465,6 +465,7 @@ export async function DeleteCard(uuid: string, token: string) {
 
   return data;
 }
+
 export async function GetPaymentMethod(token: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -493,3 +494,60 @@ export async function GetPaymentMethod(token: string) {
     throw error;
   }
 }
+
+export async function GetQuickBookStatus() {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/quickbooks/status`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const paymentMethod = await response.json();
+    console.log("paymentMethod", paymentMethod);
+
+    return paymentMethod;
+  } catch (error) {
+    console.error("Failed to fetch Payment Method:", error);
+    throw error;
+  }
+}
+export async function QuickBookConnection() {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/quickbooks/connect`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const paymentMethod = await response.json();
+    console.log("paymentMethod", paymentMethod);
+
+    return paymentMethod;
+  } catch (error) {
+    console.error("Failed to fetch Payment Method:", error);
+    throw error;
+  }
+}
+
+

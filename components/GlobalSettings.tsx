@@ -14,7 +14,7 @@ import { ArrowDown, ArrowUp, DropDownArrow } from './Icons'
 //import CloseDialog from './CloseDialog'
 import PaymentDialog from './PaymentDialog'
 import AddDiscountDialog from './AddDiscountDialog'
-import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, UpdateCompany } from '@/app/dashboard/global-settings/global-settings'
+import { CreateCompany, DeleteCard, GetCompany, GetDiscount, GetPaymentMethod, GetQuickBookStatus, QuickBookConnection, UpdateCompany } from '@/app/dashboard/global-settings/global-settings'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Button } from './ui/button'
 //import SaveDialog from './SaveDialog'
@@ -256,6 +256,7 @@ const GlobalSettings = () => {
     const [coAgents, setCoAgents] = useState<{ name: string; email: string; primary_phone: string; split: string }[]>([]);
     const [agentdiscounts, setAgentDiscounts] = useState<{ id: number; discount_code: string; expiry_date: string; description: string }[]
     >([]);
+    const [quickBookStatus, setQuickBookStatus] = useState(false);
 
     const [openDiscount, setOpenDiscount] = useState(false);
 
@@ -809,6 +810,39 @@ const GlobalSettings = () => {
         setAgentDiscounts(agentdiscounts.filter((d) => d.id !== id));
     };
 
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchQuickBookStatus = async () => {
+            try {
+                const response = await GetQuickBookStatus();
+                if (isMounted) {
+                    setQuickBookStatus(response.connected)
+                }
+            } catch (error) {
+                if (isMounted) {
+                    console.error('Error fetching QuickBook status:', error);
+                }
+            }
+        };
+
+        fetchQuickBookStatus();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    async function handleQuickBookStatus() {
+        setLoading(true)
+        const response = await QuickBookConnection()
+        console.log('response', response);
+        if (response.success) {
+            window.location.href = response.auth_url;
+        }
+        setLoading(false)
+
+    }
     return (
         <div className='font-alexandria'>
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
@@ -1733,6 +1767,16 @@ const GlobalSettings = () => {
                                                     </div>
                                                 ))}
                                             </div>
+                                        </div>
+                                        <div>
+                                            {!quickBookStatus &&
+                                                <Button
+                                                    onClick={handleQuickBookStatus}
+                                                    type='button' 
+                                                    className={`${userType}-bg hover-${userType}-bg`}>
+                                                    {isLoading ? 'Connecting...' : '  Connect Quick Book'}
+                                                </Button>
+                                            }
                                         </div>
                                     </div>
                                 </AccordionContent>
