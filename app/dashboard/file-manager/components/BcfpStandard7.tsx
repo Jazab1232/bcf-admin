@@ -1,14 +1,16 @@
-import {  House, Pencil, Trash } from "lucide-react";
+import {  House, Pencil, Trash, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import "../../../globals.css";
 import StyledInput from "./StyledInput";
+import ImageSourceModal from "./ImageSourceModal";
+import FileManagerGallery from "./fileManagerGallery";
 
 interface BcfpStandard {
   orderData: Order | null;
 }
-const BcfpStandard = ({}: BcfpStandard) => {
+const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
   const [byLawRestrictions, setByLawRestrictions] = useState("");
   const [maintFees, setMaintFees] = useState("");
@@ -27,288 +29,416 @@ const BcfpStandard = ({}: BcfpStandard) => {
   const [roadName, setRoadName] = useState("");
   const [cityLine, setCityLine] = useState("");
 
-  // --- States ---
-  const [image1, setImage1] = useState<string | null>(null);
-  const [image2, setImage2] = useState<string | null>(null);
-  const [image3, setImage3] = useState<string | null>(null);
-  const [image4, setImage4] = useState<string | null>(null);
-  const [image5, setImage5] = useState<string | null>(null);
-  const [image6, setImage6] = useState<string | null>(null);
-  const [image7, setImage7] = useState<string | null>(null);
-  const [image8, setImage8] = useState<string | null>(null);
-  const [image9, setImage9] = useState<string | null>(null);
-  const [image10, setImage10] = useState<string | null>(null);
-  const [image11, setImage11] = useState<string | null>(null);
-  const [image12, setImage12] = useState<string | null>(null);
-  const [image13, setImage13] = useState<string | null>(null);
-  const [image14, setImage14] = useState<string | null>(null);
-  const [image15, setImage15] = useState<string | null>(null);
-  const [image16, setImage16] = useState<string | null>(null);
-  const [image17, setImage17] = useState<string | null>(null);
-  const [image18, setImage18] = useState<string | null>(null);
-
-  // --- Refs ---
-  const fileInputRef1 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef2 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef3 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef4 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef5 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef6 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef7 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef8 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef9 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef10 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef11 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef12 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef13 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef14 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef15 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef16 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef17 = useRef<HTMLInputElement | null>(null);
-  const fileInputRef18 = useRef<HTMLInputElement | null>(null);
-
-  // --- Handlers ---
-  const handleDelete1 = () => {
-    setImage1(null);
-    if (fileInputRef1.current) fileInputRef1.current.value = "";
-  };
-  const handleImageChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage1(imageURL);
-    }
-  };
-
-  const handleDelete2 = () => {
-    setImage2(null);
-    if (fileInputRef2.current) fileInputRef2.current.value = "";
-  };
-  const handleImageChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage2(imageURL);
-    }
-  };
-
-  const handleDelete3 = () => {
-    setImage3(null);
-    if (fileInputRef3.current) fileInputRef3.current.value = "";
-  };
-  const handleImageChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage3(imageURL);
-    }
-  };
-
-  const handleDelete4 = () => {
-    setImage4(null);
-    if (fileInputRef4.current) fileInputRef4.current.value = "";
-  };
-  const handleImageChange4 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage4(imageURL);
-    }
-  };
-
-  const handleDelete5 = () => {
-    setImage5(null);
-    if (fileInputRef5.current) fileInputRef5.current.value = "";
-  };
-  const handleImageChange5 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage5(imageURL);
-    }
-  };
-
-  const handleDelete6 = () => {
-    setImage6(null);
-    if (fileInputRef6.current) fileInputRef6.current.value = "";
-  };
-  const handleImageChange6 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage6(imageURL);
-    }
-  };
-
-  const handleDelete7 = () => {
-    setImage7(null);
-    if (fileInputRef7.current) fileInputRef7.current.value = "";
-  };
-  const handleImageChange7 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage7(imageURL);
-    }
-  };
-
-  const handleDelete8 = () => {
-    setImage8(null);
-    if (fileInputRef8.current) fileInputRef8.current.value = "";
-  };
-  const handleImageChange8 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage8(imageURL);
-    }
-  };
-
-  const handleDelete9 = () => {
-    setImage9(null);
-    if (fileInputRef9.current) fileInputRef9.current.value = "";
-  };
-  const handleImageChange9 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage9(imageURL);
-    }
-  };
-
-  const handleDelete10 = () => {
-    setImage10(null);
-    if (fileInputRef10.current) fileInputRef10.current.value = "";
-  };
-  const handleImageChange10 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage10(imageURL);
-    }
-  };
-
-  const handleDelete11 = () => {
-    setImage11(null);
-    if (fileInputRef11.current) fileInputRef11.current.value = "";
-  };
-  const handleImageChange11 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage11(imageURL);
-    }
-  };
-
-  const handleDelete12 = () => {
-    setImage12(null);
-    if (fileInputRef12.current) fileInputRef12.current.value = "";
-  };
-  const handleImageChange12 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage12(imageURL);
-    }
-  };
-
-  const handleDelete13 = () => {
-    setImage13(null);
-    if (fileInputRef13.current) fileInputRef13.current.value = "";
-  };
-  const handleImageChange13 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage13(imageURL);
-    }
-  };
-
-  const handleDelete14 = () => {
-    setImage14(null);
-    if (fileInputRef14.current) fileInputRef14.current.value = "";
-  };
-  const handleImageChange14 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage14(imageURL);
-    }
-  };
-
-  const handleDelete15 = () => {
-    setImage15(null);
-    if (fileInputRef15.current) fileInputRef15.current.value = "";
-  };
-  const handleImageChange15 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage15(imageURL);
-    }
-  };
-
-  const handleDelete16 = () => {
-    setImage15(null);
-    if (fileInputRef15.current) fileInputRef15.current.value = "";
-  };
-  const handleImageChange16 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage16(imageURL);
-    }
-  };
-
-  const handleDelete17 = () => {
-    setImage15(null);
-    if (fileInputRef15.current) fileInputRef15.current.value = "";
-  };
-  const handleImageChange17 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage17(imageURL);
-    }
-  };
-
-  const handleDelete18 = () => {
-    setImage15(null);
-    if (fileInputRef15.current) fileInputRef15.current.value = "";
-  };
-  const handleImageChange18 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageURL = URL.createObjectURL(file);
-      setImage18(imageURL);
-    }
-  };
+  // --- images States ---
+    const [images, setImages] = useState({
+      image1: null as string | null,
+      image2: null as string | null,
+      image3: null as string | null,
+      image4: null as string | null,
+      image5: null as string | null,
+      image6: null as string | null,
+      image7: null as string | null,
+      image8: null as string | null,
+      image9: null as string | null,
+      image10: null as string | null,
+      image11: null as string | null,
+      image12: null as string | null,
+      image13: null as string | null,
+      image14: null as string | null,
+      image15: null as string | null,
+      image16: null as string | null,
+      image17: null as string | null,
+      image18: null as string | null,
+    });
+    console.log("images", images.image1);
+  
+    const [scale, setScale] = useState({
+      image1: 1,
+      image2: 1,
+      image3: 1,
+      image4: 1,
+      image5: 1,
+      image6: 1,
+      image7: 1,
+      image8: 1,
+      image9: 1,
+      image10: 1,
+      image11: 1,
+      image12: 1,
+      image13: 1,
+      image14: 1,
+      image15: 1,
+      image16: 1,
+      image17: 1,
+      image18: 1,
+    });
+  
+    const [position, setPosition] = useState({
+      image1: { x: 0, y: 0 },
+      image2: { x: 0, y: 0 },
+      image3: { x: 0, y: 0 },
+      image4: { x: 0, y: 0 },
+      image5: { x: 0, y: 0 },
+      image6: { x: 0, y: 0 },
+      image7: { x: 0, y: 0 },
+      image8: { x: 0, y: 0 },
+      image9: { x: 0, y: 0 },
+      image10: { x: 0, y: 0 },
+      image11: { x: 0, y: 0 },
+      image12: { x: 0, y: 0 },
+      image13: { x: 0, y: 0 },
+      image14: { x: 0, y: 0 },
+      image15: { x: 0, y: 0 },
+      image16: { x: 0, y: 0 },
+      image17: { x: 0, y: 0 },
+      image18: { x: 0, y: 0 },
+    });
+  
+    const [dragging, setDragging] = useState({
+      image1: false,
+      image2: false,
+      image3: false,
+      image4: false,
+      image5: false,
+      image6: false,
+      image7: false,
+      image8: false,
+      image9: false,
+      image10: false,
+      image11: false,
+      image12: false,
+      image13: false,
+      image14: false,
+      image15: false,
+      image16: false,
+      image17: false,
+      image18: false,
+    });
+  
+    const lastPosition = useRef({
+      image1: { x: 0, y: 0 },
+      image2: { x: 0, y: 0 },
+      image3: { x: 0, y: 0 },
+      image4: { x: 0, y: 0 },
+      image5: { x: 0, y: 0 },
+      image6: { x: 0, y: 0 },
+      image7: { x: 0, y: 0 },
+      image8: { x: 0, y: 0 },
+      image9: { x: 0, y: 0 },
+      image10: { x: 0, y: 0 },
+      image11: { x: 0, y: 0 },
+      image12: { x: 0, y: 0 },
+      image13: { x: 0, y: 0 },
+      image14: { x: 0, y: 0 },
+      image15: { x: 0, y: 0 },
+      image16: { x: 0, y: 0 },
+      image17: { x: 0, y: 0 },
+      image18: { x: 0, y: 0 },
+    });
+    const [showImageSourceModal, setShowImageSourceModal] = useState(false);
+    const [currentImageSlot, setCurrentImageSlot] = useState<string | null>(null);
+    const [showGallery, setShowGallery] = useState(false);
+    // --- Refs ---
+    const fileInputRef1 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef2 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef3 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef4 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef5 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef6 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef7 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef8 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef9 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef10 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef11 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef12 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef13 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef14 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef15 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef16 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef17 = useRef<HTMLInputElement | null>(null);
+    const fileInputRef18 = useRef<HTMLInputElement | null>(null);
+    console.log("orderData", orderData);
+    console.log("currentImageSlot", currentImageSlot);
+  
+    // --- Handlers ---
+    const handleImageChange = (
+      key: keyof typeof images,
+      e: React.ChangeEvent<HTMLInputElement>
+    ) => {
+      if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        const url = URL.createObjectURL(file);
+        setImages((prev) => ({ ...prev, [key]: url }));
+      }
+    };
+  
+    const handleDelete = (
+      key: keyof typeof images,
+      ref: React.RefObject<HTMLInputElement | null>
+    ) => {
+      setImages((prev) => ({ ...prev, [key]: null }));
+      setScale((prev) => ({ ...prev, [key]: 1 }));
+      setPosition((prev) => ({ ...prev, [key]: { x: 0, y: 0 } }));
+      if (ref.current) ref.current.value = "";
+    };
+  
+    const handleZoom = (key: keyof typeof images, direction: "in" | "out") => {
+      setScale((prev) => {
+        const newScale = direction === "in" ? prev[key] + 0.1 : prev[key] - 0.1;
+        const bounded = Math.min(Math.max(newScale, 1), 3);
+        if (bounded <= 1) {
+          setPosition((p) => ({ ...p, [key]: { x: 0, y: 0 } }));
+        }
+        return { ...prev, [key]: bounded };
+      });
+    };
+  
+    const handleMouseDown = (key: keyof typeof images, e: React.MouseEvent) => {
+      if (scale[key] <= 1) return;
+      setDragging((prev) => ({ ...prev, [key]: true }));
+      lastPosition.current[key] = { x: e.clientX, y: e.clientY };
+    };
+  
+    const handleMouseMove = (key: keyof typeof images, e: React.MouseEvent) => {
+      if (!dragging[key]) return;
+      const dx = e.clientX - lastPosition.current[key].x;
+      const dy = e.clientY - lastPosition.current[key].y;
+  
+      setPosition((prev) => ({
+        ...prev,
+        [key]: { x: prev[key].x + dx, y: prev[key].y + dy },
+      }));
+  
+      lastPosition.current[key] = { x: e.clientX, y: e.clientY };
+    };
+  
+    const handleMouseUp = (key: keyof typeof images) => {
+      setDragging((prev) => ({ ...prev, [key]: false }));
+    };
+  
+    const handleMouseLeave = (key: keyof typeof images) => {
+      setDragging((prev) => ({ ...prev, [key]: false }));
+    };
+  
+    const handleImageSourceSelect = (source: "local" | "gallery") => {
+      setShowImageSourceModal(false);
+  
+      if (source === "local") {
+        switch (currentImageSlot) {
+          case "image1":
+            fileInputRef1.current?.click();
+            break;
+          case "image2":
+            fileInputRef2.current?.click();
+            break;
+          case "image3":
+            fileInputRef3.current?.click();
+            break;
+          case "image4":
+            fileInputRef4.current?.click();
+            break;
+          case "image5":
+            fileInputRef5.current?.click();
+            break;
+          case "image6":
+            fileInputRef6.current?.click();
+            break;
+          case "image7":
+            fileInputRef7.current?.click();
+            break;
+          case "image8":
+            fileInputRef8.current?.click();
+            break;
+          case "image9":
+            fileInputRef9.current?.click();
+            break;
+          case "image10":
+            fileInputRef10.current?.click();
+            break;
+          case "image11":
+            fileInputRef11.current?.click();
+            break;
+          case "image12":
+            fileInputRef12.current?.click();
+            break;
+          case "image13":
+            fileInputRef13.current?.click();
+            break;
+          case "image14":
+            fileInputRef14.current?.click();
+            break;
+          case "image15":
+            fileInputRef15.current?.click();
+            break;
+          case "image16":
+            fileInputRef16.current?.click();
+            break;
+          case "image17":
+            fileInputRef17.current?.click();
+            break;
+          case "image18":
+            fileInputRef18.current?.click();
+            break;
+          default:
+            break;
+        }
+      } else if (source === "gallery") {
+        setShowGallery(true);
+      }
+    };
+  
+    const handleGalleryImageSelect = (imageUrl: string) => {
+      if (!currentImageSlot) return;
+      console.log("imageUrl", imageUrl);
+  
+      switch (currentImageSlot) {
+        case "image1":
+          setImages((prev) => ({ ...prev, image1: imageUrl }));
+          break;
+        case "image2":
+          setImages((prev) => ({ ...prev, image2: imageUrl }));
+          break;
+        case "image3":
+          setImages((prev) => ({ ...prev, image3: imageUrl }));
+          break;
+        case "image4":
+          setImages((prev) => ({ ...prev, image4: imageUrl }));
+          break;
+        case "image5":
+          setImages((prev) => ({ ...prev, image5: imageUrl }));
+          break;
+        case "image6":
+          setImages((prev) => ({ ...prev, image6: imageUrl }));
+          break;
+        case "image7":
+          setImages((prev) => ({ ...prev, image7: imageUrl }));
+          break;
+        case "image8":
+          setImages((prev) => ({ ...prev, image8: imageUrl }));
+          break;
+        case "image9":
+          setImages((prev) => ({ ...prev, image9: imageUrl }));
+          break;
+        case "image10":
+          setImages((prev) => ({ ...prev, image10: imageUrl }));
+          break;
+        case "image11":
+          setImages((prev) => ({ ...prev, image11: imageUrl }));
+          break;
+        case "image12":
+          setImages((prev) => ({ ...prev, image12: imageUrl }));
+          break;
+        case "image13":
+          setImages((prev) => ({ ...prev, image13: imageUrl }));
+          break;
+        case "image14":
+          setImages((prev) => ({ ...prev, image14: imageUrl }));
+          break;
+        case "image15":
+          setImages((prev) => ({ ...prev, image15: imageUrl }));
+          break;
+        case "image16":
+          setImages((prev) => ({ ...prev, image16: imageUrl }));
+          break;
+        case "image17":
+          setImages((prev) => ({ ...prev, image17: imageUrl }));
+          break;
+        case "image18":
+          setImages((prev) => ({ ...prev, image18: imageUrl }));
+          break;
+        default:
+          break;
+      }
+      setShowGallery(false);
+      setCurrentImageSlot(null);
+    };
+  
+    const openImageSourceModal = (imageSlot: string) => {
+      setCurrentImageSlot(imageSlot);
+      setShowImageSourceModal(true);
+    };
 
   return (
-    <>
+      <>
+      {showImageSourceModal && (
+        <ImageSourceModal
+          onClose={() => setShowImageSourceModal(false)}
+          onSelectSource={handleImageSourceSelect}
+        />
+      )}
+
+      {showGallery && (
+        <FileManagerGallery
+          isOpen={showGallery}
+          onClose={() => {
+            setShowGallery(false);
+            setCurrentImageSlot(null);
+          }}
+          onImageSelect={handleGalleryImageSelect}
+        />
+      )}
       <div className="flex gap-10  px-[50px] py-[40px] bg-[#8FABBA] relative">
         <div className="w-1/2 flex flex-col gap-4 relative z-[1]">
-          <div className="w-[500px] h-[600px] bg-white border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-            {image1 ? (
+          <div 
+            className="w-[500px] h-[600px] bg-white border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+            onMouseDown={(e) => handleMouseDown("image1", e)}
+            onMouseMove={(e) => handleMouseMove("image1", e)}
+            onMouseUp={() => handleMouseUp("image1")}
+            onMouseLeave={() => handleMouseLeave("image1")}
+          >
+            {images.image1 ? (
               <>
                 <Image
-                  src={image1}
+                  unoptimized
+                  src={images.image1}
                   alt="uploaded"
                   width={200}
                   height={300}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-150"
+                  style={{
+                    transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
+                    cursor: dragging.image1
+                      ? "grabbing"
+                      : scale.image1 > 1
+                      ? "grab"
+                      : "default",
+                  }}
                 />
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image1", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image1", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit Button */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef1.current?.click()}
-                  className="absolute top-5 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                  onClick={() => openImageSourceModal("image1")}
+                  className="absolute top-5 right-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
+
+                {/* Delete Button */}
                 <button
                   type="button"
-                  onClick={handleDelete1}
+                  onClick={() => handleDelete("image1", fileInputRef1)}
                   className="absolute top-5 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -317,7 +447,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef1.current?.click()}
+                onClick={() => openImageSourceModal("image1")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -327,36 +457,72 @@ const BcfpStandard = ({}: BcfpStandard) => {
               type="file"
               accept="image/*"
               ref={fileInputRef1}
-              onChange={handleImageChange1}
+              onChange={(e) => handleImageChange("image1", e)}
               className="hidden"
             />
           </div>
           <div className="flex gap-4">
             <div className="group z-10">
-              <div className="w-[200px] h-[110px] relative bg-white shadow-md">
-                {/* logo */}
-                {image2 ? (
+              <div 
+                className="w-[200px] h-[110px] relative bg-white shadow-md overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image2", e)}
+                onMouseMove={(e) => handleMouseMove("image2", e)}
+                onMouseUp={() => handleMouseUp("image2")}
+                onMouseLeave={() => handleMouseLeave("image2")}
+              >
+                {images.image2 ? (
                   <>
                     <Image
-                      src={image2}
+                      unoptimized
+                      src={images.image2}
                       alt="selected"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover "
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
+                        cursor: dragging.image2
+                          ? "grabbing"
+                          : scale.image2 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
 
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image2", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image2", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef2.current?.click()}
+                      onClick={() => openImageSourceModal("image2")}
                       className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
 
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete2}
+                      onClick={() => handleDelete("image2", fileInputRef2)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -365,7 +531,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef2.current?.click()}
+                    onClick={() => openImageSourceModal("image2")}
                     className="w-[200px] h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -376,7 +542,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef2}
-                  onChange={handleImageChange2}
+                  onChange={(e) => handleImageChange("image2", e)}
                   className="hidden"
                 />
               </div>
@@ -414,7 +580,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
           <div className="text-start mt-3  font-thin flex gap-2 text-white ">
             <span className="flex flex-col mt-1">
               <House className="w-4 h-4" />
-              <svg
+               <svg
                 width="16"
                 height="16"
                 viewBox="0 0 8 8"
@@ -472,27 +638,66 @@ const BcfpStandard = ({}: BcfpStandard) => {
         </div>
         <div className="w-1/2 flex flex-col relative z-[1] gap-4">
           <div className="">
-            <div className="w-full h-[400px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-              {image3 ? (
+            <div 
+              className="w-full h-[400px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+              onMouseDown={(e) => handleMouseDown("image3", e)}
+              onMouseMove={(e) => handleMouseMove("image3", e)}
+              onMouseUp={() => handleMouseUp("image3")}
+              onMouseLeave={() => handleMouseLeave("image3")}
+            >
+              {images.image3 ? (
                 <>
                   <Image
-                    src={image3}
+                    unoptimized
+                    src={images.image3}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image3}) translate(${position.image3.x}px, ${position.image3.y}px)`,
+                      cursor: dragging.image3
+                        ? "grabbing"
+                        : scale.image3 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image3", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image3", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef3.current?.click()}
+                    onClick={() => openImageSourceModal("image3")}
                     className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete3}
+                    onClick={() => handleDelete("image3", fileInputRef3)}
                     className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -501,7 +706,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => fileInputRef3.current?.click()}
+                  onClick={() => openImageSourceModal("image3")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -511,7 +716,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 type="file"
                 accept="image/*"
                 ref={fileInputRef3}
-                onChange={handleImageChange3}
+                onChange={(e) => handleImageChange("image3", e)}
                 className="hidden"
               />
             </div>
@@ -548,27 +753,66 @@ const BcfpStandard = ({}: BcfpStandard) => {
           </div>
           <div className="flex flex-col relative justify-center items-center"> 
             <div className="grid grid-cols-2 gap-3 w-full">
-              <div className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-                {image4 ? (
+              <div 
+                className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+                onMouseDown={(e) => handleMouseDown("image4", e)}
+                onMouseMove={(e) => handleMouseMove("image4", e)}
+                onMouseUp={() => handleMouseUp("image4")}
+                onMouseLeave={() => handleMouseLeave("image4")}
+              >
+                {images.image4 ? (
                   <>
                     <Image
-                      src={image4}
+                      unoptimized
+                      src={images.image4}
                       alt="uploaded"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image4}) translate(${position.image4.x}px, ${position.image4.y}px)`,
+                        cursor: dragging.image4
+                          ? "grabbing"
+                          : scale.image4 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image4", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image4", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef4.current?.click()}
+                      onClick={() => openImageSourceModal("image4")}
                       className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
+
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete4}
+                      onClick={() => handleDelete("image4", fileInputRef4)}
                       className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -577,7 +821,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef4.current?.click()}
+                    onClick={() => openImageSourceModal("image4")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -587,31 +831,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef4}
-                  onChange={handleImageChange4}
+                  onChange={(e) => handleImageChange("image4", e)}
                   className="hidden"
                 />
               </div>
-              <div className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-                {image5 ? (
+              <div 
+                className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+                onMouseDown={(e) => handleMouseDown("image5", e)}
+                onMouseMove={(e) => handleMouseMove("image5", e)}
+                onMouseUp={() => handleMouseUp("image5")}
+                onMouseLeave={() => handleMouseLeave("image5")}
+              >
+                {images.image5 ? (
                   <>
                     <Image
-                      src={image5}
+                      unoptimized
+                      src={images.image5}
                       alt="uploaded"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
+                        cursor: dragging.image5
+                          ? "grabbing"
+                          : scale.image5 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image5", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image5", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef5.current?.click()}
+                      onClick={() => openImageSourceModal("image5")}
                       className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
+
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete5}
+                      onClick={() => handleDelete("image5", fileInputRef5)}
                       className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -620,7 +903,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef5.current?.click()}
+                    onClick={() => openImageSourceModal("image5")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -630,31 +913,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef5}
-                  onChange={handleImageChange5}
+                  onChange={(e) => handleImageChange("image5", e)}
                   className="hidden"
                 />
               </div>
-              <div className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-                {image6 ? (
+              <div 
+                className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+                onMouseDown={(e) => handleMouseDown("image6", e)}
+                onMouseMove={(e) => handleMouseMove("image6", e)}
+                onMouseUp={() => handleMouseUp("image6")}
+                onMouseLeave={() => handleMouseLeave("image6")}
+              >
+                {images.image6 ? (
                   <>
                     <Image
-                      src={image6}
+                      unoptimized
+                      src={images.image6}
                       alt="uploaded"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image6}) translate(${position.image6.x}px, ${position.image6.y}px)`,
+                        cursor: dragging.image6
+                          ? "grabbing"
+                          : scale.image6 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image6", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image6", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef6.current?.click()}
+                      onClick={() => openImageSourceModal("image6")}
                       className="absolute top-4 left-2 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
+
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete6}
+                      onClick={() => handleDelete("image6", fileInputRef6)}
                       className="absolute top-4 left-10 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -663,7 +985,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef6.current?.click()}
+                    onClick={() => openImageSourceModal("image6")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -673,31 +995,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef6}
-                  onChange={handleImageChange6}
+                  onChange={(e) => handleImageChange("image6", e)}
                   className="hidden"
                 />
               </div>
-              <div className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group">
-                {image7 ? (
+              <div 
+                className="w-full h-[200px] border-[2px] border-white shadow-sm place-self-center relative overflow-hidden flex items-center justify-center group"
+                onMouseDown={(e) => handleMouseDown("image7", e)}
+                onMouseMove={(e) => handleMouseMove("image7", e)}
+                onMouseUp={() => handleMouseUp("image7")}
+                onMouseLeave={() => handleMouseLeave("image7")}
+              >
+                {images.image7 ? (
                   <>
                     <Image
-                      src={image7}
+                      unoptimized
+                      src={images.image7}
                       alt="uploaded"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image7}) translate(${position.image7.x}px, ${position.image7.y}px)`,
+                        cursor: dragging.image7
+                          ? "grabbing"
+                          : scale.image7 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
+
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image7", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image7", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef7.current?.click()}
+                      onClick={() => openImageSourceModal("image7")}
                       className="absolute top-4 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
+
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete7}
+                      onClick={() => handleDelete("image7", fileInputRef7)}
                       className="absolute top-4 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -706,7 +1067,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef7.current?.click()}
+                    onClick={() => openImageSourceModal("image7")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -716,36 +1077,72 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef7}
-                  onChange={handleImageChange7}
+                  onChange={(e) => handleImageChange("image7", e)}
                   className="hidden"
                 />
               </div>
             </div>
             <div className="absolute  group z-10">
-              <div className="w-[200px] h-[110px] relative bg-white shadow-md">
-                {/* logo */}
-                {image8 ? (
+              <div 
+                className="w-[200px] h-[110px] relative bg-white shadow-md overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image8", e)}
+                onMouseMove={(e) => handleMouseMove("image8", e)}
+                onMouseUp={() => handleMouseUp("image8")}
+                onMouseLeave={() => handleMouseLeave("image8")}
+              >
+                {images.image8 ? (
                   <>
                     <Image
-                      src={image8}
+                      unoptimized
+                      src={images.image8}
                       alt="selected"
                       width={200}
                       height={300}
-                      className="w-full h-full object-cover "
+                      className="w-full h-full object-cover transition-transform duration-150"
+                      style={{
+                        transform: `scale(${scale.image8}) translate(${position.image8.x}px, ${position.image8.y}px)`,
+                        cursor: dragging.image8
+                          ? "grabbing"
+                          : scale.image8 > 1
+                          ? "grab"
+                          : "default",
+                      }}
                     />
 
+                    {/* Zoom Controls */}
+                    <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image8", "in")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleZoom("image8", "out")}
+                        className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                    </div>
+
+                    {/* Edit Button */}
                     <button
                       type="button"
-                      onClick={() => fileInputRef8.current?.click()}
+                      onClick={() => openImageSourceModal("image8")}
                       className="absolute top-2 right-10 z-8 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
                       <Pencil className="w-4 h-4 text-gray-700" />
                     </button>
 
+                    {/* Delete Button */}
                     <button
                       type="button"
-                      onClick={handleDelete8}
+                      onClick={() => handleDelete("image8", fileInputRef8)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -754,7 +1151,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef8.current?.click()}
+                    onClick={() => openImageSourceModal("image8")}
                     className="w-[200px] h-full bg-gray-200  text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -765,15 +1162,14 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef8}
-                  onChange={handleImageChange8}
+                  onChange={(e) => handleImageChange("image8", e)}
                   className="hidden"
                 />
               </div>
             </div>
           </div>
         </div>
-       
-        <svg width="100%" height="100%" viewBox="0 0 1251 828" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute top-0 left-0 right-0 bottom-0">
+       <svg width="100%" height="100%" viewBox="0 0 1251 828" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute top-0 left-0 right-0 bottom-0">
           <path opacity="0.199997" d="M658.72 298.091C666.55 295.394 665.115 283.919 665.99 277.192C666.011 277.037 665.963 276.896 665.855 276.776C665.743 276.666 665.592 276.611 665.434 276.633C664.067 276.799 660.732 277.291 657.419 278.432C653.975 279.618 650.553 281.506 649.387 284.462C647.426 289.414 649.255 298.923 655.546 298.656C656.746 298.604 657.797 298.409 658.72 298.091ZM830.04 231.206C833.176 230.126 835.267 227.01 834.66 222.781C833.798 216.728 827.452 213.719 826.27 213.21C826.193 213.177 826.108 213.175 826.033 213.201C825.994 213.214 825.957 213.235 825.924 213.263L821.341 217.145C816.75 222.516 817.919 228.405 823.896 230.872C826.081 231.775 828.233 231.828 830.04 231.206ZM669.078 279.342C669.114 279.33 669.148 279.312 669.181 279.289C669.36 279.161 669.407 278.914 669.279 278.735C669.175 278.588 668.987 278.537 668.824 278.593C668.788 278.606 668.753 278.624 668.72 278.647C668.541 278.774 668.502 279.019 668.623 279.201C668.732 279.345 668.917 279.398 669.078 279.342ZM671.433 278.016C671.494 277.994 671.554 277.964 671.609 277.924C671.92 277.702 671.995 277.271 671.772 276.96C671.589 276.704 671.267 276.608 670.985 276.705C670.923 276.726 670.864 276.757 670.808 276.797C670.497 277.02 670.422 277.45 670.644 277.761C670.827 278.017 671.151 278.113 671.433 278.016ZM669.191 277.402C669.259 277.378 669.326 277.345 669.389 277.302C669.746 277.047 669.83 276.547 669.575 276.189C669.367 275.901 668.994 275.793 668.672 275.904C668.602 275.928 668.535 275.962 668.472 276.007C668.112 276.255 668.028 276.755 668.283 277.113C668.494 277.409 668.865 277.514 669.191 277.402ZM666.948 275.781C666.982 275.77 667.016 275.753 667.048 275.73C667.226 275.602 667.271 275.348 667.143 275.169C667.039 275.022 666.851 274.971 666.688 275.027C666.651 275.04 666.617 275.057 666.584 275.081C666.405 275.208 666.365 275.453 666.493 275.632C666.592 275.782 666.783 275.838 666.948 275.781ZM668.848 275.002C668.932 274.973 669.014 274.932 669.091 274.878C669.534 274.56 669.629 273.949 669.321 273.51C669.061 273.15 668.603 273.016 668.2 273.154C668.114 273.184 668.032 273.225 667.954 273.28C667.517 273.595 667.415 274.208 667.723 274.647C667.983 275.007 668.446 275.14 668.848 275.002ZM666.153 273.832C666.269 273.792 666.366 273.71 666.429 273.598C666.519 273.427 666.512 273.239 666.407 273.078C663.993 269.475 661.893 267.498 657.164 265.493C654.54 264.378 652.107 264.403 650.136 265.081C646.294 266.404 644.213 270.209 645.923 272.889C648.148 276.381 649.554 278.827 653.635 277.422C654.293 277.195 655.023 276.868 655.835 276.428C656.945 275.827 658.035 275.363 659.07 275.006C662.087 273.967 664.653 273.838 665.982 273.859C666.042 273.859 666.099 273.85 666.153 273.832ZM812.936 221.19C817.933 219.469 823.671 214.101 822.337 208.718C822.311 208.62 822.244 208.544 822.147 208.503C822.067 208.464 821.989 208.462 821.914 208.488C821.896 208.494 821.878 208.502 821.861 208.511C821.659 208.619 821.46 208.705 821.26 208.774C818.551 209.706 815.765 207.346 804.748 209.433C803.009 209.762 801.482 210.164 800.151 210.622C792.063 213.407 791.309 218.269 795.327 221.495C799.988 225.249 803.605 224.168 812.652 221.284C812.747 221.254 812.841 221.223 812.936 221.19ZM587.349 297.874C591.737 296.363 590.979 290.341 590.034 284.405C588.59 275.275 582.251 268.804 578.438 270.117C578.435 270.118 578.431 270.12 578.428 270.121C578.424 270.122 578.42 270.124 578.416 270.125C575.026 271.292 565.443 271.123 563.271 271.063C563.23 271.061 563.191 271.067 563.155 271.079C563.096 271.1 563.044 271.138 563.001 271.189C562.937 271.269 562.913 271.368 562.941 271.474C564.353 277.469 557.799 288.577 574.949 295.651C581.105 298.191 584.978 298.69 587.349 297.874ZM827.239 211.572C827.335 211.538 827.424 211.479 827.493 211.393C827.689 211.145 827.651 210.794 827.409 210.597C827.25 210.472 827.049 210.442 826.874 210.503C826.776 210.537 826.685 210.599 826.615 210.689C826.418 210.93 826.456 211.28 826.697 211.478C826.858 211.604 827.061 211.633 827.239 211.572ZM824.822 212.346C824.918 212.313 825.007 212.253 825.077 212.168C825.272 211.919 825.234 211.569 824.992 211.371C824.833 211.246 824.632 211.217 824.457 211.277C824.359 211.311 824.269 211.373 824.198 211.463C824.001 211.704 824.039 212.055 824.28 212.252C824.441 212.378 824.644 212.407 824.822 212.346ZM825.193 210.767C825.324 210.722 825.443 210.64 825.535 210.524C825.788 210.205 825.742 209.734 825.42 209.473C825.207 209.305 824.933 209.266 824.695 209.348C824.568 209.392 824.451 209.47 824.36 209.582C824.102 209.911 824.155 210.379 824.477 210.641C824.684 210.809 824.956 210.848 825.193 210.767ZM827.546 209.901C827.673 209.857 827.79 209.778 827.881 209.666C828.14 209.338 828.093 208.867 827.765 208.608C827.558 208.44 827.288 208.4 827.053 208.48C826.924 208.525 826.806 208.606 826.714 208.722C826.453 209.043 826.502 209.522 826.821 209.776C827.035 209.943 827.309 209.983 827.546 209.901ZM828.127 207.847C828.224 207.814 828.313 207.754 828.382 207.669C828.58 207.427 828.54 207.07 828.298 206.872C828.139 206.751 827.937 206.724 827.761 206.785C827.664 206.818 827.574 206.878 827.504 206.964C827.307 207.206 827.345 207.556 827.586 207.753C827.747 207.879 827.95 207.908 828.127 207.847ZM825.723 208.302C825.853 208.257 825.973 208.176 826.066 208.062C826.327 207.741 826.273 207.273 825.952 207.011C825.738 206.844 825.464 206.804 825.227 206.886C825.099 206.93 824.982 207.009 824.891 207.121C824.633 207.449 824.687 207.918 825.008 208.178C825.215 208.347 825.486 208.383 825.723 208.302ZM823.872 208.9C823.97 208.866 824.059 208.806 824.129 208.721C824.317 208.474 824.279 208.124 824.037 207.927C823.883 207.8 823.681 207.771 823.506 207.831C823.408 207.865 823.318 207.927 823.251 208.016C823.053 208.257 823.091 208.607 823.333 208.805C823.489 208.933 823.694 208.961 823.872 208.9ZM826.291 206.403C826.388 206.37 826.477 206.309 826.546 206.221C826.737 205.982 826.698 205.631 826.457 205.434C826.301 205.306 826.099 205.277 825.923 205.337C825.826 205.371 825.737 205.43 825.668 205.516C825.47 205.757 825.511 206.114 825.752 206.312C825.911 206.433 826.115 206.464 826.291 206.403ZM712.615 237.431C716.668 236.035 716.912 233.12 719.13 228.056C721.806 221.966 723.712 214.362 718.982 215.991C717.87 216.374 716.391 217.268 714.469 218.811C708.802 223.364 707.126 225.11 705.643 225.62C704.486 226.019 703.446 225.665 700.72 225.304C699.092 225.089 697.323 225.408 695.484 226.041C690.49 227.761 684.984 231.797 680.434 233.726C680.312 233.776 680.235 233.893 680.232 234.027C680.231 234.167 680.311 234.28 680.438 234.335C683.011 235.357 691.962 238.55 703.343 238.462C707.776 238.429 710.645 238.109 712.615 237.431ZM677.515 234.991C677.736 234.915 677.937 234.778 678.094 234.581C678.541 234.031 678.452 233.219 677.902 232.773C677.543 232.487 677.081 232.422 676.68 232.56C676.458 232.636 676.254 232.775 676.096 232.974C675.65 233.524 675.739 234.335 676.289 234.781C676.648 235.064 677.112 235.13 677.515 234.991ZM582.344 267.471C583.108 267.208 583.874 266.886 584.636 266.497C594.885 261.276 593.242 246.649 581.622 244.292C578.169 243.595 575.483 243.72 573.342 244.458C568.271 246.204 566.254 251.383 564.37 257.209L563.556 264.697C563.545 264.833 563.61 264.951 563.724 265.019C565.067 265.81 573.626 270.473 582.344 267.471ZM560.31 274.024C560.459 273.973 560.596 273.88 560.702 273.747C561.01 273.369 560.945 272.821 560.576 272.519C560.334 272.325 560.018 272.281 559.742 272.375C559.591 272.427 559.452 272.521 559.344 272.654C559.044 273.03 559.108 273.578 559.483 273.878C559.722 274.073 560.036 274.118 560.31 274.024ZM672.503 234.393C672.724 234.317 672.927 234.18 673.085 233.986C673.528 233.428 673.441 232.624 672.884 232.181C672.528 231.892 672.066 231.826 671.663 231.965C671.443 232.041 671.241 232.177 671.084 232.371C670.639 232.928 670.726 233.733 671.277 234.179C671.633 234.467 672.098 234.532 672.503 234.393ZM678.528 230.913C678.896 230.786 679.234 230.558 679.496 230.234C680.235 229.311 680.093 227.964 679.17 227.225C678.573 226.744 677.803 226.635 677.132 226.866C676.763 226.993 676.424 227.223 676.161 227.551C675.42 228.467 675.564 229.821 676.487 230.56C677.084 231.037 677.856 231.144 678.528 230.913ZM563.292 269.794C563.559 269.702 563.804 269.537 563.994 269.303C564.531 268.631 564.425 267.651 563.752 267.115C563.322 266.766 562.759 266.687 562.269 266.857C562.001 266.949 561.755 267.114 561.563 267.349C561.026 268.021 561.132 269 561.804 269.537C562.239 269.884 562.803 269.962 563.292 269.794ZM559.033 270.728C559.183 270.677 559.321 270.584 559.428 270.454C559.735 270.076 559.67 269.528 559.295 269.228C559.056 269.029 558.745 268.984 558.471 269.079C558.319 269.131 558.178 269.226 558.069 269.361C557.767 269.729 557.834 270.284 558.203 270.587C558.445 270.781 558.759 270.822 559.033 270.728ZM673.046 230.608C673.415 230.481 673.753 230.252 674.014 229.925C674.753 229.002 674.604 227.658 673.689 226.916C673.092 226.439 672.318 226.329 671.646 226.56C671.278 226.687 670.941 226.915 670.679 227.242C669.934 228.168 670.082 229.512 671.006 230.251C671.597 230.731 672.372 230.84 673.046 230.608ZM553.949 270.283C554.099 270.231 554.238 270.138 554.345 270.008C554.645 269.632 554.588 269.082 554.212 268.782C553.969 268.585 553.655 268.541 553.383 268.634C553.232 268.687 553.093 268.781 552.986 268.915C552.679 269.293 552.741 269.833 553.12 270.141C553.357 270.336 553.673 270.377 553.949 270.283ZM680.25 226.401C680.26 226.397 680.268 226.394 680.278 226.39C682.174 225.656 691.827 221.938 699.673 219.237C700.659 218.897 701.617 218.574 702.527 218.275C702.573 218.259 702.618 218.244 702.664 218.228C711.551 215.168 716.59 200.669 709.524 187.33C705.44 179.612 697.298 176.928 690.684 179.205C685.813 180.882 681.771 185.252 680.796 192.284C679.265 203.306 676.676 215.327 679.842 226.177C679.864 226.268 679.922 226.339 680.011 226.383C680.092 226.422 680.168 226.429 680.25 226.401ZM557.805 267.181C558.072 267.089 558.318 266.922 558.509 266.683C559.056 266.016 558.943 265.039 558.278 264.501C557.842 264.153 557.277 264.072 556.787 264.241C556.521 264.332 556.277 264.498 556.088 264.734C555.551 265.406 555.657 266.385 556.329 266.922C556.757 267.27 557.317 267.349 557.805 267.181ZM668.954 227.702C669.176 227.626 669.381 227.487 669.539 227.288C669.986 226.738 669.897 225.927 669.339 225.483C668.985 225.199 668.52 225.133 668.118 225.272C667.897 225.347 667.696 225.485 667.541 225.681C667.095 226.231 667.184 227.042 667.734 227.489C668.089 227.776 668.551 227.841 668.954 227.702ZM561.035 264.213C561.185 264.162 561.321 264.069 561.428 263.936C561.728 263.56 561.67 263.01 561.294 262.711C561.052 262.516 560.735 262.472 560.461 262.566C560.312 262.617 560.175 262.711 560.069 262.843C559.769 263.219 559.826 263.769 560.202 264.069C560.445 264.263 560.761 264.307 561.035 264.213ZM674.577 224.123C674.799 224.047 675.003 223.908 675.16 223.709C675.607 223.16 675.518 222.348 674.968 221.902C674.609 221.62 674.146 221.556 673.743 221.695C673.523 221.771 673.32 221.907 673.162 222.102C672.716 222.652 672.805 223.464 673.355 223.91C673.714 224.196 674.176 224.261 674.577 224.123ZM555.061 264.305C555.212 264.253 555.35 264.16 555.456 264.027C555.756 263.651 555.699 263.101 555.323 262.801C555.08 262.607 554.764 262.563 554.49 262.657C554.34 262.709 554.203 262.802 554.097 262.935C553.79 263.313 553.854 263.86 554.23 264.16C554.468 264.356 554.786 264.4 555.061 264.305ZM666.144 221.283C666.215 221.258 666.271 221.212 666.309 221.143C675.602 205.855 682.983 200.316 668.591 184.919C663.434 179.403 659.726 177.791 657.207 178.659C653.539 179.922 652.394 186.443 652.971 193.822C654.12 208.694 663.948 219.322 665.794 221.205C665.868 221.278 665.962 221.312 666.066 221.301C666.093 221.297 666.12 221.291 666.144 221.283ZM785.493 172.785C789.486 171.411 788.793 165.935 787.936 160.537C786.618 152.226 780.855 146.337 777.38 147.534C777.378 147.534 777.377 147.535 777.375 147.536C777.371 147.537 777.367 147.538 777.363 147.54C774.276 148.602 765.565 148.448 763.584 148.395C763.546 148.395 763.511 148.401 763.479 148.412C763.428 148.43 763.383 148.462 763.343 148.511C763.285 148.581 763.259 148.673 763.285 148.771C764.575 154.222 758.611 164.334 774.209 170.762C779.812 173.072 783.336 173.527 785.493 172.785ZM751.693 183.713C763.767 179.556 763.226 168.214 760.529 161.51C758.234 155.803 757.959 150.498 757.931 148.905C757.927 148.799 757.879 148.708 757.788 148.657C757.711 148.61 757.631 148.597 757.552 148.624C757.533 148.63 757.514 148.639 757.496 148.65L744.354 155.372C727.117 163.751 738.189 187.896 750.988 183.943C751.228 183.869 751.463 183.792 751.693 183.713ZM760.898 151.091C761.033 151.044 761.158 150.96 761.256 150.84C761.526 150.499 761.477 149.996 761.136 149.725C760.915 149.546 760.628 149.506 760.38 149.592C760.243 149.639 760.117 149.724 760.021 149.845C759.743 150.189 759.798 150.682 760.141 150.959C760.362 151.136 760.649 151.177 760.898 151.091ZM763.604 147.242C763.848 147.158 764.071 147.006 764.245 146.788C764.731 146.184 764.638 145.292 764.023 144.801C763.631 144.487 763.118 144.414 762.672 144.568C762.429 144.652 762.206 144.802 762.033 145.016C761.55 145.628 761.643 146.521 762.255 147.003C762.647 147.322 763.159 147.396 763.604 147.242ZM759.736 148.089C759.872 148.043 759.995 147.96 760.09 147.839C760.368 147.496 760.312 146.995 759.971 146.725C759.75 146.546 759.462 146.505 759.214 146.591C759.077 146.638 758.952 146.723 758.856 146.844C758.585 147.186 758.635 147.688 758.976 147.96C759.197 148.135 759.486 148.175 759.736 148.089ZM755.102 147.689C755.238 147.642 755.364 147.557 755.46 147.436C755.738 147.093 755.681 146.592 755.34 146.321C755.119 146.142 754.835 146.101 754.587 146.186C754.45 146.233 754.324 146.319 754.226 146.441C753.954 146.781 754.004 147.285 754.345 147.555C754.566 147.735 754.853 147.775 755.102 147.689ZM758.614 144.862C758.858 144.778 759.082 144.626 759.256 144.411C759.749 143.804 759.649 142.914 759.042 142.421C758.65 142.106 758.137 142.034 757.691 142.188C757.448 142.272 757.225 142.422 757.052 142.636C756.562 143.25 756.662 144.141 757.266 144.626C757.659 144.944 758.169 145.015 758.614 144.862ZM744.378 148.883C747.837 147.692 751.029 145.96 755.032 143.843C755.115 143.798 755.169 143.713 755.185 143.617C755.201 143.52 755.168 143.425 755.096 143.358C750.929 139.385 745.356 130.059 739.796 129.594C738.195 129.462 736.392 129.777 734.598 130.394C730.739 131.723 726.924 134.456 725.267 137.157C722.036 142.423 720.992 150.709 732.625 150.683C737.441 150.681 741.034 150.034 744.378 148.883ZM761.552 142.164C761.687 142.117 761.811 142.033 761.906 141.914C762.184 141.57 762.127 141.07 761.786 140.799C761.569 140.618 761.284 140.577 761.034 140.663C760.897 140.71 760.77 140.796 760.671 140.919C760.401 141.259 760.458 141.76 760.799 142.031C761.015 142.208 761.303 142.25 761.552 142.164ZM756.112 142.248C756.249 142.2 756.376 142.115 756.475 141.992C756.749 141.659 756.699 141.155 756.355 140.877C756.135 140.702 755.846 140.664 755.595 140.751C755.458 140.798 755.332 140.881 755.233 141C754.963 141.34 755.019 141.841 755.363 142.119C755.582 142.293 755.864 142.333 756.112 142.248ZM758.059 139.405C758.094 139.393 758.128 139.374 758.158 139.348C759.791 137.952 773.075 126.079 763.225 117.449C759.364 114.068 755.861 113.635 753.012 114.616C748.125 116.299 745.162 122.145 745.626 124.416C747.273 132.437 751.262 135.629 757.815 139.384C757.892 139.426 757.98 139.432 758.059 139.405ZM802.874 78.6019C806.279 77.4299 809.829 73.9119 818.357 67.4779C833.854 55.7749 820.044 44.8509 803.903 40.6569C798.04 39.1339 793.598 39.3109 790.066 40.5269C783.874 42.6589 780.474 47.9869 777.113 52.9449C774.137 57.3219 768.36 61.0949 763.874 63.5559C755.584 68.1109 757.837 68.8299 763.847 70.3359C773.321 72.6969 782.911 73.7869 792.172 77.0879C797.405 78.9519 800.091 79.5609 802.874 78.6019ZM681.409 105.1C688.023 102.822 694.016 97.5419 691.868 91.0159C686.319 74.1839 666.975 82.7269 655.305 84.4419C655.252 84.4489 655.201 84.4619 655.153 84.4779C654.978 84.5389 654.834 84.6579 654.743 84.8249C654.619 85.0419 654.602 85.2789 654.698 85.5099C656.387 89.5519 663.554 105.258 673.214 106.242C675.673 106.493 678.597 106.068 681.409 105.1ZM747.564 81.0709C748.097 80.8879 748.586 80.5559 748.964 80.0849C750.039 78.7479 749.82 76.7919 748.486 75.7239C747.628 75.0279 746.507 74.8719 745.533 75.2079C745 75.3909 744.51 75.7219 744.131 76.1909C743.056 77.5279 743.275 79.4839 744.601 80.5549C745.465 81.2499 746.588 81.4069 747.564 81.0709ZM755.887 75.4299C756.3 75.2869 756.679 75.0309 756.974 74.6669C757.806 73.6299 757.64 72.1179 756.602 71.2859C755.936 70.7469 755.069 70.6249 754.313 70.8849C753.9 71.0279 753.521 71.2839 753.226 71.6479C752.394 72.6859 752.56 74.1969 753.59 75.0319C754.261 75.5689 755.13 75.6899 755.887 75.4299ZM749.433 71.7749C749.966 71.5909 750.455 71.2599 750.832 70.7869C751.908 69.4509 751.699 67.4999 750.362 66.4249C749.501 65.7349 748.382 65.5769 747.408 65.9129C746.874 66.0969 746.383 66.4289 746.002 66.9019C744.924 68.2309 745.143 70.1869 746.477 71.2549C747.336 71.9519 748.458 72.1099 749.433 71.7749ZM754.881 65.3679C755.295 65.2259 755.674 64.9689 755.969 64.6019C756.8 63.5639 756.635 62.0519 755.604 61.2179C754.935 60.6819 754.069 60.5599 753.315 60.8199C752.899 60.9629 752.518 61.2209 752.223 61.5899C751.389 62.6199 751.557 64.1389 752.588 64.9729C753.257 65.5059 754.126 65.6279 754.881 65.3679ZM740.795 67.6719C741.328 67.4879 741.818 67.1579 742.195 66.6849C743.271 65.3489 743.062 63.3979 741.725 62.3229C740.863 61.6289 739.747 61.4729 738.775 61.8079C738.239 61.9919 737.747 62.3259 737.365 62.7999C736.289 64.1369 736.506 66.0849 737.832 67.1559C738.696 67.8509 739.82 68.0089 740.795 67.6719ZM748.979 60.7479C749.15 60.6889 749.312 60.5959 749.459 60.4689C756.446 54.4299 764.005 47.6329 767.981 39.2289C771.851 31.0689 773.484 20.6069 772.766 11.6139C771.768 -0.898078 754.719 -6.79409 746.086 -4.96109C745.67 -4.87209 745.245 -4.75209 744.812 -4.60309C736.254 -1.65609 724.776 12.5419 726.079 16.6909C727.455 21.0479 722.744 39.0429 734.48 45.8849C742.806 50.7379 746.006 56.7699 747.16 59.8819C747.332 60.3339 747.681 60.6519 748.161 60.7749C748.444 60.8469 748.722 60.8369 748.979 60.7479ZM738.428 58.9639C738.843 58.8209 739.224 58.5629 739.519 58.1939C740.354 57.1639 740.188 55.6519 739.15 54.8199C738.484 54.2809 737.615 54.1559 736.859 54.4169C736.447 54.5589 736.068 54.8149 735.774 55.1819C734.942 56.2199 735.108 57.7319 736.138 58.5659C736.807 59.1019 737.674 59.2239 738.428 58.9639ZM652.477 84.5489C652.583 84.5119 652.68 84.4469 652.756 84.3539C652.971 84.0899 652.935 83.6979 652.661 83.4779C652.49 83.3389 652.267 83.3089 652.072 83.3759C651.966 83.4119 651.869 83.4779 651.793 83.5709C651.573 83.8449 651.617 84.2339 651.888 84.4459C652.059 84.5849 652.282 84.6159 652.477 84.5489ZM650.064 83.4049C650.325 83.3149 650.565 83.1529 650.752 82.9219C651.279 82.2699 651.178 81.3059 650.518 80.7809C650.098 80.4409 649.547 80.3649 649.068 80.5299C648.806 80.6209 648.564 80.7839 648.378 81.0149C647.851 81.6669 647.959 82.6279 648.611 83.1549C649.037 83.4939 649.586 83.5689 650.064 83.4049ZM653.649 81.4429C653.862 81.3699 654.058 81.2369 654.21 81.0459C654.639 80.5179 654.552 79.7389 654.025 79.3099C653.679 79.0339 653.233 78.9709 652.845 79.1039C652.634 79.1769 652.44 79.3089 652.288 79.4939C651.862 80.0299 651.948 80.8089 652.476 81.2379C652.82 81.5129 653.263 81.5759 653.649 81.4429ZM656.914 79.8419C657.021 79.8049 657.12 79.7389 657.196 79.6469C657.41 79.3829 657.364 78.9849 657.093 78.7729C656.924 78.6349 656.704 78.6039 656.511 78.6699C656.403 78.7069 656.304 78.7759 656.228 78.8729C656.013 79.1369 656.056 79.5259 656.32 79.7409C656.491 79.8799 656.717 79.9099 656.914 79.8419ZM653.701 77.5739C653.885 77.5109 654.054 77.3959 654.184 77.2319C654.56 76.7629 654.484 76.0879 654.026 75.7169C653.725 75.4759 653.338 75.4209 653 75.5369C652.813 75.6019 652.641 75.7179 652.507 75.8849C652.137 76.3439 652.212 77.0189 652.673 77.3969C652.974 77.6349 653.363 77.6909 653.701 77.5739ZM508.691 346.498C508.501 347.29 508.234 348.431 507.512 349.645C507.158 350.245 506.661 350.722 506.05 351.032C506.674 349.488 507.61 347.96 508.691 346.498ZM476.578 372.674C476.698 372.64 476.822 372.614 476.947 372.596C476.529 372.748 476.254 372.983 476.077 373.259C475.346 373.461 474.617 373.621 473.887 373.732C474.622 373.471 475.327 373.096 475.979 372.855C476.099 372.835 476.219 372.805 476.337 372.765C476.395 372.744 476.454 372.722 476.511 372.696L476.578 372.674ZM701.41 384.761C701.512 385.296 701.621 385.828 701.732 386.367C701.398 385.756 701.354 385.218 701.41 384.761ZM1054 347.326C1042.72 313.517 1010.66 288.599 979.13 274.437C974.835 272.515 970.525 270.621 966.214 268.745C930.427 253.201 892.839 238.566 862.549 213.302C857.099 209.01 851.85 204.509 846.753 199.849C847.262 199.17 847.705 198.44 848.055 197.683C850.892 196.498 853.818 195.37 856.802 194.342C864.706 191.62 873.031 189.605 881.276 189.109C881.082 189.721 882.297 190.995 880.951 192.697C880.68 193.038 880.28 193.317 879.757 193.522L879.726 193.672L879.903 193.802C880.358 193.857 880.976 193.874 881.514 193.688C882.066 193.498 882.532 193.096 882.648 192.303C882.649 192.427 882.653 192.557 882.647 192.683L882.635 192.745C882.6 192.93 882.59 193.116 882.601 193.293C882.333 195.227 881.112 197.794 884.261 199.385C885.394 199.959 886.357 200.043 887.083 199.792C888.086 199.447 888.639 198.465 888.573 197.256C888.882 197.208 889.179 197.139 889.441 197.048C889.704 196.958 889.934 196.846 890.111 196.71C891.257 195.845 892.334 193.121 890.91 191.671C889.875 190.632 888.422 189.72 887.008 189.332C886.469 189.179 885.903 189.118 885.337 189.106L885.422 188.995C889.689 189.012 893.913 189.481 898.017 190.512C907.174 192.841 916.625 189.257 928.5 193.557C932.675 195.059 937.017 196.734 941.305 197.892C939.335 194.186 932.625 192.707 928.862 192.112C925.81 191.643 922.777 190.986 919.767 190.256C913.954 188.888 905.383 185.193 899.348 186.85C899.067 186.848 898.714 186.854 898.395 186.864C882.149 187.496 864.528 186.272 848.843 191.483C848.632 190.582 848.263 189.677 847.715 188.784C844.962 184.318 839.512 183.771 835.33 185.211C834.428 185.521 833.586 185.924 832.842 186.4C823.245 176.634 814.115 166.401 805.105 156.037C799.509 149.592 794.214 142.967 789.05 136.291C789.932 131.058 786.879 125.38 780.283 124.043C780.046 124.001 779.816 123.956 779.596 123.916C776.241 119.497 772.895 115.101 769.504 110.745C770.407 110.707 771.271 110.723 772.062 110.838C773.115 110.987 774.182 110.839 775.244 110.473C779.629 108.964 783.913 103.736 786.584 100.257C789.892 95.9309 793.303 82.6019 778.489 78.8099C771.903 77.1219 769.08 77.1429 767.347 77.7399C766.544 78.0159 765.975 78.4149 765.375 78.8269C764.774 79.2379 764.14 79.6619 763.206 79.9839C762.561 80.2059 761.773 80.3789 760.754 80.4669L748.523 82.3989C748.495 82.4029 748.468 82.4079 748.442 82.4169C748.346 82.4499 748.272 82.5229 748.226 82.6169C748.17 82.7439 748.174 82.8749 748.245 82.9819C748.731 83.7729 749.656 85.4519 750.324 87.8229C745.677 82.7679 740.807 77.9059 735.629 73.2979C735.782 72.8079 735.659 72.2809 735.294 71.8939C732.695 69.1399 728.049 63.5139 725.909 56.5559C722.839 46.6069 725.732 28.3459 705.56 29.4209C702.65 29.5729 700.065 30.0749 697.808 30.8519C690.965 33.2079 687.137 38.0999 686.385 43.4879C668.588 36.6939 649.724 32.7689 630.706 30.6979C600.098 26.6219 572.496 12.9319 550.273 -8.42108C533.749 -24.4471 520.627 -43.4441 509.389 -63.4701L493.422 -57.972C505.584 -35.383 520.633 -14.3171 539.786 2.89291C549.467 11.4899 560.004 18.7369 571.226 24.5659C598.772 50.1069 603.057 59.0509 601.307 67.6129C600.469 67.0019 599.464 66.1929 598.526 65.0039C597.866 64.1659 597.486 63.1819 597.458 62.1189C597.452 62.0049 597.336 61.9299 597.162 61.9309C597.102 61.9309 597.043 61.9419 596.989 61.9599C596.894 61.9929 596.815 62.0509 596.782 62.1199C596.123 63.4699 595.988 64.5399 596.142 65.3959C595.145 64.8479 594.108 64.4039 593.029 64.1229C590.202 63.3949 586.792 63.5119 583.979 64.2909C583.888 64.3169 583.798 64.3439 583.71 64.3739C580.03 65.6419 579.264 71.2039 580.35 73.7729C580.696 74.5859 581.49 75.4529 582.453 76.2349C580.194 79.7219 581.773 83.8759 587.796 84.1969C589.139 84.2689 590.243 84.1179 591.158 83.8029C595.005 82.4789 595.527 78.2399 596.707 75.3319C596.894 75.0369 597.062 74.7069 597.186 74.3499L597.227 74.2289C597.356 74.0019 597.48 73.7859 597.613 73.5749C597.05 74.9829 597.381 76.0909 598.074 76.9509C595.54 83.6439 592.954 92.5839 595.186 108.322C595.945 113.765 596.918 119.731 598.817 124.889C599.55 119.485 598.349 113.12 596.629 107.982C586.995 79.0889 627.272 75.8549 583.607 30.3099C599.389 36.7909 620.409 58.6089 624.871 77.2269C619.29 81.0399 620.067 90.4909 626.023 93.6409C626 97.0259 625.85 100.405 625.59 103.773C622.52 110.18 619.701 116.691 616.392 122.983C613.88 127.77 608.114 138.722 602.919 140.899C599.491 142.335 596.086 143.838 592.666 145.321C583.048 149.541 575.192 156.796 566.733 162.854C562.941 165.58 558.952 169.051 556.482 173.055C560.183 170.038 563.705 166.696 567.242 163.489C573.609 157.738 581.382 154.053 588.826 149.897C588.933 149.992 589.043 150.07 589.157 150.138C588.667 150.463 588.223 150.831 587.835 151.261C586.809 152.408 586.025 154.04 585.702 155.546C585.251 157.642 587.755 159.447 589.257 159.565C589.61 159.597 590.037 159.515 590.484 159.361C591.027 159.174 591.6 158.88 592.104 158.553C593.214 159.339 594.272 159.505 595.074 159.23C596.068 158.887 596.668 157.863 596.488 156.489C596.14 153.777 596.444 154.035 596.694 153.157C596.816 152.743 596.45 152.423 595.944 152.152C596.396 151.979 596.803 151.7 597.104 151.447C597.163 151.402 597.2 151.315 597.19 151.236L597.075 151.119C596.488 151.238 595.976 151.216 595.543 151.059C593.331 150.294 593.764 148.386 593.177 148.027C593.095 147.97 592.983 147.978 592.839 148.028C592.645 148.095 592.393 148.236 592.075 148.398C591.756 148.559 591.366 148.745 590.906 148.903C590.697 148.975 590.473 149.041 590.235 149.097C591.371 148.442 592.491 147.784 593.598 147.089C596.726 145.145 599.986 143.411 603.371 141.949C610.493 138.845 621.085 119.633 624.543 113.034C623.508 119.979 621.924 126.866 619.727 133.65C613.536 152.337 603.319 169.231 592.225 185.378C590.96 185.773 589.699 186.187 588.445 186.619C579.909 189.558 571.627 193.336 563.817 197.81C557.265 201.585 550.729 205.983 545.324 211.411C544.496 210.639 543.273 209.532 542.268 207.79C541.743 206.864 541.506 205.84 541.629 204.781C541.64 204.67 541.533 204.575 541.36 204.552C541.276 204.542 541.19 204.552 541.118 204.577C541.049 204.6 540.992 204.639 540.961 204.69C540.107 205.924 539.824 206.972 539.857 207.836C538.951 207.148 537.987 206.556 536.958 206.133C534.266 205.005 530.868 204.63 527.973 205C527.656 205.04 527.353 205.111 527.065 205.21C523.705 206.367 522.36 211.315 523.021 213.856C523.252 214.718 523.908 215.689 524.752 216.603C522.01 219.719 522.983 224.058 528.891 225.244C530.628 225.591 532.006 225.498 533.127 225.112C536.443 223.97 537.515 220.26 538.98 217.757C539.216 217.486 539.425 217.182 539.604 216.839L539.666 216.728C539.819 216.526 539.974 216.332 540.138 216.136C539.719 216.858 539.582 217.542 539.637 218.158C539.355 218.56 539.082 218.968 538.818 219.373C537.369 221.4 535.864 223.387 534.309 225.343L525.888 236.425C522.972 240.262 517.135 248.498 512.272 250.173C512.161 250.211 512.05 250.246 511.939 250.277C511.935 250.279 511.931 250.28 511.927 250.282C510.178 250.884 504.066 256.367 502.609 257.734C499.586 260.584 494.746 264.463 493.652 268.695C496.454 264.94 499.89 261.659 503.288 258.458C504.344 257.45 511.123 251.285 512.108 250.814C512.355 250.761 512.597 250.692 512.837 250.609C513.713 250.307 514.536 249.83 515.303 249.326C516.645 248.451 517.884 247.446 519.081 246.39C527.869 238.748 534.029 229.973 539.918 220.076C540.001 219.932 540.085 219.795 540.171 219.658C540.778 220.63 541.787 221.381 542.583 221.867C542.686 221.928 542.842 221.945 542.976 221.899C542.99 221.894 543.004 221.888 543.017 221.882C543.159 221.817 543.213 221.707 543.153 221.604C542.573 220.64 542.295 219.712 542.293 218.845C542.277 214.409 545.951 214.002 546.238 212.722C546.263 212.582 546.223 212.439 546.117 212.277C556.824 201.733 573.986 194.814 587.422 190.188C588.075 189.963 588.718 189.743 589.353 189.529C579.167 204.167 568.507 219.008 559.165 234.536C556.379 233.189 553.835 233.181 551.643 233.936C546.272 235.785 543.019 242.209 543.526 244.702C544.426 249.09 545.962 252.161 548.165 254.648C547.724 255.551 547.293 256.459 546.865 257.374C543.781 253.837 540.447 250.675 537.116 250.402C535.357 250.256 533.374 250.601 531.402 251.28C527.161 252.74 522.97 255.741 521.15 258.707C517.595 264.497 516.453 273.601 529.237 273.583C533.841 273.575 537.428 273.034 540.702 272.063C539.519 275.294 538.423 278.562 537.451 281.877C532.125 286.791 531.433 293.775 533.439 299.623C533.337 300.237 533.244 300.855 533.156 301.463C532.539 305.738 532.161 309.963 531.987 314.16C526.82 322.173 522.062 330.871 515.185 337.491C511.235 341.271 505.751 347.023 504.265 352.728C502.114 360.991 505.284 359.429 497.769 362.495C492.035 364.833 486.146 369.073 480.38 371.678C480.343 371.212 480.333 370.654 480.439 370.031C480.523 369.507 480.756 369.03 481.15 368.663L481.113 368.486L480.915 368.414C480.841 368.435 480.769 368.458 480.701 368.481C480.104 368.687 479.723 368.974 479.487 369.277C479.356 368.728 479.163 368.192 478.901 367.696C478.217 366.404 477.017 365.173 475.779 364.386C475.067 363.939 474.236 363.957 473.463 364.223C472.364 364.602 471.385 365.482 471.036 366.242C470.847 366.654 470.793 367.242 470.827 367.867C470.634 367.898 470.45 367.944 470.277 368.004C468.601 368.581 467.936 370.415 469.678 372.539C470.296 373.301 470.924 373.712 471.543 373.903C471.121 373.9 470.708 373.877 470.296 373.829C466.412 373.397 463.895 373.991 461.572 374.791C461.044 374.972 460.527 375.164 460.005 375.357C459.468 375.557 458.927 375.758 458.367 375.951C457.001 376.422 455.525 376.84 453.712 377.054C450.895 377.388 447.942 377.802 445.183 378.422C447.791 379.357 451.315 378.655 453.887 377.853C458.684 376.341 463.688 375.981 468.695 375.966C470.514 375.975 472.992 375.403 475.822 374.51C475.852 374.905 475.959 375.289 476.066 375.599L476.23 375.741L476.372 375.675C476.453 375.119 476.646 374.673 476.918 374.332C477 374.237 477.078 374.153 477.156 374.068C477.349 374.004 477.543 373.938 477.739 373.87C478.274 373.686 478.819 373.491 479.366 373.29C479.746 373.309 480.062 373.355 480.274 373.282C480.321 373.266 480.361 373.244 480.397 373.216C480.483 373.154 480.506 373.03 480.508 372.865C487.77 370.115 496.022 366.264 501.15 364.498C501.308 364.444 501.464 364.391 501.617 364.341C499.346 371.414 497.152 378.569 494.257 385.412C493.459 387.098 482.582 398.671 483.253 403.138C484.017 400.538 487.326 396.096 488.949 393.853C489.798 392.677 494.31 386.524 494.778 385.678C498.321 378.174 502.705 371.05 504.227 362.765C504.7 360.109 505.084 357.433 505.186 354.731C505.229 353.66 505.476 352.576 505.87 351.49L506.023 351.578C506.733 351.647 507.304 351.583 507.768 351.44C507.662 352.235 507.637 353.028 507.734 353.812C507.984 355.906 508.962 358.195 510.231 359.889C511.461 361.543 513.854 361.567 515.686 360.937C516.467 360.668 517.146 360.28 517.59 359.848C518.363 359.095 518.895 357.475 519.117 355.986C519.355 355.929 519.582 355.863 519.796 355.789C523.235 354.605 523.627 351.399 520.941 349.604C517.826 347.513 518.369 347.434 517.685 346.382C517.381 345.909 516.783 345.972 516.093 346.21C516.053 346.224 516.013 346.238 515.972 346.253C516.203 345.629 516.276 344.951 516.29 344.418C516.296 344.317 516.239 344.196 516.144 344.138C516.086 344.094 516.029 344.081 515.985 344.096C515.96 344.104 515.939 344.122 515.924 344.147C515.519 344.865 515.03 345.363 514.486 345.675C514.194 345.841 513.916 345.966 513.652 346.057C511.678 346.737 510.408 345.548 509.577 345.375C511.709 342.767 514.243 340.441 516.296 338.752C522.502 333.634 527.437 326.89 531.855 320.034C531.812 342.137 536.771 363.374 540.524 385.185C540.342 385.71 540.108 386.278 539.787 386.859C539.358 387.626 538.732 388.229 537.941 388.593C537.855 388.631 537.831 388.754 537.89 388.875C537.943 389.005 538.057 389.098 538.159 389.104C538.968 389.156 539.618 389.067 540.139 388.888C540.411 388.794 540.648 388.675 540.853 388.539C540.754 389.474 540.747 390.409 540.886 391.319C541.081 392.63 541.527 393.996 542.142 395.279C542.563 398.156 542.947 401.046 543.287 403.951C546.595 436.722 525.393 461.04 526.538 491.155C530.095 470.237 540.437 451.211 543.757 430.302C545.12 421.526 545.649 412.658 545.023 403.791C544.869 402.118 544.704 400.441 544.542 398.771C545.999 399.926 548.183 399.858 549.95 399.249C550.922 398.914 551.768 398.416 552.298 397.867C552.811 397.344 553.217 396.461 553.504 395.47C554.378 395.628 555.203 395.576 555.917 395.33C557.965 394.625 559.097 392.331 557.841 388.858C555.881 383.406 551.448 384.875 548.244 384.921C547.955 384.872 547.651 384.853 547.328 384.873L547.215 384.879C547.009 384.859 546.809 384.829 546.608 384.799C546.973 384.791 547.294 384.734 547.577 384.637C549.311 384.04 549.602 381.936 549.604 380.622C549.606 380.505 549.538 380.38 549.431 380.31C549.367 380.26 549.304 380.245 549.254 380.262C549.224 380.273 549.199 380.295 549.182 380.329C548.745 381.148 548.206 381.739 547.592 382.115C547.221 382.341 546.867 382.506 546.53 382.622C544.938 383.17 543.732 382.619 542.833 382.226C540.249 357.479 537.786 332.871 539.056 307.878C541.997 310.234 545.642 311.3 549.417 310.132C549.683 310.05 549.945 309.964 550.199 309.876C563.467 305.309 562.876 292.843 559.909 285.473C557.386 279.199 557.082 273.376 557.057 271.625C557.051 271.512 556.998 271.406 556.896 271.35C556.807 271.296 556.714 271.286 556.623 271.317C556.608 271.322 556.593 271.329 556.577 271.336L543.324 278.121C544.041 275.43 544.84 272.785 545.725 270.177C548.272 269.036 550.865 267.647 553.867 266.052C553.965 266.002 554.018 265.917 554.04 265.811C554.051 265.7 554.018 265.604 553.941 265.523C552.564 264.214 551.047 262.374 549.436 260.427C549.902 259.334 550.373 258.255 550.861 257.179C552.595 258.572 554.615 259.833 556.926 261.151C557.014 261.202 557.109 261.209 557.198 261.179C557.234 261.166 557.271 261.147 557.304 261.12C559.103 259.584 573.7 246.533 562.871 237.05C562.577 236.797 562.288 236.557 562.005 236.333C571.882 220.225 583.838 205.094 595.483 189.829C618.214 159.974 634.393 132.72 635.092 94.4899C637.149 105.498 637.018 116.822 634.547 128.035C630.429 144.803 628.777 162.257 632.201 179.3C634.571 191.051 639.184 201.427 644.735 211.315C640.631 217.715 641.991 225.454 653.477 236.345C658.198 240.821 661.698 242.497 664.285 242.746C665.921 245.436 667.526 248.153 669.06 250.927C669.997 252.619 670.925 254.306 671.847 256.003C670.498 255.588 669.006 255.584 667.672 256.043C665.975 256.627 664.534 257.961 663.963 260.155C662.257 266.687 667.293 270.568 668.747 271.529C668.881 271.614 669.042 271.63 669.185 271.581C669.265 271.553 669.339 271.504 669.4 271.436C671.365 269.157 674.669 266.285 675.726 263.287C676.613 264.997 677.483 266.712 678.34 268.432C675.56 269.951 672.705 272.618 670.879 274.006C670.759 274.089 670.694 274.21 670.685 274.354C670.669 274.5 670.712 274.625 670.808 274.733C672.195 276.27 677.29 281.451 681.957 280.257C681.297 280.955 680.665 281.684 680.063 282.428C677.613 280.877 674.704 280.03 671.957 278.936C671.843 278.895 671.726 278.893 671.614 278.931C671.589 278.94 671.563 278.951 671.538 278.965C671.398 279.037 671.312 279.15 671.282 279.3C670.846 281.366 669.597 288.484 672.216 292.636C672.527 293.131 672.892 293.617 673.307 294.077C671.09 299.1 669.305 304.372 667.295 309.3C667.222 309.473 667.148 309.664 667.095 309.822C664.937 312.861 665.258 318.398 664.839 321.928C664.632 323.749 664.386 325.576 664.023 327.377C663.591 329.598 663.053 333.648 664.716 335.503C664.949 332.871 664.898 330.106 664.906 327.469C664.924 319.966 668.846 315.412 669.408 309.827C669.933 304.733 671.864 299.841 674.533 295.289C677.191 297.595 680.809 299.058 683.204 298.234C684.29 297.86 685.124 297.016 685.503 295.566C686.737 290.806 685.516 287.668 682.574 284.495C683.27 283.71 683.973 282.948 684.685 282.208C692.923 301.887 695.774 317.122 697.304 334.347L697.26 334.362C697.256 334.364 697.253 334.364 697.249 334.366C696.678 334.562 696.838 336.459 695.559 338.63C695.16 339.296 694.602 339.81 693.887 340.106C693.816 340.139 693.794 340.245 693.84 340.354C693.88 340.472 693.983 340.552 694.069 340.564C694.776 340.626 695.348 340.561 695.811 340.418C695.705 341.214 695.684 342.014 695.777 342.791C696.023 344.895 697.006 347.174 698.275 348.867L698.352 348.972C698.635 353.655 698.901 358.576 699.222 363.824C699.392 366.622 699.569 369.41 699.769 372.198C700.019 375.637 700.435 379.144 701.035 382.661C700.483 382.57 699.694 382.437 698.833 381.999C698.355 381.759 697.973 381.395 697.734 380.916C697.712 380.875 697.658 380.856 697.594 380.878C697.584 380.882 697.572 380.886 697.561 380.893C697.482 380.928 697.431 380.996 697.427 381.055C697.414 381.811 697.584 382.33 697.838 382.68C697.264 382.646 696.694 382.669 696.142 382.768C695.788 382.836 695.43 382.933 695.071 383.056C693.977 383.433 692.9 384.05 692.059 384.769C690.516 386.093 691.358 388.899 692.422 389.854C692.756 390.152 693.304 390.376 693.91 390.531C693.633 392.518 695.106 394.033 697.721 393.133C697.822 393.098 697.924 393.06 698.029 393.018C701.299 391.702 700.307 389.038 700.207 387.091C700.227 386.911 700.23 386.728 700.213 386.536L700.208 386.471C700.214 386.345 700.227 386.217 700.244 386.096C700.31 387.27 701.198 387.667 702.03 387.784C705.512 403.528 712.786 418.949 725.236 428.847C717.752 419.584 711.952 409.452 708.22 398.112C705.006 388.295 702.574 374.279 701.286 363.658C700.81 359.182 700.531 354.679 700.341 350.17C701.44 350.423 702.683 350.277 703.737 349.914C704.517 349.646 705.193 349.259 705.634 348.827C706.409 348.08 706.938 346.453 707.163 344.972C707.397 344.915 707.619 344.851 707.83 344.778C711.277 343.591 711.673 340.379 708.985 338.582C705.873 336.499 706.408 336.422 705.728 335.36C705.425 334.887 704.827 334.951 704.137 335.188C704.097 335.202 704.057 335.216 704.016 335.231C704.246 334.607 704.319 333.93 704.336 333.404C704.34 333.295 704.284 333.182 704.187 333.117C704.132 333.078 704.076 333.066 704.032 333.081C704.007 333.09 703.985 333.107 703.97 333.133C703.562 333.843 703.076 334.349 702.531 334.661C702.242 334.827 701.965 334.952 701.7 335.043C701.04 335.27 700.456 335.286 699.941 335.198C699.638 320.911 699.221 306.63 695.61 292.788C692.445 280.262 687.54 268.344 681.007 257.283C685.619 257.561 691.378 255.364 698.086 254.631C699.861 254.439 701.454 254.074 702.863 253.589C710.533 250.948 712.783 244.742 709.431 243.434C705.455 241.888 691.554 244.99 684.328 243.573C678.908 242.508 676.299 239.005 675.327 237.309C675.259 237.184 675.123 237.123 674.982 237.147C674.964 237.15 674.946 237.155 674.93 237.16C674.817 237.199 674.737 237.298 674.72 237.419C674.321 239.901 673.586 242.78 673.253 245.578C672.019 243.889 670.78 242.21 669.53 240.519C670.556 239.233 670.916 237.878 670.913 237.871C667.603 230.514 666.342 231.453 659.662 226.082C653.878 221.428 656.062 203.669 650.668 205.527C650.077 205.73 649.395 206.169 648.602 206.887C648.123 207.316 647.675 207.743 647.242 208.189C642.088 199.023 638.062 189.296 636.245 178.552C633.547 162.133 636.077 145.476 640.715 129.643C642.211 124.133 643.196 118.576 643.664 113.006C646.474 117.297 651.275 119.22 654.825 117.998C655.238 117.855 655.634 117.671 656.009 117.442C657.889 119.668 659.765 121.879 661.569 124.098C666.205 129.767 672.977 132.72 678.611 137.188C681.134 139.192 684.437 141.159 687.606 141.851C685.111 139.738 681.979 137.977 679.092 136.452C674.408 133.953 670.898 129.943 667.151 126.23C667.647 126.496 668.672 126.788 669.707 127.661C670.138 128.025 670.439 128.491 670.57 129.04C670.583 129.102 670.658 129.126 670.741 129.105C670.756 129.103 670.771 129.099 670.786 129.094C670.853 129.071 670.908 129.022 670.918 128.971C671.049 128.463 671.079 128.048 671.034 127.7C671.596 127.87 672.155 127.983 672.726 128.01C673.835 128.066 675.054 127.859 676.162 127.478C676.598 127.327 677.017 127.15 677.406 126.951C679.317 125.979 679.124 122.9 678.265 121.651C677.819 121.004 676.719 120.425 675.679 120.09C675.514 117.726 674.002 116.674 672.527 117.182C672.105 117.327 671.686 117.599 671.303 118.005C670.026 119.356 669.624 119.595 669.228 119.732C669.168 119.752 669.108 119.77 669.045 119.79C668.992 119.805 668.936 119.821 668.878 119.841C668.794 119.87 668.702 119.906 668.597 119.952C668.194 120.124 668.186 120.605 668.298 121.17C667.876 120.927 667.393 120.796 667.01 120.713L666.795 120.787L666.777 120.95C667.235 121.321 667.543 121.735 667.701 122.169C668.507 124.367 666.75 125.236 666.846 125.922L666.849 125.929C665.65 124.749 664.414 123.606 663.109 122.552C661.766 121.479 660.493 120.323 659.274 119.109C658.488 118.314 657.737 117.499 657.008 116.677C657.125 116.562 657.236 116.45 657.348 116.32C662.327 110.733 665.656 107.407 658.441 99.9749C653.092 94.4679 651.022 88.5509 650.305 85.8659C650.23 85.5789 650.019 85.3709 649.724 85.3069C649.578 85.2739 649.435 85.2819 649.303 85.3269C649.175 85.3709 649.058 85.4509 648.961 85.5609C646.462 88.4939 644.717 91.0519 643.491 94.1819L643.23 93.5699C643.015 91.9599 642.767 90.3529 642.465 88.7559C644.337 86.3529 645.28 83.8649 645.652 82.7129C645.769 82.3339 645.59 81.9329 645.235 81.7659C643.692 81.0509 641.97 80.0999 640.145 79.1679C639.384 76.6219 638.508 74.0999 637.523 71.5989C637.187 70.7649 636.838 69.9439 636.477 69.1349C639.894 72.8719 645.471 76.2189 648.459 78.4679C648.638 78.6039 648.846 78.6569 649.063 78.6149C649.107 78.6079 649.15 78.5979 649.19 78.5839C649.355 78.5269 649.485 78.4159 649.586 78.2619C651.496 75.2269 658.272 63.3229 651.406 57.1009C648.324 54.3049 644.23 54.0579 640.733 55.2619C637.365 56.4219 634.55 58.9289 633.728 61.7999C633.585 62.2949 633.518 62.7979 633.533 63.2959C628.579 54.4499 621.988 46.7689 614.882 39.4159C619.759 40.2959 624.699 40.9479 629.698 41.3659C643.843 42.2829 658.009 44.1919 671.746 47.6609C670.523 47.8309 669.4 48.0939 668.362 48.4519C664.368 49.8269 661.619 52.5819 659.195 56.5819C655.889 62.0139 656.039 68.5179 655.392 74.7679C655.375 75.0049 655.449 75.2189 655.606 75.3879C655.773 75.5619 655.983 75.6459 656.225 75.6289C658.214 75.4949 663.099 75.0219 667.777 73.4109C670.824 72.3619 673.784 70.8299 675.798 68.5919C680.287 63.6199 682.547 54.2379 679.589 49.8409C682.436 50.7009 685.253 51.6389 688.045 52.6499C689.125 54.7559 690.697 56.7579 692.769 58.5299C704.694 68.7739 702.561 69.0049 705.076 73.9599C706.23 76.2229 708.671 76.0469 711.466 75.0839C712.852 74.6069 714.324 73.9369 715.772 73.2739C717.219 72.6159 718.642 71.9609 719.926 71.5189C720.427 71.3459 720.908 71.2059 721.359 71.1099C721.773 71.0179 722.185 70.9669 722.588 70.9359C726.38 73.7249 730.004 76.6959 733.476 79.8029C732.78 79.5549 732.031 79.2269 731.227 78.8099C728.019 77.1559 725.507 76.9319 723.308 77.6889C719.556 78.9809 716.712 83.1319 712.865 87.9239C706.752 95.5189 711.897 93.9619 714.584 109.608C717.279 125.252 729.937 120.002 735.833 118.731C736.127 118.668 736.418 118.586 736.703 118.488C742.129 116.62 745.828 108.751 745.669 105.692C745.501 102.472 747.318 95.1579 742.214 89.5919C741.281 88.5839 740.732 87.5179 740.467 86.4609C744.061 90.0869 747.5 93.8649 750.817 97.7679C750.02 104.061 748.302 110.342 752.911 111.835C755.46 112.667 758.669 112.321 761.915 111.798C765.093 116.087 768.178 120.466 771.211 124.887C767.698 126.915 766.1 131.122 764.593 135.787L763.853 142.605C763.837 142.726 763.893 142.84 763.994 142.895C765.223 143.619 773.008 147.862 780.94 145.131C781.637 144.891 782.334 144.598 783.028 144.243C783.296 144.11 783.551 143.964 783.804 143.811C787.975 150.17 792.136 156.523 796.385 162.747C801.394 170.055 806.791 177.023 812.572 183.645C811.349 183.535 810.278 183.659 809.376 183.969C806.641 184.911 805.468 187.573 806.36 190.688C807.951 196.217 806.688 198.642 807.403 201.005C807.89 202.612 809.787 202.653 812.077 202.781C815.965 202.994 819.52 204.52 823.182 205.753C823.254 205.773 823.33 205.772 823.4 205.748C823.418 205.742 823.436 205.734 823.453 205.725C823.541 205.67 823.59 205.596 823.614 205.496C823.843 204.27 824.511 200.142 824.072 195.868C825.41 197.191 826.769 198.498 828.147 199.79C827.988 201.992 827.91 204.066 827.711 205.695C827.7 205.782 827.723 205.873 827.78 205.944C827.838 206.015 827.917 206.054 828.011 206.063C828.896 206.138 831.445 206.276 834.96 205.932C835.608 206.494 836.255 207.055 836.915 207.605C833.6 208.746 830.444 209.601 829.306 209.894C829.297 209.897 829.288 209.899 829.28 209.902C829.186 209.934 829.113 210.001 829.078 210.096C829.047 210.198 829.05 210.304 829.116 210.397L833.321 216.76C837.782 223.505 842.214 222.946 849.155 222.339C850.004 222.266 850.831 222.081 851.622 221.808C852.438 221.527 853.217 221.154 853.946 220.714C854.62 221.184 855.301 221.651 855.982 222.119C866.108 229.036 864.794 228.935 875.885 234.025L884.617 244.014C886.814 245.983 888.897 247.932 890.902 249.917C890.089 250.397 889.028 251.026 887.652 251.5C887.32 251.614 886.97 251.72 886.6 251.812C885.519 252.076 884.425 252.015 883.41 251.589C883.374 251.575 883.334 251.576 883.295 251.59C883.222 251.615 883.149 251.684 883.099 251.787C883.031 251.95 883.038 252.138 883.121 252.233C883.77 253.017 884.405 253.542 885.013 253.869C884.097 254.564 883.257 255.34 882.557 256.209C880.66 258.588 879.307 261.877 878.846 264.877C878.2 269.046 883.309 272.299 886.282 272.373C886.833 272.383 887.466 272.253 888.132 272.024C889.334 271.61 890.643 270.872 891.76 270.057C893.914 271.4 895.911 271.654 897.427 271.132C899.483 270.424 900.654 268.288 900.134 265.506C899.381 261.521 899.549 260.811 899.847 259.949C900.795 261.167 901.72 262.417 902.632 263.721C905.283 266.433 907.507 269.606 909.091 273.056C912.1 279.518 918.763 283.449 921.282 290.211C922.334 293.052 924.145 296.656 926.439 298.69C926.399 295.6 924.434 291.884 922.576 289.485C918.181 283.798 917.384 275.965 912.06 270.912C909.274 268.287 906.791 265.369 904.372 262.396C903.041 260.138 901.841 257.876 900.634 255.665L900.766 255.545C900.871 255.443 900.934 255.265 900.905 255.109C900.884 254.952 900.787 254.861 900.676 254.899C900.531 254.933 900.403 254.969 900.262 254.992C897.233 249.479 894.061 244.297 888.537 240.196C913.521 251.608 940.156 259.875 964.744 271.91C980.803 280.062 1001.55 291.982 1015.23 302.723C1031.01 315.149 1043.68 330.156 1054 347.326Z" fill="white"/>
           <path d="M568.022 63.5547C572.954 73.6087 578.586 83.1197 587.074 90.6897C591.938 94.9757 597.231 98.5847 602.86 101.483C609.139 107.261 614.824 113.734 618.526 121.495C619.144 122.806 619.697 124.147 620.166 125.519C622.101 131.136 625.753 136.195 626.621 142.158C627.011 144.882 627.51 147.867 628.471 150.449C628.828 147.739 628.215 144.557 627.345 141.985C625.406 136.244 625.001 130.033 621.829 124.74C617.737 117.953 613.967 110.589 609.071 104.337C616.366 107.301 624.128 109.142 632.176 109.787C646.051 110.63 659.982 113.379 672.228 120.205C692.284 131.506 703.28 151.948 715.892 170.255C723.961 181.944 734.072 191.934 745.849 199.875C762.426 211.222 782.493 215.912 800.416 224.602C808.472 228.654 818.889 234.583 825.758 239.935C833.683 246.128 840.057 253.619 845.262 262.198C839.549 245.286 823.445 232.87 807.624 225.839C805.47 224.883 803.308 223.945 801.144 223.013C776.325 212.338 760.747 206.679 740.584 188.191C748.608 184.65 758.224 181.834 766.842 183.963C771.432 185.114 776.157 183.303 782.113 185.429C784.207 186.175 786.387 187.006 788.534 187.575C787.54 185.723 784.179 184.995 782.294 184.707C780.761 184.476 779.244 184.153 777.735 183.794C774.819 183.122 770.521 181.288 767.499 182.128C767.36 182.125 767.181 182.13 767.025 182.136C757.539 182.541 747.111 181.685 738.396 186.148C732.003 180.075 726.072 173.531 720.242 166.877C705.071 149.544 694.302 129.519 673.979 117.211C661.444 109.629 647.136 105.958 632.663 104.442C623.066 103.199 614.053 100.072 605.914 95.2967C636.425 105.657 662.643 100.607 692.809 91.1057C726.263 80.5287 759.66 68.6167 794.973 77.9137C795.934 78.1727 796.894 78.4367 797.851 78.7107C825.715 86.4657 850.819 99.9207 876.838 112.171C883.688 115.197 890.871 117.309 898.216 118.731C915.739 122.069 933.781 119.298 951.379 122.45C927.832 112.947 902.497 122.814 877.461 110.838C855.744 100.066 836.709 85.8857 814.193 77.8217C820.889 76.2787 827.647 74.2897 833.474 70.8347C837.556 68.4017 844.511 65.0607 849.315 66.5827C851.484 67.2707 853.718 67.7317 855.959 68.1157C862.961 69.2757 869.858 67.8297 876.818 67.1627C877.622 67.0337 883.791 65.2157 884.965 64.8777C887.208 64.2337 891.676 62.8737 893.952 63.0157C890.6 61.2017 878.318 66.5237 876.755 66.6737C870.509 67.0177 864.209 66.7127 857.953 66.4967C862.499 60.7017 874.552 49.3907 876.562 43.7137C878.002 39.7497 879.72 35.8867 882.285 32.5087C883.656 30.6997 885.216 28.1097 885.225 25.7727C883.941 27.7867 882.77 30.0087 881.704 32.1477C879.262 37.0397 875.975 37.8687 874.411 44.3727C872.655 51.6287 863.142 56.7407 857.586 62.9157C853.006 68.0027 855.155 65.9337 847.985 65.2827C843.039 64.8337 836.914 67.5387 832.79 69.5907C825.578 73.1537 817.324 74.4447 809.498 76.2487C806.122 75.1957 802.663 74.2877 799.099 73.5567C763.645 66.2257 728.184 77.0667 694.317 86.1567C703.537 74.5587 717.585 58.5337 732.642 55.6837C742.172 53.8437 750.886 51.4617 759.454 46.6807C760.629 46.0297 761.785 45.3327 762.855 44.5187C763.642 43.9277 764.424 43.2577 764.951 42.4137C765.606 41.7617 772.431 38.1517 773.528 37.5967C777.038 35.8217 780.62 34.0337 784.392 32.8827C780.723 32.5427 776.274 35.2697 773.152 36.8547C771.647 37.6207 765.529 40.9187 764.572 42.1237C762.056 45.6327 753.573 47.9857 749.611 49.2287L738.417 52.7437C736.428 53.4157 734.423 54.0447 732.402 54.6117C723.286 56.7537 715.217 62.3097 708.172 68.2767C701.541 73.9177 695.47 80.3037 690.202 87.2527C674.237 91.4427 657.929 94.7207 641.345 94.2967C635.34 94.0977 629.428 93.3897 623.627 92.2247C629.843 91.3657 648.097 88.4527 652.594 83.6907C654.72 81.4307 657.024 79.3387 659.459 77.4157C666.294 72.0147 672.22 65.3457 679.98 61.1987C683.533 59.3077 687.19 57.4717 690.639 55.3997C686.757 56.2107 682.868 58.3867 679.625 60.6147C672.404 65.5887 664.415 69.7487 658.32 76.1717C656.17 78.4537 654.007 80.7257 651.889 83.0387C648.683 86.5307 638.353 87.9767 633.84 88.6007C627.907 89.4307 621.938 89.8067 615.985 90.4117C610.165 88.8187 604.47 86.7747 598.917 84.3337C583.823 77.7027 570.419 51.8457 569.726 36.1577C593.371 83.7777 607.431 52.7687 627.586 68.6567C631.173 71.4837 635.871 74.2507 640.369 75.2137C636.818 72.2347 632.366 69.7607 628.27 67.6057C592.168 48.5207 593.471 82.9417 568.704 24.7017C567.284 14.1457 564.548 3.71968 560.496 -6.40732C551.21 -29.2183 536.487 -49.2583 519.516 -66.9603L505.13 -62.0063C522.314 -43.9393 538.203 -24.1693 548.534 -1.3233C559.118 22.3937 562.094 48.1797 556.59 73.6157C550.835 97.4127 548.586 122.164 553.538 146.31C561.59 185.466 587.261 213.828 606.184 247.65C613.444 260.643 620.475 273.735 626.497 287.293C614.508 298.593 609.986 315.606 603.996 330.415C603.897 330.659 603.79 330.939 603.714 331.161C600.68 335.477 601.163 343.325 600.585 348.328C600.303 350.92 599.96 353.508 599.46 356.068C598.855 359.219 598.114 364.957 600.491 367.578C600.798 363.854 600.71 359.929 600.708 356.188C600.695 345.548 606.231 339.079 606.995 331.154C608.477 316.292 618.364 302.638 628.501 291.914C630.946 297.69 633.195 303.558 635.188 309.543C646.573 340.767 647.444 374.743 649.556 407.548C649.812 411.504 650.082 415.46 650.383 419.413C652.608 448.457 663.21 480.986 686.797 499.579C676.133 486.49 667.851 472.163 662.502 456.107C657.892 442.201 654.366 422.346 652.485 407.289C649.96 384.357 651.011 360.883 649.092 337.82C651.505 345.812 657.073 350.56 662.174 356.713C663.839 359.472 665.445 362.275 666.726 365.237C669.219 370.898 675.199 373.764 678.453 378.877C679.823 381.029 682.212 383.65 684.645 384.563C683.692 382.162 681.353 379.7 679.398 378.052C674.757 374.13 673.541 367.724 669.277 363.494C666.998 361.253 665.115 358.586 663.723 355.709C659.212 349.317 656.175 343.031 653.238 335.796L647.813 326.024C646.938 315.782 646.649 316.854 644.055 306.848C638.057 283.714 627.971 262.039 613.991 242.658C592.081 212.344 565.877 183.388 559.271 145.222C555.355 121.961 558.851 98.3267 565.339 75.8557C566.432 71.7737 567.325 67.6697 568.022 63.5547Z" fill="#765E44"/>
           <path d="M563.948 175.528C566.373 175.203 569.705 175.484 571.456 178.824C574.412 184.46 580.725 185.106 583.232 186.16C585.738 187.215 593.689 186.395 596.379 182.085C599.068 177.775 606.842 169.233 595.209 162.636C583.576 156.039 586.271 152.404 578.507 155.077C570.742 157.751 564.976 158.879 566.045 167.038C566.658 171.715 565.221 173.846 563.712 174.936C563.588 175.026 563.542 175.183 563.599 175.325C563.656 175.466 563.797 175.548 563.948 175.528ZM558.928 190.919L563.951 181.77C564.006 181.67 564.099 181.61 564.211 181.6C564.324 181.591 564.426 181.635 564.496 181.723C565.356 182.802 568.07 185.791 572.788 187.275C578.607 189.107 586.193 188.863 586.037 193.654C585.882 198.445 580.71 204.06 579.776 208.555C578.843 213.051 571.618 215.651 567.246 217.043C562.876 218.435 551.331 217.335 552.553 204.507C553.776 191.678 556.42 196.409 558.928 190.919ZM544.632 188.569C541.399 191.423 536.76 194.926 532.441 196.032C524.76 197.999 516.334 199.771 515.053 213.766C513.772 227.761 518.487 241.83 532.187 232.882C545.888 223.932 547.252 225.269 547.284 214.867C547.31 206.584 549.185 198.665 550.01 190.48C550.535 185.285 550.606 183.294 544.632 188.569ZM546.486 174.267C544.355 172.465 540.478 168.206 539.01 160.221C536.94 148.961 521.324 147.562 518.26 145.228C515.198 142.894 499.313 148.589 495.39 154.91C491.467 161.23 491.28 176.431 500.914 180.794C507.838 183.93 516.6 185.616 524.175 184.881C531.97 184.124 539.514 180.075 546.296 176.257C546.655 176.056 546.872 175.721 546.911 175.312C546.95 174.902 546.8 174.532 546.486 174.267ZM559.396 168.289C557.956 165.444 554.821 160.152 549.915 156.467C542.907 151.199 527.604 148.278 534.208 132.593C540.812 116.906 556.227 118.375 560.942 130.757C565.658 143.14 566.452 141.51 569.66 144.924C572.869 148.337 565.083 153.277 562.756 157.015C560.427 160.754 562.266 164.984 561.677 167.974C561.575 168.492 561.172 168.872 560.649 168.945C560.125 169.017 559.635 168.761 559.396 168.289Z" fill="#D6E2ED"/>
@@ -928,31 +1324,71 @@ const BcfpStandard = ({}: BcfpStandard) => {
           <path d="M1166.31 564.411C1166.93 564.186 1167.61 564.505 1167.84 565.123C1168.06 565.743 1167.75 566.427 1167.13 566.652C1166.51 566.877 1165.82 566.558 1165.6 565.939C1165.37 565.32 1165.69 564.636 1166.31 564.411ZM1167.48 567.286C1167.83 567.16 1168.21 567.341 1168.34 567.686C1168.47 568.034 1168.29 568.417 1167.94 568.543C1167.59 568.67 1167.21 568.491 1167.08 568.143C1166.96 567.798 1167.14 567.413 1167.48 567.286ZM1162.87 566.617C1163.22 566.491 1163.6 566.669 1163.73 567.016C1163.85 567.363 1163.67 567.747 1163.33 567.874C1162.98 567.999 1162.6 567.821 1162.47 567.474C1162.34 567.127 1162.52 566.743 1162.87 566.617ZM1161.73 561.074C1162.07 560.947 1162.46 561.126 1162.58 561.473C1162.71 561.82 1162.53 562.203 1162.18 562.33C1161.84 562.456 1161.45 562.277 1161.33 561.93C1161.2 561.583 1161.38 561.2 1161.73 561.074ZM1163.81 562.815C1164.15 562.689 1164.54 562.867 1164.66 563.214C1164.79 563.562 1164.61 563.945 1164.26 564.071C1163.92 564.197 1163.53 564.019 1163.41 563.671C1163.28 563.325 1163.46 562.941 1163.81 562.815ZM1169.03 562.975C1169.37 562.848 1169.76 563.027 1169.88 563.374C1170.01 563.721 1169.83 564.104 1169.48 564.231C1169.14 564.357 1168.75 564.178 1168.63 563.831C1168.5 563.484 1168.68 563.101 1169.03 562.975ZM1165.77 559.789C1166.39 559.564 1167.07 559.882 1167.29 560.501C1167.52 561.12 1167.2 561.805 1166.58 562.03C1165.96 562.255 1165.28 561.935 1165.05 561.317C1164.83 560.697 1165.15 560.014 1165.77 559.789Z" fill="#A39885"/>
           </g>
         </svg>
+       
       </div>
 
       <div className="flex gap-4 bg-[#8FABBA] relative">
         <div className="w-1/2 pl-[50px] py-[40px] flex flex-col gap-4">
-          <div className="w-full h-[420px] border-[2px] border-white shadow-sm place-self-center z-10 relative overflow-hidden flex items-center justify-center group">
-            {image9 ? (
+          <div 
+            className="w-full h-[420px] border-[2px] border-white shadow-sm place-self-center z-10 relative overflow-hidden flex items-center justify-center group"
+            onMouseDown={(e) => handleMouseDown("image9", e)}
+            onMouseMove={(e) => handleMouseMove("image9", e)}
+            onMouseUp={() => handleMouseUp("image9")}
+            onMouseLeave={() => handleMouseLeave("image9")}
+          >
+            {images.image9 ? (
               <>
                 <Image
-                  src={image9}
+                  unoptimized
+                  src={images.image9}
                   alt="uploaded"
                   width={200}
                   height={300}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-150"
+                  style={{
+                    transform: `scale(${scale.image9}) translate(${position.image9.x}px, ${position.image9.y}px)`,
+                    cursor: dragging.image9
+                      ? "grabbing"
+                      : scale.image9 > 1
+                      ? "grab"
+                      : "default",
+                  }}
                 />
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image9", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image9", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit Button */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef9.current?.click()}
+                  onClick={() => openImageSourceModal("image9")}
                   className="absolute top-24 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
+
+                {/* Delete Button */}
                 <button
                   type="button"
-                  onClick={handleDelete9}
+                  onClick={() => handleDelete("image9", fileInputRef9)}
                   className="absolute top-24 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -961,7 +1397,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
             ) : (
               <div
-                onClick={() => fileInputRef9.current?.click()}
+                onClick={() => openImageSourceModal("image9")}
                 className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
               >
                 Select Image
@@ -971,7 +1407,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               type="file"
               accept="image/*"
               ref={fileInputRef9}
-              onChange={handleImageChange9}
+              onChange={(e) => handleImageChange("image9", e)}
               className="hidden"
             />
           </div>
@@ -982,38 +1418,77 @@ const BcfpStandard = ({}: BcfpStandard) => {
             className="font-normal text-[10px] max-h-[300px] z-20 text-white leading-[1.6] italic bg-transparent text-left focus:outline-none border-none placeholder-white placeholder:font-[500]"
             placeholder="This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally unobstructed VIEWS overlooking Brighouse Park & to
               the South and South Westproviding unhindered privacy. The perfect floorplan with open concept living and cross unit bedrooms. Dark
-              laminate flooring, S/S appliances, Gas range and a large open ‘den/nook’ area perfect for the home office. Huge private balcony,
+              laminate flooring, S/S appliances, Gas range and a large open 'den/nook' area perfect for the home office. Huge private balcony,
               great building amenities including exercise room, sauna, roof top courtyard and outdoor kids playground. With parking, and storage
               locker and balance of the the 5-10 warranty, this home provides nothing but exceptional value. Call today to set up your viewing.
               MLS # V981073 This centrally located 2 bedroom, 2 bathroom home boasts incredible, totally unobstructed VIEWS overlooking
               Brighouse Park & to the South and South Westproviding unhindered privacy. The perfect floorplan with open concept living and cross
-              unit bedrooms. Dark laminate flooring, S/S appliances, Gas range and a large open ‘den/nook’ area perfect for the home office. Huge
+              unit bedrooms. Dark laminate flooring, S/S appliances, Gas range and a large open 'den/nook' area perfect for the home office. Huge
               private balcony, great building amenities including exercise room, sauna, roof top courtyard and outdoor kids playground. With parking,
               and storage locker and balance of the the 5-10 warranty, this home provides nothing but exceptional value. Call today to set up your
               viewing. MLS # 00000"
           />
           <div className="grid grid-cols-2 gap-4">
-            <div className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group">
-              {image10 ? (
+            <div 
+              className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group overflow-hidden"
+              onMouseDown={(e) => handleMouseDown("image10", e)}
+              onMouseMove={(e) => handleMouseMove("image10", e)}
+              onMouseUp={() => handleMouseUp("image10")}
+              onMouseLeave={() => handleMouseLeave("image10")}
+            >
+              {images.image10 ? (
               <>
                 <Image
-                  src={image10}
+                  unoptimized
+                  src={images.image10}
                   alt="uploaded"
                   width={200}
                   height={300}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-150"
+                  style={{
+                    transform: `scale(${scale.image10}) translate(${position.image10.x}px, ${position.image10.y}px)`,
+                    cursor: dragging.image10
+                      ? "grabbing"
+                      : scale.image10 > 1
+                      ? "grab"
+                      : "default",
+                  }}
                 />
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image10", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image10", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit Button */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef10.current?.click()}
+                  onClick={() => openImageSourceModal("image10")}
                   className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
+
+                {/* Delete Button */}
                 <button
                   type="button"
-                  onClick={handleDelete10}
+                  onClick={() => handleDelete("image10", fileInputRef10)}
                   className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -1022,7 +1497,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
               ) : (
                 <div
-                  onClick={() => fileInputRef10.current?.click()}
+                  onClick={() => openImageSourceModal("image10")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -1032,31 +1507,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 type="file"
                 accept="image/*"
                 ref={fileInputRef10}
-                onChange={handleImageChange10}
+                onChange={(e) => handleImageChange("image10", e)}
                 className="hidden"
               />
             </div>
-            <div className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group">
-              {image11 ? (
+            <div 
+              className="h-[200px] border-[2px] border-white shadow-sm relative z-10 group overflow-hidden"
+              onMouseDown={(e) => handleMouseDown("image11", e)}
+              onMouseMove={(e) => handleMouseMove("image11", e)}
+              onMouseUp={() => handleMouseUp("image11")}
+              onMouseLeave={() => handleMouseLeave("image11")}
+            >
+              {images.image11 ? (
               <>
                 <Image
-                  src={image11}
+                  unoptimized
+                  src={images.image11}
                   alt="uploaded"
                   width={200}
                   height={300}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-150"
+                  style={{
+                    transform: `scale(${scale.image11}) translate(${position.image11.x}px, ${position.image11.y}px)`,
+                    cursor: dragging.image11
+                      ? "grabbing"
+                      : scale.image11 > 1
+                      ? "grab"
+                      : "default",
+                  }}
                 />
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image11", "in")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-4 h-4 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleZoom("image11", "out")}
+                    className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-4 h-4 text-gray-700" />
+                  </button>
+                </div>
+
+                {/* Edit Button */}
                 <button
                   type="button"
-                  onClick={() => fileInputRef11.current?.click()}
+                  onClick={() => openImageSourceModal("image11")}
                   className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Edit image"
                 >
                   <Pencil className="w-4 h-4 text-gray-700" />
                 </button>
+
+                {/* Delete Button */}
                 <button
                   type="button"
-                  onClick={handleDelete11}
+                  onClick={() => handleDelete("image11", fileInputRef11)}
                   className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                   title="Delete image"
                 >
@@ -1065,7 +1579,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
               </>
               ) : (
                 <div
-                  onClick={() => fileInputRef11.current?.click()}
+                  onClick={() => openImageSourceModal("image11")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -1075,7 +1589,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 type="file"
                 accept="image/*"
                 ref={fileInputRef11}
-                onChange={handleImageChange11}
+                onChange={(e) => handleImageChange("image11", e)}
                 className="hidden"
               />
             </div>
@@ -1084,27 +1598,66 @@ const BcfpStandard = ({}: BcfpStandard) => {
         <div className="w-1/2 flex gap-4">
           <div className="w-[70%] flex flex-col gap-4 py-[40px]">
             <div className="grid grid-cols-2 gap-2">
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image12 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image12", e)}
+                onMouseMove={(e) => handleMouseMove("image12", e)}
+                onMouseUp={() => handleMouseUp("image12")}
+                onMouseLeave={() => handleMouseLeave("image12")}
+              >
+                {images.image12 ? (
                 <>
                   <Image
-                    src={image12}
+                    unoptimized
+                    src={images.image12}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image12}) translate(${position.image12.x}px, ${position.image12.y}px)`,
+                      cursor: dragging.image12
+                        ? "grabbing"
+                        : scale.image12 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image12", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image12", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef12.current?.click()}
+                    onClick={() => openImageSourceModal("image12")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete12}
+                    onClick={() => handleDelete("image12", fileInputRef12)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1113,7 +1666,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef12.current?.click()}
+                    onClick={() => openImageSourceModal("image12")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1123,31 +1676,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef12}
-                  onChange={handleImageChange12}
+                  onChange={(e) => handleImageChange("image12", e)}
                   className="hidden"
                 />
               </div>
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image13 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image13", e)}
+                onMouseMove={(e) => handleMouseMove("image13", e)}
+                onMouseUp={() => handleMouseUp("image13")}
+                onMouseLeave={() => handleMouseLeave("image13")}
+              >
+                {images.image13 ? (
                 <>
                   <Image
-                    src={image13}
+                    unoptimized
+                    src={images.image13}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image13}) translate(${position.image13.x}px, ${position.image13.y}px)`,
+                      cursor: dragging.image13
+                        ? "grabbing"
+                        : scale.image13 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image13", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image13", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef13.current?.click()}
+                    onClick={() => openImageSourceModal("image13")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete13}
+                    onClick={() => handleDelete("image13", fileInputRef13)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1156,7 +1748,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef13.current?.click()}
+                    onClick={() => openImageSourceModal("image13")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1166,31 +1758,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef13}
-                  onChange={handleImageChange13}
+                  onChange={(e) => handleImageChange("image13", e)}
                   className="hidden"
                 />
               </div>
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image14 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image14", e)}
+                onMouseMove={(e) => handleMouseMove("image14", e)}
+                onMouseUp={() => handleMouseUp("image14")}
+                onMouseLeave={() => handleMouseLeave("image14")}
+              >
+                {images.image14 ? (
                 <>
                   <Image
-                    src={image14}
+                    unoptimized
+                    src={images.image14}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image14}) translate(${position.image14.x}px, ${position.image14.y}px)`,
+                      cursor: dragging.image14
+                        ? "grabbing"
+                        : scale.image14 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image14", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image14", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef14.current?.click()}
+                    onClick={() => openImageSourceModal("image14")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete14}
+                    onClick={() => handleDelete("image14", fileInputRef14)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1199,7 +1830,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef14.current?.click()}
+                    onClick={() => openImageSourceModal("image14")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1209,31 +1840,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef14}
-                  onChange={handleImageChange14}
+                  onChange={(e) => handleImageChange("image14", e)}
                   className="hidden"
                 />
               </div>
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image15 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image15", e)}
+                onMouseMove={(e) => handleMouseMove("image15", e)}
+                onMouseUp={() => handleMouseUp("image15")}
+                onMouseLeave={() => handleMouseLeave("image15")}
+              >
+                {images.image15 ? (
                 <>
                   <Image
-                    src={image15}
+                    unoptimized
+                    src={images.image15}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image15}) translate(${position.image15.x}px, ${position.image15.y}px)`,
+                      cursor: dragging.image15
+                        ? "grabbing"
+                        : scale.image15 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image15", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image15", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef15.current?.click()}
+                    onClick={() => openImageSourceModal("image15")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete15}
+                    onClick={() => handleDelete("image15", fileInputRef15)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1242,7 +1912,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef15.current?.click()}
+                    onClick={() => openImageSourceModal("image15")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1252,31 +1922,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef15}
-                  onChange={handleImageChange15}
+                  onChange={(e) => handleImageChange("image15", e)}
                   className="hidden"
                 />
               </div>
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image16 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image16", e)}
+                onMouseMove={(e) => handleMouseMove("image16", e)}
+                onMouseUp={() => handleMouseUp("image16")}
+                onMouseLeave={() => handleMouseLeave("image16")}
+              >
+                {images.image16 ? (
                 <>
                   <Image
-                    src={image16}
+                    unoptimized
+                    src={images.image16}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image16}) translate(${position.image16.x}px, ${position.image16.y}px)`,
+                      cursor: dragging.image16
+                        ? "grabbing"
+                        : scale.image16 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image16", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image16", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef16.current?.click()}
+                    onClick={() => openImageSourceModal("image16")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete16}
+                    onClick={() => handleDelete("image16", fileInputRef16)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1285,7 +1994,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef16.current?.click()}
+                    onClick={() => openImageSourceModal("image16")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1295,31 +2004,70 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef16}
-                  onChange={handleImageChange16}
+                  onChange={(e) => handleImageChange("image16", e)}
                   className="hidden"
                 />
               </div>
-              <div className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image17 ? (
+              <div 
+                className="h-[165px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+                onMouseDown={(e) => handleMouseDown("image17", e)}
+                onMouseMove={(e) => handleMouseMove("image17", e)}
+                onMouseUp={() => handleMouseUp("image17")}
+                onMouseLeave={() => handleMouseLeave("image17")}
+              >
+                {images.image17 ? (
                 <>
                   <Image
-                    src={image17}
+                    unoptimized
+                    src={images.image17}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image17}) translate(${position.image17.x}px, ${position.image17.y}px)`,
+                      cursor: dragging.image17
+                        ? "grabbing"
+                        : scale.image17 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image17", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image17", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef17.current?.click()}
+                    onClick={() => openImageSourceModal("image17")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete17}
+                    onClick={() => handleDelete("image17", fileInputRef17)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1328,7 +2076,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef17.current?.click()}
+                    onClick={() => openImageSourceModal("image17")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1338,32 +2086,71 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef17}
-                  onChange={handleImageChange17}
+                  onChange={(e) => handleImageChange("image17", e)}
                   className="hidden"
                 />
               </div>
             </div>
-            <div className="h-[265px] relative z-10 group border-[2px] border-white shadow-sm">
-                {image18 ? (
+            <div 
+              className="h-[265px] relative z-10 group border-[2px] border-white shadow-sm overflow-hidden"
+              onMouseDown={(e) => handleMouseDown("image18", e)}
+              onMouseMove={(e) => handleMouseMove("image18", e)}
+              onMouseUp={() => handleMouseUp("image18")}
+              onMouseLeave={() => handleMouseLeave("image18")}
+            >
+                {images.image18 ? (
                 <>
                   <Image
-                    src={image18}
+                    unoptimized
+                    src={images.image18}
                     alt="uploaded"
                     width={200}
                     height={300}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-150"
+                    style={{
+                      transform: `scale(${scale.image18}) translate(${position.image18.x}px, ${position.image18.y}px)`,
+                      cursor: dragging.image18
+                        ? "grabbing"
+                        : scale.image18 > 1
+                        ? "grab"
+                        : "default",
+                    }}
                   />
+
+                  {/* Zoom Controls */}
+                  <div className="absolute bottom-1 left-1 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image18", "in")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoom("image18", "out")}
+                      className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4 text-gray-700" />
+                    </button>
+                  </div>
+
+                  {/* Edit Button */}
                   <button
                     type="button"
-                    onClick={() => fileInputRef18.current?.click()}
+                    onClick={() => openImageSourceModal("image18")}
                     className="absolute top-2 right-10 z-10 bg-white p-1 rounded-full hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
                     <Pencil className="w-4 h-4 text-gray-700" />
                   </button>
+
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={handleDelete18}
+                    onClick={() => handleDelete("image18", fileInputRef18)}
                     className="absolute top-2 right-2 z-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1372,7 +2159,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                 </>
                 ) : (
                   <div
-                    onClick={() => fileInputRef18.current?.click()}
+                    onClick={() => openImageSourceModal("image18")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1382,7 +2169,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
                   type="file"
                   accept="image/*"
                   ref={fileInputRef18}
-                  onChange={handleImageChange18}
+                  onChange={(e) => handleImageChange("image18", e)}
                   className="hidden"
                 />
               </div>
@@ -1465,7 +2252,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
           </div> 
         </div>
 
-        <svg width="770" height="749" viewBox="0 0 770 749" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute bottom-0 right-[-240px]">
+      <svg width="770" height="749" viewBox="0 0 770 749" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute bottom-0 right-[-240px]">
           <path d="M764.289 4.73102C763.605 4.96702 762.858 4.60302 762.623 3.91902C762.387 3.23502 762.751 2.48902 763.436 2.25302C764.12 2.01702 764.866 2.38102 765.101 3.06502C765.337 3.74902 764.973 4.49502 764.289 4.73102ZM763.056 1.54802C762.672 1.68002 762.254 1.47502 762.122 1.09202C761.99 0.708021 762.194 0.290021 762.578 0.158021C762.961 0.026021 763.379 0.230021 763.511 0.613021C763.643 0.997021 763.439 1.41602 763.056 1.54802ZM768.113 2.37202C767.729 2.50502 767.311 2.30002 767.179 1.91702C767.046 1.53302 767.251 1.11502 767.634 0.983021C768.018 0.851021 768.436 1.05402 768.568 1.43902C768.7 1.82202 768.496 2.24002 768.113 2.37202ZM769.263 8.48702C768.879 8.61902 768.46 8.41502 768.328 8.03102C768.196 7.64802 768.4 7.23002 768.784 7.09702C769.168 6.96502 769.586 7.16902 769.718 7.55302C769.85 7.93602 769.646 8.35502 769.263 8.48702ZM767.013 6.53302C766.629 6.66502 766.21 6.46202 766.078 6.07802C765.946 5.69402 766.15 5.27602 766.534 5.14302C766.917 5.01102 767.336 5.21602 767.468 5.59902C767.6 5.98302 767.396 6.40102 767.013 6.53302ZM761.277 6.25802C760.894 6.39002 760.476 6.18602 760.343 5.80202C760.211 5.41802 760.415 5.00102 760.799 4.86802C761.182 4.73602 761.601 4.94002 761.733 5.32402C761.865 5.70702 761.661 6.12602 761.277 6.25802ZM764.799 9.82202C764.114 10.057 763.369 9.69302 763.133 9.00902C762.897 8.32502 763.261 7.57902 763.945 7.34402C764.63 7.10802 765.376 7.47102 765.612 8.15602C765.847 8.84002 765.483 9.58602 764.799 9.82202Z" fill="#A39885"/>
           <path d="M642.198 202.015C641.868 202.129 641.508 201.953 641.394 201.622C641.281 201.292 641.456 200.932 641.786 200.819C642.117 200.705 642.477 200.88 642.59 201.211C642.704 201.541 642.529 201.901 642.198 202.015ZM639.854 199.973C639.605 200.059 639.335 199.927 639.25 199.679C639.164 199.431 639.296 199.161 639.545 199.076C639.792 198.99 640.062 199.122 640.148 199.37C640.233 199.618 640.101 199.888 639.854 199.973ZM644.983 200.505C644.736 200.59 644.465 200.458 644.38 200.21C644.295 199.963 644.427 199.692 644.674 199.607C644.922 199.522 645.193 199.653 645.278 199.901C645.363 200.149 645.231 200.419 644.983 200.505ZM642.521 198.768C642.273 198.853 642.004 198.721 641.918 198.473C641.833 198.225 641.964 197.955 642.212 197.87C642.461 197.784 642.73 197.916 642.815 198.164C642.901 198.412 642.77 198.682 642.521 198.768ZM640.473 201.842C640.225 201.928 639.955 201.796 639.87 201.548C639.785 201.3 639.916 201.03 640.164 200.945C640.412 200.859 640.682 200.991 640.767 201.239C640.852 201.487 640.721 201.757 640.473 201.842ZM643.679 202.199C643.431 202.284 643.161 202.152 643.076 201.905C642.99 201.656 643.122 201.386 643.37 201.301C643.618 201.216 643.888 201.347 643.974 201.595C644.059 201.843 643.927 202.113 643.679 202.199ZM643.554 200.398C643.223 200.512 642.864 200.336 642.75 200.006C642.636 199.675 642.811 199.316 643.142 199.202C643.472 199.088 643.833 199.263 643.946 199.594C644.06 199.924 643.884 200.285 643.554 200.398ZM641.45 200.118C641.12 200.231 640.759 200.056 640.645 199.725C640.532 199.395 640.708 199.035 641.038 198.921C641.368 198.807 641.728 198.983 641.842 199.313C641.956 199.644 641.78 200.004 641.45 200.118Z" fill="#A39885"/>
           <path d="M589.798 27.6188C589.255 27.8058 588.663 27.5168 588.476 26.9738C588.289 26.4308 588.577 25.8378 589.12 25.6508C589.663 25.4638 590.256 25.7538 590.443 26.2968C590.63 26.8398 590.341 27.4318 589.798 27.6188ZM592.834 27.4098C592.561 27.5038 592.263 27.3588 592.169 27.0848C592.075 26.8118 592.22 26.5138 592.493 26.4198C592.766 26.3258 593.064 26.4718 593.158 26.7448C593.252 27.0178 593.107 27.3158 592.834 27.4098ZM587.837 29.5818C587.564 29.6758 587.267 29.5308 587.173 29.2578C587.079 28.9848 587.224 28.6868 587.497 28.5928C587.77 28.4988 588.067 28.6448 588.161 28.9178C588.255 29.1898 588.11 29.4878 587.837 29.5818ZM586.779 26.5088C586.306 26.6718 585.789 26.4208 585.626 25.9468C585.463 25.4728 585.715 24.9558 586.188 24.7928C586.662 24.6298 587.178 24.8828 587.341 25.3558C587.505 25.8298 587.252 26.3458 586.779 26.5088ZM592.271 25.4108C591.601 25.6418 590.871 25.2858 590.64 24.6148C590.409 23.9458 590.766 23.2148 591.436 22.9848C592.105 22.7538 592.835 23.1098 593.066 23.7798C593.297 24.4498 592.941 25.1798 592.271 25.4108Z" fill="#A39885"/>
@@ -1524,6 +2311,7 @@ const BcfpStandard = ({}: BcfpStandard) => {
           </svg>
 
       </div>
+    
     </>
   );
 };

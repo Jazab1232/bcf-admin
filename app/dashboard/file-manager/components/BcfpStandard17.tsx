@@ -470,7 +470,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           <input
             type="file"
             accept="image/*"
-            ref={fileInputRef2}
+            ref={fileInputRef1}
             onChange={(e) => handleImageChange("image1", e)}
             className="hidden"
           />
