@@ -61,21 +61,21 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
   const [activeTab, setActiveTab] = useState<'listing' | 'tabloid'>('listing');
 
   const templateImages = [
-    { id: "BCFPStandard2", type: "listing" },
-    { id: "BCFPStandard3", type: "listing" },
-    { id: "BCFPStandard4", type: "listing" },
-    { id: "BCFPStandard6", type: "listing" },
-    { id: "BCFPStandard7", type: "listing" },
-    { id: "BCFPStandard8", type: "listing" },
-    { id: "BCFPStandard9", type: "listing" },
-    { id: "BCFPStandard10", type: "tabloid" },
-    { id: "BCFPStandard11", type: "tabloid" },
-    { id: "BCFPStandard12", type: "tabloid" },
-    { id: "BCFPStandard13", type: "tabloid" },
-    { id: "BCFPStandard14", type: "tabloid" },
-    { id: "BCFPStandard15", type: "tabloid" },
-    { id: "BCFPStandard16", type: "tabloid" },
-    { id: "BCFPStandard17", type: "tabloid" },
+    { id: "BCFPStandard2", type: "listing", url: 'BcfpStandard2' },
+    { id: "BCFPStandard3", type: "listing", url: 'BcfpStandard3' },
+    { id: "BCFPStandard4", type: "listing", url: 'BcfpStandard4' },
+    { id: "BCFPStandard6", type: "listing", url: 'BcfpStandard6' },
+    { id: "BCFPStandard7", type: "listing", url: 'BcfpStandard7' },
+    { id: "BCFPStandard8", type: "listing", url: 'BcfpStandard8' },
+    { id: "BCFPStandard9", type: "listing", url: 'BcfpStandard9' },
+    { id: "BCFPStandard10", type: "tabloid", url: 'BcfpStandard10' },
+    { id: "BCFPStandard11", type: "tabloid", url: 'BcfpStandard11' },
+    { id: "BCFPStandard12", type: "tabloid", url: 'BcfpStandard12' },
+    { id: "BCFPStandard13", type: "tabloid", url: 'BcfpStandard13' },
+    { id: "BCFPStandard14", type: "tabloid", url: 'BcfpStandard14' },
+    { id: "BCFPStandard15", type: "tabloid", url: 'BcfpStandard15' },
+    { id: "BCFPStandard16", type: "tabloid", url: 'BcfpStandard16' },
+    { id: "BCFPStandard17", type: "tabloid", url: 'BcfpStandard17' },
   ];
 
 
@@ -302,11 +302,10 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   <div
                     className="w-full h-[400px] bg-center bg-no-repeat"
                     style={{
-                      backgroundImage: `url(/${template.id}.png)`,
+                      backgroundImage: `url(/${template.url}.png)`,
                       backgroundSize: 'contain'
                     }}
                   >
-
                   </div>
 
                 </div>
