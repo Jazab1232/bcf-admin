@@ -1768,13 +1768,22 @@ const GlobalSettings = () => {
                                                 ))}
                                             </div>
                                         </div>
-                                        <div>
+                                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+
                                             {!quickBookStatus &&
                                                 <Button
                                                     onClick={handleQuickBookStatus}
                                                     type='button' 
                                                     className={`${userType}-bg hover-${userType}-bg`}>
                                                     {isLoading ? 'Connecting...' : '  Connect Quick Book'}
+                                                </Button>
+                                            }
+                                             {quickBookStatus &&
+                                                <Button
+                                                    type='button' 
+                                                    disabled
+                                                    className={`${userType}-bg hover-${userType}-bg justify-self-start`}>
+                                                    Connected
                                                 </Button>
                                             }
                                         </div>
