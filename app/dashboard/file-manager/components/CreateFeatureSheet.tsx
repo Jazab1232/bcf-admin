@@ -300,6 +300,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                     }`}
                 >
                   <Image
+                    unoptimized
                     src={`/${template.id}.png`}
                     alt={template.id}
                     width={300}
