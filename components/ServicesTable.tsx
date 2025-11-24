@@ -12,87 +12,101 @@ import {
 import { Switch } from "@/components/ui/switch";
 import DropdownActions from "@/components/DropdownActions";
 import { Packages, Services } from "@/app/dashboard/services/page";
-import { PreviewImage } from "./Icons";
+// import { PreviewImage } from "./Icons";
 import { useRouter } from "next/navigation";
-import { DeleteService, UpdateServiceStatus } from "@/app/dashboard/services/services";
+import {
+  DeleteService,
+  UpdateServiceStatus,
+} from "@/app/dashboard/services/services";
 import { toast } from "sonner";
 import ImagePopup from "./ImagePopup";
 import { useAppContext } from "@/app/context/AppContext";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "./ui/accordion";
 
 type ServicesTableProps = {
   data: Services[];
   setServicesData?: React.Dispatch<React.SetStateAction<Services[]>>;
   loading: boolean;
-  error: boolean
-  packagesData: Packages[] | null
+  error: boolean;
+  packagesData: Packages[] | null;
 };
 
 const ServicesTable: React.FC<ServicesTableProps> = ({
   data,
   setServicesData,
-  loading, error,
-  packagesData
+  loading,
+  error,
+  packagesData,
 }) => {
   const [imagePopupOpen, setImagePopupOpen] = React.useState(false);
-  const [selectedImageUrl, setSelectedImageUrl] = React.useState<string | undefined>(undefined);
+  const [selectedImageUrl, setSelectedImageUrl] = React.useState<
+    string | undefined
+  >(undefined);
   const { userType } = useAppContext();
 
   const router = useRouter();
-  console.log('packagesData', packagesData);
+  console.log("packagesData", packagesData);
 
   const handleUpdateStatus = async (serviceId: string, status: boolean) => {
     try {
-      const token = localStorage.getItem('token') || '';
-      console.log('listingId', serviceId);
+      const token = localStorage.getItem("token") || "";
+      console.log("listingId", serviceId);
 
       const payload = {
         status: status,
-        _method: 'POST'
+        _method: "POST",
       };
 
       const result = await UpdateServiceStatus(serviceId, payload, token);
-      toast.success('Service status updated successfully');
-      console.log('result', result);
+      toast.success("Service status updated successfully");
+      console.log("result", result);
 
-      return result
-
-
+      return result;
     } catch (error: unknown) {
       if (error instanceof Error) {
         console.error(error.message);
-        toast.error(error.message || 'Failed to submit user data');
+        toast.error(error.message || "Failed to submit user data");
       }
     }
   };
 
   const handleDelete = async (listingId: string) => {
     try {
-      const token = localStorage.getItem('token') || '';
+      const token = localStorage.getItem("token") || "";
       await DeleteService(listingId, token);
-      toast.success('Service deleted successfully');
+      toast.success("Service deleted successfully");
       if (setServicesData) {
-        setServicesData(prev => prev.filter(admin => admin.uuid !== listingId));
+        setServicesData((prev) =>
+          prev.filter((admin) => admin.uuid !== listingId)
+        );
       }
     } catch (error) {
       if (error instanceof Error) {
-        console.error('Delete failed:', error.message);
-        toast.error(error.message || 'Failed to delete user');
+        console.error("Delete failed:", error.message);
+        toast.error(error.message || "Failed to delete user");
       } else {
-        console.error('Delete failed:', error);
-        toast.error('Failed to delete service');
+        console.error("Delete failed:", error);
+        toast.error("Failed to delete service");
       }
     }
-  }
+  };
 
   return (
     <div className="w-full max-w-full overflow-hidden">
       <Accordion
         type="multiple"
         defaultValue={["services", "packages"]}
-        className="w-full space-y-4">
+        className="w-full space-y-4"
+      >
         <AccordionItem value="services">
-          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+          <AccordionTrigger
+            className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
+          >
             Services
           </AccordionTrigger>
 
@@ -101,12 +115,23 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
               <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
                 <TableHeader>
                   <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Description</TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Category</TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Preview</TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Color</TableHead>
-                    {userType !== 'vendor' &&
-                      <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Status</TableHead>}
+                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
+                      Description
+                    </TableHead>
+                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                      Category
+                    </TableHead>
+                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                      Preview
+                    </TableHead>
+                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                      Color
+                    </TableHead>
+                    {userType !== "vendor" && (
+                      <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                        Status
+                      </TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -131,7 +156,9 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                           label: "Edit",
                           onClick: () => {
                             if (service.uuid) {
-                              router.push(`/dashboard/services/create/${service.uuid}`);
+                              router.push(
+                                `/dashboard/services/create/${service.uuid}`
+                              );
                             }
                           },
                         },
@@ -144,7 +171,9 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 
                       return (
                         <TableRow key={i}>
-                          <TableCell className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}>
+                          <TableCell
+                            className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}
+                          >
                             {service.name}
                           </TableCell>
                           <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
@@ -158,7 +187,15 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                               }}
                               className="cursor-pointer"
                             >
-                              <PreviewImage className={`w-[24px] h-[24px] object-cover ${userType}-text-svg`} />
+                              {/* <PreviewImage
+                                className={`w-[24px] h-[24px] object-cover ${userType}-text-svg`}
+                              /> */}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={service.thumbnail_url}
+                                alt={service.name}
+                                className="w-[40px] h-[40px] object-cover rounded-full bg-gray-200"
+                              />
                             </div>
                           </TableCell>
                           <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
@@ -171,37 +208,47 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                             ></div>
                           </TableCell>
 
-                          {userType !== 'vendor' && (
+                          {userType !== "vendor" && (
                             <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
                               <Switch
                                 checked={!!service.status}
                                 onCheckedChange={async (checked) => {
-                                  const data = await handleUpdateStatus(service.uuid || '', checked);
+                                  const data = await handleUpdateStatus(
+                                    service.uuid || "",
+                                    checked
+                                  );
                                   if (setServicesData && data?.data?.uuid) {
                                     setServicesData((prev: Services[]) =>
                                       prev.map((list: Services) =>
-                                        list.uuid === data.data.uuid ? { ...list, status: checked } : list
+                                        list.uuid === data.data.uuid
+                                          ? { ...list, status: checked }
+                                          : list
                                       )
                                     );
                                   }
                                 }}
-                                className={`${service.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                                className={`${
+                                  service.status
+                                    ? "!bg-[#6BAE41]"
+                                    : "!bg-[#E06D5E]"
+                                } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
                               />
                               <DropdownActions options={options} />
-                            </TableCell>)}
+                            </TableCell>
+                          )}
                         </TableRow>
                       );
                     })
                   )}
-
                 </TableBody>
               </Table>
             </div>
-
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="packages">
-          <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+          <AccordionTrigger
+            className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
+          >
             Packages
           </AccordionTrigger>
 
@@ -209,9 +256,15 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
             <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
               <TableHeader>
                 <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
-                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Name</TableHead>
-                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Services</TableHead>
-                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">Status</TableHead>
+                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
+                    Name
+                  </TableHead>
+                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
+                    Services
+                  </TableHead>
+                  <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
+                    Status
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -229,7 +282,9 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                         label: "Edit",
                         onClick: () => {
                           if (pkg.uuid) {
-                            router.push(`/dashboard/services/create/${pkg.uuid}`);
+                            router.push(
+                              `/dashboard/services/create/${pkg.uuid}`
+                            );
                           }
                         },
                       },
@@ -239,31 +294,38 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                         confirm1: true,
                       },
                     ];
-                    return <TableRow key={i}>
-                      <TableCell className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}>
-                        {pkg.name}</TableCell>
-                      <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
-                        {pkg?.services
-                          ?.slice(0, 3)
-                          .map((src) => src.name)
-                          .join(", ")}
-                        {pkg?.services?.length > 3 && " ..."}
-                      </TableCell>
+                    return (
+                      <TableRow key={i}>
+                        <TableCell
+                          className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}
+                        >
+                          {pkg.name}
+                        </TableCell>
+                        <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                          {pkg?.services
+                            ?.slice(0, 3)
+                            .map((src) => src.name)
+                            .join(", ")}
+                          {pkg?.services?.length > 3 && " ..."}
+                        </TableCell>
 
-                      <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666] flex justify-between items-center">
-                        <Switch
-                          className={`${pkg.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"} data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
-                          checked={!!pkg.status} />
-                        <DropdownActions options={options} />
-                      </TableCell>
-                    </TableRow>
+                        <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666] flex justify-between items-center">
+                          <Switch
+                            className={`${
+                              pkg.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"
+                            } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                            checked={!!pkg.status}
+                          />
+                          <DropdownActions options={options} />
+                        </TableCell>
+                      </TableRow>
+                    );
                   })
                 )}
               </TableBody>
             </Table>
           </AccordionContent>
         </AccordionItem>
-
       </Accordion>
       {selectedImageUrl && (
         <ImagePopup

@@ -16,7 +16,7 @@ type Service = {
 };
 type Option = {
   quantity: number;
-}
+};
 type OrderService = {
   id: number;
   uuid: string;
@@ -37,8 +37,14 @@ interface Order {
   distance: string;
   km_price: string;
   est_time: string;
-  order_status: 'Processing' | 'In Progress' | 'Pending' | 'Completed' | 'Cancelled' | 'On Hold';
-  payment_status: 'PAID' | 'UNPAID';
+  order_status:
+    | "Processing"
+    | "In Progress"
+    | "Pending"
+    | "Completed"
+    | "Cancelled"
+    | "On Hold";
+  payment_status: "PAID" | "UNPAID";
   property_address: string;
   property_location: string;
   vendor_address: string;
@@ -60,7 +66,24 @@ export interface Listings {
   parking_spots: string;
   property_type: string;
   lot_size: string;
-  agent: { uuid: string, first_name: string, last_name: string, email: string, created_at: string, company_name: string, payment_status: string, notes: string, status?: boolean, permissions?: { id: number, name: string }[], roles?: { id: number, name: string }[], headquarter_address?: string, primary_phone?: string, secondary_phone?: string, avatar_url?: string, activity?: string },
+  agent: {
+    uuid: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    created_at: string;
+    company_name: string;
+    payment_status: string;
+    notes: string;
+    status?: boolean;
+    permissions?: { id: number; name: string }[];
+    roles?: { id: number; name: string }[];
+    headquarter_address?: string;
+    primary_phone?: string;
+    secondary_phone?: string;
+    avatar_url?: string;
+    activity?: string;
+  };
   property_status: string;
   stats: {
     photos: number;
@@ -108,7 +131,7 @@ const Page = () => {
         setListingsData(Array.isArray(data.data) ? data.data : []);
         setCountListing(data.data.length);
       })
-      .catch(err => {
+      .catch((err) => {
         console.log(err.message);
         setError(true);
       })
@@ -118,17 +141,19 @@ const Page = () => {
   }, []);
   const handleDelete = async (userId: string) => {
     try {
-      const token = localStorage.getItem('token') || '';
+      const token = localStorage.getItem("token") || "";
       await DeleteListing(userId, token);
-      toast.success('Sub-Account deleted successfully');
-      setListingsData(prev => prev.filter(listingsData => listingsData.uuid !== userId));
+      toast.success("Sub-Account deleted successfully");
+      setListingsData((prev) =>
+        prev.filter((listingsData) => listingsData.uuid !== userId)
+      );
     } catch (error) {
       if (error instanceof Error) {
-        console.error('Delete failed:', error.message);
-        toast.error(error.message || 'Failed to delete Listing');
+        console.error("Delete failed:", error.message);
+        toast.error(error.message || "Failed to delete Listing");
       } else {
-        console.error('Delete failed:', error);
-        toast.error('Failed to delete Listing');
+        console.error("Delete failed:", error);
+        toast.error("Failed to delete Listing");
       }
     }
   };
@@ -138,18 +163,17 @@ const Page = () => {
         className="w-full  h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
       >
-        <p
-          className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}
-        >
+        <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
           Listings ({countListing})
         </p>
-        {userType !== 'vendor' &&
+        {userType !== "vendor" && (
           <Link
             href={"/dashboard/listings/create"}
             className={`w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] ${userType}-text flex gap-[5px] justify-center items-center ${userType}-button hover-${userType}-bg`}
           >
             + New Listing
-          </Link>}
+          </Link>
+        )}
       </div>
 
       <>
@@ -171,14 +195,14 @@ const Page = () => {
             loading={loading}
             error={error}
           />
-          {(type === "agent") && showCard && selectedData1 && (
+          {type === "agent" && showCard && selectedData1 && (
             <QuickViewCard
               type="agent"
               data={selectedData1}
               onClose={() => setShowCard(false)}
             />
           )}
-          {(type === "listing") && showCard && selectedData && (
+          {type === "listing" && showCard && selectedData && (
             <QuickViewCard
               type="listing"
               data={selectedData}

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Calendar, File, Mail, MapPin, Phone, Smartphone, X } from "lucide-react";
 import React from "react";
-import { Vendor } from "./BigCalendar";
+import { CalanderVendor } from "./BigCalendar";
 import dayjs from 'dayjs';
 import { Agent } from "@/components/AgentTable";
 import { Services } from "../../services/page";
@@ -17,14 +17,14 @@ export type CalendarEvent = {
     vendor_id?: string
     service_id?: number
     color_id?: number
-    order_id?: string
+    order_id?: string | number
 };
 
 type QuickViewCardProps = {
     data: CalendarEvent
     onClose: () => void
     setOpenDetails: (value: boolean) => void;
-    vendorData: Vendor[]
+    vendorData: CalanderVendor[]
     agentData: Agent[]
     serviceData: Services[]
     orderData: Order[]

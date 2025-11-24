@@ -7,8 +7,6 @@ import { useAppContext } from "@/app/context/AppContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropDownArrow } from "./Icons";
 import { ChevronDownIcon, Plus } from "lucide-react";
-import { VendorAddress, VendorCompany } from "@/app/dashboard/vendors/vendors";
-import { VendorService, VendorSettings, WorkHours } from "./VendorTable";
 import ServiceItem from "./ServiceItem";
 import { Button } from "./ui/button";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
@@ -75,13 +73,58 @@ export type CurrentUser = {
     password?: string;
     avatar?: string;
     avatar_url?: string;
-    company?: VendorCompany;
-    settings?: VendorSettings;
-    vendor_services?: VendorService[];
-    addresses?: VendorAddress[];
-    work_hours?: WorkHours;
+    company?: {
+        name: string;
+        website: string;
+        vendor_id?: number;
+    };
+    vendor_services?: {
+        id: number;
+        uuid: string;
+        vendor_id: number;
+        service_id: number;
+        hourly_rate: string;
+        time_needed: number;
+        status: boolean;
+        created_at: string;
+        updated_at: string;
+        service: Service;
+    }[];
+    addresses?: {
+        type: "company" | "billing" | string;
+        address_line_1: string;
+        address_line_2?: string | null;
+        city: string;
+        province: string;
+        country: string;
+    }[];
+    work_hours?: {
+        id: number;
+        uuid: string;
+        vendor_id: number;
+        start_time: string;
+        end_time: string;
+        work_days: string;
+        repeat_weekly: string;
+        break_start: string | null;
+        break_end: string | null;
+        commute_minutes: number;
+        timezone: string;
+        created_at: string;
+        updated_at: string;
+    };
     coordinates?: string[]
-    additional_breaks: Break[]
+    additional_breaks: {
+        id?: number;
+        uuid?: string;
+        vendor_id?: number;
+        title: string;
+        date: string;
+        start_time: string;
+        end_time: string;
+        address?: string;
+
+    }[]
 };
 
 interface WorkDetailProps {

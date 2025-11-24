@@ -208,6 +208,7 @@ export async function addVendorBreak(payload: AddVendorBreakPayload, token: stri
     throw err;
   }
 }
+
 export async function updateVendorBreak(breakId: string, payload: AddVendorBreakPayload, token: string) {
   try {
 
@@ -231,4 +232,25 @@ export async function updateVendorBreak(breakId: string, payload: AddVendorBreak
     console.error('addVendorBreak error', err);
     throw err;
   }
+}
+
+export async function DeleteVendorBreak(uuid: string, token: string) { 
+    const API_URL = process.env.NEXT_PUBLIC_API_URL; 
+ 
+    const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, { 
+        method: 'DELETE', 
+        headers: { 
+            'Authorization': `Bearer ${token}`, 
+            'Content-Type': 'application/json', 
+        }, 
+        body: JSON.stringify({ _method: 'DELETE' }), 
+    }); 
+ 
+    const data = await response.json(); 
+ 
+    if (!response.ok) { 
+        throw new Error(data.message || 'Failed to delete vendor break'); 
+    } 
+ 
+    return data; 
 }

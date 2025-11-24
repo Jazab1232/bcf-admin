@@ -16,10 +16,12 @@ import { Agent } from '@/components/AgentTable';
 import Link from 'next/link';
 import OrderDetailView from './OrderDetailView';
 import { useAppContext } from '@/app/context/AppContext';
+import { toast } from 'sonner';
+import { DeleteVendorBreak } from '../calendar';
 
 const localizer = dayjsLocalizer(dayjs);
 
-export type Vendor = {
+export type CalanderVendor = {
     uuid?: string;
     id?: number;
     full_name: string;
@@ -64,7 +66,8 @@ interface BigCalendarProps {
     visibleDays: number;
     customEvents?: CalendarEvent[]
     onAddCustomEvent?: (event: CalendarEvent) => void
-    vendorData: Vendor[]
+    vendorData: CalanderVendor[]
+    setVendorData?: (vendors: CalanderVendor[] | ((prev: CalanderVendor[]) => CalanderVendor[])) => void; // Updated type
     setCurrentMonthYear: (value: { month: string; year: string }) => void;
     serviceData: Services[]
     agentData: Agent[]
@@ -75,7 +78,8 @@ interface CustomToolbarProps {
     onNavigate: (action: 'PREV' | 'NEXT' | 'TODAY' | 'DATE', newDate?: Date) => void;
 }
 
-type CalendarEvent = {
+export type CalendarEvent = {
+    uuid?: string
     title: string;
     start: Date;
     end: Date;
@@ -83,7 +87,8 @@ type CalendarEvent = {
     vendor_id?: string
     color_id?: number
     service_id?: number;
-    order_id?: string
+    order_id?: string | number
+    address?: string
 };
 
 const customViews = {
@@ -106,7 +111,7 @@ export const CustomDateHeader = ({ date }: { date: Date }) => {
     );
 };
 
-const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): CalendarEvent[] => {
+const generateWeeklyBreakEvents = (vendors: CalanderVendor[], referenceDate: Date): CalendarEvent[] => {
     const startOfPrevWeek = dayjs(referenceDate).startOf('week').subtract(7, 'day');
     const totalDays = 21;
     const events: CalendarEvent[] = [];
@@ -135,7 +140,7 @@ const generateWeeklyBreakEvents = (vendors: Vendor[], referenceDate: Date): Cale
     return events;
 };
 
-const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
+const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, setVendorData, visibleDays, setCurrentMonthYear, serviceData, agentData }: BigCalendarProps) => {
     const { userType } = useAppContext();
     const [date, setDate] = useState(new Date());
     const [open, setOpen] = useState(false);
@@ -150,6 +155,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [selectedBreakEvent, setSelectedBreakEvent] = useState<CalendarEvent | null>(null);
     const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
     const [popupType, setPopupType] = useState<"time_off" | "break" | "other">("break")
+    const [additionalBreakEvents, setAdditionalBreakEvents] = useState<CalendarEvent[]>([]);
 
 
     useEffect(() => {
@@ -157,7 +163,6 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
         const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
 
         const currentvendorData = vendorData.find((vendor) => vendor.uuid === userInfo?.uuid);
-        console.log('currentvendorData', currentvendorData);
 
         let breaks: CalendarEvent[] = [];
 
@@ -259,36 +264,35 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
 
         return groupedEvents;
     });
-    const additionalBreakEvents: CalendarEvent[] = [];
 
-    const seenBreakIds = new Set<string>();
+    useEffect(() => {
+        const newAdditionalBreakEvents: CalendarEvent[] = [];
+        const seenBreakIds = new Set<string>();
 
-    orderData.forEach(order => {
-        order.slots.forEach(slot => {
-            const vendor = slot.vendor;
-            if (vendor?.additional_breaks && Array.isArray(vendor?.additional_breaks)) {
-                vendor?.additional_breaks?.forEach((brk) => {
+        vendorData?.forEach(vendor => {
+            if (vendor?.additional_breaks && Array.isArray(vendor.additional_breaks)) {
+                vendor.additional_breaks.forEach((brk) => {
                     if (!seenBreakIds.has(brk.uuid)) {
                         seenBreakIds.add(brk.uuid);
 
-                        // Create event only for the start date with start_time
-                        // Make it exactly 1 hour long for visibility
                         const start = dayjs(`${brk.start_date}T${brk.start_time}`).toDate();
                         const end = dayjs(`${brk.start_date}T${brk.start_time}`).add(1, 'hour').toDate();
 
-                        additionalBreakEvents.push({
+                        newAdditionalBreakEvents.push({
                             title: `${vendor.first_name} ${vendor.last_name}-Break`,
                             start,
                             end,
                             vendor_id: vendor.uuid,
-                            color_id: Number(slot?.vendor_id ?? 0)
+                            color_id: Number(vendor?.company?.vendor_id ?? 0),
+                            uuid: brk.uuid,
+                            address: brk.address
                         });
                     }
                 });
             }
         });
-    });
-
+        setAdditionalBreakEvents(newAdditionalBreakEvents);
+    }, [vendorData]); // ✅ Now we only need vendorData as dependency
     const isTimeOffSelected = selectedservice.includes('TIME_OFF');
     const selectedServicesWithoutTimeOff = selectedservice.filter(s => s !== 'TIME_OFF');
 
@@ -457,10 +461,62 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
             year: dayjs(newDate).format('YYYY'),
         });
     };
+    console.log('vendorData', vendorData);
+
+    const deleteVendorBreakFromUI = (breakUuid: string) => {
+        if (!setVendorData || !breakUuid) return;
+
+        setVendorData((prev) =>
+            prev.map(vendor => {
+                // Check if this vendor has the break that needs to be deleted
+                const hasBreak = vendor.additional_breaks?.some(brk => brk.uuid === breakUuid);
+
+                if (hasBreak) {
+                    // Remove the break from this vendor's additional_breaks array
+                    return {
+                        ...vendor,
+                        additional_breaks: vendor.additional_breaks?.filter(brk => brk.uuid !== breakUuid) || []
+                    };
+                }
+                return vendor;
+            })
+        );
+    };
+
+    async function handleDelete() {
+        const token = localStorage.getItem('token');
+
+        try {
+            await DeleteVendorBreak(selectedBreakEvent?.uuid ?? '', token ?? '');
+
+            // Remove the break from UI
+            if (selectedBreakEvent?.uuid) {
+                deleteVendorBreakFromUI(selectedBreakEvent.uuid);
+            }
+
+            // Also remove from customEvents if it exists there
+            setCustomEvents(prev => prev.filter(event => event.uuid !== selectedBreakEvent?.uuid));
+
+            // Remove from additionalBreakEvents state
+            setAdditionalBreakEvents(prev => prev.filter(event => event.uuid !== selectedBreakEvent?.uuid));
+
+            toast.success('Break deleted successfully');
+
+            // Close the quick view card
+            setSelectedBreakEvent(null);
+
+        } catch (error) {
+            console.log(error);
+            toast.error('Failed to delete break');
+        }
+    }
 
     return (
         <div style={{ height: 'auto' }}>
-            <AddBreakPopup popupType={popupType} onAddBreak={handleAddBreak} open={open} setOpen={setOpen} vendorData={vendorData} />
+            {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+            {/* @ts-expect-error  */}
+            <AddBreakPopup popupType={popupType} onAddBreak={handleAddBreak} open={open} setOpen={setOpen} currentBreak={selectedBreakEvent} vendorData={vendorData} setVendorData={setVendorData as (vendors: CalanderVendor[] | ((prev: CalanderVendor[]) => CalanderVendor[])) => void} // Type assertion
+            />
             {visibleDays == 7 &&
                 <Calendar
                     localizer={localizer}
@@ -517,13 +573,13 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
             )}
 
             {selectedBreakEvent && (
-                <BreakQuickViewCard data={selectedBreakEvent} vendorData={vendorData} onClose={() => { setSelectedBreakEvent(null) }} />
+                <BreakQuickViewCard handleDelete={handleDelete} data={selectedBreakEvent} vendorData={vendorData} onClose={() => { setSelectedBreakEvent(null) }} breakAction={() => setOpen(true)} />
             )}
             {selectedOrder && (
                 <OrderQuickViewCard setOpenDetails={setOpenDetails} data={selectedOrder} orderData={orderData} serviceData={serviceData} agentData={agentData} vendorData={vendorData} onClose={() => { setSelectedOrder(null) }} />
             )}
 
-            <OrderDetailView agentData={agentData} open={openDetails} onClose={() => { setOpenDetails(false) }} orderId={selectedOrder?.order_id ?? 'c5527273-88cb-414f-8f23-26c2bdd852d4'} serviceId={selectedOrder?.service_id ?? 22} orderData={orderData} />
+            <OrderDetailView agentData={agentData} open={openDetails} onClose={() => { setOpenDetails(false) }} orderId={String(selectedOrder?.order_id) ?? 'c5527273-88cb-414f-8f23-26c2bdd852d4'} serviceId={selectedOrder?.service_id ?? 22} orderData={orderData} />
 
             <div>
                 {visibleDays == 5 &&
