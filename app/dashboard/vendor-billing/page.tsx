@@ -23,6 +23,21 @@ import { toast } from "sonner";
 import { payVendor } from "./vendorBilling";
 
 
+interface UnpaidService {
+    order_service_uuid: string;
+    vendor_uuid: string;
+    amount: number;
+    serviceName: string;
+    orderId: number;
+}
+
+interface VendorUnpaidSummary {
+    vendorId: string | number;
+    vendorName: string;
+    totalUnpaidAmount: number;
+    unpaidServices: UnpaidService[];
+}
+
 export interface Slot {
     id: number;
     service_id: number;
@@ -94,7 +109,7 @@ interface ServiceForVendor {
     slots: Slot[];
     status?: 'COMPLETE' | 'PENDING' | string;
     uuid?: string;
-    vendor_payment?: { stripe_transfer_id: string, uuid: string , invoice_url:string}
+    vendor_payment?: { stripe_transfer_id: string, uuid: string, invoice_url: string }
 }
 const Page = () => {
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -107,6 +122,7 @@ const Page = () => {
     console.log(error);
     const [processingPayments, setProcessingPayments] = useState<Set<string>>(new Set());
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
+    const [processingBulkPayments, setProcessingBulkPayments] = useState<Set<string>>(new Set());
 
     const confirmAndExecute = () => {
         pendingAction?.();
@@ -201,6 +217,7 @@ const Page = () => {
                     order.services?.find((s) => Number(s.service_id) === sid) ||
                     order.services?.find((s) => s.service?.id === sid);
 
+
                 const vendorIds = Array.from(new Set(slotsForService.map((s) => s.vendor_id)));
 
                 vendorIds.forEach((vendorId) => {
@@ -272,6 +289,136 @@ const Page = () => {
         return arr;
     }, [orderData]);
 
+    const calculateUnpaidServicesByVendor = (): VendorUnpaidSummary[] => {
+        const vendorUnpaidMap = new Map<string | number, VendorUnpaidSummary>();
+
+        vendorsGrouped.forEach((vendorGroup) => {
+            const unpaidServices: UnpaidService[] = [];
+
+            // Iterate through all orders and services for this vendor
+            vendorGroup.orders.forEach((order) => {
+                order.services.forEach((service: ServiceForVendor) => {
+                    // Check if service has no vendor_payment (not paid)
+                    if (!service.vendor_payment && service.uuid && service.amount) {
+                        unpaidServices.push({
+                            order_service_uuid: service.uuid,
+                            vendor_uuid: vendorGroup.vendor.uuid,
+                            amount: Number(service.amount),
+                            serviceName: service.serviceName,
+                            orderId: order.orderId
+                        });
+                    }
+                });
+            });
+
+            if (unpaidServices.length > 0) {
+                const totalUnpaidAmount = unpaidServices.reduce((sum, service) => sum + service.amount, 0);
+
+                vendorUnpaidMap.set(vendorGroup.vendorId, {
+                    vendorId: vendorGroup.vendorId,
+                    vendorName: `${vendorGroup.vendor.first_name} ${vendorGroup.vendor.last_name}`,
+                    totalUnpaidAmount,
+                    unpaidServices
+                });
+            }
+        });
+
+        return Array.from(vendorUnpaidMap.values());
+    };
+
+    const handlePayAllUnpaid = async (vendorId: string | number) => {
+        const unpaidVendors = calculateUnpaidServicesByVendor();
+        const vendorUnpaid = unpaidVendors.find(v => v.unpaidServices[0].vendor_uuid === vendorId);
+
+        if (!vendorUnpaid || vendorUnpaid.unpaidServices.length === 0) {
+            toast.error("No unpaid services found for this vendor");
+            return;
+        }
+
+        const paymentKey = `bulk-${vendorId}`;
+
+        try {
+            setProcessingBulkPayments(prev => new Set(prev).add(paymentKey));
+
+            const token = localStorage.getItem("token") || "";
+
+            const idsArray = vendorUnpaid.unpaidServices.map(s => s.order_service_uuid);
+
+            const payload = {
+                vendor_uuid: String(vendorId),
+                order_service_uuids: idsArray,
+                amount: vendorUnpaid.totalUnpaidAmount
+            };
+
+
+            const result = await payVendor(payload, token);
+
+            if (result.status === "success") {
+                toast.success(`Successfully paid ${vendorUnpaid.unpaidServices.length} services for ${vendorUnpaid.vendorName}`);
+
+                setOrderData(prevOrderData => {
+                    return prevOrderData.map(order => {
+                        const updatedServices = order.services?.map(service => {
+                            const wasPaid = vendorUnpaid.unpaidServices.find(
+                                unpaid => unpaid.order_service_uuid === service.uuid
+                            );
+
+                            if (wasPaid) {
+                                return {
+                                    ...service,
+                                    vendor_payment: {
+                                        paid: true,
+                                        transfer_id: `bulk-${Date.now()}`,
+                                        paid_at: new Date().toISOString()
+                                    }
+                                };
+                            }
+                            return service;
+                        });
+
+                        return {
+                            ...order,
+                            services: updatedServices
+                        };
+                    });
+                });
+            } else {
+                toast.error("Bulk payment failed");
+                console.error("Bulk payment failed:", result);
+            }
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            console.error("Bulk payment error:", error);
+            toast.error(error.message || "Bulk payment failed");
+        } finally {
+            setProcessingBulkPayments(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(paymentKey);
+                return newSet;
+            });
+        }
+    };
+
+    const hasUnpaidServices = (vendorId: string | number): boolean => {
+        const unpaidVendors = calculateUnpaidServicesByVendor();
+        return unpaidVendors.some(v => v.vendorId === vendorId);
+    };
+
+    // Add this helper function to get unpaid count for a vendor
+    const getUnpaidServicesCount = (vendorId: string | number): number => {
+        const unpaidVendors = calculateUnpaidServicesByVendor();
+        const vendor = unpaidVendors.find(v => v.vendorId === vendorId);
+        return vendor ? vendor.unpaidServices.length : 0;
+    };
+
+    // Add this helper function to get unpaid amount for a vendor
+    const getUnpaidAmount = (vendorId: string | number): number => {
+        const unpaidVendors = calculateUnpaidServicesByVendor();
+        const vendor = unpaidVendors.find(v => v.vendorId === vendorId);
+        return vendor ? vendor.totalUnpaidAmount : 0;
+    };
+
     console.log('vendorsGrouped', vendorsGrouped);
 
     const handlePayVendor = async (paymentData: { order_service_uuid: string, vendor_uuid: string, amount: number }) => {
@@ -338,6 +485,8 @@ const Page = () => {
             });
         }
     };
+
+    console.log('vendorsGrouped', vendorsGrouped);
 
 
     return (
@@ -451,6 +600,43 @@ const Page = () => {
                                                     <TableCell colSpan={8} className="p-0">
                                                         <div className="overflow-hidden transition-all duration-300 p-4">
                                                             <div className="space-y-4">
+
+                                                                <div className="flex flex-col gap-2 items-end">
+                                                                    <button
+                                                                        onClick={(e) => {
+                                                                            if (hasUnpaidServices(vg.vendorId)) {
+                                                                                e.stopPropagation();
+                                                                                handlePayAllUnpaid(vg.vendor.uuid);
+                                                                            }
+                                                                        }}
+                                                                        disabled={!hasUnpaidServices(vg.vendorId) || processingBulkPayments.has(`bulk-${vg.vendorId}`)}
+                                                                        className={`px-4 py-2 text-white rounded-md text-sm shadow transition-colors flex items-center justify-center min-w-[120px]
+            ${!hasUnpaidServices(vg.vendorId)
+                                                                                ? 'bg-gray-400 cursor-not-allowed'
+                                                                                : processingBulkPayments.has(`bulk-${vg.vendorId}`)
+                                                                                    ? 'bg-blue-400 cursor-not-allowed'
+                                                                                    : 'bg-green-500 hover:bg-green-600 cursor-pointer'
+                                                                            }`}
+                                                                    >
+                                                                        {processingBulkPayments.has(`bulk-${vg.vendorId}`) ? (
+                                                                            <span className="flex items-center">
+                                                                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                                                </svg>
+                                                                                Processing...
+                                                                            </span>
+                                                                        ) : (
+                                                                            `Pay Till Now (${getUnpaidServicesCount(vg.vendorId)})`
+                                                                        )}
+                                                                    </button>
+
+                                                                    {hasUnpaidServices(vg.vendorId) && (
+                                                                        <div className="text-sm text-gray-600">
+                                                                            Unpaid: ${getUnpaidAmount(vg.vendorId).toFixed(2)}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
                                                                 {vg.orders.map((order: VendorOrder) => {
                                                                     const orderTotal = order.services.reduce(
                                                                         (total: number, svc: VendorService) => total + Number(svc.amount ?? 0),
@@ -475,6 +661,7 @@ const Page = () => {
                                                                             </summary>
 
                                                                             <div className="bg-gray-50 p-4 space-y-4">
+
                                                                                 {order.services.map((svc: ServiceForVendor, idx: number) => {
                                                                                     const svcTime = computeCombinedTime(svc.slots || []);
                                                                                     console.log('svc', svc);

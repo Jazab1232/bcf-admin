@@ -8,6 +8,7 @@ import { Services } from "../../services/page";
 import { Order } from "../../orders/page";
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/app/context/AppContext";
+import Link from "next/link";
 
 export type CalendarEvent = {
     title: string;
@@ -49,6 +50,9 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
     const serviceOptions = CurrentOrder?.services.find((service) => {
         return service.service.uuid == CurrentService?.uuid
     })
+
+    //('CurrentOrder', CurrentOrder);
+
     return (
         <Card className="w-full sm:w-[405px] font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE] h-[100vh] overflow-y-auto flex flex-col justify-between">
             <CardContent className="flex flex-col gap-[12px] p-0 custom-scrollbar">
@@ -69,11 +73,31 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                 </div>
 
                 <div className="space-y-2 text-sm overflow-auto custom-scrollbar">
-                    <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
-                        <span className="text-[#666666]">Agent:</span>  {CurrentOrder?.agent?.first_name} {CurrentOrder?.agent?.last_name}
+                    <p className={`text-[15px] font-[400] leading-[32px] ${userType}-text`}>
+                        <span className="text-[#666666] mr-1">Agent:</span>
+                        {userType === 'admin' ? (
+                            <Link
+                                className="hover:underline"
+                                href={`/dashboard/agents/create/${CurrentOrder?.agent?.uuid}`}
+                            >
+                                {CurrentOrder?.agent?.first_name} {CurrentOrder?.agent?.last_name}
+                            </Link>
+                        ) : (
+                            <span>{CurrentOrder?.agent?.first_name} {CurrentOrder?.agent?.last_name}</span>
+                        )}
                     </p>
-                    <p className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>
-                        <span className="text-[#666666]">Vendor:</span>  {OrderVendor?.first_name} {OrderVendor?.last_name}
+                    <p className={` text-[15px] font-[400] leading-[32px] ${userType}-text`}>
+                        <span className="text-[#666666] mr-1">Vendor:</span>
+                        {userType === 'admin' ?
+                            <Link
+                                className="hover:underline"
+                                href={`/ashboard/vendors/create/${OrderVendor?.uuid}`}
+                            >
+                                {OrderVendor?.first_name} {OrderVendor?.last_name}
+                            </Link>
+
+                            : <span> {OrderVendor?.first_name} {OrderVendor?.last_name}</span>
+                        }
                     </p>
                     {/* <p className="hover:underline text-[15px] font-[400] text-[#666666] leading-[32px]">
                         <span className="text-[#666666]">Time:</span>  {`${dayjs(new Date(data.start)).format('hh:mm A')} - ${dayjs(new Date(data.end)).format('hh:mm A')}`}
@@ -88,7 +112,9 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
 
                     <div className="flex items-center space-x-[18px]">
                         <File className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>Order #{CurrentOrder?.id}</span>
+                        <Link
+                            href={`/dashboard/orders/${CurrentOrder?.uuid}`}
+                            className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>Order #{CurrentOrder?.id}</Link>
                     </div>
                     <div className="flex  items-start space-x-[18px]">
                         <Calendar className="w-[24px] mt-[7px] text-[#666666]" strokeWidth={1} />
@@ -149,6 +175,6 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     </Button> */}
                 </div>
             </CardFooter>
-        </Card>
+        </Card >
     );
 }

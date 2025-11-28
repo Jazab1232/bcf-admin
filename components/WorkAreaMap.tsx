@@ -37,8 +37,9 @@ export default function WorkAreaMap({
   const { setIsDirty } = useUnsaved();
   const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(null);
 
+  console.log('coords', coords);
 
-
+  const parsedCoord = JSON.parse(JSON.stringify(coords));
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_PLACES_API_KEY || "",
     libraries: ["drawing"],
@@ -179,6 +180,7 @@ export default function WorkAreaMap({
     }
     setmap_coordinates(coords)
     console.log('coords', coords);
+    console.log('parsedCoord', parsedCoord);
 
   };
 
@@ -188,7 +190,7 @@ export default function WorkAreaMap({
 
     try {
       const data = {
-        coordinates: coords
+        coordinates: parsedCoord
       };
 
       if (!data?.coordinates || data.coordinates.length === 0) {

@@ -1,5 +1,6 @@
+// components/AddAreaPopup.tsx
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -19,30 +20,80 @@ import {
 } from "@/components/ui/select";
 import { X } from "lucide-react";
 
+export interface AreaData {
+  id?: number;
+  area: string;
+  type: string;
+  charges: string;
+  discount: string;
+}
+
+interface AddAreaPopupProps {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  onAdd: (area: { area: string; type: string; charges: string; discount: string }) => void;
+  onEdit?: (area: AreaData) => void;
+  editingArea?: AreaData | null;
+}
+
 export default function AddAreaPopup({
   open,
   setOpen,
   onAdd,
-}: {
-  open: boolean;
-  setOpen: (v: boolean) => void;
-  onAdd: (area: { area: string; type: string; charges: string; discount: string }) => void;
-}) {
+  onEdit,
+  editingArea
+}: AddAreaPopupProps) {
   const [customTitle, setCustomTitle] = useState("");
   const [type, setType] = useState("Finished Area");
   const [charges, setCharges] = useState("");
   const [discount, setDiscount] = useState("");
 
-  const handleAdd = (e: React.MouseEvent) => {
+  // Reset form when popup opens/closes or editingArea changes
+  useEffect(() => {
+    if (open) {
+      if (editingArea) {
+        // Edit mode - populate with existing data
+        setCustomTitle(editingArea.area);
+        setType(editingArea.type);
+        setCharges(editingArea.charges);
+        setDiscount(editingArea.discount);
+      } else {
+        // Add mode - reset form
+        setCustomTitle("");
+        setType("Finished Area");
+        setCharges("");
+        setDiscount("");
+      }
+    }
+  }, [open, editingArea]);
+
+  const handleSubmit = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!customTitle) return;
-    onAdd({ area: customTitle, type, charges, discount });
-    setCustomTitle("");
-    setType("Finished Area");
-    setCharges("");
-    setDiscount("");
+
+    if (editingArea && onEdit) {
+      // Edit existing area
+      onEdit({
+        id: editingArea.id,
+        area: customTitle,
+        type,
+        charges,
+        discount,
+      });
+    } else {
+      // Add new area
+      onAdd({ area: customTitle, type, charges, discount });
+    }
+
     setOpen(false);
   };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  
+
+  const isEditMode = !!editingArea;
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -50,8 +101,8 @@ export default function AddAreaPopup({
         <div onClick={(e) => e.stopPropagation()} onChange={(e) => e.stopPropagation()}>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center uppercase justify-between text-[#4290E9] text-[18px] font-[600]">
-              Add an Area
-              <AlertDialogCancel className="border-none !shadow-none">
+              {isEditMode ? "Edit Area" : "Add an Area"}
+              <AlertDialogCancel className="border-none !shadow-none" onClick={handleClose}>
                 <X className="!w-[20px] !h-[20px] cursor-pointer text-[#7D7D7D]" />
               </AlertDialogCancel>
             </AlertDialogTitle>
@@ -125,19 +176,16 @@ export default function AddAreaPopup({
           {/* Footer Buttons */}
           <AlertDialogFooter className="flex flex-col md:flex-row md:justify-center gap-[5px] mt-2 font-alexandria">
             <AlertDialogCancel
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpen(false);
-              }}
+              onClick={handleClose}
               className="bg-white w-full md:w-[176px] h-[44px] text-[20px] font-[400] border border-[#0078D4] text-[#0078D4] hover:bg-[#f1f8ff]"
             >
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleAdd}
+              onClick={handleSubmit}
               className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
             >
-              Add
+              {isEditMode ? "Update" : "Add"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </div>

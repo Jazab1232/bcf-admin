@@ -162,7 +162,7 @@ export default function AddBreakPopup({
         { value: 'Paid_time_off', title: 'Paid Time Off' },
         { value: 'unpaid_time_off', title: 'Unpaid Time Off' },
     ];
-    console.log('currentBreak', currentBreak);
+    //('currentBreak', currentBreak);
 
 
     useEffect(() => {

@@ -794,7 +794,7 @@ export default function QuickViewCard({
               )}
               {type === "subaccount" && (
                 <Link
-                  href={`/dashboard/sub-accounts/create/${data.uuid}`}
+                  href={`/dashboard/sub-accounts/create?agentId=${data.agent?.uuid}&subAccountId=${data.uuid}`}
                   className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
                 >
                   Edit

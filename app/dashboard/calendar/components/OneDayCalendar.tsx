@@ -431,7 +431,7 @@ export default function OneDayCalendar({ setSelectedDate, selectedListingId, sel
 
 
     if (matching.length === 1) {
-      console.log('Single vendor match, auto-assigning:', matching[0]);
+      //('Single vendor match, auto-assigning:', matching[0]);
       handleAssignVendor(matching[0], clicked);
     }
     else if (matching.length > 1) {
@@ -440,7 +440,7 @@ export default function OneDayCalendar({ setSelectedDate, selectedListingId, sel
       setShowVendorModal(true);
     }
     else {
-      console.log('No vendors available for this service at selected time');
+      //('No vendors available for this service at selected time');
     }
   };
   const handleAssignVendor = async (vendor: VendorData, slot: { start: string; end: string }) => {

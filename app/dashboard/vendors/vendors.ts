@@ -28,16 +28,25 @@ export interface VendorAddress {
   province: string;
   country: string;
 }
+interface WorkDay {
+  day: string;
+  start_time: string | undefined;
+  end_time: string | undefined;
+  is_off: boolean;
+  is_twilight: boolean;
+}
+
 export interface WorkHours {
-  start_time: string;
-  end_time: string;
-  work_days: string[];
+  start_time?: string; // Make optional
+  end_time?: string;   // Make optional
+  work_days: WorkDay[];
   repeat_weekly: string;
   break_start?: string | null;
   break_end?: string | null;
   commute_minutes?: number;
   timezone?: string;
 }
+
 export interface VendorPayload {
   first_name: string;
   last_name: string;
@@ -150,36 +159,38 @@ function payloadToFormData(payload: VendorPayload): FormData {
       } else if (key === "coordinates") {
         formData.append(key, JSON.stringify(value));
       }
-    } else if (typeof value === "object") {
-      if (key === "work_hours") {
-        Object.entries(value).forEach(([k, v]) => {
-          if (Array.isArray(v)) {
-            v.forEach((val) => {
-              formData.append(`${key}[${k}][]`, String(val));
+    } else if (key === "work_hours") {
+      Object.entries(value).forEach(([k, v]) => {
+        if (Array.isArray(v) && k === "work_days") {
+          // Properly handle work_days array
+          v.forEach((dayObj, index) => {
+            Object.entries(dayObj).forEach(([dayKey, dayValue]) => {
+              if (dayValue !== null && dayValue !== undefined) {
+                // Convert boolean values to 1/0 for form data
+                let finalValue;
+                if (typeof dayValue === 'boolean') {
+                  finalValue = dayValue ? '1' : '0';
+                } else {
+                  finalValue = String(dayValue);
+                }
+                formData.append(
+                  `${key}[${k}][${index}][${dayKey}]`,
+                  finalValue
+                );
+              }
             });
+          });
+        } else if (v !== null && v !== undefined) {
+          // Also handle boolean values in other work_hours fields
+          let finalValue;
+          if (typeof v === 'boolean') {
+            finalValue = v ? '1' : '0';
           } else {
-            formData.append(
-              `${key}[${k}]`,
-              v !== null && v !== undefined ? String(v) : ""
-            );
+            finalValue = String(v);
           }
-        });
-      } else if (key === "company") {
-        Object.entries(value).forEach(([k, v]) => {
-          if (v instanceof File) {
-            formData.append(`${key}[${k}]`, v);
-          } else if (v !== null && v !== undefined) {
-            formData.append(`${key}[${k}]`, String(v));
-          }
-        });
-      } else if (key === "settings") {
-        Object.entries(value).forEach(([k, v]) => {
-          formData.append(`${key}[${k}]`, String(v));
-        });
-      } else {
-        // fallback — stringify non-File, non-special objects
-        formData.append(key, JSON.stringify(value));
-      }
+          formData.append(`${key}[${k}]`, finalValue);
+        }
+      });
     } else {
       formData.append(key, String(value));
     }
@@ -255,7 +266,7 @@ export async function Get(token: string) {
     if (!response.ok) {
       throw new Error(
         SubAccountData.message ||
-          `Request failed with status ${response.status}`
+        `Request failed with status ${response.status}`
       );
     }
 

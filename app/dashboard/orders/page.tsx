@@ -262,6 +262,7 @@ const Page = () => {
 
     const [selectedData, setSelectedData] = useState<VendorData | null>(null);
     const [selectedData1, setSelectedData1] = useState<AgentData | null>(null);
+    const [search, setSearch] = useState<string>('');
 
     const {
         setSelectedAgentId,
@@ -350,19 +351,40 @@ const Page = () => {
         }
     };
     const length = orderData.length;
-    console.log("subaccount data", orderData)
+    //('orderData', orderData);
+
+    const filteredOrderData = orderData.filter(order => {
+        const property_address = order.property_address + ' ' + order.property_location;
+        const agentName = order.agent?.first_name + ' ' + order.agent?.last_name;
+        return property_address.toLowerCase().includes(search.toLowerCase()) || agentName.toLowerCase().includes(search.toLowerCase())
+    }
+    );
+    //('filteredOrderData', filteredOrderData);
     return (
         <div>
 
             <div className='w-full h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center' style={{ boxShadow: "0px 4px 4px #0000001F" }} >
                 <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>Orders ({length})</p>
-                {userType !== 'vendor' &&
-                    <Link href={'/dashboard/orders/create'} onClick={handleClick} className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>+ New Order</Link>}
-            </div>
+
+                <div className='flex justify-end items-center gap-2'>
+                    <div className='w-[300px]'>
+                        <input
+                            type="text"
+                            placeholder="Search address..."
+                            value={search || ''}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-0"
+                        />
+                    </div>
+
+                    {userType !== 'vendor' &&
+                        <Link href={'/dashboard/orders/create'} onClick={handleClick} className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>+ New Order</Link>}
+
+                </div>    </div>
 
             <div className="w-full">
                 <OrderTable
-                    OrderData={orderData}
+                    OrderData={filteredOrderData}
                     showHeader={showHeader}
                     setShowHeader={setShowHeader}
                     onQuickView={(selectedType, data) => {

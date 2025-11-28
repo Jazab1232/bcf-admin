@@ -53,7 +53,7 @@ import {
 import { LatLng } from "@/components/WorkAreaMap";
 import useUnsavedChangesWarning from "@/app/hooks/useUnsavedChangesWarning";
 import { useUnsaved } from "@/app/context/UnsavedContext";
-import VendorWorkHours from "@/components/WorkHours";
+import VendorWorkHours, { WorkHoursData } from "@/components/WorkHours";
 interface VendorCompany {
   company_name: string;
   company_website: string;
@@ -62,50 +62,76 @@ interface VendorCompany {
   company_banner: string;
   company_banner_url: string;
 }
-const VendorForm = () => {
-  interface Services {
-    uuid: string;
-    name?: string;
-    category?: { name: string };
-    background_color?: string;
-    bcolor?: string;
-    thumbnail?: string;
-    thumbnail_url?: string;
-    status?: boolean;
-  }
-  type CurrentUser = {
-    uuid: string;
-    first_name: string;
-    last_name: string;
-    email: string;
-    secondary_email?: string;
-    primary_phone?: string;
-    secondary_phone?: string;
-    notification_email?: boolean;
-    email_type?: string;
-    name_on_booking: boolean;
-    repeat_weekly: string;
-    review_files: boolean;
-    sync_google_calendar: boolean;
-    sync_google: boolean;
-    sync_email: string;
-    password?: string;
-    avatar?: string;
-    avatar_url?: string;
-    company?: VendorCompany;
-    settings?: VendorSettings;
-    vendor_services?: VendorService[];
-    addresses?: VendorAddress[];
-    work_hours?: WorkHours;
-    coordinates?: string[];
-    stripe_account_id?: string;
-    // add other fields as needed
-  };
-  type TimeZoneOption = {
-    label: string;
-    value: string;
+interface Services {
+  uuid: string;
+  name?: string;
+  category?: { name: string };
+  background_color?: string;
+  bcolor?: string;
+  thumbnail?: string;
+  thumbnail_url?: string;
+  status?: boolean;
+}
+type CurrentUser = {
+  uuid: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  secondary_email?: string;
+  primary_phone?: string;
+  secondary_phone?: string;
+  notification_email?: boolean;
+  email_type?: string;
+  name_on_booking: boolean;
+  repeat_weekly: string;
+  review_files: boolean;
+  sync_google_calendar: boolean;
+  sync_google: boolean;
+  sync_email: string;
+  password?: string;
+  avatar?: string;
+  avatar_url?: string;
+  company?: VendorCompany;
+  settings?: VendorSettings;
+  vendor_services?: VendorService[];
+  addresses?: VendorAddress[];
+  work_hours?: WorkHours;
+  coordinates?: string[];
+  stripe_account_id?: string;
+  // add other fields as needed
+};
+type TimeZoneOption = {
+  label: string;
+  value: string;
+};
+const daysOfWeek = [
+  { key: 'mon', label: 'Monday' },
+  { key: 'tue', label: 'Tuesday' },
+  { key: 'wed', label: 'Wednesday' },
+  { key: 'thu', label: 'Thursday' },
+  { key: 'fri', label: 'Friday' },
+  { key: 'sat', label: 'Saturday' },
+  { key: 'sun', label: 'Sunday' },
+];
+function convertIanaToDisplay(ianaTimezone?: string): string {
+  const displayMap: { [key: string]: string } = {
+    "America/Edmonton": "(GMT-06:00) Mountain Time - Edmonton",
+    "America/Denver": "(GMT-07:00) Mountain Time",
+    "America/Los_Angeles": "(GMT-08:00) Pacific Time",
+    "America/New_York": "(GMT-05:00) Eastern Time",
+    "America/Halifax": "(GMT-04:00) Atlantic Time",
   };
 
+  // If no timezone provided, return a sensible default
+  if (!ianaTimezone) {
+    return displayMap["America/Edmonton"];
+  }
+
+  // Return mapped display name if available, otherwise fall back to the original IANA name
+  return displayMap[ianaTimezone] ?? ianaTimezone;
+}
+
+const VendorForm = () => {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [openSaveDialog, setOpenSaveDialog] = useState(false);
   //const [openCloseDialog, setOpenCloseDialog] = useState(false);
@@ -158,18 +184,39 @@ const VendorForm = () => {
   const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
   const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [startTime, setStartTime] = useState("8:00 AM");
-  const [endTime, setEndTime] = useState("8:00 AM");
-  const [breakStartTime, setBreakStartTime] = useState("8:00 AM");
-  const [breakEndTime, setBreakEndTime] = useState("8:00 AM");
-  const [workWeek, setWorkWeek] = useState<string[]>([]);
-  const [repeat, setRepeat] = useState("Repeat every week");
-  const [timeZone, setTimeZone] = useState("America/Edmonton");
-  const [commuteTime, setCommuteTime] = useState("");
+  // const [startTime, setStartTime] = useState("8:00 AM");
+  // const [endTime, setEndTime] = useState("8:00 AM");
+  // const [breakStartTime, setBreakStartTime] = useState("8:00 AM");
+  // const [breakEndTime, setBreakEndTime] = useState("8:00 AM");
+  // const [workWeek, setWorkWeek] = useState<string[]>([]);
+  // const [repeat, setRepeat] = useState("Repeat every week");
+  // const [timeZone, setTimeZone] = useState("America/Edmonton");
+  // const [commuteTime, setCommuteTime] = useState("");
   const [isEnableGoogle, setIsEnableGoogle] = useState(false);
   const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
   const [syncEmailType, setSyncEmailType] = useState("");
   const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
+  const [workHours, setWorkHours] = useState<WorkHoursData>({
+    work_days: daysOfWeek.map(day => ({
+      day: day.key,
+      start_time: "08:00",
+      end_time: "17:00",
+      is_off: day.key === 'sun' || day.key === 'sat', // weekends off by default
+      is_twilight: ['mon', 'tue', 'wed', 'thu', 'fri'].includes(day.key)
+    })),
+    break_start: "13:00",
+    break_end: "14:00",
+    timezone: "America/Edmonton",
+    commuteTime: 30,
+    repeat: true,
+    googleSync: false,
+    googleSyncEnabled: false,
+    emailType: "",
+  });
+
+  console.log('workHours', workHours);
+
+
   // const [serviceId, setServiceId] = useState("");
   // const [hourlyRate, setHourlyRate] = useState<number | ''>('');
   // const [timeNeeded, setTimeNeeded] = useState("");
@@ -378,8 +425,8 @@ const VendorForm = () => {
         typeof currentUser?.coordinates === "string"
           ? JSON.parse(currentUser.coordinates)
           : Array.isArray(currentUser?.coordinates)
-          ? currentUser.coordinates
-          : []
+            ? currentUser.coordinates
+            : []
       );
 
       if (currentUser.avatar_url) setAvatarUrl(currentUser.avatar_url);
@@ -430,22 +477,23 @@ const VendorForm = () => {
 
       // Work hours
       if (currentUser.work_hours) {
-        setStartTime(formatTime(currentUser.work_hours.start_time || ""));
-        setEndTime(formatTime(currentUser.work_hours.end_time || ""));
+        // setStartTime(formatTime(currentUser.work_hours.start_time || ""));
+        // setEndTime(formatTime(currentUser.work_hours.end_time || ""));
         console.log("workweekkkk", currentUser.work_hours.work_days);
         //setWorkWeek(currentUser.work_hours.work_days);
-        setRepeat(
-          typeof currentUser.work_hours.repeat_weekly === "string"
-            ? currentUser.work_hours.repeat_weekly
-            : ""
-        );
-        setCommuteTime(`${currentUser.work_hours.commute_minutes} Minutes`);
-        setTimeZone(currentUser.work_hours.timezone || "");
-        setBreakStartTime(formatTime(currentUser.work_hours.break_start || ""));
-        setBreakEndTime(formatTime(currentUser.work_hours.break_end || ""));
+        // setRepeat(
+        //   typeof currentUser.work_hours.repeat_weekly === "string"
+        //     ? currentUser.work_hours.repeat_weekly
+        //     : ""
+        // );
+        // setCommuteTime(`${currentUser.work_hours.commute_minutes} Minutes`);
+        // setTimeZone(currentUser.work_hours.timezone || "");
+        // setBreakStartTime(formatTime(currentUser.work_hours.break_start || ""));
+        // setBreakEndTime(formatTime(currentUser.work_hours.break_end || ""));
       }
       if (currentUser?.work_hours?.work_days) {
-        let parsed: string[] = [];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let parsed: any[] = [];
 
         if (typeof currentUser.work_hours.work_days === "string") {
           parsed = JSON.parse(currentUser.work_hours.work_days);
@@ -453,11 +501,32 @@ const VendorForm = () => {
           parsed = currentUser.work_hours.work_days;
         }
 
-        // Capitalize the first letter of each day to match your UI
-        const capitalized = parsed.map(
-          (day) => day.charAt(0).toUpperCase() + day.slice(1)
-        );
-        setWorkWeek(capitalized);
+        // Transform the API data to match your state structure
+        const transformedWorkDays = parsed.map(dayObj => ({
+          day: dayObj.day, // 'mon', 'tue', etc.
+          start_time: dayObj.start_time || "08:00",
+          end_time: dayObj.end_time || "17:00",
+          is_off: dayObj.is_off === "1" || dayObj.is_off === true, // Convert string "1"/"0" to boolean
+          is_twilight: dayObj.is_twilight === "1" || dayObj.is_twilight === true // Convert string "1"/"0" to boolean
+        }));
+
+        // Update the workHours state
+        setWorkHours(prev => ({
+          ...prev,
+          work_days: transformedWorkDays
+        }));
+
+        if (currentUser?.work_hours) {
+          setWorkHours(prev => ({
+            ...prev,
+            timezone: convertIanaToDisplay(currentUser?.work_hours?.timezone) || "(GMT-06:00) Mountain Time - Edmonton"
+          }));
+        }
+        // For workWeek (if you still need it)
+        // const capitalized = parsed.map(
+        //   (day) => day.day.charAt(0).toUpperCase() + day.day.slice(1)
+        // );
+        // setWorkWeek(capitalized);
       }
       if (currentUser.vendor_services) {
         const firstService = currentUser.vendor_services[0];
@@ -534,13 +603,13 @@ const VendorForm = () => {
       (CompanyBannerfileInputRef.current as HTMLInputElement).click();
     }
   };
-  const formatTime = (timeStr: string) => {
-    const [hours, minutes] = timeStr.split(":");
-    const hour = parseInt(hours, 10);
-    const period = hour >= 12 ? "PM" : "AM";
-    const hour12 = hour % 12 || 12;
-    return `${hour12}:${minutes} ${period}`;
-  };
+  // const formatTime = (timeStr: string) => {
+  //   const [hours, minutes] = timeStr.split(":");
+  //   const hour = parseInt(hours, 10);
+  //   const period = hour >= 12 ? "PM" : "AM";
+  //   const hour12 = hour % 12 || 12;
+  //   return `${hour12}:${minutes} ${period}`;
+  // };
   const convertTo24HourFormat = (time12h: string): string => {
     const [time, modifier] = time12h.trim().split(" "); // e.g. "2:09", "PM"
     const [rawHours, rawMinutes] = time.split(":");
@@ -615,15 +684,20 @@ const VendorForm = () => {
           },
         ],
         work_hours: {
-          start_time: convertTo24HourFormat(startTime),
-          end_time: convertTo24HourFormat(endTime),
-          work_days: workWeek.map((day) => day.toLowerCase()),
-          repeat_weekly: repeat,
-          commute_minutes: parseInt(commuteTime) || 0,
-          timezone: timeZone,
-          break_start: convertTo24HourFormat(breakStartTime),
-          break_end: convertTo24HourFormat(breakEndTime),
+          work_days: workHours.work_days.map(daySchedule => ({
+            day: daySchedule.day,
+            start_time: daySchedule.is_off ? undefined : convertTo24HourFormat(daySchedule.start_time),
+            end_time: daySchedule.is_off ? undefined : convertTo24HourFormat(daySchedule.end_time),
+            is_off: daySchedule.is_off,
+            is_twilight: daySchedule.is_twilight
+          })),
+          break_start: convertTo24HourFormat(workHours.break_start),
+          break_end: convertTo24HourFormat(workHours.break_end),
+          timezone: workHours.timezone,
+          commute_minutes: workHours.commuteTime,
+          repeat_weekly: workHours.repeat ? "1" : "0"
         },
+
         company: {
           name: companyName,
           website: formattedWebsite,
@@ -864,22 +938,20 @@ const VendorForm = () => {
             <button
               onClick={() => setActive("details")}
               className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                            ${
-                              active === "details"
-                                ? "bg-[#4290E9] text-white"
-                                : "bg-[#F2F2F2] text-[#666666]"
-                            }`}
+                            ${active === "details"
+                  ? "bg-[#4290E9] text-white"
+                  : "bg-[#F2F2F2] text-[#666666]"
+                }`}
             >
               DETAILS
             </button>
             <button
               onClick={() => setActive("work hours")}
               className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                            ${
-                              active === "work hours"
-                                ? "bg-[#4290E9] text-white"
-                                : "bg-[#F2F2F2] text-[#666666]"
-                            }`}
+                            ${active === "work hours"
+                  ? "bg-[#4290E9] text-white"
+                  : "bg-[#F2F2F2] text-[#666666]"
+                }`}
             >
               WORK HOURS
             </button>
@@ -894,11 +966,10 @@ const VendorForm = () => {
               <button
                 onClick={() => setActive("travel")}
                 className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                                ${
-                                  active === "travel"
-                                    ? "bg-[#4290E9] text-white"
-                                    : "bg-[#F2F2F2] text-[#666666]"
-                                }`}
+                                ${active === "travel"
+                    ? "bg-[#4290E9] text-white"
+                    : "bg-[#F2F2F2] text-[#666666]"
+                  }`}
               >
                 TRAVEL
               </button>
@@ -1522,11 +1593,10 @@ const VendorForm = () => {
               {(userType === "vendor" || userType === "admin") && (
                 <AccordionItem value="payment" className="border-none">
                   <AccordionTrigger
-                    className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${
-                      userType === "vendor"
-                        ? "[&>svg]:text-[#6BAE41]"
-                        : "[&>svg]:text-[#6BAE41]"
-                    }  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
+                    className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType === "vendor"
+                      ? "[&>svg]:text-[#6BAE41]"
+                      : "[&>svg]:text-[#6BAE41]"
+                      }  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
                   >
                     PAYMENT
                   </AccordionTrigger>
@@ -1595,7 +1665,7 @@ const VendorForm = () => {
                             //     handleConnectStripe(e);
                             // }}
                             onClick={(e) => {
-                                handleConnectStripe(e);
+                              handleConnectStripe(e);
                             }}
                             // disabled={
                             //   isStripeLoading ||
@@ -1726,6 +1796,8 @@ const VendorForm = () => {
             country={companyCountry}
             coords={map_coordinates}
             setmap_coordinates={setmap_coordinates}
+            workHours={workHours}
+            setWorkHours={setWorkHours}
           />
         )}
       </div>

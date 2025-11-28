@@ -10,7 +10,7 @@ import { Country, State } from 'country-state-city';
 //import ToggleButtons from '@/components/ui/toogle'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 //import { Plus, X } from 'lucide-react'
 //import PaymentDialog from '@/components/PaymentDialog'
 //import CloseDialog from '@/components/CloseDialog'
@@ -115,16 +115,22 @@ const OrdersForm = () => {
     useUnsavedChangesWarning(isDirty)
     const isPopulatingData = useRef(false);
 
-    console.log('emailType', emailType);
-    console.log('current user', currentUser);
-    const params = useParams();
-    const userId = params?.id as string;
+    const searchParams = useSearchParams();
+
+    const agentId = searchParams.get('agentId');
+    const subAccountId = searchParams.get('subAccountId');
+
     useEffect(() => {
-        if (userType && agent.length > 0) {
+        if (agentId) {
+            setConnectedAgent(agentId)
+
+        } else if (userType && agent.length > 0) {
             setConnectedAgent(userInfo.uuid)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userType, agent])
+    console.log('agentId', agentId, 'connectedAgent', connectedAgent);
+
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -260,14 +266,14 @@ const OrdersForm = () => {
             return;
         }
 
-        if (userId) {
-            GetOne(token, userId)
+        if (subAccountId) {
+            GetOne(token, subAccountId)
                 .then(data => setCurrentUser(data.data))
                 .catch(err => console.log(err.message));
         } else {
             console.log('User ID is undefined.');
         }
-    }, [userId]);
+    }, [subAccountId]);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -335,14 +341,14 @@ const OrdersForm = () => {
                 permissions: selectedPermissions || [],
             };
 
-            if (userId) {
+            if (subAccountId) {
                 // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
-                await Edit(userId, updatedPayload, token);
+                await Edit(subAccountId, updatedPayload, token);
                 toast.success('Sub-Account updated successfully');
                 setIsLoading(true)
                 setOpenSaveDialog(true)
-                router.push('/dashboard/sub-accounts');
+                router.push(`/dashboard/agents/create/${agentId}`);
                 setIsLoading(false)
                 setIsDirty(false)
             } else {
@@ -350,7 +356,7 @@ const OrdersForm = () => {
                 toast.success('Sub-Account created successfully');
                 setIsLoading(true)
                 setOpenSaveDialog(true)
-                router.push('/dashboard/sub-accounts');
+                router.push(`/dashboard/agents/create/${agentId}`);
                 setIsLoading(false)
                 setIsDirty(false)
             }
@@ -399,7 +405,7 @@ const OrdersForm = () => {
                 onClose={() => setOpenSaveDialog(false)}
                 isLoading={isLoading}
                 isSuccess={true}
-                backLink="/dashboard/sub-accounts"
+                backLink={`/dashboard/agents/${agentId}`}
                 title={'Sub Accounts'}
             />
             {/* <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
@@ -408,9 +414,9 @@ const OrdersForm = () => {
             <div>
                 <form
                     onChange={() => {
-                        if (!isPopulatingData.current && userId) {
+                        if (!isPopulatingData.current && subAccountId) {
                             setIsDirty(true);
-                        } else if (!userId) {
+                        } else if (!subAccountId) {
                             setIsDirty(true)
                         }
                     }}
@@ -442,7 +448,7 @@ const OrdersForm = () => {
                                             {userType === 'admin' &&
                                                 <div className='col-span-2'>
                                                     <label htmlFor="">Connected Agents <span className="text-red-500">*</span></label>
-                                                    <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
+                                                    <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)} disabled>
                                                         <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
                                                             <SelectValue placeholder="Select Agent" />
                                                         </SelectTrigger>

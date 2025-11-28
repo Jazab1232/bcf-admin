@@ -8,7 +8,7 @@ import {
 import { Plus } from "lucide-react";
 import { useAppContext } from "@/app/context/AppContext";
 import TourSettingTable from "./TourSettingTable";
-import AddAreaPopup from "./AddAreaPopup";
+import AddAreaPopup, { AreaData } from "./AddAreaPopup";
 import { Input } from "./ui/input";
 
 
@@ -53,13 +53,14 @@ export default function GlobalTourSetting() {
     ]);
 
     const [popupOpen, setPopupOpen] = useState(false);
-
+    const [editingArea, setEditingArea] = useState<null | AreaData>(null);
     const [videoSizes, setVideoSizes] = useState<VideoSizesType>({
         original: { width: 1920, height: 1080 },
         small: { width: 1920, height: 1080 },
         large: { width: 1920, height: 1080 },
         mls: { width: 1920, height: 1080 }
     });
+    console.log('editingArea', editingArea);
 
     const [photoSizes, setPhotoSizes] = useState<PhotoSizesType>({
         original: { width: 1920, height: 1080 },
@@ -101,6 +102,38 @@ export default function GlobalTourSetting() {
         }));
     };
 
+    const handleEditArea = (updatedArea: AreaData) => {
+        if (updatedArea.id !== undefined) {
+            setAreas(prev =>
+                prev.map(area =>
+                    area.id === updatedArea.id ? (updatedArea as typeof area) : area
+                )
+            );
+        }
+        setEditingArea(null);
+    };
+
+    const handleDeleteArea = (id: number) => {
+        setAreas(prev => prev.filter(area => area.id !== id));
+
+    };
+
+    const handleEditClick = (area: AreaData) => {
+        setEditingArea(area);
+        setPopupOpen(true);
+    };
+
+    const handleAddClick = () => {
+        setEditingArea(null);
+        setPopupOpen(true);
+    };
+
+    const handlePopupClose = () => {
+        setPopupOpen(false);
+        setEditingArea(null);
+    };
+
+
     return (
         <div>
             <Accordion
@@ -123,7 +156,7 @@ export default function GlobalTourSetting() {
                                 <p>TOUR SETTINGS</p>
                                 <div
                                     className="flex items-center gap-x-[10px] pr-[24px] cursor-pointer"
-                                    onClick={() => setPopupOpen(true)}
+                                    onClick={handleAddClick}
                                 >
                                     <p className="text-base font-semibold font-raleway">Add</p>
                                     <Plus
@@ -133,7 +166,10 @@ export default function GlobalTourSetting() {
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="w-full pb-0">
-                            <TourSettingTable data={areas} />
+                            <TourSettingTable data={areas}
+                                onEdit={handleEditClick}
+                                onDelete={handleDeleteArea}
+                            />
                         </AccordionContent>
                     </AccordionItem>
                 )}
@@ -231,8 +267,10 @@ export default function GlobalTourSetting() {
             </Accordion>
             <AddAreaPopup
                 open={popupOpen}
-                setOpen={setPopupOpen}
+                setOpen={handlePopupClose}
                 onAdd={handleAddArea}
+                onEdit={handleEditArea}
+                editingArea={editingArea}
             />
         </div>
     );

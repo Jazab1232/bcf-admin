@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
     Table,
     TableBody,
@@ -93,23 +93,32 @@ const options = [
 
 const MatterportPage = () => {
     const [filter, setFilter] = useState("Show All");
+    const [addressFilter, setAddressFilter] = useState<string>("");
     const { userType } = useAppContext();
 
-    const filteredData =
-        filter === "Show All"
-            ? matterports
-            : filter === "ACTIVE"
-                ? matterports.filter(
-                    (item) => item.status.toUpperCase() === "ACTIVE"
-                )
-                : filter === "RENEWAL NEEDED"
-                    ? matterports.filter(
-                        (item) => item.renewal.toUpperCase() === "RENEWAL NEEDED"
-                    )
-                    : matterports.filter(
-                        (item) => item.status.toUpperCase() === filter.toUpperCase()
-                    );
+    const filteredData = useMemo(() => {
+        let result = matterports;
 
+        if (filter !== "Show All") {
+            if (filter === "ACTIVE") {
+                result = result.filter(item => item.status.toUpperCase() === "ACTIVE");
+            } else if (filter === "RENEWAL NEEDED") {
+                result = result.filter(item => item.renewal.toUpperCase() === "RENEWAL NEEDED");
+            } else {
+                result = result.filter(item => item.status.toUpperCase() === filter.toUpperCase());
+            }
+        }
+
+        if (addressFilter.trim()) {
+            const searchLower = addressFilter.toLowerCase();
+            result = result.filter(item =>
+                item.agentName.toLowerCase().includes(searchLower) ||
+                item.address.toLowerCase().includes(searchLower)
+            );
+        }
+
+        return result;
+    }, [filter, addressFilter]);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -134,48 +143,60 @@ const MatterportPage = () => {
                     Matterport ({filteredData.length})
                 </p>
 
-                <Select
-                    onValueChange={(value) => setFilter(value)}
-                    defaultValue="Show All"
-                >
-                    <SelectTrigger
-                        className={`w-[174px] h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] ${userType === "admin"
+
+                <div className="flex gap-2 items-center">
+                    <div className="flex gap-2">
+                        <input
+                            type="text"
+                            placeholder="Search address..."
+                            value={addressFilter}
+                            onChange={(e) => setAddressFilter(e.target.value)}
+                            className="w-full px-3 h-[42px] py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-0 focus:ring-blue-500"
+                        />
+                    </div>
+                    <Select
+                        onValueChange={(value) => setFilter(value)}
+                        defaultValue="Show All"
+                    >
+                        <SelectTrigger
+                            className={`w-[174px] h-[42px] bg-[#EEEEEE] text-[#666666] border-[1px] border-[#BBBBBB] ${userType === "admin"
                                 ? "[&>svg]:text-[#4290E9]"
                                 : userType === "agent"
                                     ? "[&>svg]:text-[#6BAE41]"
                                     : "[&>svg]:text-[#4290E9]"
-                            } [&>svg]:opacity-100`}
-                    >
-                        <SelectValue placeholder="Show All" />
-                    </SelectTrigger>
+                                } [&>svg]:opacity-100`}
+                        >
+                            <SelectValue placeholder="Show All" />
+                        </SelectTrigger>
 
-                    <SelectContent className="bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]">
-                        <SelectItem
-                            value="Show All"
-                            className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
-                        >
-                            Show All
-                        </SelectItem>
-                        <SelectItem
-                            value="ACTIVE"
-                            className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
-                        >
-                            Active
-                        </SelectItem>
-                        <SelectItem
-                            value="INACTIVE"
-                            className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
-                        >
-                            Inactive
-                        </SelectItem>
-                        <SelectItem
-                            value="RENEWAL NEEDED"
-                            className="p-0 px-[16px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
-                        >
-                            Renewal Needed
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
+                        <SelectContent className="bg-[#EEEEEE] rounded-none w-full py-[12px] text-[#666666]">
+                            <SelectItem
+                                value="Show All"
+                                className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
+                            >
+                                Show All
+                            </SelectItem>
+                            <SelectItem
+                                value="ACTIVE"
+                                className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
+                            >
+                                Active
+                            </SelectItem>
+                            <SelectItem
+                                value="INACTIVE"
+                                className="p-0 px-[16px] mb-[9px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
+                            >
+                                Inactive
+                            </SelectItem>
+                            <SelectItem
+                                value="RENEWAL NEEDED"
+                                className="p-0 px-[16px] hover:!bg-transparent focus:!bg-transparent cursor-pointer"
+                            >
+                                Renewal Needed
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
 
             <div className="w-full relative">
@@ -245,8 +266,8 @@ const MatterportPage = () => {
                                     <TableCell className="text-center text-[10px] py-[10px] font-[400] text-[#666666] ">
                                         <label
                                             className={`px-[7px] py-[1.5px] text-white rounded-[10px] leading-[100%] ${item.status === "RENEWAL NEEDED"
-                                                    ? "!bg-[#A3A3A3]"
-                                                    : "bg-[#DC9600]"
+                                                ? "!bg-[#A3A3A3]"
+                                                : "bg-[#DC9600]"
                                                 }`}
                                         >
                                             {item.renewal}

@@ -1,16 +1,24 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Switch } from "./ui/switch";
+import DropdownActions from "./DropdownActions";
 
 type AreaRow = {
   id: number;
   area: string;
   type: string;
-  charges: string; 
+  charges: string;
   discount: string;
 };
 
-export default function TourSettingTable({ data }: { data: AreaRow[] }) {
+interface TourSettingTableProps {
+  data: AreaRow[];
+  onEdit: (area: AreaRow) => void;
+  onDelete: (id: number) => void;
+}
+
+
+export default function TourSettingTable({ data, onEdit, onDelete }: TourSettingTableProps) {
   const [statuses, setStatuses] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
@@ -57,7 +65,21 @@ export default function TourSettingTable({ data }: { data: AreaRow[] }) {
                     }
                     className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41]"
                   />
+                  <DropdownActions
+                    options={[
+                      {
+                        label: "Edit",
+                        onClick: () => onEdit(row),
+                      },
+                      {
+                        label: "Delete",
+                        onClick: () => onDelete(row.id),
+                        confirm1: true,
+                      }
+                    ]}
+                  />
                 </td>
+
               </tr>
             ))}
           </tbody>

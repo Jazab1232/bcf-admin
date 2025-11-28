@@ -48,32 +48,16 @@
     user-select: none;
 }
 
+
 .rbc-time-content>*+*>* {
     border-left: none;
 }
 
-.rbc-row-content {
-    display: none;
-    border: none;
-}
-
-.rbc-row-content .rbc-row {
-    display: none;
-    border: none;
-}
 
 .rbc-time-view {
     border: none;
 }
 
-
-.rbc-allday-cell {
-    display: none;
-}
-
-.rbc-allday-cell .rbc-row-bg {
-    display: none;
-}
 
 .rbc-time-header-content,
 .rbc-time-header-cell {
@@ -89,6 +73,7 @@
     width: 3px;
     height: 3px;
 }
+
 
 .rbc-time-content::-webkit-scrollbar-thumb {
     background-color: transparent;
@@ -110,6 +95,7 @@
 
     padding-bottom: 20px;
 }
+
 
 .rbc-header {
     height: 45px;
@@ -137,32 +123,23 @@
     border-radius: 6px;
 
 }
-.my-admin-calendar .rbc-time-header-cell .rbc-today{
+
+.my-admin-calendar .rbc-time-header-cell .rbc-today {
     background-color: #4290E9 !important;
 }
-.my-agent-calendar .rbc-time-header-cell .rbc-today{
-background-color: #6BAE41 !important;
-}
 
-.rbc-toolbar>span,
-.rbc-toolbar>strong {
-    display: none !important;
+.my-agent-calendar .rbc-time-header-cell .rbc-today {
+    background-color: #6BAE41 !important;
 }
-
 
 .custom-scrollbar {
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: #7d7d7d #EEEEEE;
 }
+
 .custom-scrollbar::-webkit-scrollbar {
     width: 3px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-button {
-    display: none;
-    height: 0;
-    width: 0;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -173,3 +150,32 @@ background-color: #6BAE41 !important;
     background-color: #7d7d7d;
     border-radius: 10px;
 }
+
+/* 
+.rbc-row-content {
+    display: none;
+    border: none;
+}
+
+.rbc-row-content .rbc-row {
+    display: none;
+    border: none;
+}
+
+.rbc-allday-cell {
+    display: none;
+}
+
+.rbc-allday-cell .rbc-row-bg {
+    display: none;
+}
+.custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+}
+ .rbc-toolbar>span,
+.rbc-toolbar>strong {
+    display: none !important;
+}
+*/

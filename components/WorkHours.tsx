@@ -15,11 +15,12 @@ import FileUploader from "@/app/dashboard/file-manager/components/FileUploader";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
 import Image from "next/image";
 
-interface DaySchedule {
-    enabled: boolean;
-    startTime: string;
-    endTime: string;
-    twilight: boolean;
+export interface DaySchedule {
+    day: string;
+    start_time: string;
+    end_time: string;
+    is_off: boolean;
+    is_twilight: boolean;
 }
 
 interface Services {
@@ -144,22 +145,22 @@ interface WorkDetailProps {
     country?: string;
     coords: LatLng[];
     setmap_coordinates: React.Dispatch<React.SetStateAction<LatLng[]>>;
+    workHours: WorkHoursData;
+    setWorkHours: React.Dispatch<React.SetStateAction<WorkHoursData>>;
 }
 
-interface WorkHoursData {
-    days: {
-        [key: string]: DaySchedule;
-    };
-    repeat: boolean;
-    timeZone: string;
+export interface WorkHoursData {
+    work_days: DaySchedule[];
+    break_start: string;
+    break_end: string;
+    timezone: string;
     commuteTime: number;
-    breakStart: string;
-    breakEnd: string;
+    repeat: boolean;
     googleSync: boolean;
     googleSyncEnabled: boolean;
     emailType: string;
-
 }
+
 interface ProductOption {
     uuid: string;
     title: string;
@@ -182,9 +183,19 @@ const timeNeededOptions = [
     '45 Minutes less',
 ];
 
+const daysOfWeek = [
+    { key: 'mon', label: 'Monday' },
+    { key: 'tue', label: 'Tuesday' },
+    { key: 'wed', label: 'Wednesday' },
+    { key: 'thu', label: 'Thursday' },
+    { key: 'fri', label: 'Friday' },
+    { key: 'sat', label: 'Saturday' },
+    { key: 'sun', label: 'Sunday' },
+];
+
 const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPerKm,
     fieldErrors, enableServiceArea, setEnableServiceArea, forceServiceArea, setForceServiceArea,
-    providerId, address, city, province, country, coords, setmap_coordinates }: WorkDetailProps) => {
+    providerId, address, city, province, country, coords, setmap_coordinates, workHours,setWorkHours }: WorkDetailProps) => {
     const [isAddingService, setIsAddingService] = useState(false);
     const [serviceId, setServiceId] = useState("");
     const [showTimeFields, setShowTimeFields] = useState(false);
@@ -196,66 +207,41 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
     const [files, setFiles] = useState<File[]>([]);
     const [tempOptionPrices, setTempOptionPrices] = useState<{ [key: string]: number }>({});
     const [tempOptionTimes, setTempOptionTimes] = useState<{ [key: string]: string }>({});
-    const [workHours, setWorkHours] = useState<WorkHoursData>({
-        days: {
-            sunday: { enabled: false, startTime: "8:00 AM", endTime: "5:00 PM", twilight: false },
-            monday: { enabled: true, startTime: "8:00 AM", endTime: "5:00 PM", twilight: true },
-            tuesday: { enabled: true, startTime: "8:00 AM", endTime: "5:00 PM", twilight: true },
-            wednesday: { enabled: true, startTime: "8:00 AM", endTime: "5:00 PM", twilight: true },
-            thursday: { enabled: true, startTime: "8:00 AM", endTime: "5:00 PM", twilight: true },
-            friday: { enabled: true, startTime: "8:00 AM", endTime: "5:00 PM", twilight: true },
-            saturday: { enabled: false, startTime: "8:00 AM", endTime: "5:00 PM", twilight: false },
-        },
-        repeat: true,
-        timeZone: "(GMT-06:00) Mountain Time - Edmonton",
-        commuteTime: 30,
-        breakStart: "9:00 AM",
-        breakEnd: "9:00 AM",
-        googleSync: false,
-        googleSyncEnabled: false,
-        emailType: "",
-    });
 
 
     console.log('files', files);
 
 
-    const handleDayToggle = (day: string) => {
+    const handleDayToggle = (dayKey: string) => {
         setWorkHours(prev => ({
             ...prev,
-            days: {
-                ...prev.days,
-                [day]: {
-                    ...prev.days[day],
-                    enabled: !prev.days[day].enabled
-                }
-            }
+            work_days: prev.work_days.map(day =>
+                day.day === dayKey
+                    ? { ...day, is_off: !day.is_off }
+                    : day
+            )
         }));
     };
 
-    const handleTimeChange = (day: string, field: 'startTime' | 'endTime', value: string) => {
+    const handleTimeChange = (dayKey: string, field: 'start_time' | 'end_time', value: string) => {
         setWorkHours(prev => ({
             ...prev,
-            days: {
-                ...prev.days,
-                [day]: {
-                    ...prev.days[day],
-                    [field]: value
-                }
-            }
+            work_days: prev.work_days.map(day =>
+                day.day === dayKey
+                    ? { ...day, [field]: value }
+                    : day
+            )
         }));
     };
 
-    const handleTwilightToggle = (day: string) => {
+    const handleTwilightToggle = (dayKey: string) => {
         setWorkHours(prev => ({
             ...prev,
-            days: {
-                ...prev.days,
-                [day]: {
-                    ...prev.days[day],
-                    twilight: !prev.days[day].twilight
-                }
-            }
+            work_days: prev.work_days.map(day =>
+                day.day === dayKey
+                    ? { ...day, is_twilight: !day.is_twilight }
+                    : day
+            )
         }));
     };
 
@@ -347,7 +333,7 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
         setFiles((prev) => [...prev, ...selectedFiles]);
     };
 
-    console.log('currentUser', currentUser);
+  console.log('workHours', workHours);
 
     return (
         <div className="w-full flex justify-center font-alexandria">
@@ -368,54 +354,57 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                 <div className="mb-6">
                                     <h3 className="text-[#666666] text-[14px] mb-4">Work Week</h3>
 
-                                    {Object.entries(workHours.days).map(([day, schedule]) => {
-                                        const dayName = day.charAt(0).toUpperCase() + day.slice(1);
+                                    {workHours.work_days.map((schedule) => {
+                                        const dayConfig = daysOfWeek.find(d => d.key === schedule.day);
+                                        const dayName = dayConfig?.label || schedule.day;
+
                                         return (
-                                            <div key={day} className=" py-4  rounded-md">
+                                            <div key={schedule.day} className="py-4 rounded-md">
                                                 <div className="flex items-center mb-4 text-[16px]">
                                                     <Checkbox
-                                                        id={`${day}-enabled`}
-                                                        checked={schedule.enabled}
-                                                        onCheckedChange={() => handleDayToggle(day)}
+                                                        id={`${schedule.day}-enabled`}
+                                                        checked={!schedule.is_off}
+                                                        onCheckedChange={() => handleDayToggle(schedule.day)}
                                                         className="mr-2 h-[16px] w-[16px] data-[state=checked]:bg-[#4290E9] data-[state=checked]:border-[#4290E9]"
                                                     />
-                                                    <Label htmlFor={`${day}-enabled`} className="">
+                                                    <Label htmlFor={`${schedule.day}-enabled`}>
                                                         {dayName}
                                                     </Label>
                                                 </div>
 
-                                                {schedule.enabled && (
+                                                {!schedule.is_off && (
                                                     <>
                                                         <div className="grid grid-cols-2 gap-4 mb-4">
                                                             <div>
-                                                                <Label htmlFor={`${day}-start`} className="text-sm font-[400] mb-[10px]">Start</Label>
+                                                                <Label htmlFor={`${schedule.day}-start`} className="text-sm font-[400] mb-[10px]">Start</Label>
                                                                 <Input
-                                                                    id={`${day}-start`}
-                                                                    value={schedule.startTime}
-                                                                    onChange={(e) => handleTimeChange(day, 'startTime', e.target.value)}
-                                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
+                                                                    id={`${schedule.day}-start`}
+                                                                    type="time"
+                                                                    value={schedule.start_time}
+                                                                    onChange={(e) => handleTimeChange(schedule.day, 'start_time', e.target.value)}
+                                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
                                                                 />
                                                             </div>
                                                             <div>
-                                                                <Label htmlFor={`${day}-end`} className="text-sm font-[400] mb-[5px]">End</Label>
+                                                                <Label htmlFor={`${schedule.day}-end`} className="text-sm font-[400] mb-[5px]">End</Label>
                                                                 <Input
-                                                                    id={`${day}-end`}
-                                                                    value={schedule.endTime}
-                                                                    onChange={(e) => handleTimeChange(day, 'endTime', e.target.value)}
-                                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-
+                                                                    id={`${schedule.day}-end`}
+                                                                    type="time"
+                                                                    value={schedule.end_time}
+                                                                    onChange={(e) => handleTimeChange(schedule.day, 'end_time', e.target.value)}
+                                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
                                                                 />
                                                             </div>
                                                         </div>
 
                                                         <div className="flex items-center justify-end">
                                                             <Checkbox
-                                                                id={`${day}-twilight`}
-                                                                checked={schedule.twilight}
-                                                                onCheckedChange={() => handleTwilightToggle(day)}
+                                                                id={`${schedule.day}-twilight`}
+                                                                checked={schedule.is_twilight}
+                                                                onCheckedChange={() => handleTwilightToggle(schedule.day)}
                                                                 className="mr-2 h-[16px] w-[16px] data-[state=checked]:bg-[#4290E9] data-[state=checked]:border-[#4290E9]"
                                                             />
-                                                            <Label htmlFor={`${day}-twilight`} className="text-sm">
+                                                            <Label htmlFor={`${schedule.day}-twilight`} className="text-sm">
                                                                 Twilight Photos
                                                             </Label>
                                                         </div>
@@ -424,6 +413,7 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                             </div>
                                         );
                                     })}
+
                                 </div>
 
                                 <div className="mb-6">
@@ -442,96 +432,97 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                 </div>
 
                                 <div className="mb-6">
-                                    <Label htmlFor="timezone" className="block mb-2 ">Time Zone</Label>
-                                    <Input
-                                        id="timezone"
-                                        value={workHours.timeZone}
-                                        onChange={(e) => handleChange('timeZone', e.target.value)}
-                                        className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-
-                                    />
-                                </div>
-
-                                <div className="w-full mb-6">
-                                    <Label htmlFor="commute" className="block mb-2">Commute Time Baseline</Label>
-                                    <Input
-                                        id="commute"
-                                        type="number"
-                                        value={workHours.commuteTime}
-                                        onChange={(e) => handleChange('commuteTime', parseInt(e.target.value))}
-                                        className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-
-                                    />
-                                </div>
-
-                                <div className="mb-6 w-full">
-                                    <h3 className=" mb-2">Relocating Break</h3>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="col-span-1">
-                                            <Label htmlFor="break-start" className="text-sm font-[400]">Start</Label>
-                                            <Input
-                                                id="break-start"
-                                                value={workHours.breakStart}
-                                                onChange={(e) => handleChange('breakStart', e.target.value)}
-                                                className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-
-                                            />
-                                        </div>
-                                        <div className="col-span-1">
-                                            <Label htmlFor="break-end" className="text-sm font-[400]">End</Label>
-                                            <Input
-                                                id="break-end"
-                                                value={workHours.breakEnd}
-                                                onChange={(e) => handleChange('breakEnd', e.target.value)}
-                                                className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
-
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="mb-6">
-                                    <div className="flex items-center mb-4">
-                                        <Checkbox
-                                            id="google-sync"
-                                            checked={workHours.googleSync}
-                                            onCheckedChange={(checked) => handleChange('googleSync', checked)}
-                                            className="mr-2 h-[16px] w-[16px] data-[state=checked]:bg-[#4290E9] data-[state=checked]:border-[#4290E9]"
+                                    <div className="mb-6">
+                                        <Label htmlFor="timezone" className="block mb-2">Time Zone</Label>
+                                        <Input
+                                            id="timezone"
+                                            value={workHours.timezone}
+                                            onChange={(e) => handleChange('timezone', e.target.value)}
+                                            className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
                                         />
-                                        <Label htmlFor="google-sync" className="">
-                                            Enable Google Calendar Sync
-                                        </Label>
                                     </div>
 
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-1/2 flex items-center mb-4">
+                                    <div className="w-full mb-6">
+                                        <Label htmlFor="commute" className="block mb-2">Commute Time Baseline</Label>
+                                        <Input
+                                            id="commute"
+                                            type="number"
+                                            value={workHours.commuteTime}
+                                            onChange={(e) => handleChange('commuteTime', parseInt(e.target.value))}
+                                            className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3 "
+
+                                        />
+                                    </div>
+
+                                    <div className="mb-6 w-full">
+                                        <h3 className="mb-2">Relocating Break</h3>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="col-span-1">
+                                                <Label htmlFor="break-start" className="text-sm font-[400]">Start</Label>
+                                                <Input
+                                                    id="break-start"
+                                                    type="time"
+                                                    value={workHours.break_start}
+                                                    onChange={(e) => handleChange('break_start', e.target.value)}
+                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
+                                                />
+                                            </div>
+                                            <div className="col-span-1">
+                                                <Label htmlFor="break-end" className="text-sm font-[400]">End</Label>
+                                                <Input
+                                                    id="break-end"
+                                                    type="time"
+                                                    value={workHours.break_end}
+                                                    onChange={(e) => handleChange('break_end', e.target.value)}
+                                                    className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mb-6">
+                                        <div className="flex items-center mb-4">
                                             <Checkbox
-                                                id="google-sync-enabled"
-                                                checked={workHours.googleSyncEnabled}
-                                                onCheckedChange={(checked) => handleChange('googleSyncEnabled', checked)}
+                                                id="google-sync"
+                                                checked={workHours.googleSync}
+                                                onCheckedChange={(checked) => handleChange('googleSync', checked)}
                                                 className="mr-2 h-[16px] w-[16px] data-[state=checked]:bg-[#4290E9] data-[state=checked]:border-[#4290E9]"
                                             />
-                                            <Label htmlFor="google-sync-enabled">
-                                                Sync to Google
+                                            <Label htmlFor="google-sync" className="">
+                                                Enable Google Calendar Sync
                                             </Label>
                                         </div>
 
-                                        <div className="w-1/2">
-                                            <Select
-                                                value={workHours.emailType}
-                                                onValueChange={(value) => handleChange('emailType', value)}
-                                            >
-                                                <SelectTrigger className="w-full">
-                                                    <SelectValue placeholder="Select Email Type" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="primaryEmail">Primary Email</SelectItem>
-                                                    <SelectItem value="secondaryEmail">Secondary Email</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    </div>
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-1/2 flex items-center mb-4">
+                                                <Checkbox
+                                                    id="google-sync-enabled"
+                                                    checked={workHours.googleSyncEnabled}
+                                                    onCheckedChange={(checked) => handleChange('googleSyncEnabled', checked)}
+                                                    className="mr-2 h-[16px] w-[16px] data-[state=checked]:bg-[#4290E9] data-[state=checked]:border-[#4290E9]"
+                                                />
+                                                <Label htmlFor="google-sync-enabled">
+                                                    Sync to Google
+                                                </Label>
+                                            </div>
 
+                                            <div className="w-1/2">
+                                                <Select
+                                                    value={workHours.emailType}
+                                                    onValueChange={(value) => handleChange('emailType', value)}
+                                                >
+                                                    <SelectTrigger className="w-full">
+                                                        <SelectValue placeholder="Select Email Type" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="primaryEmail">Primary Email</SelectItem>
+                                                        <SelectItem value="secondaryEmail">Secondary Email</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+
+                                    </div>
                                 </div>
                             </div>
                         </div>

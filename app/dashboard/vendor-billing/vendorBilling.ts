@@ -1,7 +1,8 @@
 
 export interface PaymentPayload {
     vendor_uuid: string;
-    order_service_uuid: string;
+    order_service_uuid?: string;
+    order_service_uuids?: string[];
     amount: number;
 }
 
@@ -11,7 +12,7 @@ export interface PaymentResponse {
     transfer_id?: string
 }
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 
 export async function payVendor(payload: PaymentPayload, token: string): Promise<PaymentResponse> {

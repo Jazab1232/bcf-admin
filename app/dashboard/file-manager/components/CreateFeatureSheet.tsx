@@ -38,6 +38,7 @@ import BcfpStandard16 from "./BcfpStandard16";
 import BcfpStandard17 from "./BcfpStandard17";
 import BcfpStandard18 from "./BcfpStandard18";
 import BcfpStandard19 from "./BcfpStandard19";
+import BcfpStandard20 from "./BcfpStandard20";
 import { useAppContext } from "@/app/context/AppContext";
 
 interface TourSettingProps {
@@ -80,6 +81,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     { id: "BCFPStandard17", type: "tabloid", url: 'BcfpStandard17' },
     { id: "BCFPStandard18", type: "tabloid", url: 'BcfpStandard18' },
     { id: "BCFPStandard19", type: "tabloid", url: 'BcfpStandard19' },
+    { id: "BCFPStandard20", type: "tabloid", url: 'BcfpStandard20' },
   ];
 
 
@@ -206,6 +208,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     "BCFPStandard17",
     "BCFPStandard18",
     "BCFPStandard19",
+    "BCFPStandard20",
     ...uploadedPdfs.map(pdf => pdf.name)
   ];
 
@@ -634,6 +637,7 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   {selectedTemplate === "BCFPStandard17" && <BcfpStandard17 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard18" && <BcfpStandard18 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard19" && <BcfpStandard19 orderData={orderData || null} />}
+                  {selectedTemplate === "BCFPStandard20" && <BcfpStandard20 orderData={orderData || null} />}
                 </div>
               </AccordionContent>
             </AccordionItem>

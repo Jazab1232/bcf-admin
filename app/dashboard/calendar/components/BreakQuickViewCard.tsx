@@ -43,7 +43,7 @@ export default function BreakQuickViewCard({ data, onClose, vendorData, breakAct
     //         await DeleteVendorBreak(data.uuid ?? '', token ?? '')
     //         toast.success('Break deleted successfully')
     //     } catch (error) {
-    //         console.log(error);
+    //         //(error);
 
     //     }
     // }

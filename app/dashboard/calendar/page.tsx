@@ -42,7 +42,7 @@ const Page = () => {
     const { userType } = useAppContext();
     const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
     const [selectedservice, setSelectedservice] = useState<string[]>([]);
-    const [selectedDay, setSelectedDay] = useState<string[]>([]);
+    const [selectedDay, setSelectedDay] = useState<string[]>(['7']);
     const [orderData, setOrderData] = useState<Order[]>([]);
     const [vendorData, setVendorData] = useState<Vendor[]>([]);
     const [serviceData, setServiceData] = useState<Services[]>([]);
@@ -51,7 +51,6 @@ const Page = () => {
         month: dayjs().format('MMMM'),
         year: dayjs().format('YYYY'),
     });
-    console.log('selectedservice', selectedservice);
 
 
     const Days = [
@@ -59,6 +58,7 @@ const Page = () => {
         { label: "5 Days", value: "5" },
         { label: "3 Days", value: "3" },
         { label: "1 Days", value: "1" },
+        { label: "Monthly", value: "30" },
     ];
 
     useEffect(() => {
@@ -121,7 +121,7 @@ const Page = () => {
         const token = localStorage.getItem("token")
 
         if (!token) {
-            console.log("Token not found.");
+            //("Token not found.");
             return;
         }
 
@@ -168,7 +168,10 @@ const Page = () => {
                 </div>
             </div>
             <div className='py-[40px]'>
-                <BigCalendar orderData={orderData} agentData={agentData} serviceData={serviceData} setCurrentMonthYear={setCurrentMonthYear} vendorData={vendorData} setVendorData={setVendorData} selectedVendors={selectedVendors} selectedservice={selectedservice} visibleDays={Number(selectedDay[0])} />
+                <BigCalendar orderData={orderData} agentData={agentData} serviceData={serviceData} setCurrentMonthYear={setCurrentMonthYear} vendorData={vendorData} setVendorData={setVendorData} selectedVendors={selectedVendors} selectedservice={selectedservice}
+                    setVisibleDays={setSelectedDay}
+                    visibleDays={selectedDay}
+                />
             </div>
         </div>
     )

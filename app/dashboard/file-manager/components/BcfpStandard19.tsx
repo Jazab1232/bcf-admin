@@ -1120,17 +1120,17 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </div>
               </div>
               <div className="">
-                <span className="text-[20px] text-white">CONTACT:</span>
+                <span className="text-[20px] text-[#B3B394]">CONTACT:</span>
                 <StyledInput
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className=" text-[20px] text-white h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-white placeholder:font-[500]"
+                  className=" text-[20px] text-[#B3B394] h-[25px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#B3B394] placeholder:font-[500]"
                   placeholder="FIRSTNAME LASTNAME"
                 />
                 <StyledInput
                   value={propertyName}
                   onChange={(e) => setPropertyName(e.target.value)}
-                  className=" text-[20px] font-thin h-[22px] font- bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[200]"
+                  className=" text-[20px] font-thin h-[25px] font- bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[200]"
                   placeholder="MACDONALD  Realty"
                 />
                 <div className="flex gap-2 font-normal text-[20px] text-black">
@@ -1138,7 +1138,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <StyledInput
                     value={number}
                     onChange={(e) => setNumber(e.target.value)}
-                    className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[500]"
+                    className="font-thin text-[20px] h-[25px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[500]"
                     placeholder="604.000.0000"
                   />
                 </div>
@@ -1147,7 +1147,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <StyledInput
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="font-thin text-[20px] h-[22px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[200]"
+                    className="font-thin text-[20px] h-[25px] bg-transparent text-left w-full focus:outline-none border-none placeholder-black placeholder:font-[200]"
                     placeholder="Enter email here"
                   />
                 </div>

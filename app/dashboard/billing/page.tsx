@@ -32,7 +32,6 @@ const Page = () => {
 
   // Filter states
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [vendorFilter, setVendorFilter] = useState<string>("all");
   const [agentFilter, setAgentFilter] = useState<string>("all");
   const [addressFilter, setAddressFilter] = useState<string>("");
 
@@ -62,13 +61,7 @@ const Page = () => {
   }, []);
 
   // Get unique values for filters
-  const uniqueVendors = Array.from(
-    new Set(
-      billings.flatMap((billing) =>
-        billing.slots.map((slot) => slot.vendor_name).filter(Boolean)
-      )
-    )
-  );
+
 
   const uniqueAgents = Array.from(
     new Set(billings.map((billing) => billing.agent_name).filter(Boolean))
@@ -81,13 +74,6 @@ const Page = () => {
       return false;
     }
 
-    // Vendor filter
-    if (
-      vendorFilter !== "all" &&
-      !billing.slots.some((slot) => slot.vendor_name === vendorFilter)
-    ) {
-      return false;
-    }
 
     // Agent filter
     if (agentFilter !== "all" && billing.agent_name !== agentFilter) {
@@ -98,7 +84,7 @@ const Page = () => {
     if (
       addressFilter &&
       !billing.slots.some((slot) =>
-        `${slot.location} ${slot.address}`
+        `${slot.address} ${slot.location}`
           .toLowerCase()
           .includes(addressFilter.toLowerCase())
       )
@@ -156,12 +142,13 @@ const Page = () => {
         <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
           Billing ({filteredBillings.length})
         </p>
-        
+
       </div>
 
       {/* Filters Section */}
-      <div className="p-4 bg-gray-50 border-b">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="p-4  bg-gray-50 border-b">
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Status Filter */}
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">
@@ -176,26 +163,6 @@ const Page = () => {
                 <SelectItem value="paid">Paid</SelectItem>
                 <SelectItem value="unpaid">Unpaid</SelectItem>
                 <SelectItem value="partial">Partial</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Vendor Filter */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Vendor
-            </label>
-            <Select value={vendorFilter} onValueChange={setVendorFilter}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Filter by vendor" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Vendors</SelectItem>
-                {uniqueVendors.map((vendor) => (
-                  <SelectItem key={vendor} value={vendor}>
-                    {vendor}
-                  </SelectItem>
-                ))}
               </SelectContent>
             </Select>
           </div>
@@ -230,7 +197,7 @@ const Page = () => {
               placeholder="Search address..."
               value={addressFilter}
               onChange={(e) => setAddressFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 h-[35px] py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -288,9 +255,11 @@ const Page = () => {
               </TableRow>
             ) : (
               filteredBillings.map((billing, index) => {
+                console.log('billing', billing);
+
                 const orderInvoiceUrl = getOrderInvoiceUrl(billing);
                 const address = billing.slots[0]
-                  ? `${billing.slots[0].location} ${billing.slots[0].address}`
+                  ? `${billing.slots[0].address}, ${billing.slots[0].location} `
                   : "N/A";
 
                 return (
@@ -332,15 +301,14 @@ const Page = () => {
                       <TableCell className="text-[10px] py-[19px] px-[20px] text-center font-[400] text-[#7D7D7D]">
                         <label
                           className={`px-[7px] py-[1.5px] text-white rounded-[10px] leading-[100%] 
-                              ${
-                                billing.status === "paid"
-                                  ? "!bg-[#6BAE41]" // green
-                                  : billing.status === "unpaid"
-                                  ? "!bg-[#E06D5E]" // red
-                                  : billing.status === "partial"
+                              ${billing.status === "paid"
+                              ? "!bg-[#6BAE41]" // green
+                              : billing.status === "unpaid"
+                                ? "!bg-[#E06D5E]" // red
+                                : billing.status === "partial"
                                   ? "!bg-[#DC9600]" // orange (partial)
                                   : "!bg-[#E06D5E]"
-                              }`}
+                            }`}
                         >
                           {billing.status}
                         </label>
@@ -433,17 +401,16 @@ const Page = () => {
                                           </p>
                                           <span
                                             className={`px-2 py-1 text-xs rounded-full text-white
-                                              ${
-                                                service.status ===
-                                                  "completed" ||
+                                              ${service.status ===
+                                                "completed" ||
                                                 service.status === "paid"
-                                                  ? "bg-green-500"
-                                                  : service.status === "pending"
+                                                ? "bg-green-500"
+                                                : service.status === "pending"
                                                   ? "bg-yellow-500"
                                                   : service.status ===
                                                     "cancelled"
-                                                  ? "bg-red-500"
-                                                  : "bg-gray-500"
+                                                    ? "bg-red-500"
+                                                    : "bg-gray-500"
                                               }`}
                                           >
                                             {service.status}
@@ -463,7 +430,7 @@ const Page = () => {
                                         {/* Service-specific invoices */}
                                         {service.related_invoices &&
                                           service.related_invoices.length >
-                                            0 && (
+                                          0 && (
                                             <div className="mt-2 space-y-1">
                                               {service.related_invoices.map(
                                                 (invoice, invoiceIndex) => (
