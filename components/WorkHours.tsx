@@ -712,20 +712,27 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
 
                 <AccordionItem value="timeOff" className="border-none">
                     <AccordionTrigger
-                        className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
+                        className={`group px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
                     >
                         TIME OFF
-                    </AccordionTrigger>
-                    <AccordionContent className="gap-4 flex flex-col items-center">
-                        <div className="space-y-6 mt-[20px] w-full text-[#666666]">
-                            {/* Add button */}
-                            <div className="flex items-center justify-end gap-x-[10px] cursor-pointer"
-                                onClick={() => setIsBreakPopupOpen(true)}>
+
+                        {/* Add button inside the trigger */}
+                            <div
+                                className="hidden capitalize group-data-[state=open]:flex  absolute right-[60px] items-right gap-x-[10px] cursor-pointer hover:underline hover:decoration-[#6BAE41]"
+                                onClick={(e) => {
+                                e.stopPropagation(); // stops accordion from toggling
+                                setIsBreakPopupOpen(true);
+                                }}
+                            >
                                 <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
                                 <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
                             </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="gap-4 flex flex-col items-center">
+                        <div className="space-y-6 mt-[20px] w-full text-[#666666]">
+                            
 
-                            <div className="pt-6">
+                            <div className="">
                                 {breaks?.length === 0 ? (
                                     <p className="text-sm text-[#666666] text-center py-8">No breaks scheduled</p>
                                 ) : (
