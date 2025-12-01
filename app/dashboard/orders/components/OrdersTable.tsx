@@ -28,7 +28,7 @@ import { useRouter } from "next/navigation";
 import { useOrderContext } from "../context/OrderContext";
 import { useAppContext } from "@/app/context/AppContext";
 import { Button } from "@/components/ui/button";
-// import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, MoveDown, MoveUp } from "lucide-react";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -357,25 +357,52 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
     
     const columns: ColumnDef<Order>[] = [
         {
-            accessorKey: "id",
-            header: "ORDER",
-            cell: ({ row }) => {
-                const id = row.original.id;
-                return (
-                    <div
-                        className={`${userType}-text cursor-pointer ml-[5px]`}
-                        onClick={() => {
-                            const uuid = row.original.uuid;
-                            if (uuid) {
-                                router.push(`/dashboard/orders/${uuid}`);
-                            }
-                        }}
-                    >
-                        {id}
-                    </div>
-                );
-            },
-        },
+    accessorKey: "id",
+
+    header: ({ column }) => {
+        const isSorted = column.getIsSorted();
+
+        return (
+            <Button
+                variant="ghost"
+                onClick={() => {
+                    if (isSorted === "asc") {
+                        column.toggleSorting(true); // to desc
+                    } else if (isSorted === "desc") {
+                        column.clearSorting(); // clear
+                    } else {
+                        column.toggleSorting(false); // to asc
+                    }
+                }}
+                className="p-0 hover:bg-transparent flex items-center gap-1"
+            >
+                ORDER
+                {isSorted === "asc" && <span><MoveUp /></span>}
+                {isSorted === "desc" && <span><MoveDown /></span>}
+                {!isSorted && <span className="text-gray-400"><ArrowUpDown/></span>}
+            </Button>
+        )
+    },
+
+    enableSorting: true,
+
+    cell: ({ row }) => {
+        const id = row.original.id;
+
+        return (
+            <div
+                className={`${userType}-text cursor-pointer ml-[5px]`}
+                onClick={() => {
+                    const uuid = row.original.uuid;
+                    if (uuid) router.push(`/dashboard/orders/${uuid}`);
+                }}
+            >
+                {id}
+            </div>
+        );
+    },
+},
+
         {
             accessorKey: "property_location",
             header: "LOCATION",
@@ -487,9 +514,9 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                         className="p-0 hover:bg-transparent flex items-center gap-1"
                     >
                         ADDED
-                        {isSorted === "asc" && <span>↑</span>}
-                        {isSorted === "desc" && <span>↓</span>}
-                        {!isSorted && <span className="text-gray-400">↕</span>}
+                        {isSorted === "asc" && <span><MoveUp /></span>}
+                {isSorted === "desc" && <span><MoveDown /></span>}
+                {!isSorted && <span className="text-gray-400"><ArrowUpDown/></span>}
                     </Button>
                 )
             },
