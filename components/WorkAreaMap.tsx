@@ -219,7 +219,7 @@ export default function WorkAreaMap({
       console.log(":white_check_mark: Polygon + pin loaded successfully");
     } catch (err) {
       console.error(":x: Error loading polygon:", err);
-      alert("Error loading polygon");
+      // alert("Error loading polygon");
     }
   };
 

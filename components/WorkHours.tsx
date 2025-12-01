@@ -8,12 +8,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { DropDownArrow } from "./Icons";
 import { ChevronDownIcon, Plus } from "lucide-react";
 import ServiceItem from "./ServiceItem";
-import { Button } from "./ui/button";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
 import WorkAreaMap, { LatLng } from "./WorkAreaMap";
 import FileUploader from "@/app/dashboard/file-manager/components/FileUploader";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
 import Image from "next/image";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import DropdownActions from "./DropdownActions";
+import { DeleteVendorBreak } from "@/app/dashboard/vendors/vendors";
+import { toast } from "sonner";
 
 export interface DaySchedule {
     day: string;
@@ -195,7 +198,7 @@ const daysOfWeek = [
 
 const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPerKm,
     fieldErrors, enableServiceArea, setEnableServiceArea, forceServiceArea, setForceServiceArea,
-    providerId, address, city, province, country, coords, setmap_coordinates, workHours,setWorkHours }: WorkDetailProps) => {
+    providerId, address, city, province, country, coords, setmap_coordinates, workHours, setWorkHours }: WorkDetailProps) => {
     const [isAddingService, setIsAddingService] = useState(false);
     const [serviceId, setServiceId] = useState("");
     const [showTimeFields, setShowTimeFields] = useState(false);
@@ -333,7 +336,31 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
         setFiles((prev) => [...prev, ...selectedFiles]);
     };
 
-  console.log('workHours', workHours);
+
+    async function handleDelete(breakUuid: string) {
+        const token = localStorage.getItem('token');
+
+        try {
+            await DeleteVendorBreak(breakUuid ?? '', token ?? '');
+
+            if (breakUuid) {
+                // deleteVendorBreakFromUI(selectedBreak.uuid);
+            }
+
+            setBreaks(prev => prev.filter(event => event.uuid !== breakUuid));
+
+            // setAdditionalBreakEvents(prev => prev.filter(event => event.uuid !== selectedBreakEvent?.uuid));
+
+            toast.success('Break deleted successfully');
+
+            // setSelectedBreakEvent(null);
+
+        } catch (error) {
+            console.log(error);
+            toast.error('Failed to delete break');
+        }
+    }
+
 
     return (
         <div className="w-full flex justify-center font-alexandria">
@@ -690,105 +717,81 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                         TIME OFF
                     </AccordionTrigger>
                     <AccordionContent className="gap-4 flex flex-col items-center">
-                        <div className="space-y-6 mt-[20px] w-[450px] text-[#666666]">
+                        <div className="space-y-6 mt-[20px] w-full text-[#666666]">
                             {/* Add button */}
                             <div className="flex items-center justify-end gap-x-[10px] cursor-pointer"
                                 onClick={() => setIsBreakPopupOpen(true)}>
                                 <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
-                                <Plus
-                                    className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
+                                <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
                             </div>
 
-                            <div className="pt-6 space-y-6">
+                            <div className="pt-6">
                                 {breaks?.length === 0 ? (
-                                    <p className="text-sm text-[#666666]"></p>
+                                    <p className="text-sm text-[#666666] text-center py-8">No breaks scheduled</p>
                                 ) : (
-                                    breaks?.map((brk) => (
-                                        <div
-                                            key={brk.id}
-                                            className="space-y-6 py-4 text-[#666666] rounded-md"
-                                        >
-                                            <div>
-                                                <Label htmlFor={`break-title-${brk.id}`}>Time Off</Label>
-                                                <Input
-                                                    id={`break-title-${brk.id}`}
-                                                    type="text"
-                                                    value={brk.title}
-                                                    readOnly
-                                                    className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                />
-                                            </div>
+                                    <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
+                                        <TableHeader>
+                                            <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Time Off</TableHead>
+                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">From</TableHead>
+                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">To</TableHead>
+                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Address</TableHead>
+                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {breaks?.map((brk) => {
+                                                const options = [
+                                                    {
+                                                        label: "Edit",
+                                                        onClick: () => {
+                                                            setSelectedBreak(brk);
+                                                            setIsBreakPopupOpen(true);
+                                                        },
+                                                    },
+                                                    {
+                                                        label: "Delete",
+                                                        onClick: () => handleDelete(brk.uuid ?? ''),
+                                                        confirm1: true,
+                                                    },
+                                                ];
+                                                return <TableRow key={brk.id} className="py-4">
+                                                    <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                                                        {brk.title}
+                                                    </TableCell>
+                                                    <TableCell className="text-[15px] font-[400] text-[#666666]">
 
-                                            <div className="grid grid-cols-5 gap-x-4 gap-y-6">
-                                                <div className="space-y-2 col-span-3">
-                                                    <Label>From</Label>
-                                                    <Input
-                                                        type="text"
-                                                        value={brk.date}
-                                                        readOnly
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                    />
-                                                </div>
+                                                        <div className="flex gap-2">
+                                                            <span>{brk.date}</span>
+                                                            <span className="text-sm text-muted-foreground">
+                                                                {brk.start_time.slice(0, 5)}
+                                                            </span>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="text-[15px] font-[400]  text-[#666666]">
 
-                                                <div className="space-y-2 col-span-2">
-                                                    <Label>Time</Label>
-                                                    <Input
-                                                        type="time"
-                                                        value={brk.start_time.slice(0, 5)}
-                                                        readOnly
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                    />
-                                                </div>
+                                                        <div className="flex gap-2">
+                                                            <span>{brk.date}</span>
+                                                            <span className="text-sm text-muted-foreground">
+                                                                {brk.end_time.slice(0, 5)}
+                                                            </span>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="text-[15px] font-[400] text-[#666666]">
 
-                                                <div className="space-y-2 col-span-3">
-                                                    <Label>To</Label>
-                                                    <Input
-                                                        type="text"
-                                                        value={brk.date} // same date or adjust if you have different end_date
-                                                        readOnly
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                    />
-                                                </div>
+                                                        {brk.address || "-"}
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <DropdownActions options={options} />
 
-                                                <div className="space-y-2 col-span-2">
-                                                    <Label>Time</Label>
-                                                    <Input
-                                                        type="time"
-                                                        value={brk.end_time.slice(0, 5)}
-                                                        readOnly
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {brk.address && (
-                                                <div>
-                                                    <Label htmlFor={`break-address-${brk.id}`}>Address</Label>
-                                                    <Input
-                                                        id={`break-address-${brk.id}`}
-                                                        type="text"
-                                                        value={brk.address}
-                                                        readOnly
-                                                        className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[10px] px-3"
-                                                    />
-                                                </div>
-                                            )}
-
-                                            <div className="pt-4 flex justify-end">
-                                                <Button
-                                                    className="w-[160px] bg-[#4290E9] hover:bg-[#4b97ed]"
-                                                    onClick={() => {
-                                                        setSelectedBreak(brk);
-                                                        setIsBreakPopupOpen(true);
-                                                    }}
-                                                >
-                                                    Edit Time Off
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))
+                                                    </TableCell>
+                                                </TableRow>
+                                            })}
+                                        </TableBody>
+                                    </Table>
                                 )}
                             </div>
+
                             <AddBreakPopup
                                 open={isBreakPopupOpen}
                                 setOpen={(open) => {
@@ -800,7 +803,6 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                 popupType="hide"
                                 currentBreak={selectedBreak}
                             />
-
                         </div>
                     </AccordionContent>
                 </AccordionItem>

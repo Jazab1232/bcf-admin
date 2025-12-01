@@ -627,7 +627,7 @@ const Page = () => {
                                                                                 Processing...
                                                                             </span>
                                                                         ) : (
-                                                                            `Pay Till Now (${getUnpaidServicesCount(vg.vendorId)})`
+                                                                            `Pay All (${getUnpaidServicesCount(vg.vendorId)})`
                                                                         )}
                                                                     </button>
 

@@ -24,7 +24,7 @@ import { useUnsaved } from '@/app/context/UnsavedContext'
 import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 import AgentDiscount from '@/components/AgentDiscount'
 import { Discount } from '@/components/DiscountTable'
-import Page from '../../sub-accounts/page'
+import SubAccountsTable from '../components/SubAccountsTable'
 // interface PaymentCard {
 //     uuid: string;
 //     type: 'visa' | 'mastercard' | 'amex';
@@ -949,7 +949,7 @@ const AgentForm = () => {
                 </div>
             )}
             {activeTab === 'sub_accounts' && (
-                <Page />
+                <SubAccountsTable agentId={userId ?? idToUse} />
             )}
         </div >
     )

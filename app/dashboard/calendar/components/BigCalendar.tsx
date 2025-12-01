@@ -157,6 +157,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
     const [popupType, setPopupType] = useState<"time_off" | "break" | "other">("break")
     const [additionalBreakEvents, setAdditionalBreakEvents] = useState<CalendarEvent[]>([]);
+    console.log('date', date);
 
     useEffect(() => {
 
@@ -401,21 +402,22 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     </button>
                 </div>
 
+                <div className="flex bg-gray-100 rounded-lg p-1">
+                    {Days.map((button) => (
+                        <button
+                            onClick={() => setVisibleDays([button.value])}
+                            key={button.value}
+                            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${visibleDays[0] === button.value
+                                ? `${userType}-bg hover-${userType}-bg text-[#fff] shadow-sm`
+                                : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                        >
+                            {button.label}
+                        </button>
+                    ))}
+                </div>
                 <div className='flex gap-[16px] items-center'>
-                    <div className="flex bg-gray-100 rounded-lg p-1">
-                        {Days.map((button) => (
-                            <button
-                                onClick={() => setVisibleDays([button.value])}
-                                key={button.value}
-                                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${visibleDays[0] === button.value
-                                    ? `${userType}-bg hover-${userType}-bg text-[#fff] shadow-sm`
-                                    : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                {button.label}
-                            </button>
-                        ))}
-                    </div>
+
 
                     {(userType === 'admin' || userType === 'vendor') &&
                         <Button
@@ -548,7 +550,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                     const endDate = dayjs(`${currentDate.format('YYYY-MM-DD')}T${break_end}`).toDate();
 
                     events.push({
-                        title: 'Break',
+                        title: `${vendor.first_name} ${vendor.last_name}-Break`,
                         start: startDate,
                         end: endDate,
                         vendor_id: vendor.uuid,
@@ -626,7 +628,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     };
 
     const MonthlyEvent = ({ event }: { event: CalendarEvent }) => {
-        const isBreak = event.title === "Break";
+        const isBreak = event.title.includes("Break");
         const isMultiDay = dayjs(event.end).diff(dayjs(event.start), 'day') > 0;
         const displayTime = !isBreak && !isMultiDay ? dayjs(event.start).format('HH:mm') : '';
 
@@ -635,7 +637,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                 {isBreak ? (
                     <div className="flex items-center w-full">
                         <div className="w-2 h-2 bg-orange-400 rounded-full mr-1 flex-shrink-0"></div>
-                        <span className="truncate">Break</span>
+                        <span className="truncate">{event.title}</span>
                     </div>
                 ) : (
                     <div className="flex items-center w-full">
@@ -715,24 +717,21 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                             event: MonthlyEvent,
                                         }}
                                         eventPropGetter={(event) => {
-                                            const isBreak = event.title === 'Break';
+                                            const backgroundColor = getHSLColorFromID(event.color_id ?? 0);
                                             return {
                                                 style: {
-                                                    backgroundColor: isBreak ? '#fed7aa' : '#dbeafe',
+                                                    backgroundColor,
                                                     color: '#000',
-                                                    borderRadius: '4px',
-                                                    padding: '2px 4px',
-                                                    fontSize: '11px',
-                                                    fontWeight: '500',
-                                                    border: 'none',
-                                                    margin: '1px',
                                                 }
                                             };
                                         }}
                                         onSelectEvent={(event: CalendarEvent) => {
-                                            if (event.title === 'Break') {
+                                            setDate(event.start);
+                                            setVisibleDays(['1']);
+                                            if (event.title.includes('Break')) {
                                                 setSelectedBreakEvent(event);
                                                 setSelectedOrder(null);
+
                                             } else {
                                                 setSelectedOrder(event);
                                                 setSelectedBreakEvent(null);
@@ -777,6 +776,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                         };
                                     }}
                                     onSelectEvent={(event: CalendarEvent) => {
+
                                         if (event.title.includes('Break')) {
                                             setSelectedBreakEvent(event);
                                             setSelectedOrder(null);
@@ -784,6 +784,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                             setSelectedOrder(event);
                                             setSelectedBreakEvent(null);
                                         }
+
                                     }}
                                 />
                             );
