@@ -551,3 +551,114 @@ export async function QuickBookConnection() {
 }
 
 
+export async function GetTourSetting(token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  try {
+    const response = await fetch(`${API_URL}/global-settings`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Failed to fetch Payment Method:", error);
+    throw error;
+  }
+}
+
+
+export async function CreateTourSettings(payload: {
+  area: string;
+  type: string;
+  charge: number;
+  discount: number;
+  status: boolean;
+  is_percentage?: boolean;
+}, token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const response = await fetch(`${API_URL}/global-settings`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      tour_settings: [{
+        area: payload.area,
+        type: payload.type,
+        charge: payload.charge,
+        discount: payload.discount,
+        status: payload.status,
+        is_percentage: payload.is_percentage
+      }]
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
+}
+
+export interface TourSettingPayload {
+  uuid?: string;
+  area: string;
+  type: string;
+  charge: number;
+  discount: number;
+  status: boolean;
+  is_percentage?: boolean;
+}
+
+export async function EditTourSettings(payload: TourSettingPayload, token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const method = payload.uuid ? "PATCH" : "POST";
+
+  const response = await fetch(`${API_URL}/global-settings/${payload.uuid}`, {
+    method: method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      tour_settings: [{
+        uuid: payload.uuid,
+        area: payload.area,
+        type: payload.type,
+        charge: payload.charge,
+        discount: payload.discount,
+        status: payload.status,
+        is_percentage: payload.is_percentage || true
+      }]
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
+}

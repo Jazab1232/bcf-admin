@@ -426,7 +426,7 @@ const ServicesFrom = () => {
 
   return (
     <div className="font-alexandria pb-[80px] relative">
-      
+
       <div
         className="w-[83%] h-[80px] bg-[#E4E4E4] font-alexandria z-[100] fixed top-0 flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
@@ -693,6 +693,31 @@ const ServicesFrom = () => {
                         >
                           Thumbnail (Recommended 1024px x 550px)
                         </label>
+                        {(thumbnailFile || currentService?.thumbnail_url) && (
+                          <div className="mt-2 mb-3 flex items-center gap-3">
+                            <div className="relative w-full h-auto rounded-md overflow-hidden border border-gray-300 bg-gray-100">
+                              {thumbnailFile ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={URL.createObjectURL(thumbnailFile)}
+                                  alt="Thumbnail preview"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : currentService?.thumbnail_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={currentService.thumbnail_url}
+                                  alt="Saved thumbnail"
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    // Hide the image on error
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                />
+                              ) : null}
+                            </div>
+                          </div>
+                        )}
 
                         <div className="flex mt-[12px] rounded-[6px] ">
                           {/* File info display area */}
@@ -747,48 +772,48 @@ const ServicesFrom = () => {
                       </div>
                       {categoryObject?.name.toLocaleLowerCase() ===
                         "package" && (
-                        <div className="w-full col-span-2">
-                          <div className="w-full">
-                            <label htmlFor="">
-                              Discount <span className="text-red-500">*</span>
-                            </label>
-                            <Input
-                              type="number"
-                              min={-1} // allows clearing the input without defaulting to 0
-                              placeholder="Discount (Percentage)"
-                              className="px-3  w-full h-[42px] bg-[#eee] border border-[#BBBBBB] mt-[10px]"
-                              value={discount <= 0 ? "" : discount} // use your discount state here
-                              onChange={(e) => {
-                                const val = e.target.value;
-
-                                if (val === "") {
-                                  setDiscount(0); // or null depending on your logic
-                                  return;
-                                }
-
-                                const parsed = parseInt(val, 10);
-                                if (!isNaN(parsed) && parsed > 0) {
-                                  setDiscount(parsed);
-                                }
-                              }}
-                            />
-                          </div>
-                          <div className="w-full mt-[16px] ">
-                            <label htmlFor="">
-                              Add Services{" "}
-                              <span className="text-red-500">*</span>
-                            </label>
-
+                          <div className="w-full col-span-2">
                             <div className="w-full">
-                              <ServicesSelector
-                                servicesData={services}
-                                services={selectedServices}
-                                setServices={setSelectedServices}
+                              <label htmlFor="">
+                                Discount <span className="text-red-500">*</span>
+                              </label>
+                              <Input
+                                type="number"
+                                min={-1} // allows clearing the input without defaulting to 0
+                                placeholder="Discount (Percentage)"
+                                className="px-3  w-full h-[42px] bg-[#eee] border border-[#BBBBBB] mt-[10px]"
+                                value={discount <= 0 ? "" : discount} // use your discount state here
+                                onChange={(e) => {
+                                  const val = e.target.value;
+
+                                  if (val === "") {
+                                    setDiscount(0); // or null depending on your logic
+                                    return;
+                                  }
+
+                                  const parsed = parseInt(val, 10);
+                                  if (!isNaN(parsed) && parsed > 0) {
+                                    setDiscount(parsed);
+                                  }
+                                }}
                               />
                             </div>
+                            <div className="w-full mt-[16px] ">
+                              <label htmlFor="">
+                                Add Services{" "}
+                                <span className="text-red-500">*</span>
+                              </label>
+
+                              <div className="w-full">
+                                <ServicesSelector
+                                  servicesData={services}
+                                  services={selectedServices}
+                                  setServices={setSelectedServices}
+                                />
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   </div>
                 </div>
@@ -862,8 +887,8 @@ const ServicesFrom = () => {
                                     {opt.sq_ft_range
                                       ? opt.sq_ft_range
                                       : opt.sq_ft_rate !== undefined
-                                      ? Number(opt.sq_ft_rate).toFixed(0)
-                                      : ""}
+                                        ? Number(opt.sq_ft_rate).toFixed(0)
+                                        : ""}
                                   </Label>
                                   <Label className=" flex text-[15px] font-[400] text-[#666666]">
                                     {opt.sq_ft_range
@@ -878,7 +903,7 @@ const ServicesFrom = () => {
                               <TableCell>
                                 <Label className=" text-[15px] font-[400] text-[#666666]">
                                   {opt.service_duration &&
-                                  opt.service_duration != 0
+                                    opt.service_duration != 0
                                     ? opt.service_duration + " Min"
                                     : "-"}
                                 </Label>
@@ -995,28 +1020,26 @@ const ServicesFrom = () => {
                                 }
                               />
                               {fieldErrors[
-                                `product_options.${
-                                  (currentService?.product_options?.length ??
-                                    0) > 0
-                                    ? currentService?.product_options?.length ??
-                                      0
-                                    : idx
+                                `product_options.${(currentService?.product_options?.length ??
+                                  0) > 0
+                                  ? currentService?.product_options?.length ??
+                                  0
+                                  : idx
                                 }.title`
                               ] && (
-                                <p className="text-red-500 text-[10px] mt-1">
-                                  {
-                                    fieldErrors[
-                                      `product_options.${
-                                        (currentService?.product_options
-                                          ?.length ?? 0) > 0
-                                          ? currentService?.product_options
-                                              ?.length ?? 0
-                                          : idx
+                                  <p className="text-red-500 text-[10px] mt-1">
+                                    {
+                                      fieldErrors[
+                                      `product_options.${(currentService?.product_options
+                                        ?.length ?? 0) > 0
+                                        ? currentService?.product_options
+                                          ?.length ?? 0
+                                        : idx
                                       }.title`
-                                    ][0]
-                                  }
-                                </p>
-                              )}
+                                      ][0]
+                                    }
+                                  </p>
+                                )}
                             </TableCell>
                             {categoryObject?.type.includes("quantity") && (
                               <TableCell>
@@ -1048,28 +1071,26 @@ const ServicesFrom = () => {
                                   }}
                                 />
                                 {fieldErrors[
-                                  `product_options.${
-                                    (currentService?.product_options?.length ??
-                                      0) > 0
-                                      ? currentService?.product_options
-                                          ?.length ?? 0
-                                      : idx
+                                  `product_options.${(currentService?.product_options?.length ??
+                                    0) > 0
+                                    ? currentService?.product_options
+                                      ?.length ?? 0
+                                    : idx
                                   }.quantity`
                                 ] && (
-                                  <p className="text-red-500 text-[10px] mt-1">
-                                    {
-                                      fieldErrors[
-                                        `product_options.${
-                                          (currentService?.product_options
-                                            ?.length ?? 0) > 0
-                                            ? currentService?.product_options
-                                                ?.length ?? 0
-                                            : idx
+                                    <p className="text-red-500 text-[10px] mt-1">
+                                      {
+                                        fieldErrors[
+                                        `product_options.${(currentService?.product_options
+                                          ?.length ?? 0) > 0
+                                          ? currentService?.product_options
+                                            ?.length ?? 0
+                                          : idx
                                         }.quantity`
-                                      ][0]
-                                    }
-                                  </p>
-                                )}
+                                        ][0]
+                                      }
+                                    </p>
+                                  )}
                               </TableCell>
                             )}
                             {categoryObject?.type.includes("area") && (
@@ -1092,28 +1113,26 @@ const ServicesFrom = () => {
                                     />
                                   )}
                                   {fieldErrors[
-                                    `product_options.${
-                                      (currentService?.product_options
-                                        ?.length ?? 0) > 0
-                                        ? currentService?.product_options
-                                            ?.length ?? 0
-                                        : idx
+                                    `product_options.${(currentService?.product_options
+                                      ?.length ?? 0) > 0
+                                      ? currentService?.product_options
+                                        ?.length ?? 0
+                                      : idx
                                     }.sq_ft_range`
                                   ] && (
-                                    <p className="text-red-500 text-[10px] mt-1">
-                                      {
-                                        fieldErrors[
-                                          `product_options.${
-                                            (currentService?.product_options
-                                              ?.length ?? 0) > 0
-                                              ? currentService?.product_options
-                                                  ?.length ?? 0
-                                              : idx
+                                      <p className="text-red-500 text-[10px] mt-1">
+                                        {
+                                          fieldErrors[
+                                          `product_options.${(currentService?.product_options
+                                            ?.length ?? 0) > 0
+                                            ? currentService?.product_options
+                                              ?.length ?? 0
+                                            : idx
                                           }.sq_ft_range`
-                                        ][0]
-                                      }
-                                    </p>
-                                  )}
+                                          ][0]
+                                        }
+                                      </p>
+                                    )}
                                   {opt.isSqFtRate && (
                                     <Input
                                       type="text"
@@ -1129,28 +1148,26 @@ const ServicesFrom = () => {
                                     />
                                   )}
                                   {fieldErrors[
-                                    `product_options.${
-                                      (currentService?.product_options
-                                        ?.length ?? 0) > 0
-                                        ? currentService?.product_options
-                                            ?.length ?? 0
-                                        : idx
+                                    `product_options.${(currentService?.product_options
+                                      ?.length ?? 0) > 0
+                                      ? currentService?.product_options
+                                        ?.length ?? 0
+                                      : idx
                                     }.sq_ft_rate`
                                   ] && (
-                                    <p className="text-red-500 text-[10px] mt-1">
-                                      {
-                                        fieldErrors[
-                                          `product_options.${
-                                            (currentService?.product_options
-                                              ?.length ?? 0) > 0
-                                              ? currentService?.product_options
-                                                  ?.length ?? 0
-                                              : idx
+                                      <p className="text-red-500 text-[10px] mt-1">
+                                        {
+                                          fieldErrors[
+                                          `product_options.${(currentService?.product_options
+                                            ?.length ?? 0) > 0
+                                            ? currentService?.product_options
+                                              ?.length ?? 0
+                                            : idx
                                           }.sq_ft_rate`
-                                        ][0]
-                                      }
-                                    </p>
-                                  )}
+                                          ][0]
+                                        }
+                                      </p>
+                                    )}
                                   <div className=" flex flex-col gap-0">
                                     <label className="flex items-center gap-1 text-[14px] font-[700]">
                                       <Input
@@ -1226,28 +1243,26 @@ const ServicesFrom = () => {
                                 />
 
                                 {fieldErrors[
-                                  `product_options.${
-                                    (currentService?.product_options?.length ??
-                                      0) > 0
-                                      ? currentService?.product_options
-                                          ?.length ?? 0
-                                      : idx
+                                  `product_options.${(currentService?.product_options?.length ??
+                                    0) > 0
+                                    ? currentService?.product_options
+                                      ?.length ?? 0
+                                    : idx
                                   }.service_duration`
                                 ] && (
-                                  <p className="text-red-500 text-[10px] mt-1">
-                                    {
-                                      fieldErrors[
-                                        `product_options.${
-                                          (currentService?.product_options
-                                            ?.length ?? 0) > 0
-                                            ? currentService?.product_options
-                                                ?.length ?? 0
-                                            : idx
+                                    <p className="text-red-500 text-[10px] mt-1">
+                                      {
+                                        fieldErrors[
+                                        `product_options.${(currentService?.product_options
+                                          ?.length ?? 0) > 0
+                                          ? currentService?.product_options
+                                            ?.length ?? 0
+                                          : idx
                                         }.service_duration`
-                                      ][0]
-                                    }
-                                  </p>
-                                )}
+                                        ][0]
+                                      }
+                                    </p>
+                                  )}
                               </TableCell>
                             )}
                             <TableCell>
@@ -1330,28 +1345,26 @@ const ServicesFrom = () => {
                                                         )} */}
 
                               {fieldErrors[
-                                `product_options.${
-                                  (currentService?.product_options?.length ??
-                                    0) > 0
-                                    ? currentService?.product_options?.length ??
-                                      0
-                                    : idx
+                                `product_options.${(currentService?.product_options?.length ??
+                                  0) > 0
+                                  ? currentService?.product_options?.length ??
+                                  0
+                                  : idx
                                 }.amount`
                               ] && (
-                                <p className="text-red-500 text-[10px]">
-                                  {
-                                    fieldErrors[
-                                      `product_options.${
-                                        (currentService?.product_options
-                                          ?.length ?? 0) > 0
-                                          ? currentService?.product_options
-                                              ?.length ?? 0
-                                          : idx
+                                  <p className="text-red-500 text-[10px]">
+                                    {
+                                      fieldErrors[
+                                      `product_options.${(currentService?.product_options
+                                        ?.length ?? 0) > 0
+                                        ? currentService?.product_options
+                                          ?.length ?? 0
+                                        : idx
                                       }.amount`
-                                    ][0]
-                                  }
-                                </p>
-                              )}
+                                      ][0]
+                                    }
+                                  </p>
+                                )}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -1474,28 +1487,26 @@ const ServicesFrom = () => {
                                   }}
                                 />
                                 {fieldErrors[
-                                  `add_ons.${
-                                    (currentService?.service_add_ons?.length ??
-                                      0) > 0
-                                      ? currentService?.service_add_ons
-                                          ?.length ?? 0
-                                      : index
+                                  `add_ons.${(currentService?.service_add_ons?.length ??
+                                    0) > 0
+                                    ? currentService?.service_add_ons
+                                      ?.length ?? 0
+                                    : index
                                   }.title`
                                 ] && (
-                                  <p className="text-red-500 text-[10px] mt-1">
-                                    {
-                                      fieldErrors[
-                                        `add_ons.${
-                                          (currentService?.service_add_ons
-                                            ?.length ?? 0) > 0
-                                            ? currentService?.service_add_ons
-                                                ?.length ?? 0
-                                            : index
+                                    <p className="text-red-500 text-[10px] mt-1">
+                                      {
+                                        fieldErrors[
+                                        `add_ons.${(currentService?.service_add_ons
+                                          ?.length ?? 0) > 0
+                                          ? currentService?.service_add_ons
+                                            ?.length ?? 0
+                                          : index
                                         }.title`
-                                      ][0]
-                                    }
-                                  </p>
-                                )}
+                                        ][0]
+                                      }
+                                    </p>
+                                  )}
                               </TableCell>
                               <TableCell className="">
                                 <div className="w-full flex justify-between items-center">
@@ -1543,28 +1554,26 @@ const ServicesFrom = () => {
                                   )}
                                 </div>
                                 {fieldErrors[
-                                  `add_ons.${
-                                    (currentService?.service_add_ons?.length ??
-                                      0) > 0
-                                      ? currentService?.service_add_ons
-                                          ?.length ?? 0
-                                      : index
+                                  `add_ons.${(currentService?.service_add_ons?.length ??
+                                    0) > 0
+                                    ? currentService?.service_add_ons
+                                      ?.length ?? 0
+                                    : index
                                   }.amount`
                                 ] && (
-                                  <p className="text-red-500 text-[10px] mt-1">
-                                    {
-                                      fieldErrors[
-                                        `add_ons.${
-                                          (currentService?.service_add_ons
-                                            ?.length ?? 0) > 0
-                                            ? currentService?.service_add_ons
-                                                ?.length ?? 0
-                                            : index
+                                    <p className="text-red-500 text-[10px] mt-1">
+                                      {
+                                        fieldErrors[
+                                        `add_ons.${(currentService?.service_add_ons
+                                          ?.length ?? 0) > 0
+                                          ? currentService?.service_add_ons
+                                            ?.length ?? 0
+                                          : index
                                         }.amount`
-                                      ][0]
-                                    }
-                                  </p>
-                                )}
+                                        ][0]
+                                      }
+                                    </p>
+                                  )}
                               </TableCell>
                             </TableRow>
                           ))}

@@ -17,7 +17,7 @@ import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import ImagePopup from '@/components/ImagePopup';
 import DownloadModal from './DownloadModal';
-import { DownloadFile } from '../fileManager';
+import { DownloadFile, ServiceCompletion } from '../fileManager';
 
 export interface SelectedFiles {
     file: File;
@@ -199,6 +199,20 @@ function FileTab1({ currentService, orderData }: { currentService?: Services, or
         setImagePopupOpen(true);
     };
 
+    useEffect(() => {
+        const checkServiceCompletion = async () => {
+            const token = localStorage.getItem("token");
+            const numberOfUploadedFiles = currentServiceFiles?.length ?? 0
+            console.log('numberOfUploadedFiles', numberOfUploadedFiles);
+
+            if (numberOfUploadedFiles >= (currentBookedService?.option.quantity ?? 0)) {
+                if (token && currentBookedService?.uuid && orderData?.uuid) {
+                    await ServiceCompletion(token, currentBookedService.uuid, true, orderData.uuid)
+                }
+            }
+        };
+        checkServiceCompletion();
+    }, [currentServiceFiles, currentService, currentBookedService, orderData])
 
     return (
         <div>

@@ -701,7 +701,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                 : allMonthlyEvents;
 
                             return (
-                                <div className="month-calendar-container" style={{ height: '800px' }}>
+                                <div className="month-calendar-container" style={{ height: '120vh' }}>
                                     <Calendar
                                         localizer={localizer}
                                         events={filteredMonthlyEvents}

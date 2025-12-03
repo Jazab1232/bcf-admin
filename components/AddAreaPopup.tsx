@@ -22,16 +22,19 @@ import { X } from "lucide-react";
 
 export interface AreaData {
   id?: number;
+  uuid?: string;
   area: string;
   type: string;
-  charges: string;
-  discount: string;
+  charge: number; // Changed to number
+  discount: number; // Changed to number
+  status: boolean; // Added
+  is_percentage?: boolean; // Added
 }
 
 interface AddAreaPopupProps {
   open: boolean;
   setOpen: (v: boolean) => void;
-  onAdd: (area: { area: string; type: string; charges: string; discount: string }) => void;
+  onAdd: (area: Omit<AreaData, 'id' | 'uuid'>) => void;
   onEdit?: (area: AreaData) => void;
   editingArea?: AreaData | null;
 }
@@ -45,8 +48,10 @@ export default function AddAreaPopup({
 }: AddAreaPopupProps) {
   const [customTitle, setCustomTitle] = useState("");
   const [type, setType] = useState("Finished Area");
-  const [charges, setCharges] = useState("");
-  const [discount, setDiscount] = useState("");
+  const [charge, setCharge] = useState<number | "">("");
+  const [discount, setDiscount] = useState<number | "">("");
+  const [status, setStatus] = useState<boolean>(true);
+  const [isPercentage, setIsPercentage] = useState<boolean>(false);
 
   // Reset form when popup opens/closes or editingArea changes
   useEffect(() => {
@@ -55,34 +60,41 @@ export default function AddAreaPopup({
         // Edit mode - populate with existing data
         setCustomTitle(editingArea.area);
         setType(editingArea.type);
-        setCharges(editingArea.charges);
+        setCharge(editingArea.charge);
         setDiscount(editingArea.discount);
+        setStatus(editingArea.status);
+        setIsPercentage(editingArea.is_percentage || false);
       } else {
         // Add mode - reset form
         setCustomTitle("");
         setType("Finished Area");
-        setCharges("");
+        setCharge("");
         setDiscount("");
+        setStatus(true);
+        setIsPercentage(false);
       }
     }
   }, [open, editingArea]);
 
   const handleSubmit = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!customTitle) return;
+    if (!customTitle || charge === "" || discount === "") return;
+
+    const areaData: AreaData = {
+      ...(editingArea?.uuid && { uuid: editingArea.uuid }),
+      ...(editingArea?.id && { id: editingArea.id }),
+      area: customTitle,
+      type,
+      charge: Number(charge),
+      discount: Number(discount),
+      status,
+      is_percentage: isPercentage
+    };
 
     if (editingArea && onEdit) {
-      // Edit existing area
-      onEdit({
-        id: editingArea.id,
-        area: customTitle,
-        type,
-        charges,
-        discount,
-      });
+      onEdit(areaData);
     } else {
-      // Add new area
-      onAdd({ area: customTitle, type, charges, discount });
+      onAdd(areaData);
     }
 
     setOpen(false);
@@ -91,7 +103,6 @@ export default function AddAreaPopup({
   const handleClose = () => {
     setOpen(false);
   };
-  
 
   const isEditMode = !!editingArea;
 
@@ -142,16 +153,17 @@ export default function AddAreaPopup({
               </Select>
             </div>
 
-            {/* Charges */}
+            {/* Charge */}
             <div className="flex flex-col">
-              <label className="text-[#424242]" htmlFor="charges">
-                Charges
+              <label className="text-[#424242]" htmlFor="charge">
+                Charge
               </label>
               <Input
-                id="charges"
-                value={charges}
-                onChange={(e) => setCharges(e.target.value)}
-                placeholder="Enter Charges e.g. $0.5 per sq. ft."
+                id="charge"
+                value={charge}
+                type="number"
+                onChange={(e) => setCharge(e.target.value === "" ? "" : Number(e.target.value))}
+                placeholder="Enter Charge e.g. $0.5 per sq. ft."
                 className="h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
               />
             </div>
@@ -164,10 +176,52 @@ export default function AddAreaPopup({
               <Input
                 id="discount"
                 value={discount}
-                onChange={(e) => setDiscount(e.target.value)}
+                type="number"
+                onChange={(e) => setDiscount(e.target.value === "" ? "" : Number(e.target.value))}
                 placeholder="Enter Discount"
                 className="h-[42px] text-[#666666] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
               />
+            </div>
+
+            {/* Status */}
+            <div className="flex flex-col">
+              <label className="text-[#424242] mb-2">Status</label>
+              <div className="flex items-center space-x-4">
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    name="status"
+                    checked={status === true}
+                    onChange={() => setStatus(true)}
+                    className="mr-2"
+                  />
+                  Active
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    name="status"
+                    checked={status === false}
+                    onChange={() => setStatus(false)}
+                    className="mr-2"
+                  />
+                  Inactive
+                </label>
+              </div>
+            </div>
+
+            {/* Is Percentage */}
+            <div className="flex items-center mt-2">
+              <input
+                type="checkbox"
+                id="isPercentage"
+                checked={isPercentage}
+                onChange={(e) => setIsPercentage(e.target.checked)}
+                className="h-4 w-4 text-[#4290E9] border-gray-300 rounded mr-2"
+              />
+              <label htmlFor="isPercentage" className="text-[#424242]">
+                Discount is percentage
+              </label>
             </div>
           </div>
 
@@ -183,7 +237,8 @@ export default function AddAreaPopup({
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleSubmit}
-              className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px]"
+              disabled={!customTitle || charge === "" || discount === ""}
+              className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full md:w-[176px] h-[44px] font-[400] text-[20px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isEditMode ? "Update" : "Add"}
             </AlertDialogAction>

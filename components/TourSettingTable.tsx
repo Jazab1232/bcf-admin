@@ -2,19 +2,13 @@
 import React, { useState, useEffect } from "react";
 import { Switch } from "./ui/switch";
 import DropdownActions from "./DropdownActions";
+import { AreaData } from "./AddAreaPopup";
 
-type AreaRow = {
-  id: number;
-  area: string;
-  type: string;
-  charges: string;
-  discount: string;
-};
 
 interface TourSettingTableProps {
-  data: AreaRow[];
-  onEdit: (area: AreaRow) => void;
-  onDelete: (id: number) => void;
+  data: AreaData[];
+  onEdit: (area: AreaData) => void;
+  onDelete: (area: AreaData) => void;
 }
 
 
@@ -22,9 +16,10 @@ export default function TourSettingTable({ data, onEdit, onDelete }: TourSetting
   const [statuses, setStatuses] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    // when data changes, reset statuses
     const initialStatuses = data.reduce((acc, item) => {
-      acc[item.id] = true;
+      if (item.id !== undefined) {
+        acc[item.id] = true;
+      }
       return acc;
     }, {} as Record<number, boolean>);
     setStatuses(initialStatuses);
@@ -36,6 +31,7 @@ export default function TourSettingTable({ data, onEdit, onDelete }: TourSetting
       [id]: checked,
     }));
   };
+  console.log('data', data);
 
   return (
     <div className="w-full font-alexandria">
@@ -52,16 +48,16 @@ export default function TourSettingTable({ data, onEdit, onDelete }: TourSetting
           </thead>
           <tbody>
             {data.map((row) => (
-              <tr key={row.id} className="border-t">
+              <tr key={row.id ?? row.uuid} className="border-t">
                 <td className="px-3 py-2 text-[#666666]">{row.area}</td>
                 <td className="px-3 py-2 text-[#666666]">{row.type}</td>
-                <td className="px-3 py-2 text-[#666666]">{row.charges}</td>
+                <td className="px-3 py-2 text-[#666666]">{row.charge}</td>
                 <td className="px-3 py-2 text-[#666666]">{row.discount}</td>
                 <td className="px-3 py-2">
                   <Switch
-                    checked={statuses[row.id]}
+                    checked={row.id !== undefined ? statuses[row.id] : false}
                     onCheckedChange={(checked) =>
-                      handleStatusChange(row.id, checked)
+                      row.id !== undefined && handleStatusChange(row.id, checked)
                     }
                     className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41]"
                   />
@@ -73,7 +69,7 @@ export default function TourSettingTable({ data, onEdit, onDelete }: TourSetting
                       },
                       {
                         label: "Delete",
-                        onClick: () => onDelete(row.id),
+                        onClick: () => onDelete(row),
                         confirm1: true,
                       }
                     ]}

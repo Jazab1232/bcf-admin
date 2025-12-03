@@ -13,6 +13,7 @@ import { Order } from '../../orders/page';
 import UpgradeServicePopup from './UpgradeServicePopup';
 import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
+import { ServiceCompletion } from '../fileManager';
 // import FileUploader from './FileUploader';
 
 function FileTab2({ currentService, orderData }: { currentService?: Services, orderData: Order | null }) {
@@ -164,6 +165,20 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
         };
     }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
 
+    useEffect(() => {
+        const checkServiceCompletion = async () => {
+            const token = localStorage.getItem("token");
+            const numberOfbrandedApiLink = brandedApiLink?.length ?? 0
+            const numberOfUnbrandedApiLink = unbrandedApiLink?.length ?? 0
+
+            if (numberOfbrandedApiLink >= (currentBookedService?.option.quantity ?? 1) && numberOfUnbrandedApiLink >= (currentBookedService?.option.quantity ?? 1)) {
+                if (token && currentBookedService?.uuid && orderData?.uuid) {
+                    await ServiceCompletion(token, currentBookedService.uuid, true, orderData.uuid)
+                }
+            }
+        };
+        checkServiceCompletion();
+    }, [unbrandedApiLink, currentService, brandedApiLink, orderData, currentBookedService?.option.quantity, currentBookedService?.uuid])
 
 
     return (

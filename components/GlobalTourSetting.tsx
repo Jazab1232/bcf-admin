@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+// components/GlobalTourSetting.tsx
+import React, { useState, useEffect } from "react";
 import {
     Accordion,
     AccordionContent,
@@ -10,7 +11,8 @@ import { useAppContext } from "@/app/context/AppContext";
 import TourSettingTable from "./TourSettingTable";
 import AddAreaPopup, { AreaData } from "./AddAreaPopup";
 import { Input } from "./ui/input";
-
+import { CreateTourSettings, EditTourSettings, GetTourSetting } from "@/app/dashboard/global-settings/global-settings";
+import { toast } from "sonner";
 
 type SizeType = {
     width: number;
@@ -31,27 +33,9 @@ type PhotoSizesType = {
     mls: SizeType;
 };
 
-
 export default function GlobalTourSetting() {
     const { userType } = useAppContext();
-
-    const [areas, setAreas] = useState([
-        {
-            id: 1,
-            area: "Main Floor",
-            type: "Finished Area",
-            charges: "$0.5 per sq. ft.",
-            discount: "—",
-        },
-        {
-            id: 2,
-            area: "Lower Level",
-            type: "Finished Area",
-            charges: "$0.5 per sq. ft.",
-            discount: "—",
-        },
-    ]);
-
+    const [areas, setAreas] = useState<AreaData[]>([]);
     const [popupOpen, setPopupOpen] = useState(false);
     const [editingArea, setEditingArea] = useState<null | AreaData>(null);
     const [videoSizes, setVideoSizes] = useState<VideoSizesType>({
@@ -60,8 +44,6 @@ export default function GlobalTourSetting() {
         large: { width: 1920, height: 1080 },
         mls: { width: 1920, height: 1080 }
     });
-    console.log('editingArea', editingArea);
-
     const [photoSizes, setPhotoSizes] = useState<PhotoSizesType>({
         original: { width: 1920, height: 1080 },
         small: { width: 1920, height: 1080 },
@@ -69,17 +51,131 @@ export default function GlobalTourSetting() {
         mls: { width: 1920, height: 1080 }
     });
 
-    const handleAddArea = (newArea: { area: string; type: string; charges: string; discount: string }) => {
-        setAreas((prev) => [
-            ...prev,
-            {
-                id: prev.length + 1,
+    // Fetch areas from API on component mount
+    useEffect(() => {
+        fetchAreas();
+    }, []);
+
+    const fetchAreas = async () => {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            const data = await GetTourSetting(token);
+
+            // Now data is the parsed JSON response
+            if (data && data.data.tour_settings) {
+                setAreas(data.data.tour_settings);
+                console.log('Fetched tour settings:', data.data.tour_settings);
+            } else {
+                console.log('No tour settings found in response:', data);
+            }
+
+        } catch (error) {
+            console.error('Failed to fetch areas:', error);
+        }
+    };
+
+    const handleAddArea = async (newArea: Omit<AreaData, 'id' | 'uuid'>) => {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            toast.error('Please login to add areas');
+            return;
+        }
+
+        try {
+            const response = await CreateTourSettings({
                 area: newArea.area,
                 type: newArea.type,
-                charges: newArea.charges,
+                charge: newArea.charge,
                 discount: newArea.discount,
-            },
-        ]);
+                status: newArea.status,
+                is_percentage: newArea.is_percentage
+            }, token);
+
+            // Refresh the areas list
+            await fetchAreas();
+
+            return response;
+
+        } catch (error) {
+            console.error('Failed to save area:', error);
+            toast.error('Failed to save area. Please try again.');
+            throw error;
+        }
+    };
+
+    const handleEditArea = async (updatedArea: AreaData) => {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            toast.error('Please login to edit areas');
+            return;
+        }
+
+        // Ensure we have a uuid for editing
+        if (!updatedArea.uuid) {
+            toast.error('Cannot edit area without ID');
+            return;
+        }
+
+        try {
+            const response = await EditTourSettings({
+                uuid: updatedArea.uuid,
+                area: updatedArea.area,
+                type: updatedArea.type,
+                charge: updatedArea.charge,
+                discount: updatedArea.discount,
+                status: updatedArea.status,
+                is_percentage: updatedArea.is_percentage
+            }, token);
+
+            setAreas(prev =>
+                prev.map(area =>
+                    area.uuid === updatedArea.uuid ? updatedArea : area
+                )
+            );
+
+            return response;
+
+        } catch (error) {
+            console.error('Failed to update area:', error);
+            toast.error('Failed to update area. Please try again.');
+            throw error;
+        }
+    };
+
+    const handleDeleteArea = async (uuid: string) => {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            toast.error('Please login to delete areas');
+            return;
+        }
+
+
+        try {
+            const API_URL = process.env.NEXT_PUBLIC_API_URL;
+            const response = await fetch(`${API_URL}/global-settings/${uuid}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            });
+
+            if (response.ok) {
+                setAreas(prev => prev.filter(area => area.uuid !== uuid));
+                toast.success('Area deleted successfully');
+            } else {
+                const data = await response.json();
+                console.error(data.message || 'Failed to delete area');
+            }
+        } catch (error) {
+            console.error('Failed to delete area:', error);
+            toast.error('Failed to delete area. Please try again.');
+        }
     };
 
     const handleVideoSizeChange = (type: keyof VideoSizesType, dimension: keyof SizeType, value: number) => {
@@ -102,22 +198,6 @@ export default function GlobalTourSetting() {
         }));
     };
 
-    const handleEditArea = (updatedArea: AreaData) => {
-        if (updatedArea.id !== undefined) {
-            setAreas(prev =>
-                prev.map(area =>
-                    area.id === updatedArea.id ? (updatedArea as typeof area) : area
-                )
-            );
-        }
-        setEditingArea(null);
-    };
-
-    const handleDeleteArea = (id: number) => {
-        setAreas(prev => prev.filter(area => area.id !== id));
-
-    };
-
     const handleEditClick = (area: AreaData) => {
         setEditingArea(area);
         setPopupOpen(true);
@@ -132,7 +212,6 @@ export default function GlobalTourSetting() {
         setPopupOpen(false);
         setEditingArea(null);
     };
-
 
     return (
         <div>
@@ -166,9 +245,10 @@ export default function GlobalTourSetting() {
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="w-full pb-0">
-                            <TourSettingTable data={areas}
+                            <TourSettingTable
+                                data={areas}
                                 onEdit={handleEditClick}
-                                onDelete={handleDeleteArea}
+                                onDelete={(area) => area.uuid && handleDeleteArea(area.uuid)}
                             />
                         </AccordionContent>
                     </AccordionItem>
@@ -189,7 +269,6 @@ export default function GlobalTourSetting() {
                         </div>
                     </AccordionTrigger>
                     <AccordionContent className="w-full pb-0 font-alexandria">
-
                         <div className="mb-6">
                             <h3 className="text-[14px] text-[#666666] font-[700] mb-3 px-4 h-[54px] bg-[#E4E4E4] flex items-center">PHOTOS</h3>
                             <div className="w-full flex justify-center ">
@@ -225,7 +304,6 @@ export default function GlobalTourSetting() {
                                 </div>
                             </div>
                         </div>
-
 
                         <div className="mb-6">
                             <h3 className="text-[14px] text-[#666666] font-[700] mb-3 px-4 h-[54px] bg-[#E4E4E4] flex items-center">VIDEO</h3>

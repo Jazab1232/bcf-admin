@@ -18,7 +18,7 @@ import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import ImagePopup from '@/components/ImagePopup';
 import DownloadModal from './DownloadModal';
-import { DownloadFile } from '../fileManager';
+import { DownloadFile, ServiceCompletion } from '../fileManager';
 import { toast } from 'sonner';
 type Props = {
     orderData: Order | null;
@@ -173,6 +173,7 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
 
     const currentBookedService = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
 
+    console.log('currentBookedService', currentBookedService);
 
     const handleImageClick = (imageUrl: string) => {
         setSelectedImageUrl(imageUrl);
@@ -204,6 +205,22 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
 
         }
     };
+
+    useEffect(() => {
+        const checkServiceCompletion = async () => {
+            const token = localStorage.getItem("token");
+            const numberOfUploadedFiles = currentServiceFiles?.length ?? 0
+            console.log('numberOfUploadedFiles', numberOfUploadedFiles);
+
+            if (numberOfUploadedFiles >= (currentBookedService?.option.quantity ?? 1)) {
+                if (token && currentBookedService?.uuid && orderData?.uuid) {
+                    await ServiceCompletion(token, currentBookedService.uuid, true, orderData.uuid)
+                }
+            }
+        };
+        checkServiceCompletion();
+    }, [currentServiceFiles, currentService, currentBookedService, orderData])
+
     return (
         <div>
             <div className='w-full justify-between h-[65px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB] px-6' >
@@ -212,7 +229,12 @@ const Service: React.FC<Props> = ({ orderData, currentService }) => {
                         <Button onClick={() => fileInputRef.current?.click()} className={`w-[150px] md:w-[143px] h-[32px] md:h-[32px]  justify-center rounded-[6px] font-raleway border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[600] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}>Add File</Button>
                     }
                 </div>
-                <p className={`text-[16px] font-bold ${userType}-text`}>{currentService?.name}</p>
+                <div>
+                    <p className='flex flex-col items-center'><span className={`${userType}-text font-bold`}>{currentService ? currentService.name : ''}</span>
+                        <span className='text-[12px] text-[#7D7D7D]'>{currentBookedService?.option.title}</span>
+
+                    </p>
+                </div>
                 {dragging && (
                     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center pointer-events-none">
 
