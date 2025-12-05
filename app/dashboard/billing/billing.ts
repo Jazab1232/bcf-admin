@@ -13,7 +13,8 @@ export interface ServiceItem {
   service_name: string;
   amount: number;
   status: string;
-  related_invoices: ServiceInvoices[]; // Changed from 'invoices' to 'related_invoices'
+  related_invoices: ServiceInvoices[];
+  order_service_uuid: string;
 }
 
 export interface OrderSlots {
@@ -70,3 +71,63 @@ export const getBillings = async (): Promise<BillingItem[]> => {
   const json = await res.json();
   return json.data as BillingItem[];
 };
+
+export async function createQuickBilling(
+  order_uuid: number,
+  token: string,
+  url: string,
+  agent_uuid: string,
+  amount: number,
+  options?: {
+    serviceId?: string;
+    paymentType?: "full" | "service";
+    serviceName?: string;
+  }
+) {
+  try {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    let description = "Payment for voice service";
+    if (options?.paymentType === "service" && options?.serviceName) {
+      description = `Payment for ${options.serviceName} service`;
+    } else if (options?.paymentType === "full") {
+      description = `Full payment for Order #${order_uuid}`;
+    }
+
+    const body = {
+      agent_uuid,
+      url,
+      amount: amount,
+      currency: "USD",
+      order_id: order_uuid,
+      description: description,
+      service_id: options?.serviceId || null,
+      payment_type: options?.paymentType || "full",
+    };
+
+    const response = await fetch(`${API_URL}/agent/pay/create-session`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        "Cache-Control": "no-cache",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (data.success && data.url) {
+      window.location.href = data.url;
+    } else {
+      throw new Error(data.message || "Failed to create payment session");
+    }
+  } catch (error) {
+    console.error("Payment Error:", error);
+    alert("Something went wrong while creating payment. Please try again.");
+  }
+}

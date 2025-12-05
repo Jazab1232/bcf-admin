@@ -9,7 +9,7 @@ import { DropDownArrow } from "./Icons";
 import { ChevronDownIcon, Plus } from "lucide-react";
 import ServiceItem from "./ServiceItem";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
-import WorkAreaMap, { LatLng } from "./WorkAreaMap";
+import { LatLng } from "./WorkAreaMap";
 import FileUploader from "@/app/dashboard/file-manager/components/FileUploader";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
 import Image from "next/image";
@@ -26,7 +26,7 @@ export interface DaySchedule {
     is_twilight: boolean;
 }
 
-interface Services {
+export interface Services {
     uuid: string;
     name?: string;
     category?: { name: string };
@@ -150,6 +150,12 @@ interface WorkDetailProps {
     setmap_coordinates: React.Dispatch<React.SetStateAction<LatLng[]>>;
     workHours: WorkHoursData;
     setWorkHours: React.Dispatch<React.SetStateAction<WorkHoursData>>;
+    selectedServices: SelectedService[];
+    setSelectedServices: React.Dispatch<React.SetStateAction<SelectedService[]>>;
+    vendorServices: SelectedService[];
+    setVendorServices: React.Dispatch<React.SetStateAction<SelectedService[]>>;
+    syncEmailType: string;
+    setSyncEmailType: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface WorkHoursData {
@@ -177,13 +183,25 @@ interface Service {
     optionPrices: { [key: string]: number };
     optionTimes: { [key: string]: string };
 }
+export interface SelectedService {
+    uuid?: string;
+    service_id: string;
+    vendor_service_id?: string;
+    options: {
+        uuid?: string;
+        option_uuid: string,
+        vendor_price: number,
+        adjustment_time: string
+    }[]
+    service?: Services
+}
 const timeNeededOptions = [
-    'no adjustment',
-    '5 Minutes less',
-    '10 Minutes less',
-    '15 Minutes less',
-    '30 Minutes less',
-    '45 Minutes less',
+    { value: 0, label: 'no adjustment' },
+    { value: 5, label: '5 Minutes less' },
+    { value: 10, label: '10 Minutes less' },
+    { value: 15, label: '15 Minutes less' },
+    { value: 30, label: '30 Minutes less' },
+    { value: 45, label: '45 Minutes less' },
 ];
 
 const daysOfWeek = [
@@ -195,10 +213,41 @@ const daysOfWeek = [
     { key: 'sat', label: 'Saturday' },
     { key: 'sun', label: 'Sunday' },
 ];
+const TimeZoneOptions: { value: string; label: string }[] = [
+    // Canada
+    { value: "America/Vancouver", label: "Pacific Time (Vancouver, BC)" },
+    { value: "America/Edmonton", label: "Mountain Time (Edmonton, AB)" },
+    { value: "America/Regina", label: "Central Time (Regina, SK)" },
+    { value: "America/Winnipeg", label: "Central Time (Winnipeg, MB)" },
+    { value: "America/Toronto", label: "Eastern Time (Toronto, ON)" },
+    { value: "America/Halifax", label: "Atlantic Time (Halifax, NS)" },
+    { value: "America/St_Johns", label: "Newfoundland Time (St. John's, NL)" },
+    { value: "America/Whitehorse", label: "Yukon Time (Whitehorse, YT)" },
+    { value: "America/Yellowknife", label: "Mountain Time (Yellowknife, NT)" },
+    { value: "America/Iqaluit", label: "Eastern Time (Iqaluit, NU)" },
 
-const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPerKm,
-    fieldErrors, enableServiceArea, setEnableServiceArea, forceServiceArea, setForceServiceArea,
-    providerId, address, city, province, country, coords, setmap_coordinates, workHours, setWorkHours }: WorkDetailProps) => {
+    // USA
+    { value: "America/Los_Angeles", label: "Pacific Time (Los Angeles, CA)" },
+    { value: "America/Denver", label: "Mountain Time (Denver, CO)" },
+    { value: "America/Chicago", label: "Central Time (Chicago, IL)" },
+    { value: "America/New_York", label: "Eastern Time (New York, NY)" },
+    { value: "America/Anchorage", label: "Alaska Time (Anchorage, AK)" },
+    { value: "Pacific/Honolulu", label: "Hawaii Time (Honolulu, HI)" },
+
+    // International
+    { value: "UTC", label: "Coordinated Universal Time (UTC)" },
+    { value: "Europe/London", label: "Greenwich Mean Time (London, UK)" },
+    { value: "Europe/Paris", label: "Central European Time (Paris, FR)" },
+    { value: "Asia/Tokyo", label: "Japan Standard Time (Tokyo, JP)" },
+    { value: "Australia/Sydney", label: "Australian Eastern Time (Sydney, AU)" },
+];
+const VendorWorkHours = ({
+    currentUser, servicesData,
+    workHours, setWorkHours,
+    selectedServices, setSelectedServices,
+    setSyncEmailType, syncEmailType,
+    vendorServices
+}: WorkDetailProps) => {
     const [isAddingService, setIsAddingService] = useState(false);
     const [serviceId, setServiceId] = useState("");
     const [showTimeFields, setShowTimeFields] = useState(false);
@@ -206,13 +255,11 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
     const [breaks, setBreaks] = useState<Break[]>(currentUser?.additional_breaks || []);
     const [selectedBreak, setSelectedBreak] = useState<Break | undefined>(undefined);
     const { userType } = useAppContext()
-    const [services, setServices] = useState<Service[]>([]);
     const [files, setFiles] = useState<File[]>([]);
     const [tempOptionPrices, setTempOptionPrices] = useState<{ [key: string]: number }>({});
     const [tempOptionTimes, setTempOptionTimes] = useState<{ [key: string]: string }>({});
 
 
-    console.log('files', files);
 
 
     const handleDayToggle = (dayKey: string) => {
@@ -263,25 +310,22 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
         const selectedService = servicesData.find(s => s.uuid === sId);
         if (!selectedService) return;
 
-        const alreadyExists = services.some(s => s.serviceId === sId);
+        const alreadyExists = selectedServices.some(s => s.service_id === sId);
         if (alreadyExists) return;
 
-        const finalOptionPrices: { [key: string]: number } = {};
-        const finalOptionTimes: { [key: string]: string } = {};
+        // Create options array in the new format
+        const options = selectedService.product_options?.map(option => ({
+            option_uuid: option.uuid,
+            vendor_price: option.cost || 0,
+            adjustment_time: 'no adjustment'
+        })) || [];
 
-        selectedService.product_options?.forEach(option => {
-            finalOptionPrices[option.uuid] = option.cost || 0;
-            finalOptionTimes[option.uuid] = 'no adjustment';
-        });
-
-        const newService: Service = {
-            serviceId: sId,
-            product_options: selectedService.product_options || [],
-            optionPrices: finalOptionPrices,
-            optionTimes: finalOptionTimes
+        const newService: SelectedService = {
+            service_id: sId,
+            options
         };
 
-        setServices(prev => [...prev, newService]);
+        setSelectedServices(prev => [...prev, newService]);
         setServiceId("");
         setShowTimeFields(false);
         setIsAddingService(false);
@@ -292,19 +336,26 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
 
     const handleServiceChange = (
         index: number,
-        field: 'serviceId' | 'optionPrices' | 'optionTimes',
-        value: string | { [key: string]: number } | { [key: string]: string }
+        optionUuid: string,
+        field: 'vendor_price' | 'adjustment_time',
+        value: number | string
     ) => {
-        const updatedServices = [...services];
-        updatedServices[index] = {
-            ...updatedServices[index],
-            [field]: value,
-        };
-        setServices(updatedServices);
+        setSelectedServices(prev => {
+            const updatedServices = [...prev];
+            const service = updatedServices[index];
+
+            service.options = service.options.map(opt =>
+                opt.option_uuid === optionUuid
+                    ? { ...opt, [field]: value }
+                    : opt
+            );
+
+            return updatedServices;
+        });
     };
 
     const handleRemoveService = (index: number) => {
-        setServices(services.filter((_, i) => i !== index));
+        setSelectedServices(prev => prev.filter((_, i) => i !== index));
     };
 
 
@@ -461,12 +512,24 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                 <div className="mb-6">
                                     <div className="mb-6">
                                         <Label htmlFor="timezone" className="block mb-2">Time Zone</Label>
-                                        <Input
-                                            id="timezone"
+                                        <Select
                                             value={workHours.timezone}
-                                            onChange={(e) => handleChange('timezone', e.target.value)}
-                                            className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
-                                        />
+                                            onValueChange={(value) => handleChange('timezone', value)}
+                                        >
+                                            <SelectTrigger
+                                                id="timezone"
+                                                className="w-full h-[42px] bg-[#EEEEEE] data-[placeholder]:text-[#9ca3af] border-[1px] border-[#BBBBBB] mt-[10px] flex items-center justify-between px-3"
+                                            >
+                                                <SelectValue placeholder="Select a timezone" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {TimeZoneOptions.map((option) => (
+                                                    <SelectItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                     </div>
 
                                     <div className="w-full mb-6">
@@ -535,15 +598,15 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
 
                                             <div className="w-1/2">
                                                 <Select
-                                                    value={workHours.emailType}
-                                                    onValueChange={(value) => handleChange('emailType', value)}
+                                                    value={syncEmailType}
+                                                    onValueChange={(value) => setSyncEmailType(value)}
                                                 >
                                                     <SelectTrigger className="w-full">
                                                         <SelectValue placeholder="Select Email Type" />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="primaryEmail">Primary Email</SelectItem>
-                                                        <SelectItem value="secondaryEmail">Secondary Email</SelectItem>
+                                                        <SelectItem value="primary">Primary </SelectItem>
+                                                        <SelectItem value="secondary">Secondary </SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
@@ -651,7 +714,7 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                                                                 Time Adjustment
                                                                             </Label>
                                                                             <Select
-                                                                                value={tempOptionTimes[option.uuid] || 'no adjustment'}
+                                                                                value={tempOptionTimes[option.uuid] || '0'}
                                                                                 onValueChange={(value) => {
                                                                                     setTempOptionTimes(prev => ({
                                                                                         ...prev,
@@ -664,8 +727,8 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                                                                 </SelectTrigger>
                                                                                 <SelectContent>
                                                                                     {timeNeededOptions.map((opt, idx) => (
-                                                                                        <SelectItem key={idx} value={opt}>
-                                                                                            {opt}
+                                                                                        <SelectItem key={idx} value={String(opt.value)}>
+                                                                                            {opt.label}
                                                                                         </SelectItem>
                                                                                     ))}
                                                                                 </SelectContent>
@@ -683,26 +746,46 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                                     )}
 
                                     <div className='col-span-1'>
-                                        {services.length > 0 ? (
-                                            <div className="space-y-2 flex flex-col items-center">
-                                                {services.map((service, index) => (
-                                                    <ServiceItem
-                                                        key={index}
-                                                        index={index}
-                                                        service={service}
-                                                        servicesData={servicesData}
-                                                        onChange={handleServiceChange}
-                                                        onRemove={handleRemoveService}
-                                                    />
-                                                ))}
+                                        <div className='col-span-1'>
+                                            <div className='col-span-1'>
+                                                {selectedServices.length > 0 ? (
+                                                    <div className="space-y-2 flex flex-col items-center">
+                                                        {selectedServices.map((selectedService, index) => (
+                                                            <ServiceItem
+                                                                key={index}
+                                                                index={index}
+                                                                selectedService={selectedService}
+                                                                servicesData={servicesData}
+                                                                onChange={handleServiceChange}
+                                                                onRemove={handleRemoveService}
+                                                                currentUser={currentUser}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    !isAddingService && (
+                                                        <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+                                                            No services added yet. Click Add to get started.
+                                                        </div>
+                                                    )
+                                                )}
+                                                {vendorServices?.length > 0 && (
+                                                    <div className="space-y-2 flex flex-col items-center">
+                                                        {vendorServices.map((selectedService, index) => (
+                                                            <ServiceItem
+                                                                key={index}
+                                                                index={index}
+                                                                selectedService={selectedService}
+                                                                servicesData={servicesData}
+                                                                onChange={handleServiceChange}
+                                                                onRemove={handleRemoveService}
+                                                                currentUser={currentUser}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
-                                        ) : (
-                                            !isAddingService && (
-                                                <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
-                                                    No services added yet. Click Add to get started.
-                                                </div>
-                                            )
-                                        )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -717,20 +800,20 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                         TIME OFF
 
                         {/* Add button inside the trigger */}
-                            <div
-                                className="hidden capitalize group-data-[state=open]:flex  absolute right-[60px] items-right gap-x-[10px] cursor-pointer hover:underline hover:decoration-[#6BAE41]"
-                                onClick={(e) => {
+                        <div
+                            className="hidden capitalize group-data-[state=open]:flex  absolute right-[60px] items-right gap-x-[10px] cursor-pointer hover:underline hover:decoration-[#6BAE41]"
+                            onClick={(e) => {
                                 e.stopPropagation(); // stops accordion from toggling
                                 setIsBreakPopupOpen(true);
-                                }}
-                            >
-                                <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
-                                <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
-                            </div>
+                            }}
+                        >
+                            <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
+                            <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
+                        </div>
                     </AccordionTrigger>
                     <AccordionContent className="gap-4 flex flex-col items-center">
                         <div className="space-y-6 mt-[20px] w-full text-[#666666]">
-                            
+
 
                             <div className="">
                                 {breaks?.length === 0 ? (
@@ -814,47 +897,7 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                     </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="vendor" className='border-none'>
-                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
-                    <AccordionContent className="grid gap-4">
-                        <div className='w-full flex flex-col items-center'>
-                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
-                                <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
-                                    <div className='col-span-2'>
-                                        <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
-                                    </div>
-                                    <div className='col-span-2'>
-                                        <div>
-                                            <Label htmlFor="">Payment per kilometer</Label>
-                                            <Input
-                                                type="number"
-                                                value={paymentPerKm === '' ? '' : paymentPerKm}
-                                                min={0}
-                                                step="any"
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
 
-                                                    // Allow empty string to let user clear the input
-                                                    if (value === '') {
-                                                        setPaymentPerKm('');
-                                                    } else {
-                                                        const numeric = Number(value);
-                                                        if (!isNaN(numeric) && numeric >= 0) {
-                                                            setPaymentPerKm(numeric);
-                                                        }
-                                                    }
-                                                }}
-                                                className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                            />
-
-                                            {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </AccordionContent>
-                </AccordionItem>
                 <AccordionItem value="media" className='border-none'>
                     <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>Vendor Work</AccordionTrigger>
                     <AccordionContent className="grid gap-4">
@@ -894,45 +937,6 @@ const VendorWorkHours = ({ currentUser, servicesData, setPaymentPerKm, paymentPe
                     </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="service-area" className='border-none'>
-                    <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
-                    <AccordionContent className="grid gap-4">
-                        <div className='flex flex-col gap-y-4 py-[16px]'>
-                            <div className='pl-[18px] flex items-center gap-[10px]'>
-                                <Input
-                                    type='checkbox'
-                                    checked={enableServiceArea}
-                                    onChange={(e) => setEnableServiceArea(e.target.checked)}
-                                    className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                />
-                                <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                    Enable Service Area
-                                </p>
-                            </div>
-                            <div className='pl-[18px] flex items-center gap-[10px]'>
-                                <Input
-                                    type='checkbox'
-                                    checked={forceServiceArea}
-                                    onChange={(e) => setForceServiceArea(e.target.checked)}
-                                    className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                />
-                                <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
-                                    Force Service Area
-                                </p>
-                            </div>
-                            <WorkAreaMap
-                                providerId={providerId}
-                                address={address}
-                                city={city}
-                                province={province}
-                                country={country}
-                                coords={coords}
-                                setmap_coordinates={setmap_coordinates}
-                            />
-                        </div>
-
-                    </AccordionContent>
-                </AccordionItem>
 
             </Accordion>
         </div >

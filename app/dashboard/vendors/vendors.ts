@@ -1,3 +1,5 @@
+import { SelectedService } from "@/components/WorkHours";
+
 export interface VendorService {
   uuid?: string;
   service_id: string; // UUID of the selected service
@@ -67,10 +69,11 @@ export interface VendorPayload {
   company_banner?: File | null;
   company?: VendorCompany;
   settings?: VendorSettings;
-  services?: VendorService[];
+  services?: SelectedService[];
   addresses?: VendorAddress[];
   work_hours?: WorkHours;
   coordinates?: string;
+  payment_per_km?: number;
 }
 
 export interface FetchErrors {
@@ -143,22 +146,31 @@ function payloadToFormData(payload: VendorPayload): FormData {
         });
       } else if (key === "services") {
         value.forEach((service, index) => {
-          formData.append(
-            `${key}[${index}][service_id]`,
-            String(service.service_id)
-          );
-          formData.append(
-            `${key}[${index}][hourly_rate]`,
-            String(service.hourly_rate)
-          );
-          formData.append(
-            `${key}[${index}][time_needed]`,
-            String(service.time_needed)
-          );
+          formData.append(`services[${index}][service_id]`, String(service.service_id));
+
+          service.options.forEach((opt: { uuid?: string; option_uuid: string; vendor_price: number; adjustment_time: string }, optIndex: number) => {
+            formData.append(
+              `services[${index}][options][${optIndex}][option_uuid]`,
+              String(opt.option_uuid)
+            );
+            formData.append(
+              `services[${index}][options][${optIndex}][vendor_price]`,
+              String(opt.vendor_price)
+            );
+            formData.append(
+              `services[${index}][options][${optIndex}][adjustment_time]`,
+              String(opt.adjustment_time)
+            );
+          });
         });
-      } else if (key === "coordinates") {
+      }
+      else if (key === "coordinates") {
         formData.append(key, JSON.stringify(value));
       }
+      else if (key === "sync_email") {
+        formData.append(key, String(value));
+      }
+
     } else if (key === "work_hours") {
       Object.entries(value).forEach(([k, v]) => {
         if (Array.isArray(v) && k === "work_days") {
@@ -188,6 +200,15 @@ function payloadToFormData(payload: VendorPayload): FormData {
           } else {
             finalValue = String(v);
           }
+          formData.append(`${key}[${k}]`, finalValue);
+        }
+      });
+    } else if (key === "settings") {
+      Object.entries(value).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) {
+          const finalValue =
+            typeof v === "boolean" ? (v ? "1" : "0") : String(v);
+
           formData.append(`${key}[${k}]`, finalValue);
         }
       });
@@ -229,6 +250,7 @@ export async function Edit(
 ) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
+  console.log('payload', payload);
 
   const response = await fetch(`${API_URL}/vendors/${userId}`, {
     method: "POST",
@@ -522,6 +544,27 @@ export async function DeleteVendorBreak(uuid: string, token: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ _method: 'DELETE' }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to delete vendor break');
+  }
+
+  return data;
+}
+
+export async function DeleteVendorService(uuid: string, service_id: string, token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const response = await fetch(`${API_URL}/vendors/${uuid}/services/${service_id}`, {
     method: 'DELETE',
     headers: {
       'Authorization': `Bearer ${token}`,

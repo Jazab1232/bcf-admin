@@ -242,9 +242,6 @@ const OrderForm = () => {
         return false;
     };
 
-    console.log('active', active);
-    console.log('currentUser', currentUser);
-    console.log('selectedSlots from edit', selectedSlots);
     return (
         // <OrderProvider>
         <div className='font-alexandria'>

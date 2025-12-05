@@ -17,10 +17,13 @@ import {
 } from "@/components/ui/select";
 import BillingDialog from "@/components/BillingDialog";
 import { useAppContext } from "@/app/context/AppContext";
-import { BillingItem } from "./billing";
+import { BillingItem, createQuickBilling } from "./billing";
 import { getBillings } from "./billing";
 import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { OrderSlots } from "./billing";
+import { Button } from "@/components/ui/button";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 const Page = () => {
   const [billings, setBillings] = useState<BillingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,8 @@ const Page = () => {
   const [showAgain, setShowAgain] = useState(true);
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const { userType } = useAppContext();
-
+  const searchParams = useSearchParams();
+  const router = useRouter();
   // Filter states
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [agentFilter, setAgentFilter] = useState<string>("all");
@@ -43,6 +47,51 @@ const Page = () => {
   const toggleRow = (index: number) => {
     setExpandedRow(expandedRow === index ? null : index);
   };
+
+  useEffect(() => {
+    const sessionId = searchParams.get("session_id");
+    if (!sessionId) return; // no payment session to process
+
+    const processStripePayment = async () => {
+      toast.info("Processing your payment, please wait...");
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/stripe/session?session_id=${sessionId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+            },
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || result.error || "Payment processing failed"
+          );
+        }
+
+        toast.success("Payment processed successfully! ");
+
+        // remove session_id from URL
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("session_id");
+        router.replace(`?${params.toString()}`);
+      } catch (error) {
+        console.error("Stripe session error:", error);
+        toast.error(
+          error instanceof Error
+            ? error.message || "Unable to verify payment session."
+            : "Unable to verify payment session."
+        );
+      }
+    };
+
+    processStripePayment();
+  }, [searchParams, router]);
 
   useEffect(() => {
     const loadBillings = async () => {
@@ -62,7 +111,6 @@ const Page = () => {
 
   // Get unique values for filters
 
-
   const uniqueAgents = Array.from(
     new Set(billings.map((billing) => billing.agent_name).filter(Boolean))
   );
@@ -73,7 +121,6 @@ const Page = () => {
     if (statusFilter !== "all" && billing.status !== statusFilter) {
       return false;
     }
-
 
     // Agent filter
     if (agentFilter !== "all" && billing.agent_name !== agentFilter) {
@@ -133,6 +180,32 @@ const Page = () => {
     return `${start} - ${end} (${diffMin} minutes)`;
   };
 
+  const handlePay = async (
+    order_uuid: number,
+    agent_uuid: string,
+    amount: number,
+    options?: {
+      serviceId?: string;
+      paymentType?: "full" | "service";
+      serviceName?: string;
+    }
+  ) => {
+    try {
+      const token = localStorage.getItem("token");
+      const url = "/dashboard/billing";
+      await createQuickBilling(
+        order_uuid,
+        token ?? "",
+        url,
+        agent_uuid,
+        amount,
+        options
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <div>
       <div
@@ -142,12 +215,10 @@ const Page = () => {
         <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
           Billing ({filteredBillings.length})
         </p>
-
       </div>
 
       {/* Filters Section */}
       <div className="p-4  bg-gray-50 border-b">
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Status Filter */}
           <div>
@@ -255,7 +326,7 @@ const Page = () => {
               </TableRow>
             ) : (
               filteredBillings.map((billing, index) => {
-                console.log('billing', billing);
+                console.log("billing", billing);
 
                 const orderInvoiceUrl = getOrderInvoiceUrl(billing);
                 const address = billing.slots[0]
@@ -395,26 +466,58 @@ const Page = () => {
                                   >
                                     <div className="flex justify-between items-start">
                                       <div className="flex-1">
-                                        <div className="flex items-center gap-4 mb-2">
-                                          <p className="font-semibold text-gray-800">
-                                            {service.service_name}
-                                          </p>
-                                          <span
-                                            className={`px-2 py-1 text-xs rounded-full text-white
+                                        <div className="flex justify-between items-center">
+                                          <div className="flex items-center gap-4 mb-2">
+                                            <p className="font-semibold text-gray-800">
+                                              {service.service_name}
+                                            </p>
+                                            <span
+                                              className={`px-2 py-1 text-xs rounded-full text-white
                                               ${service.status ===
-                                                "completed" ||
-                                                service.status === "paid"
-                                                ? "bg-green-500"
-                                                : service.status === "pending"
-                                                  ? "bg-yellow-500"
-                                                  : service.status ===
-                                                    "cancelled"
-                                                    ? "bg-red-500"
-                                                    : "bg-gray-500"
-                                              }`}
-                                          >
-                                            {service.status}
-                                          </span>
+                                                  "completed" ||
+                                                  service.status === "paid"
+                                                  ? "bg-green-500"
+                                                  : service.status === "pending"
+                                                    ? "bg-yellow-500"
+                                                    : service.status ===
+                                                      "cancelled"
+                                                      ? "bg-red-500"
+                                                      : "bg-gray-500"
+                                                }`}
+                                            >
+                                              {service.status}
+                                            </span>
+                                          </div>
+                                          {service.status != "paid" && (
+                                            <Button
+                                              onClick={() =>
+                                                handlePay(
+                                                  billing.order_id,
+                                                  billing.agent_uuid ?? "",
+                                                  service.amount,
+                                                  {
+                                                    serviceId:
+                                                      service.order_service_uuid,
+                                                    serviceName:
+                                                      service.service_name ??
+                                                      "",
+                                                    paymentType: "service",
+                                                  }
+                                                )
+                                              }
+                                              className={`px-4 py-2 text-white rounded-md text-sm shadow transition-colors flex items-center justify-center min-w-[100px] bg-blue-500 cursor-pointer hover:bg-blue-600`}
+                                            >
+                                              Pay Now
+                                            </Button>
+                                          )}
+                                          {service.status === "paid" && (
+                                            <Button
+                                              disabled
+                                              className={`px-4 py-2 text-white rounded-md text-sm shadow transition-colors flex items-center justify-center min-w-[100px] bg-green-500 cursor-pointer hover:bg-green-600`}
+                                            >
+                                              Paid
+                                            </Button>
+                                          )}
                                         </div>
                                         <p className="text-sm text-gray-600">
                                           Amount:{" "}

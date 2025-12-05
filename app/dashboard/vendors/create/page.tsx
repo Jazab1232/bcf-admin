@@ -33,7 +33,6 @@ import {
   GetServices,
   VendorAddress,
   VendorPayload,
-  VendorService,
   VendorSettings,
   WorkHours,
 } from "../vendors";
@@ -50,10 +49,10 @@ import {
   DeleteCard,
   GetPaymentMethod,
 } from "../../global-settings/global-settings";
-import { LatLng } from "@/components/WorkAreaMap";
+import WorkAreaMap, { LatLng } from "@/components/WorkAreaMap";
 import useUnsavedChangesWarning from "@/app/hooks/useUnsavedChangesWarning";
 import { useUnsaved } from "@/app/context/UnsavedContext";
-import VendorWorkHours, { WorkHoursData } from "@/components/WorkHours";
+import VendorWorkHours, { SelectedService, WorkHoursData } from "@/components/WorkHours";
 interface VendorCompany {
   company_name: string;
   company_website: string;
@@ -93,7 +92,7 @@ type CurrentUser = {
   avatar_url?: string;
   company?: VendorCompany;
   settings?: VendorSettings;
-  vendor_services?: VendorService[];
+  vendor_services?: SelectedService[];
   addresses?: VendorAddress[];
   work_hours?: WorkHours;
   coordinates?: string[];
@@ -115,11 +114,11 @@ const daysOfWeek = [
 ];
 function convertIanaToDisplay(ianaTimezone?: string): string {
   const displayMap: { [key: string]: string } = {
-    "America/Edmonton": "(GMT-06:00) Mountain Time - Edmonton",
-    "America/Denver": "(GMT-07:00) Mountain Time",
-    "America/Los_Angeles": "(GMT-08:00) Pacific Time",
-    "America/New_York": "(GMT-05:00) Eastern Time",
-    "America/Halifax": "(GMT-04:00) Atlantic Time",
+    "America/Edmonton": "America/Edmonton",
+    "America/Denver": "America/Denver",
+    "America/Los_Angeles": "America/Los_Angeles",
+    "America/New_York": "America/New_York",
+    "America/Halifax": "America/Halifax",
   };
 
   // If no timezone provided, return a sensible default
@@ -213,20 +212,21 @@ const VendorForm = () => {
     googleSyncEnabled: false,
     emailType: "",
   });
+  console.log('timeZoneOptions', timeZoneOptions);
 
-  console.log('workHours', workHours);
 
 
   // const [serviceId, setServiceId] = useState("");
   // const [hourlyRate, setHourlyRate] = useState<number | ''>('');
   // const [timeNeeded, setTimeNeeded] = useState("");
-  // const [services, setServices] = useState<{ serviceId: string; hourlyRate: number; timeNeeded: string; }[]>([]);
+  const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
+  const [vendorServices, setVendorServices] = useState<SelectedService[]>([]);
   const [servicesData, setServicesData] = useState<Services[]>([]);
   const [openPaymentDialog, setOpenPaymentDialog] = useState(false);
   const [cards, setCards] = useState<PaymentCard[]>([]);
   const [map_coordinates, setmap_coordinates] = useState<LatLng[]>([]);
   const [isStripeLoading, setIsStripeLoading] = useState(false);
-  console.log(timeZoneOptions);
+  console.log("vendorServices", vendorServices);
 
   const { userType } = useAppContext();
   const { isDirty, setIsDirty } = useUnsaved();
@@ -475,21 +475,18 @@ const VendorForm = () => {
         setCompanyWebsite(currentUser.company.company_website || "");
       }
 
-      // Work hours
-      if (currentUser.work_hours) {
-        // setStartTime(formatTime(currentUser.work_hours.start_time || ""));
-        // setEndTime(formatTime(currentUser.work_hours.end_time || ""));
-        console.log("workweekkkk", currentUser.work_hours.work_days);
-        //setWorkWeek(currentUser.work_hours.work_days);
-        // setRepeat(
-        //   typeof currentUser.work_hours.repeat_weekly === "string"
-        //     ? currentUser.work_hours.repeat_weekly
-        //     : ""
-        // );
-        // setCommuteTime(`${currentUser.work_hours.commute_minutes} Minutes`);
-        // setTimeZone(currentUser.work_hours.timezone || "");
-        // setBreakStartTime(formatTime(currentUser.work_hours.break_start || ""));
-        // setBreakEndTime(formatTime(currentUser.work_hours.break_end || ""));
+      if (currentUser.vendor_services) {
+        const transformedServices: SelectedService[] = currentUser.vendor_services.map(vs => ({
+          service_id: vs.service?.uuid || '',
+          vendor_service_id: vs.uuid,
+          options: vs.options?.map(opt => ({
+            option_uuid: opt.uuid ?? '',
+            vendor_price: Number(opt.vendor_price) || 0,
+            adjustment_time: 'no adjustment'
+          })) || []
+        }));
+
+        setVendorServices(transformedServices);
       }
       if (currentUser?.work_hours?.work_days) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -506,8 +503,8 @@ const VendorForm = () => {
           day: dayObj.day, // 'mon', 'tue', etc.
           start_time: dayObj.start_time || "08:00",
           end_time: dayObj.end_time || "17:00",
-          is_off: dayObj.is_off === "1" || dayObj.is_off === true, // Convert string "1"/"0" to boolean
-          is_twilight: dayObj.is_twilight === "1" || dayObj.is_twilight === true // Convert string "1"/"0" to boolean
+          is_off: dayObj.is_off === "1" || dayObj.is_off === true,
+          is_twilight: dayObj.is_twilight === "1" || dayObj.is_twilight === true,
         }));
 
         // Update the workHours state
@@ -528,23 +525,7 @@ const VendorForm = () => {
         // );
         // setWorkWeek(capitalized);
       }
-      if (currentUser.vendor_services) {
-        const firstService = currentUser.vendor_services[0];
-        if (firstService?.uuid) {
-          // setVendorServicesId(firstService.uuid);
-        }
-      }
-      // Services
-      if (currentUser.vendor_services) {
-        // const formattedServices = currentUser.vendor_services
-        //     .filter(s => s.service?.uuid) // only include entries with service.uuid
-        //     .map(s => ({
-        //         serviceId: s.service!.uuid, // non-null because we filtered above
-        //         hourlyRate: Number(s.hourly_rate),
-        //         timeNeeded: `${s.time_needed} Minutes`,
-        //     }));
-        // setServices(formattedServices);
-      }
+
       setShowVendorName(currentUser.name_on_booking);
       setAdminReviewRequired(currentUser.review_files);
       setIsEnableGoogle(currentUser.sync_google_calendar);
@@ -697,13 +678,14 @@ const VendorForm = () => {
           commute_minutes: workHours.commuteTime,
           repeat_weekly: workHours.repeat ? "1" : "0"
         },
-
-        company: {
-          name: companyName,
-          website: formattedWebsite,
-          // company_logo: companyLogoFile,
-          // company_banner: companyBannerFile
-        },
+        payment_per_km: Number(paymentPerKm),
+        services: selectedServices,
+        // company: {
+        //   name: companyName,
+        //   website: formattedWebsite,
+        //   // company_logo: companyLogoFile,
+        //   // company_banner: companyBannerFile
+        // },
 
         // services: services.map(s => ({
         //     uuid: vendorServicesId,
@@ -739,6 +721,9 @@ const VendorForm = () => {
       if (idToUse) {
         // Add _method: 'PUT' to payload for method override
         const updatedPayload = { ...payload, _method: "PUT" };
+
+        console.log('updatedPayload', updatedPayload);
+
         await Edit(idToUse, updatedPayload, token);
         setIsLoading(true);
         setIsDirty(false);
@@ -1751,25 +1736,94 @@ const VendorForm = () => {
                           </div>
                           <hr className="bg-[#666666] col-span-2" />
                         </div>
-                        {/* <div className='flex items-center justify-center'>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setOpenCloseDialog(true)}
-                                                        className="px-4 font-raleway py-2 bg-white text-sm font-semibold h-full w-[130px] text-[#E06D5E] border border-[#E06D5E]"
-                                                    >
-                                                        Close Account
-                                                    </button>
-                                                    <CloseDialog
-                                                        open={openCloseDialog}
-                                                        setOpen={setOpenCloseDialog}
-                                                        onConfirm={confirmAndExecute}
-                                                    />
-                                                </div> */}
                       </div>
                     </div>
                   </AccordionContent>
                 </AccordionItem>
+
+
               )}
+              <AccordionItem value="vendor" className='border-none'>
+                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
+                <AccordionContent className="grid gap-4">
+                  <div className='w-full flex flex-col items-center'>
+                    <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                      <div className='grid grid-cols-2 gap-[16px] py-[32px]'>
+                        <div className='col-span-2'>
+                          <p className='text-sm font-normal text-[#666666]'>Set rate for all vendors commute reimbursement value.</p>
+                        </div>
+                        <div className='col-span-2'>
+                          <div>
+                            <Label htmlFor="">Payment per kilometer</Label>
+                            <Input
+                              type="number"
+                              value={paymentPerKm === '' ? '' : paymentPerKm}
+                              min={0}
+                              step="any"
+                              onChange={(e) => {
+                                const value = e.target.value;
+
+                                // Allow empty string to let user clear the input
+                                if (value === '') {
+                                  setPaymentPerKm('');
+                                } else {
+                                  const numeric = Number(value);
+                                  if (!isNaN(numeric) && numeric >= 0) {
+                                    setPaymentPerKm(numeric);
+                                  }
+                                }
+                              }}
+                              className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                            />
+
+                            {fieldErrors.payment_per_km && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.payment_per_km[0]}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="service-area" className='border-none'>
+                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>SERVICE AREA</AccordionTrigger>
+                <AccordionContent className="grid gap-4">
+                  <div className='flex flex-col gap-y-4 py-[16px]'>
+                    <div className='pl-[18px] flex items-center gap-[10px]'>
+                      <Input
+                        type='checkbox'
+                        checked={enableServiceArea}
+                        onChange={(e) => setEnableServiceArea(e.target.checked)}
+                        className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                      />
+                      <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                        Enable Service Area
+                      </p>
+                    </div>
+                    <div className='pl-[18px] flex items-center gap-[10px]'>
+                      <Input
+                        type='checkbox'
+                        checked={forceServiceArea}
+                        onChange={(e) => setForceServiceArea(e.target.checked)}
+                        className='h-[16px] w-[16px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
+                      />
+                      <p className='text-[16px] font-normal text-[#666666] mt-[12px]'>
+                        Force Service Area
+                      </p>
+                    </div>
+                    <WorkAreaMap
+                      providerId={idToUse}
+                      address={companyAddress}
+                      city={companyCity}
+                      province={companyProvince}
+                      country={companyCountry}
+                      coords={map_coordinates}
+                      setmap_coordinates={setmap_coordinates}
+                    />
+                  </div>
+
+                </AccordionContent>
+              </AccordionItem>
+
             </Accordion>
           </form>
         )}
@@ -1798,6 +1852,12 @@ const VendorForm = () => {
             setmap_coordinates={setmap_coordinates}
             workHours={workHours}
             setWorkHours={setWorkHours}
+            selectedServices={selectedServices}
+            setSelectedServices={setSelectedServices}
+            setSyncEmailType={setSyncEmailType}
+            syncEmailType={syncEmailType}
+            vendorServices={vendorServices}
+            setVendorServices={setVendorServices}
           />
         )}
       </div>

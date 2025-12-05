@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { addVendorBreak, updateVendorBreak } from '../calendar';
 import { toast } from 'sonner';
 import { CurrentUser } from '@/components/WorkHours';
+import GooglePlacesAutocomplete from './AutoCompleteInput';
 
 interface Break {
     id?: number;
@@ -157,12 +158,20 @@ export default function AddBreakPopup({
     const [selectedValue, setSelectedValue] = useState<string>('Paid_time_off');
     const [address, setAddress] = useState('');
     const { userType } = useAppContext();
-
     const options = [
         { value: 'Paid_time_off', title: 'Paid Time Off' },
         { value: 'unpaid_time_off', title: 'Unpaid Time Off' },
     ];
-    //('currentBreak', currentBreak);
+    const [customStyles] = useState({
+        input: '',
+        suggestions: ' border-gray-400'
+    });
+
+    const GOOGLE_API_KEY = 'AIzaSyAhveaQIMPOQqMhtLb05Gy9axsvm0a5t5Y';
+
+    const handleAddressChange = (value: string) => {
+        setAddress(value);
+    };
 
 
     useEffect(() => {
@@ -181,39 +190,39 @@ export default function AddBreakPopup({
         }
     }, [userType, vendorData, popupType, currentBreak?.uuid, currentBreak?.vendor_id]);
 
-useEffect(() => {
-    if (currentBreak) {
-        setTitle(currentBreak.title);
-        
-        // Check if it's a Break type by looking for start_time/end_time properties
-        const isBreakType = 'start_time' in currentBreak;
-        
-        if (isBreakType) {
-            // This is a Break type with start_date/end_date and start_time/end_time
-            if (currentBreak.start_date) setFromDate(new Date(currentBreak.start_date));
-            if (currentBreak.end_date) setToDate(new Date(currentBreak.end_date));
-            setFromTime(currentBreak.start_time || '09:00');
-            setToTime(currentBreak.end_time || '10:00');
+    useEffect(() => {
+        if (currentBreak) {
+            setTitle(currentBreak.title);
+
+            // Check if it's a Break type by looking for start_time/end_time properties
+            const isBreakType = 'start_time' in currentBreak;
+
+            if (isBreakType) {
+                // This is a Break type with start_date/end_date and start_time/end_time
+                if (currentBreak.start_date) setFromDate(new Date(currentBreak.start_date));
+                if (currentBreak.end_date) setToDate(new Date(currentBreak.end_date));
+                setFromTime(currentBreak.start_time || '09:00');
+                setToTime(currentBreak.end_time || '10:00');
+            } else {
+                // This is a CalendarEvent type with start/end dates
+                const breakAsEvent = currentBreak as CalendarEvent;
+                setFromDate(new Date(breakAsEvent.start));
+                setToDate(new Date(breakAsEvent.end));
+                setFromTime(format(new Date(breakAsEvent.start), 'HH:mm'));
+                setToTime(format(new Date(breakAsEvent.end), 'HH:mm'));
+            }
+
+            setAddress(currentBreak.address || '');
         } else {
-            // This is a CalendarEvent type with start/end dates
-            const breakAsEvent = currentBreak as CalendarEvent;
-            setFromDate(new Date(breakAsEvent.start));
-            setToDate(new Date(breakAsEvent.end));
-            setFromTime(format(new Date(breakAsEvent.start), 'HH:mm'));
-            setToTime(format(new Date(breakAsEvent.end), 'HH:mm'));
+            setTitle('');
+            setFromDate(new Date());
+            setToDate(new Date());
+            setFromTime('09:00');
+            setToTime('10:00');
+            setAddress('');
+            setSelectedVendor(null);
         }
-        
-        setAddress(currentBreak.address || '');
-    } else {
-        setTitle('');
-        setFromDate(new Date());
-        setToDate(new Date());
-        setFromTime('09:00');
-        setToTime('10:00');
-        setAddress('');
-        setSelectedVendor(null);
-    }
-}, [currentBreak]);
+    }, [currentBreak]);
     const updateVendorBreakInUI = (updatedBreak: Break) => {
 
         if (!setVendorData || !updatedBreak?.uuid) return;
@@ -294,8 +303,8 @@ useEffect(() => {
                 });
             }
 
-                onAddBreak(response.data);
-            
+            onAddBreak(response.data);
+
 
             toast.success(currentBreak ? 'Break updated successfully' : 'Break added successfully');
         } catch (error) {
@@ -446,11 +455,21 @@ useEffect(() => {
 
                     {/* ✅ Address */}
                     <Label>Address</Label>
-                    <Input
+                    {/* <Input
                         className="bg-white h-[42px] border-[#BBBBBB]"
                         placeholder="Enter Address"
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
+                    /> */}
+
+                    <GooglePlacesAutocomplete
+                        apiKey={GOOGLE_API_KEY}
+                        placeholder="Type address here..."
+                        value={address}
+                        onChange={handleAddressChange}
+                        className="w-full"
+                        inputClassName={customStyles.input}
+                        suggestionsContainerClassName={customStyles.suggestions}
                     />
                 </div>
 

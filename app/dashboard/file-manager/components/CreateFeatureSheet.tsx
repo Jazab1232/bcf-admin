@@ -41,6 +41,8 @@ import BcfpStandard19 from "./BcfpStandard19";
 import BcfpStandard20 from "./BcfpStandard20";
 import BcfpStandard21 from "./BcfpStandard21";
 import BcfpStandard22 from "./BcfpStandard22";
+import BcfpStandard23 from "./BcfpStandard23";
+import BcfpStandard24 from "./BcfpStandard24";
 import { useAppContext } from "@/app/context/AppContext";
 
 interface TourSettingProps {
@@ -73,11 +75,11 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     { id: "BCFPStandard7", type: "listing", url: 'BcfpStandard7' },
     { id: "BCFPStandard8", type: "listing", url: 'BcfpStandard8' },
     { id: "BCFPStandard9", type: "listing", url: 'BcfpStandard9' },
-    { id: "BCFPStandard10", type: "tabloid", url: 'BcfpStandard10' },
-    { id: "BCFPStandard11", type: "tabloid", url: 'BcfpStandard11' },
-    { id: "BCFPStandard12", type: "tabloid", url: 'BcfpStandard12' },
+    { id: "BCFPStandard10", type: "listing", url: 'BcfpStandard10' },
+    { id: "BCFPStandard11", type: "listing", url: 'BcfpStandard11' },
+    { id: "BCFPStandard12", type: "listing", url: 'BcfpStandard12' },
     { id: "BCFPStandard13", type: "tabloid", url: 'BcfpStandard13' },
-    { id: "BCFPStandard14", type: "tabloid", url: 'BcfpStandard14' },
+    { id: "BCFPStandard14", type: "listing", url: 'BcfpStandard14' },
     { id: "BCFPStandard15", type: "tabloid", url: 'BcfpStandard15' },
     { id: "BCFPStandard16", type: "tabloid", url: 'BcfpStandard16' },
     { id: "BCFPStandard17", type: "tabloid", url: 'BcfpStandard17' },
@@ -86,6 +88,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     { id: "BCFPStandard20", type: "tabloid", url: 'BcfpStandard20' },
     { id: "BCFPStandard21", type: "tabloid", url: 'BcfpStandard21' },
     { id: "BCFPStandard22", type: "tabloid", url: 'BcfpStandard22' },
+    { id: "BCFPStandard23", type: "listing", url: 'BcfpStandard23' },
+    { id: "BCFPStandard24", type: "listing", url: 'BcfpStandard24' },
   ];
 
 
@@ -215,6 +219,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
     "BCFPStandard20",
     "BCFPStandard21",
     "BCFPStandard22",
+    "BCFPStandard23",
+    "BCFPStandard24",
     ...uploadedPdfs.map(pdf => pdf.name)
   ];
 
@@ -646,6 +652,8 @@ const CreateFeatureSheet = ({ orderData }: TourSettingProps) => {
                   {selectedTemplate === "BCFPStandard20" && <BcfpStandard20 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard21" && <BcfpStandard21 orderData={orderData || null} />}
                   {selectedTemplate === "BCFPStandard22" && <BcfpStandard22 orderData={orderData || null} />}
+                  {selectedTemplate === "BCFPStandard23" && <BcfpStandard23 orderData={orderData || null} />}
+                  {selectedTemplate === "BCFPStandard24" && <BcfpStandard24 orderData={orderData || null} />}
                 </div>
               </AccordionContent>
             </AccordionItem>

@@ -23,7 +23,7 @@ import {
 import DropdownActions from "../../../../components/DropdownActions";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { VendorData } from "@/components/QuickViewCard";
-import { Order, Slot } from "../page";
+import { Order } from "../page";
 import { useRouter } from "next/navigation";
 import { useOrderContext } from "../context/OrderContext";
 import { useAppContext } from "@/app/context/AppContext";
@@ -46,7 +46,7 @@ interface OrderTableProps {
 }
 
 
-export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
+export default function OrderTable({ OrderData, onDelete, onQuickView1, loading, error }: OrderTableProps) {
     const router = useRouter();
     const { userType } = useAppContext();
     const {
@@ -101,71 +101,72 @@ export default function OrderTable({ onQuickView, OrderData, onDelete, onQuickVi
                 );
             },
         },
-
-        {
-            accessorKey: "property_location",
-            header: "LOCATION",
-            cell: ({ row }) => {
-                const location = row.original.property_location;
-                return (
-                    <div className="text-[#666666]">
-                        {location}
-                    </div>
-                );
-            },
-        },
+        // {
+        //     accessorKey: "property_location",
+        //     header: "LOCATION",
+        //     cell: ({ row }) => {
+        //         const location = row.original.property_location;
+        //         return (
+        //             <div className="text-[#666666]">
+        //                 {location}
+        //             </div>
+        //         );
+        //     },
+        // },
         {
             accessorKey: "property_address",
             header: "ADDRESS",
             cell: ({ row }) => {
                 const address = row.original.property_address;
+                const location = row.original.property_location;
+
                 return (
                     <div className="text-[#666666]">
-                        {address}
+                        {`${address}, ${location}`}
                     </div>
                 );
             },
         },
-        {
-            accessorKey: "vendor",
-            header: "VENDOR",
-            cell: ({ row }) => {
-                const slots: Slot[] = row.original.slots ?? [];
+        // {
+        //     accessorKey: "vendor",
+        //     header: "VENDOR",
+        //     cell: ({ row }) => {
+        //         const slots: Slot[] = row.original.slots ?? [];
 
-                // Use Map to ensure unique vendors by UUID
-                const uniqueVendorsMap = new Map<string, Slot["vendor"]>();
+        //         // Use Map to ensure unique vendors by UUID
+        //         const uniqueVendorsMap = new Map<string, Slot["vendor"]>();
 
-                slots.forEach((slot) => {
-                    const vendor = slot.vendor;
-                    if (vendor?.uuid) {
-                        uniqueVendorsMap.set(vendor.uuid, vendor);
-                    }
-                });
+        //         slots.forEach((slot) => {
+        //             const vendor = slot.vendor;
+        //             if (vendor?.uuid) {
+        //                 uniqueVendorsMap.set(vendor.uuid, vendor);
+        //             }
+        //         });
 
-                const uniqueVendors = Array.from(uniqueVendorsMap.values());
+        //         const uniqueVendors = Array.from(uniqueVendorsMap.values());
 
-                return (
-                    <div className={`flex flex-wrap gap-x-1 ${userType}-text`}>
-                        {uniqueVendors.map((vendor, index) => {
-                            const fullName = `${vendor.first_name ?? ""} ${vendor.last_name ?? ""}`.trim();
-                            return (
-                                <span
-                                    key={vendor.uuid}
-                                    className="cursor-pointer hover:underline"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onQuickView("vendor", vendor);
-                                    }}
-                                >
-                                    {fullName}
-                                    {index < uniqueVendors.length - 1 && ', '}
-                                </span>
-                            );
-                        })}
-                    </div>
-                );
-            }
-        },
+        //         return (
+        //             <div className={`flex flex-wrap gap-x-1 ${userType}-text`}>
+        //                 {uniqueVendors.map((vendor, index) => {
+        //                     const fullName = `${vendor.first_name ?? ""} ${vendor.last_name ?? ""}`.trim();
+        //                     return (
+        //                         <span
+        //                             key={vendor.uuid}
+        //                             className="cursor-pointer hover:underline"
+        //                             onClick={(e) => {
+        //                                 e.stopPropagation();
+        //                                 onQuickView("vendor", vendor);
+        //                             }}
+        //                         >
+        //                             {fullName}
+        //                             {index < uniqueVendors.length - 1 && ', '}
+        //                         </span>
+        //                     );
+        //                 })}
+        //             </div>
+        //         );
+        //     }
+        // },
         {
             accessorKey: "agent",
             header: "AGENT",
