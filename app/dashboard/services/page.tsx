@@ -114,7 +114,6 @@ const Page = () => {
       });
   }, []);
 
-  console.log('servicesData', servicesData);
 
   return (
     <ProtectedAdminRoute>

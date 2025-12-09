@@ -17,9 +17,73 @@ import {
 } from "@/components/ui/select";
 import { useAppContext } from "@/app/context/AppContext";
 import DropdownActions from "@/components/DropdownActions";
+import { Button } from "@/components/ui/button"; // Add this import
 
 // --- Static Mock Data ---
 const matterports = [
+    {
+        agentName: "Musawar Ahmed",
+        orderNumber: "#0001",
+        address: "1212 Hotel Avenue, New Westminster, BC",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "ACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Muneeb Tariq",
+        orderNumber: "#0002",
+        address: "124 Hudson Ave",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "INACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Mudasar Ijaz",
+        orderNumber: "#0003",
+        address: "76 Park Place",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "ACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Musawar Ahmed",
+        orderNumber: "#0004",
+        address: "54th Street SE",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "INACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Jacob Jacob",
+        orderNumber: "#0005",
+        address: "16 Yard Road",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "ACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Mudasar Ijaz",
+        orderNumber: "#0006",
+        address: "88 Maple Lane",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "INACTIVE",
+        renewal: "RENEW",
+    },
+    {
+        agentName: "Muneeb Tariq",
+        orderNumber: "#0007",
+        address: "88 Maple Lane",
+        reminderDate: "Mar 14, 2025",
+        renewalDate: "Mar 28, 2025",
+        status: "INACTIVE",
+        renewal: "RENEW",
+    },
     {
         agentName: "Musawar Ahmed",
         orderNumber: "#0001",
@@ -96,6 +160,10 @@ const MatterportPage = () => {
     const [addressFilter, setAddressFilter] = useState<string>("");
     const { userType } = useAppContext();
 
+    // Add pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+
     const filteredData = useMemo(() => {
         let result = matterports;
 
@@ -119,6 +187,12 @@ const MatterportPage = () => {
 
         return result;
     }, [filter, addressFilter]);
+
+    // Calculate paginated data
+    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedData = filteredData.slice(startIndex, endIndex);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -228,14 +302,14 @@ const MatterportPage = () => {
                     </TableHeader>
 
                     <TableBody>
-                        {filteredData.length === 0 ? (
+                        {paginatedData.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={7} className="text-center py-4">
                                     No records found.
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            filteredData.map((item, index) => (
+                            paginatedData.map((item, index) => (
                                 <TableRow key={index} className="!h-[60px]">
                                     <TableCell className="text-[15px] py-[10px] font-[400] text-[#4290E9] pl-[20px]">
                                         {item.agentName}
@@ -280,6 +354,56 @@ const MatterportPage = () => {
                     </TableBody>
                 </Table>
             </div>
+
+            {/* Add pagination UI */}
+            {filteredData.length > 0 && (
+                <div className="flex items-center justify-between px-4 py-3 border-t">
+                    <div className="text-sm text-[#666666]">
+                        Showing {paginatedData.length} of {filteredData.length} Matterports
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                            disabled={currentPage === 1}
+                            className="text-[#666666]"
+                        >
+                            Previous
+                        </Button>
+                        <div className="flex items-center gap-1">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                                (page) => (
+                                    <Button
+                                        key={page}
+                                        variant={currentPage === page ? "default" : "outline"}
+                                        size="sm"
+                                        onClick={() => setCurrentPage(page)}
+                                        className={`min-w-[40px] ${currentPage === page
+                                            ? `${userType}-bg text-white`
+                                            : "text-[#666666]"
+                                            }`}
+                                    >
+                                        {page}
+                                    </Button>
+                                )
+                            )}
+                        </div>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                            }
+                            disabled={currentPage === totalPages}
+                            className="text-[#666666]"
+                        >
+                            Next
+                        </Button>
+                    </div>
+                </div>
+            )}
+
         </div>
     );
 };

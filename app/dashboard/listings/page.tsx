@@ -6,6 +6,8 @@ import Link from "next/link";
 import { DeleteListing, GetListing } from "./listing";
 import { toast } from "sonner";
 import { useAppContext } from "@/app/context/AppContext";
+import { List } from "lucide-react";
+import KanbanViewCard from "./components/KanbanViewCard";
 type Service = {
   id: number;
   uuid: string;
@@ -38,12 +40,12 @@ interface Order {
   km_price: string;
   est_time: string;
   order_status:
-    | "Processing"
-    | "In Progress"
-    | "Pending"
-    | "Completed"
-    | "Cancelled"
-    | "On Hold";
+  | "Processing"
+  | "In Progress"
+  | "Pending"
+  | "Completed"
+  | "Cancelled"
+  | "On Hold";
   payment_status: "PAID" | "UNPAID";
   property_address: string;
   property_location: string;
@@ -99,6 +101,7 @@ export interface Listings {
   created_at?: Date;
   status?: boolean;
   orders?: Order[];
+  tour_activated?: boolean
 }
 
 const Page = () => {
@@ -106,15 +109,16 @@ const Page = () => {
   const [showCard, setShowCard] = React.useState(false);
   const [countListing, setCountListing] = useState();
   const [type, setType] = React.useState("");
-  console.log(type);
   const [listingsData, setListingsData] = useState<Listings[]>([]);
   const [selectedData, setSelectedData] = useState<Listings | null>(null);
   const [selectedData1, setSelectedData1] = useState<AgentData>();
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
+  const [activeView, setActiveView] = useState('kanban');
 
-  console.log("listingsData", listingsData);
-
+  const handleViewChange = (view: string) => {
+    setActiveView(view);
+  };
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -158,7 +162,7 @@ const Page = () => {
     }
   };
   return (
-    <div>
+    <div className="bg-[#F2F2F2]">
       <div
         className="w-full  h-[80px] bg-[#E4E4E4] font-alexandria  z-10 relative  flex justify-between px-[20px] items-center"
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
@@ -166,50 +170,99 @@ const Page = () => {
         <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
           Listings ({countListing})
         </p>
-        {userType !== "vendor" && (
-          <Link
-            href={"/dashboard/listings/create"}
-            className={`w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] ${userType}-text flex gap-[5px] justify-center items-center ${userType}-button hover-${userType}-bg`}
-          >
-            + New Listing
-          </Link>
-        )}
+        <div className="flex justify-end items-center gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex bg-white rounded-lg p-1 gap-2 border border-gray-300">
+              <button
+                onClick={() => handleViewChange('listings')}
+                className={`p-2 rounded-md transition-all ${activeView === 'listings' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'}`}
+                title="Listings View"
+              >
+                <List className="w-5 h-5" />
+              </button>
+
+              <button
+                onClick={() => handleViewChange('kanban')}
+                className={`p-2 rounded-md transition-all ${activeView === 'kanban' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'}`}
+                title="Kanban View"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          {userType !== "vendor" && (
+            <Link
+              href={"/dashboard/listings/create"}
+              className={`w-[110px] rounded-[6px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[16px] font-[400] ${userType}-text flex gap-[5px] justify-center items-center ${userType}-button hover-${userType}-bg`}
+            >
+              + New Listing
+            </Link>
+          )}
+        </div>
       </div>
 
       <>
-        <div className="w-full">
-          <ListingsTable
-            data={listingsData}
-            setListingsData={setListingsData}
-            onQuickView={(selectedType, data) => {
-              setShowCard(true);
-              setType(selectedType);
-              setSelectedData(data);
-            }}
-            onQuickView1={(selectedType, data) => {
-              setShowCard(true);
-              setType(selectedType);
-              setSelectedData1(data);
-            }}
-            onDelete={handleDelete}
-            loading={loading}
-            error={error}
-          />
-          {type === "agent" && showCard && selectedData1 && (
-            <QuickViewCard
-              type="agent"
-              data={selectedData1}
-              onClose={() => setShowCard(false)}
+        {activeView === 'listings' && (
+          <div className="w-full">
+            <ListingsTable
+              data={listingsData}
+              setListingsData={setListingsData}
+              onQuickView={(selectedType, data) => {
+                setShowCard(true);
+                setType(selectedType);
+                setSelectedData(data);
+              }}
+              onQuickView1={(selectedType, data) => {
+                setShowCard(true);
+                setType(selectedType);
+                setSelectedData1(data);
+              }}
+              onDelete={handleDelete}
+              loading={loading}
+              error={error}
             />
-          )}
-          {type === "listing" && showCard && selectedData && (
-            <QuickViewCard
-              type="listing"
-              data={selectedData}
-              onClose={() => setShowCard(false)}
-            />
-          )}
-        </div>
+            {type === "agent" && showCard && selectedData1 && (
+              <QuickViewCard
+                type="agent"
+                data={selectedData1}
+                onClose={() => setShowCard(false)}
+              />
+            )}
+            {type === "listing" && showCard && selectedData && (
+              <QuickViewCard
+                type="listing"
+                data={selectedData}
+                onClose={() => setShowCard(false)}
+              />
+            )}
+          </div>
+        )}
+        {activeView === 'kanban' && (
+          <>
+            <div className="w-full grid grid-cols-4 gap-8 p-4 mt-20">
+              {listingsData.map((listing) => (
+                <KanbanViewCard
+                  key={listing.uuid}
+                  listing={listing}
+                  onQuickView={() => {
+                    setShowCard(true);
+                    setType("listing");
+                    setSelectedData(listing);
+                  }}
+                />
+              ))}
+            </div>
+            {type === "listing" && showCard && selectedData && (
+              <QuickViewCard
+                type="listing"
+                data={selectedData}
+                onClose={() => setShowCard(false)}
+              />
+            )}
+          </>
+        )}
       </>
     </div>
   );

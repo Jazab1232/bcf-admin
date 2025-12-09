@@ -1,0 +1,71 @@
+import { Eye } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { useAppContext } from '@/app/context/AppContext'
+import { Listings } from '../page'
+import { FilesData } from '../../file-manager/FileManagerContext ';
+import { GetFilesData } from '../../file-manager/fileManager';
+import { toast } from 'sonner';
+
+interface KanbanViewCardProps {
+  listing: Listings;
+  onQuickView: () => void;
+}
+
+const KanbanViewCard = ({ listing, onQuickView }: KanbanViewCardProps) => {
+  const { userType } = useAppContext()
+  const [filesData, setFilesData] = useState<FilesData | null>(null);
+
+  useEffect(() => {
+    async function fetchFilesData() {
+      const token = localStorage.getItem("token");
+      if (!token || !listing.orders?.[0].uuid) {
+        console.log("Token not found.");
+        return;
+      }
+      try {
+        const filesData = await GetFilesData(token, listing?.orders?.[0].uuid || "");
+        if (filesData.data[0]) {
+          setFilesData(filesData.data[0]);
+
+
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "An error occurred while getting changes."
+        );
+      }
+    }
+    fetchFilesData();
+  }, [listing]);
+
+  return (
+    <div className='flex flex-col w-full bg-white'>
+      <div className='flex items-center justify-center gap-2 bg-[#D9D8D8] w-full h-[173px]'
+        style={{
+          backgroundImage: `url('${process.env.NEXT_PUBLIC_FILES_API_URL}/${filesData?.files[0].file_path}')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}>
+        {filesData?.files[0].file_path == undefined && (
+          <p className='text-[12px] font-[500] text-[#666666]'>
+            No Thumbnail Available
+          </p>
+        )}
+      </div>
+      <div className='flex items-center justify-between gap-4 p-2'>
+        <p className={`${userType}-text text-[11px] truncate`}>
+          {listing?.address + ", " + listing?.city}
+        </p>
+        <Eye
+          className='w-5 text-[#7D7D7D] cursor-pointer'
+          onClick={onQuickView}
+        />
+      </div>
+    </div >
+  )
+}
+
+export default KanbanViewCard

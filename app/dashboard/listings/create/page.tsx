@@ -33,6 +33,7 @@ import { ArrowDown, ArrowUp } from "@/components/Icons";
 import { useAppContext } from "@/app/context/AppContext";
 import { useUnsaved } from "@/app/context/UnsavedContext";
 import useUnsavedChangesWarning from "@/app/hooks/useUnsavedChangesWarning";
+import Link from "next/link";
 
 const ListingsFrom = () => {
   const { userType } = useAppContext();
@@ -88,9 +89,6 @@ const ListingsFrom = () => {
   const { isDirty, setIsDirty } = useUnsaved();
   useUnsavedChangesWarning(isDirty)
   const isPopulatingData = useRef(false);
-
-  console.log("states", states);
-  console.log("province", province);
 
   const confirmAndExecute1 = () => {
     pendingAction1?.();
@@ -184,7 +182,6 @@ const ListingsFrom = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId]);
-  console.log("currentListing", currentListing);
 
   useEffect(() => {
     if (states.length && currentListing && currentListing?.province) {
@@ -254,7 +251,6 @@ const ListingsFrom = () => {
           setOpen(true);
           setIsDirty(false)
           router.push('/dashboard/listings')
-          console.log("User updated successfully:", result);
         }
         setIsLoading(false);
       } else {
@@ -265,7 +261,6 @@ const ListingsFrom = () => {
           setOpen(true);
           setIsDirty(false)
           router.push('/dashboard/listings')
-          console.log("User created successfully:", result);
         }
         setIsLoading(false);
       }
@@ -377,6 +372,30 @@ const ListingsFrom = () => {
         <p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff]">
           BC Floor Plans
         </p>
+      </div>
+      <div className="w-full h-[60px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
+        <div className="flex items-center justify-center w-full">
+          <div className="flex items-center justify-center gap-x-6 w-full">
+            <Link
+              href={`/dashboard/file-manager/${(currentListing as Listings)?.orders?.[0]?.uuid}?listingId=${currentListing?.uuid}`}
+
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Media
+            </Link>
+            <div
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${true
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Property details
+            </div>
+          </div>
+        </div>
       </div>
       <div>
         <form
@@ -1091,7 +1110,7 @@ const ListingsFrom = () => {
         backLink="/dashboard/listings"
         title="Listing"
       />
-    </div>
+    </div >
   );
 };
 

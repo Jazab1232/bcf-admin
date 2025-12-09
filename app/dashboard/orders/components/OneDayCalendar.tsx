@@ -1,3 +1,4 @@
+'use client'
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import React, { useState, useEffect } from 'react';

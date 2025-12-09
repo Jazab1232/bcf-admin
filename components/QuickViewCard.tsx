@@ -1,5 +1,5 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { MapPin, Mail, Phone, Smartphone, X, File } from "lucide-react";
+import { MapPin, Mail, Phone, Smartphone, X, File, Calendar } from "lucide-react";
 import React, { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import NotificationDialog from "./NotificationDialog";
@@ -149,15 +149,8 @@ export default function QuickViewCard({
   onClose,
 }: QuickViewCardProps) {
   const { userType } = useAppContext();
-  //const isAgent = type === "agent";
   const [showDialog, setShowDialog] = useState(false);
-  console.log("notification data", data);
-  console.log("type", type);
-  // const activityData = [
-  //     { sqft: "1200", min: "30", cost: "$150" },
-  //     { sqft: "900", min: "45", cost: "$200" },
-  //     { sqft: "1500", min: "60", cost: "$300" }
-  // ];
+
   function formatTimeRange(start: string, end: string): string {
     const startDate = parse(start, "HH:mm:ss", new Date());
     const endDate = parse(end, "HH:mm:ss", new Date());
@@ -166,8 +159,8 @@ export default function QuickViewCard({
   return (
     <>
       <Card
-        style={{ minHeight: "calc(100vh - 80px)" }}
-        className="w-full sm:w-[405px] overflow-y-scroll  flex flex-col justify-between  font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 absolute top-[80px] right-0 z-50 bg-[#EEEEEE]"
+        style={{ maxHeight: "calc(100vh)", minHeight: "calc(100vh)" }}
+        className="w-full sm:w-[405px] overflow-y-scroll  flex flex-col justify-between   font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE]"
       >
         <CardContent className="flex flex-col gap-[12px] p-0">
           <div className="flex justify-between items-center mb-2">
@@ -181,7 +174,7 @@ export default function QuickViewCard({
               <X className="w-5 h-5" />
             </button>
           </div>
-          {userType === "agent" && type === "listing" && (
+          {userType === "agent" || type === "listing" && (
             <div className="">
               <div className={`grid grid-cols-[auto_1fr]  gap-x-3 items-start`}>
                 <Avatar className="h-8 w-8 row-span-2">
@@ -214,9 +207,8 @@ export default function QuickViewCard({
           {/* Profile Info */}
 
           <div
-            className={`grid grid-cols-[auto_1fr] ${
-              type === "notification" ? "grid-rows-1" : "grid-rows-2"
-            } gap-x-3 items-start`}
+            className={`grid grid-cols-[auto_1fr] ${type === "notification" ? "grid-rows-1" : "grid-rows-2"
+              } gap-x-3 items-start`}
           >
             {type === "agent" && (
               <Avatar className="h-8 w-8 row-span-2">
@@ -381,34 +373,109 @@ export default function QuickViewCard({
               type === "subaccount" ||
               type === "listing" ||
               type === "notification") && (
-              <div className="flex items-center space-x-[18px] ">
-                <MapPin
-                  className="w-[24px] basis-[7%] text-[#666666]"
-                  strokeWidth={1}
-                />
-                <p
-                  className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}
-                >
-                  {type === "admin" && (data as AdminData).address}
-                  {type === "subaccount" && (data as SubAccountData).address}
-                  {/* {type === "listing" && (data as Listings).address  } */}
-                  {type === "listing" &&
-                    [
-                      (data as Listings)?.address,
-                      (data as Listings)?.city,
-                      (data as Listings)?.province,
-                      (data as Listings)?.postal_code,
-                      (data as Listings)?.country,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
+                <div className="flex items-center space-x-[18px] ">
+                  <MapPin
+                    className="w-[24px] basis-[7%] text-[#666666]"
+                    strokeWidth={1}
+                  />
+                  <p
+                    className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px]`}
+                  >
+                    {type === "admin" && (data as AdminData).address}
+                    {type === "subaccount" && (data as SubAccountData).address}
+                    {/* {type === "listing" && (data as Listings).address  } */}
+                    {type === "listing" &&
+                      [
+                        (data as Listings)?.address,
+                        (data as Listings)?.city,
+                        (data as Listings)?.province,
+                        (data as Listings)?.postal_code,
+                        (data as Listings)?.country,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
 
-                  {type === "notification" &&
-                    (data as NotificationData)?.order_details?.property_address}
-                  {type === "subaccount" && (data as SubAccountData).address}
-                </p>
+                    {type === "notification" &&
+                      (data as NotificationData)?.order_details?.property_address}
+                    {type === "subaccount" && (data as SubAccountData).address}
+                  </p>
+                </div>
+              )}
+            {type === 'listing' && (
+              <div className="mb-5 pb-5">
+                <div className="flex items-center space-x-[18px] mt-4 ">
+                  <Calendar
+                    className="w-[24px] basis-[7%] text-[#666666]"
+                    strokeWidth={1}
+                  />
+                  <div className="text-[15px] font-[400] text-[#8E8E8E]">
+                    {data?.created_at ? new Date(data.created_at).toLocaleDateString('en-US', {
+                      month: 'numeric',
+                      day: 'numeric',
+                      year: '2-digit'
+                    }) : 'N/A'}
+                  </div>
+                </div>
+                <div className="flex flex-col items-start  w-full mt-4 ">
+                  <div className="flex items-center gap-5 w-full">
+                    <File
+                      className="w-[24px] basis-[7%] text-[#666666]"
+                      strokeWidth={1}
+                    />
+                    <div
+                      className={`hover:underline text-[15px] font-[400] text-[#8E8E8E] leading-[25px]`}
+                    >
+                      <span>Order:</span> <span className={`${userType}-text`}>{data?.orders?.[0]?.id}</span>
+                    </div>
+                  </div>
+                  <div className="w-full mt-4">
+                    <div className="grid grid-cols-3 gap-x-4 gap-y-[19px] text-[15px] font-[400] text-[#666666]">
+                      <div className="flex flex-col items-start gap-[12px]">
+                        <span className="text-[10px] text-[#8E8E8E] font-[700]">
+                          Payment Status
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-start gap-[12px]">
+                        <span className="text-[10px] text-[#8E8E8E] font-[700]">
+                          Order Status
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-start gap-[12px]">
+                        <span className="text-[10px] text-[#8E8E8E] font-[700]">
+                          Tour Status
+                        </span>
+                      </div>
+                      {/* <span className="text-[10px] text-[#8E8E8E] font-[700]">
+                    Media Uploaded
+                  </span> */}
+                    </div>
+
+                    <div className="mt-2">
+                      {data?.orders?.[0] ? (
+                        <div className="grid grid-cols-3 gap-x-4 gap-y-[19px] text-[10px] font-[400] text-[#666666]">
+                          <span className={`text-[10px] ${data.orders[0].payment_status === "PAID" ? "bg-green-500 text-white px-2 rounded-full" : "bg-red-500 text-white px-2 rounded-full"} w-fit`}>
+                            {data.orders[0].payment_status || "UNPAID"}
+                          </span>
+
+                          <span className={`text-[10px] ${data.orders[0].order_status === "Completed" ? "bg-green-500 text-white px-2 rounded-full" : "bg-red-500 text-white px-2 rounded-full"} w-fit`}>
+                            {data.orders[0].order_status || "N/A"}
+                          </span>
+
+                          <span className={`text-[10px] ${data.tour_activated === true ? "bg-green-500 text-white px-2 rounded-full" : "bg-red-500 text-white px-2 rounded-full"} w-fit`}>
+                            {data.tour_activated === true ? "ACTIVE" : "INACTIVE"}
+                          </span>
+                        </div>
+                      ) : (
+                        <p className="text-[#666666] text-[15px] mt-2">
+                          No bookings found
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
+            )
+            }
             {type === "agent" && (
               <div className="flex items-center space-x-[18px] ">
                 <MapPin className="w-[24px] text-[#666666]" strokeWidth={1} />
@@ -512,63 +579,6 @@ export default function QuickViewCard({
                   </div>
                 </div>
                 <p className="text-[10px] text-[#8E8E8E] font-[700] !mt-[44px]">
-                  Bookings
-                </p>
-
-                <div className="grid grid-cols-3 gap-x-4 gap-y-[19px] text-[15px] font-[400] text-[#666666]">
-                  <div className="flex flex-col items-start gap-[12px]">
-                    <span className="text-[10px] text-[#8E8E8E] font-[700]">
-                      Booking No
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-start gap-[12px]">
-                    <span className="text-[10px] text-[#8E8E8E] font-[700]">
-                      Payment Status
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-start gap-[12px]">
-                    <span className="text-[10px] text-[#8E8E8E] font-[700]">
-                      Status
-                    </span>
-                  </div>
-                  {/* <span className="text-[10px] text-[#8E8E8E] font-[700]">
-                    Media Uploaded
-                  </span> */}
-                </div>
-
-                <div className="mt-2">
-                  {data?.orders?.length ? (
-                    data.orders.map((order) => (
-                      <div
-                        key={order.id}
-                        className="grid grid-cols-3 gap-x-4 gap-y-[19px] text-[15px] font-[400] text-[#666666]"
-                      >
-                        {/* Booking No */}
-                        <a
-                          href={`/dashboard/orders/${order.uuid}`}
-                          className="text-blue-600 hover:underline"
-                        >
-                          {order.id}
-                        </a>
-
-                        {/* Payment Status */}
-                        <span>{order.payment_status || "N/A"}</span>
-
-                        {/* Status */}
-                        <span>{order.order_status || "N/A"}</span>
-
-                        {/* Media Uploaded */}
-                        {/* <span>{order ? "Yes" : "No"}</span> */}
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-[#666666] text-[15px] mt-2">
-                      No bookings found
-                    </p>
-                  )}
-                </div>
-
-                <p className="text-[10px] text-[#8E8E8E] font-[700] !mt-[44px]">
                   Statistics
                 </p>
                 <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-[15px] font-[400] text-[#666666]">
@@ -644,7 +654,6 @@ export default function QuickViewCard({
                   const currentserviceSlot = data?.order_details.slots.find(
                     (slot) => slot.service_id == service.service_id
                   );
-                  console.log("currentserviceSlot", currentserviceSlot);
 
                   return (
                     <div key={idx}>
@@ -737,31 +746,7 @@ export default function QuickViewCard({
               </p>
             </div>
           )}
-          {/* {type === "vendors" && (
-                        <div>
-                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">Recent Activity
-                            </div>
-                            <table className="mt-[12px] w-full text-[#666666]">
-                                <thead>
-                                    <tr className="bg-[#E4E4E4] text-[14px] font-[700]">
-                                        <th className="py-2 px-4 text-left">SQ.FT</th>
-                                        <th className="py-2 px-4 text-left">MIN.</th>
-                                        <th className="py-2 px-4 text-left">COST</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="text-[15px] bg-[#F2F2F2] font-[400]">
-                                    {activityData.map((item, index) => (
-                                        <tr key={index} className="border-b border-[#cccccc]">
-                                            <td className="py-2 px-4">{item.sqft}</td>
-                                            <td className="py-2 px-4">{item.min}</td>
-                                            <td className="py-2 px-4">{item.cost}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
 
-                    )} */}
           {type === "admin" && (
             <div>
               <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
@@ -771,11 +756,11 @@ export default function QuickViewCard({
                 {data.permissions?.length === 7
                   ? "FULL"
                   : data.permissions?.map((perm, index) => (
-                      <span key={index}>
-                        {perm.name}
-                        {index !== (data.permissions?.length ?? 0) - 1 && ", "}
-                      </span>
-                    ))}
+                    <span key={index}>
+                      {perm.name}
+                      {index !== (data.permissions?.length ?? 0) - 1 && ", "}
+                    </span>
+                  ))}
               </p>
             </div>
           )}
@@ -808,6 +793,14 @@ export default function QuickViewCard({
                   Edit
                 </Link>
               )}
+              {type === "listing" && Array.isArray((data as Listings)?.orders) && (data?.orders?.length ?? 0) > 0 && (
+                <Link
+                  href={`/dashboard/file-manager/${(data as Listings)?.orders?.[0]?.uuid ?? ''}?listingId=${data.uuid}`}
+                  className={`bg-transparent ${userType}-border flex justify-center items-center ${userType}-text rounded-none w-[132px] h-[32px] ${userType}-button hover-${userType}-bg`}
+                >
+                  Media
+                </Link>
+              )}
               {type === "listing" && (
                 <Link
                   href={`/dashboard/listings/create/${data.uuid}`}
@@ -833,16 +826,15 @@ export default function QuickViewCard({
             </div>
           </CardFooter>
         )}
-      </Card>
+      </Card >
       <NotificationDialog
         open={showDialog}
         setOpen={setShowDialog}
         onConfirm={() => {
-          console.log("Confirmed");
           setShowDialog(false);
         }}
         showAgain={false}
-        toggleShowAgain={() => {}}
+        toggleShowAgain={() => { }}
       />
     </>
   );

@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { UpdateAgentStatus } from "@/app/dashboard/agents/agents";
 import { useAppContext } from "@/app/context/AppContext";
+import { Button } from "./ui/button";
 
 export type Agent = {
     uuid?: string;
@@ -58,7 +59,7 @@ export type Agent = {
 interface AgentTableProps {
     showHeader: boolean;
     setShowHeader: React.Dispatch<React.SetStateAction<boolean>>;
-    onQuickView: (type: string, data: AgentData) => void;
+    onQuickView: (data: AgentData) => void;
     onConfirmAction1?: () => void;
     onConfirmAction2?: () => void;
     setAgentData?: React.Dispatch<React.SetStateAction<Agent[]>>;
@@ -126,7 +127,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                             ? [{ id: roles[0].id, name: roles[0].name }] as { id: number; name: string }[]
                             : undefined;
 
-                    onQuickView("agents", {
+                    onQuickView({
                         ...rest,
                         first_name,
                         last_name,
@@ -231,7 +232,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
 
                 return (
                     userType !== "vendor" &&
-                    <DropdownActions
+                    <div> <DropdownActions
                         options={[
                             {
                                 label: "Edit",
@@ -250,7 +251,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                                         roles && roles.length > 0
                                             ? [{ id: roles[0].id, name: roles[0].name }] as { id: number; name: string; }[]
                                             : undefined;
-                                    onQuickView("agents", { ...rest, roles: mappedRoles });
+                                    onQuickView({ ...rest, roles: mappedRoles });
                                 },
                             },
                             ...(selectedRowCount === 2
@@ -270,7 +271,7 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                             }
                         ]}
                         data={selectedAgents}
-                    />
+                    /></div>
                 );
             },
         }
@@ -285,9 +286,22 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
         userType === "vendor" ? { status: false } : {}
     );
     const [rowSelection, setRowSelection] = React.useState({});
+    const [pagination, setPagination] = React.useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
+
     const table = useReactTable({
         data: agentData,
         columns,
+        state: {
+            sorting,
+            columnFilters,
+            columnVisibility,
+            rowSelection,
+            pagination,
+        },
+        onPaginationChange: setPagination,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
         getCoreRowModel: getCoreRowModel(),
@@ -296,12 +310,6 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
         getFilteredRowModel: getFilteredRowModel(),
         onColumnVisibilityChange: setColumnVisibility,
         onRowSelectionChange: setRowSelection,
-        state: {
-            sorting,
-            columnFilters,
-            columnVisibility,
-            rowSelection,
-        },
     });
     return (
         <div>
@@ -361,6 +369,48 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
                         </TableBody>
                     </Table>
                 </div>
+                {agentData.length > 0 && (
+                    <div className="flex items-center justify-between px-4 py-3 border-t">
+                        <div className="text-sm text-[#666666]">
+                            Showing {table.getRowModel().rows.length} of{" "}
+                            {agentData.length} Agents
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => table.previousPage()}
+                                disabled={!table.getCanPreviousPage()}
+                                className="text-[#666666]"
+                            >
+                                Previous
+                            </Button>
+                            <div className="flex items-center gap-1">
+                                {Array.from({ length: table.getPageCount() }, (_, i) => i + 1).map((page) => (
+                                    <Button
+                                        key={page}
+                                        variant={table.getState().pagination.pageIndex === page - 1 ? "default" : "outline"}
+                                        size="sm"
+                                        onClick={() => table.setPageIndex(page - 1)}
+                                        className={`min-w-[40px] ${table.getState().pagination.pageIndex === page - 1 ? `${userType}-bg text-white` : 'text-[#666666]'}`}
+                                    >
+                                        {page}
+                                    </Button>
+                                ))}
+                            </div>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => table.nextPage()}
+                                disabled={!table.getCanNextPage()}
+                                className="text-[#666666]"
+                            >
+                                Next
+                            </Button>
+                        </div>
+
+                    </div>
+                )}
             </div>
         </div>
 

@@ -29,6 +29,7 @@ import { SubAccountData } from "./QuickViewCard";
 import { UpdateStatus } from "@/app/dashboard/sub-accounts/subaccounts";
 import { AgentData } from "@/app/dashboard/agents/page";
 import { useAppContext } from "@/app/context/AppContext";
+import { Pagination } from "./TablePagination";
 
 export type SubAccount = {
     uuid?: string;
@@ -263,9 +264,22 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({});
     const [rowSelection, setRowSelection] = React.useState({});
+    const [pagination, setPagination] = React.useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
+
     const table = useReactTable({
         data: subAccountData,
         columns,
+        state: {
+            sorting,
+            columnFilters,
+            columnVisibility,
+            rowSelection,
+            pagination, // Add this
+        },
+        onPaginationChange: setPagination, // Add this
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
         getCoreRowModel: getCoreRowModel(),
@@ -274,12 +288,6 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
         getFilteredRowModel: getFilteredRowModel(),
         onColumnVisibilityChange: setColumnVisibility,
         onRowSelectionChange: setRowSelection,
-        state: {
-            sorting,
-            columnFilters,
-            columnVisibility,
-            rowSelection,
-        },
     });
     return (
         <div>
@@ -339,6 +347,13 @@ export default function SubAccountTable({ setSubAccountData, onQuickView, subAcc
                         </TableBody>
                     </Table>
                 </div>
+
+                <Pagination<SubAccount>
+                    table={table}
+                    data={subAccountData}
+                    dataName="Sub Accounts"
+                    userType={userType}
+                />
             </div>
         </div>
 

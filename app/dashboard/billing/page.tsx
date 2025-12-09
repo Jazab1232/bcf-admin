@@ -39,6 +39,9 @@ const Page = () => {
   const [agentFilter, setAgentFilter] = useState<string>("all");
   const [addressFilter, setAddressFilter] = useState<string>("");
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   const confirmAndExecute = () => {
     pendingAction?.();
     setPendingAction(null);
@@ -206,6 +209,11 @@ const Page = () => {
     }
   };
 
+  const totalPages = Math.ceil(filteredBillings.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedBillings = filteredBillings.slice(startIndex, endIndex);
+
   return (
     <div>
       <div
@@ -315,7 +323,7 @@ const Page = () => {
                   Loading Data...
                 </TableCell>
               </TableRow>
-            ) : filteredBillings.length === 0 ? (
+            ) : paginatedBillings.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={8}
@@ -325,7 +333,7 @@ const Page = () => {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredBillings.map((billing, index) => {
+              paginatedBillings.map((billing, index) => {
                 console.log("billing", billing);
 
                 const orderInvoiceUrl = getOrderInvoiceUrl(billing);
@@ -582,6 +590,55 @@ const Page = () => {
             )}
           </TableBody>
         </Table>
+
+        {filteredBillings.length > 0 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t">
+            <div className="text-sm text-[#666666]">
+              Showing {paginatedBillings.length} of {filteredBillings.length} Billings
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="text-[#666666]"
+              >
+                Previous
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <Button
+                      key={page}
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setCurrentPage(page)}
+                      className={`min-w-[40px] ${currentPage === page
+                        ? `${userType}-bg text-white`
+                        : "text-[#666666]"
+                        }`}
+                    >
+                      {page}
+                    </Button>
+                  )
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+                className="text-[#666666]"
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
+
       </div>
 
       <BillingDialog

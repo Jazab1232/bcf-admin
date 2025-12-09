@@ -16,7 +16,7 @@ import AgentNotificationModal from './AgentNotificationModal';
 import { ServiceCompletion } from '../fileManager';
 // import FileUploader from './FileUploader';
 
-function FileTab2({ currentService, orderData }: { currentService?: Services, orderData: Order | null }) {
+function FileTab2({ currentService, orderData, isListing }: { currentService?: Services, orderData: Order | null, isListing?: boolean }) {
     const { links, setLinks, setPreviewFiles, filesData } = useFileManagerContext();
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [openPayment, setOpenPayment] = useState(false);
@@ -92,7 +92,6 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
     }, [brandedApiLink, unbrandedApiLink, currentService?.uuid, setLinks]);
 
 
-    console.log('brandedLink', brandedApiLink, 'unbrandedApiLink', unbrandedApiLink);
 
     const handleLinkChange = (type: "branded" | "unbranded", value: string) => {
 
@@ -184,82 +183,84 @@ function FileTab2({ currentService, orderData }: { currentService?: Services, or
     return (
         <div className='font-alexandria w-full'>
 
-            <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
-                <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center  font-alexandria'>
-                    <div>
+            {!isListing &&
+                <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center px-4 font-alexandria'>
+                    <div className='h-[66px] w-full bg-[#E4E4E4] flex justify-between items-center  font-alexandria'>
+                        <div>
 
-                    </div>
-                    <div>
-                        <p className='flex flex-col items-center'>
-                            <span className={`${userType}-text font-bold`}>
-                                {currentService ? currentService.name : '3D Tour'}
-                            </span>
-                            <span className='text-[12px] text-[#7D7D7D]'>{currentBookedService?.option.title}</span>
+                        </div>
+                        <div>
+                            <p className='flex flex-col items-center'>
+                                <span className={`${userType}-text font-bold`}>
+                                    {currentService ? currentService.name : '3D Tour'}
+                                </span>
+                                <span className='text-[12px] text-[#7D7D7D]'>{currentBookedService?.option.title}</span>
 
-                        </p>
-                    </div>
-                    <div className='flex justify-center items-center'>
-                        {userType !== 'agent' &&
-                            <Button
-                                onClick={() => {
-                                    setMediaUploaded(true)
-                                    setShowConfirmation(true)
-                                }}
-                                className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
-                        }
-                        <AgentNotificationModal
-                            open={showConfirmation}
-                            onClose={() => setShowConfirmation(false)}
-                            serviceDate={currentService ? currentService : null}
-                            orderData={orderData ? orderData : null}
-                        />
-                        {userType === 'agent' &&
-                            <div className='flex flex-col justify-center items-center mr-4'>
-                                <p className='text-[18px] text-[#6BAE41]'>${currentBookedService?.option.amount}</p>
-                                <p className='text-[#7D7D7D] text-[12px]'>{currentBookedService?.option.title}</p>
-                            </div>
-                        }
-                        {userType === 'agent' &&
-                            <Button
-                                className={`h-[32px] w-[150px] flex justify-center items-center 
+                            </p>
+                        </div>
+                        <div className='flex justify-center items-center'>
+                            {userType !== 'agent' &&
+                                <Button
+                                    onClick={() => {
+                                        setMediaUploaded(true)
+                                        setShowConfirmation(true)
+                                    }}
+                                    className={`${mediaUploaded ? "bg-[#6BAE41] hover:bg-[#7dc94f]" : `${userType}-bg hover-${userType}-bg`}  h-[32px] w-[150px] flex justify-center items-center `}>{mediaUploaded ? <Check color="#fff" size={14} /> : 'Send for Approval'} </Button>
+                            }
+                            <AgentNotificationModal
+                                open={showConfirmation}
+                                onClose={() => setShowConfirmation(false)}
+                                serviceDate={currentService ? currentService : null}
+                                orderData={orderData ? orderData : null}
+                            />
+                            {userType === 'agent' &&
+                                <div className='flex flex-col justify-center items-center mr-4'>
+                                    <p className='text-[18px] text-[#6BAE41]'>${currentBookedService?.option.amount}</p>
+                                    <p className='text-[#7D7D7D] text-[12px]'>{currentBookedService?.option.title}</p>
+                                </div>
+                            }
+                            {userType === 'agent' &&
+                                <Button
+                                    className={`h-[32px] w-[150px] flex justify-center items-center 
                                                                                                 ${paymentSuccess
-                                        ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
-                                        : "bg-[#DC9600] hover:bg-[#eda304]"}`
-                                }>{currentBookedService?.payment_status == 'PAID' ? 'Paid' : 'UnPaid'}</Button>
-                        }
-                        <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
+                                            ? "bg-[#6BAE41] hover:bg-[#5fa43a]"
+                                            : "bg-[#DC9600] hover:bg-[#eda304]"}`
+                                    }>{currentBookedService?.payment_status == 'PAID' ? 'Paid' : 'UnPaid'}</Button>
+                            }
+                            <PayInvoiceModal open={openPaymentModal} setOpen={setOpenPaymentModal} success={paymentSuccess} setSuccess={setPaymentSuccess} />
 
-                        {userType === 'admin' &&
-                            <div className="pl-4">
-                                {!success ? (
-                                    <Button
-                                        onClick={() => setOpenPayment(true)}
-                                        className={`${userType}-bg text-white hover-${userType}-bg cursor-pointer h-[32px]`}
-                                    >
-                                        Add Manual Payment
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        // disabled
-                                        className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default  h-[32px]"
-                                    >
-                                        <CheckCircle2 className="w-5 h-5" />
-                                        Payment Added
-                                    </Button>
-                                )}
+                            {userType === 'admin' &&
+                                <div className="pl-4">
+                                    {!success ? (
+                                        <Button
+                                            onClick={() => setOpenPayment(true)}
+                                            className={`${userType}-bg text-white hover-${userType}-bg cursor-pointer h-[32px]`}
+                                        >
+                                            Add Manual Payment
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            // disabled
+                                            className="bg-[#6BAE41] hover:bg-[#7dc94f]  text-white flex items-center gap-2 cursor-default  h-[32px]"
+                                        >
+                                            <CheckCircle2 className="w-5 h-5" />
+                                            Payment Added
+                                        </Button>
+                                    )}
 
-                                <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
-                            </div>}
+                                    <ManualPayment open={openPayment} setOpen={setOpenPayment} addPayment={handleAddPayment} />
+                                </div>}
+                        </div>
                     </div>
-                </div>
 
-            </div>
-            <div className='p-4 flex justify-end'>
-                <Button
-                    onClick={() => setOpenUpgrade(true)}
-                    className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
-                <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentBookedService?.option} />
-            </div>
+                </div>}
+            {!isListing &&
+                <div className='p-4 flex justify-end'>
+                    <Button
+                        onClick={() => setOpenUpgrade(true)}
+                        className={`${userType}-bg h-[32px] w-[150px] flex justify-center items-center hover-${userType}-bg`}>Upgrade Plan</Button>
+                    <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentBookedService?.option} />
+                </div>}
             <div className='flex flex-col items-center justify-center my-4'>
                 <div className='w-[410px]'>
                     <Label className='text-[14px] text-[#424242]'>3D Tour Link - Branded</Label>

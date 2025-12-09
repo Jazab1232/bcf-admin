@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { useAppContext } from "@/app/context/AppContext";
 import { NotificationData } from "./QuickViewCard";
+import { Button } from "./ui/button";
 
 
 type NotificationTableProps = {
@@ -24,18 +25,23 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
   onQuickView,
 }) => {
   const { userType } = useAppContext();
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.ceil(data.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedData = data.slice(startIndex, endIndex);
   // const options = [
   //   { label: "Edit", onClick: () => console.log("Edit clicked") },
   //   { label: "Delete", onClick: () => console.log("Deleted!"), confirm: true },
   // ];
 
   return (
-    <div className="w-full max-w-full overflow-hidden">
+    <div className="w-full">
       <div className="overflow-x-auto">
-        <Table className="font-alexandria px-0 overflow-x-auto whitespace-nowrap">
+        <Table className="font-alexandria">
           <TableHeader>
-            <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+            <TableRow className="bg-[#E4E4E4] h-[54px] hover:bg-[#E4E4E4]">
               <TableHead className="text-[14px] font-[700] text-[#666666] w-auto">
                 Created By
               </TableHead>
@@ -52,15 +58,15 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
           </TableHeader>
 
           <TableBody>
-            {data?.length === 0 ? (
+            {paginatedData.length === 0 ? ( // Changed from data.length
               <TableRow>
                 <TableCell colSpan={4}>No notifications available.</TableCell>
               </TableRow>
             ) : (
-              data?.map((notification, i) => (
+              paginatedData.map((notification, i) => ( // Changed from data.map
                 <TableRow
                   key={i}
-                  className="cursor-pointer hover:bg-gray-100 transition-all"
+                  className="!h-[60px] cursor-pointer hover:bg-gray-100 transition-all"
                   onClick={() => onQuickView(notification)}
                 >
                   <TableCell
@@ -97,7 +103,6 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
                           hour12: true,
                         })
                         : null}
-                    {/* <DropdownActions options={options} /> */}
                   </TableCell>
                 </TableRow>
               ))
@@ -105,6 +110,55 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
           </TableBody>
         </Table>
       </div>
+
+      {/* Add pagination UI */}
+      {data.length > 0 && (
+        <div className="flex items-center justify-between px-4 py-3 border-t">
+          <div className="text-sm text-[#666666]">
+            Showing {paginatedData.length} of {data.length} Notifications
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="text-[#666666]"
+            >
+              Previous
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (page) => (
+                  <Button
+                    key={page}
+                    variant={currentPage === page ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(page)}
+                    className={`min-w-[40px] ${currentPage === page
+                      ? `${userType}-bg text-white`
+                      : "text-[#666666]"
+                      }`}
+                  >
+                    {page}
+                  </Button>
+                )
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+              disabled={currentPage === totalPages}
+              className="text-[#666666]"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,3 +1,4 @@
+'use client'
 import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { useOrderContext } from '../context/OrderContext';
 import ConfirmationCard from './ConfirmationCard';

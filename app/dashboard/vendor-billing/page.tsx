@@ -21,6 +21,7 @@ import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Get } from "../orders/orders";
 import { toast } from "sonner";
 import { payVendor } from "./vendorBilling";
+import { Button } from "@/components/ui/button"; // Add this import
 
 
 interface UnpaidService {
@@ -123,7 +124,8 @@ const Page = () => {
     const [processingPayments, setProcessingPayments] = useState<Set<string>>(new Set());
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
     const [processingBulkPayments, setProcessingBulkPayments] = useState<Set<string>>(new Set());
-
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     const confirmAndExecute = () => {
         pendingAction?.();
         setPendingAction(null);
@@ -288,6 +290,11 @@ const Page = () => {
 
         return arr;
     }, [orderData]);
+
+    const totalPages = Math.ceil(vendorsGrouped.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedVendors = vendorsGrouped.slice(startIndex, endIndex);
 
     const calculateUnpaidServicesByVendor = (): VendorUnpaidSummary[] => {
         const vendorUnpaidMap = new Map<string | number, VendorUnpaidSummary>();
@@ -540,9 +547,8 @@ const Page = () => {
 
                     {!loading ? (
                         <TableBody>
-                            {vendorsGrouped.length > 0 ? (
-                                vendorsGrouped.map((vg, i) => {
-
+                            {paginatedVendors.length > 0 ? ( // Change from vendorsGrouped to paginatedVendors
+                                paginatedVendors.map((vg, i) => {
                                     const vendorTimeDisplay: string = computeCombinedTime(
                                         vg.orders.flatMap((o: VendorOrder) =>
                                             o.services.flatMap((svc: VendorService) => svc.slots || [])
@@ -772,6 +778,54 @@ const Page = () => {
                         </TableBody>
                     )}
                 </Table>
+
+                {vendorsGrouped.length > 0 && (
+                    <div className="flex items-center justify-between px-4 py-3 border-t">
+                        <div className="text-sm text-[#666666]">
+                            Showing {paginatedVendors.length} of {vendorsGrouped.length} Vendors
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                                disabled={currentPage === 1}
+                                className="text-[#666666]"
+                            >
+                                Previous
+                            </Button>
+                            <div className="flex items-center gap-1">
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                                    (page) => (
+                                        <Button
+                                            key={page}
+                                            variant={currentPage === page ? "default" : "outline"}
+                                            size="sm"
+                                            onClick={() => setCurrentPage(page)}
+                                            className={`min-w-[40px] ${currentPage === page
+                                                ? `${userType}-bg text-white`
+                                                : "text-[#666666]"
+                                                }`}
+                                        >
+                                            {page}
+                                        </Button>
+                                    )
+                                )}
+                            </div>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                                }
+                                disabled={currentPage === totalPages}
+                                className="text-[#666666]"
+                            >
+                                Next
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <BillingDialog

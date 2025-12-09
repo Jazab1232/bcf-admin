@@ -27,6 +27,7 @@ import { useRouter } from "next/navigation";
 import { UpdateStatus } from "@/app/dashboard/admin/admin";
 import { toast } from "sonner";
 import { AdminData } from "./QuickViewCard";
+import { Pagination } from "./TablePagination";
 
 export type Admin = {
   uuid?: string;
@@ -269,9 +270,22 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  const [pagination, setPagination] = React.useState({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
   const table = useReactTable({
     data: adminData,
     columns,
+    state: {
+      sorting,
+      columnFilters,
+      columnVisibility,
+      rowSelection,
+      pagination, // Add this
+    },
+    onPaginationChange: setPagination, // Add this
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
@@ -280,13 +294,8 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-    },
   });
+
   return (
     <div>
       <div className="w-full">
@@ -345,7 +354,14 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
             </TableBody>
           </Table>
         </div>
+
       </div>
+      <Pagination<Admin>
+        table={table}
+        data={adminData}
+        dataName="Admins"
+        userType="admin"
+      />
     </div>
 
 

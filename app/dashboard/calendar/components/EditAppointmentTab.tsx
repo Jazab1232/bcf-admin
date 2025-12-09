@@ -15,6 +15,7 @@ import { GetServices } from '../../orders/orders';
 import { Services } from '../../services/page';
 import { useOrderContext } from '../../orders/context/OrderContext';
 import { useAppContext } from '@/app/context/AppContext';
+import Link from 'next/link';
 
 // interface Notes {
 //     name: string;
@@ -548,6 +549,15 @@ function EditAppointmentTab({ currentOrder, serviceId, agentData, notes, setNote
                             setNotes={setNotes}
                             isInternal={activeTab === 'Internal Notes' ? true : false}
                         />
+                        <div
+                            className='mt-[40px]'>
+                            <Link
+                                href={`/dashboard/file-manager/${currentOrder?.uuid}`}
+                                className="bg-[#4290E9] w-[140px]  rounded-[6px] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[110px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
+
+                            >Media</Link>
+
+                        </div>
                     </div>
                 </AccordionContent>
             </AccordionItem>

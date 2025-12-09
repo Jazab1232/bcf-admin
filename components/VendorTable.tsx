@@ -27,6 +27,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UpdateStatus } from "@/app/dashboard/vendors/vendors";
 import { VendorData } from "./QuickViewCard";
+import { useAppContext } from "@/app/context/AppContext";
+import { Pagination } from "./TablePagination";
 export type Vendor = {
     uuid?: string;
     full_name: string;
@@ -141,6 +143,8 @@ interface VendorTableProps {
 
 export default function VendorTable({ setVendorData, onQuickView, vendorData, onDelete, loading, error }: VendorTableProps) {
     const router = useRouter();
+    const { userType } = useAppContext();
+
     const handleUpdateStatus = async (userId: string, status: boolean) => {
         try {
             const token = localStorage.getItem('token') || '';
@@ -322,30 +326,37 @@ export default function VendorTable({ setVendorData, onQuickView, vendorData, on
     ];
 
     const [sorting, setSorting] = React.useState<SortingState>([]);
-    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-        []
-    );
-    const [columnVisibility, setColumnVisibility] =
-        React.useState<VisibilityState>({});
+    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+    const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
     const [rowSelection, setRowSelection] = React.useState({});
+
+    // Add pagination state
+    const [pagination, setPagination] = React.useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
+
     const table = useReactTable({
         data: vendorData,
         columns,
-        onSortingChange: setSorting,
-        onColumnFiltersChange: setColumnFilters,
-        getCoreRowModel: getCoreRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        onColumnVisibilityChange: setColumnVisibility,
-        onRowSelectionChange: setRowSelection,
         state: {
             sorting,
             columnFilters,
             columnVisibility,
             rowSelection,
+            pagination, // Add this
         },
+        onPaginationChange: setPagination, // Add this
+        onSortingChange: setSorting,
+        onColumnFiltersChange: setColumnFilters,
+        onColumnVisibilityChange: setColumnVisibility,
+        onRowSelectionChange: setRowSelection,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(), // Already exists
+        getSortedRowModel: getSortedRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
     });
+
     return (
         <div>
             <div className="w-full">
@@ -404,6 +415,12 @@ export default function VendorTable({ setVendorData, onQuickView, vendorData, on
                         </TableBody>
                     </Table>
                 </div>
+                <Pagination<Vendor>
+                    table={table}
+                    data={vendorData}
+                    dataName="Vendors"
+                    userType={userType}
+                />
             </div>
         </div>
 

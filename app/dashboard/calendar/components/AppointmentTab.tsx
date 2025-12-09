@@ -7,11 +7,12 @@ import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react'
 import { Order } from '../../orders/page';
 import AddNotesDialog from './AddNotesDialog';
+import Link from 'next/link';
 interface Notes {
     name: string;
     note: string;
     date: string
-    internal?:string
+    internal?: string
 }
 interface CoAgent {
     name: string;
@@ -306,6 +307,16 @@ function AppointmentTab({ currentOrder, serviceId }: AppointmentTab) {
                     notes={notes}
                     setNotes={setNotes}
                 />
+
+                <div
+                    className='mt-[40px]'>
+                    <Link
+                        href={`/dashboard/file-manager/${currentOrder?.uuid}`}
+                        className="bg-[#4290E9] w-[140px]  rounded-[6px] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[110px] h-[37px] hover:text-white hover:bg-[#4e9af1]"
+
+                    >Media</Link>
+
+                </div>
             </div>
         </div>
     )

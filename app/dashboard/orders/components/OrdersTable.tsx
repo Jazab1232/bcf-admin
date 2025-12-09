@@ -29,6 +29,7 @@ import { useOrderContext } from "../context/OrderContext";
 import { useAppContext } from "@/app/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
+import { Pagination } from "@/components/TablePagination";
 
 interface OrderTableProps {
     showHeader: boolean;
@@ -304,14 +305,24 @@ export default function OrderTable({ OrderData, onDelete, onQuickView1, loading,
     );
     const [rowSelection, setRowSelection] = React.useState({});
 
+    const [pagination, setPagination] = React.useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
+
     const table = useReactTable({
         data: OrderData,
         columns,
-        initialState: {
-            pagination: {
-                pageSize: 1000,
-            },
+        // Add pagination to state
+        state: {
+            sorting,
+            columnFilters,
+            columnVisibility,
+            rowSelection,
+            pagination, // Use the pagination state
         },
+        // Add onPaginationChange handler
+        onPaginationChange: setPagination,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
         getCoreRowModel: getCoreRowModel(),
@@ -320,14 +331,19 @@ export default function OrderTable({ OrderData, onDelete, onQuickView1, loading,
         getFilteredRowModel: getFilteredRowModel(),
         onColumnVisibilityChange: setColumnVisibility,
         onRowSelectionChange: setRowSelection,
-        state: {
-            sorting,
-            columnFilters,
-            columnVisibility,
-            rowSelection,
-        },
     });
-
+    React.useEffect(() => {
+        const pageIndex = table.getState().pagination.pageIndex;
+        console.log('Table state:', {
+            pageIndex: pageIndex,
+            pageSize: table.getState().pagination.pageSize,
+            pageCount: table.getPageCount(),
+            canPrevious: table.getCanPreviousPage(),
+            canNext: table.getCanNextPage(),
+            totalRows: OrderData.length,
+            currentPageRows: table.getRowModel().rows.length
+        });
+    }, [OrderData, table]);
     return (
         <div>
             <div className="w-full">
@@ -386,7 +402,14 @@ export default function OrderTable({ OrderData, onDelete, onQuickView1, loading,
                         </TableBody>
                     </Table>
                 </div>
+                <Pagination<Order>
+                    table={table}
+                    data={OrderData}
+                    dataName="Orders"
+                    userType={userType}
+                />
             </div>
+
         </div>
     );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -12,7 +12,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import DropdownActions from "@/components/DropdownActions";
 import { Packages, Services } from "@/app/dashboard/services/page";
-// import { PreviewImage } from "./Icons";
 import { useRouter } from "next/navigation";
 import {
   DeleteService,
@@ -27,6 +26,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "./ui/accordion";
+import { Pagination } from "./TablePagination";
 
 type ServicesTableProps = {
   data: Services[];
@@ -48,9 +48,23 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
     string | undefined
   >(undefined);
   const { userType } = useAppContext();
+  const [paginatedServices, setPaginatedServices] = useState<Services[]>([]);
+  const [paginatedPackages, setPaginatedPackages] = useState<Packages[]>([]);
+
 
   const router = useRouter();
-  console.log("packagesData", packagesData);
+
+  useEffect(() => {
+    if (data.length > 0) {
+      setPaginatedServices(data.slice(0, 10));
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (packagesData && packagesData.length > 0) {
+      setPaginatedPackages(packagesData.slice(0, 10));
+    }
+  }, [packagesData]);
 
   const handleUpdateStatus = async (serviceId: string, status: boolean) => {
     try {
@@ -97,7 +111,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
   };
 
   return (
-    <div className="w-full max-w-full overflow-hidden">
+    <div className="w-full">
       <Accordion
         type="multiple"
         defaultValue={["services", "packages"]}
@@ -112,17 +126,14 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 
           <AccordionContent>
             <div className="overflow-x-auto">
-              <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
+              <Table className="font-alexandria">
                 <TableHeader>
-                  <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+                  <TableRow className="bg-[#E4E4E4] h-[54px] hover:bg-[#E4E4E4]">
                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
                       Description
                     </TableHead>
                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
                       Category
-                    </TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                      Preview
                     </TableHead>
                     <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
                       Color
@@ -135,7 +146,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.length === 0 ? (
+                  {paginatedServices.length === 0 ? (
                     loading ? (
                       <TableRow>
                         <TableCell colSpan={5} className="h-24 text-center">
@@ -150,7 +161,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                       </TableRow>
                     ) : null
                   ) : (
-                    data.map((service, i) => {
+                    paginatedServices.map((service, i) => {
                       const options = [
                         {
                           label: "Edit",
@@ -172,24 +183,15 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                       return (
                         <TableRow key={i}>
                           <TableCell
-                            className={`text-[15px] font-[400] ${userType}-text pl-[20px]`}
+                            className={`text-[15px] flex justify-start gap-4 items-center font-[400] ${userType}-text pl-[20px]`}
                           >
-                            {service.name}
-                          </TableCell>
-                          <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
-                            {service.category?.name}
-                          </TableCell>
-                          <TableCell className="text-[15px] font-[400] text-[#7D7D7D] text-center">
                             <div
                               onClick={() => {
                                 setSelectedImageUrl(service.thumbnail_url);
                                 setImagePopupOpen(true);
                               }}
-                              className="cursor-pointer"
+                              className="cursor-pointer rounded-full border border-gray-300"
                             >
-                              {/* <PreviewImage
-                                className={`w-[24px] h-[24px] object-cover ${userType}-text-svg`}
-                              /> */}
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={service.thumbnail_url}
@@ -197,6 +199,10 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                 className="w-[40px] h-[40px] object-cover rounded-full bg-gray-200"
                               />
                             </div>
+                            {service.name}
+                          </TableCell>
+                          <TableCell className="text-[15px] font-[400] pl-[20px] text-[#666666]">
+                            {service.category?.name}
                           </TableCell>
                           <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                             <div
@@ -227,11 +233,10 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                                     );
                                   }
                                 }}
-                                className={`${
-                                  service.status
-                                    ? "!bg-[#6BAE41]"
-                                    : "!bg-[#E06D5E]"
-                                } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                                className={`${service.status
+                                  ? "!bg-[#6BAE41]"
+                                  : "!bg-[#E06D5E]"
+                                  } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
                               />
                               <DropdownActions options={options} />
                             </TableCell>
@@ -243,8 +248,16 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                 </TableBody>
               </Table>
             </div>
+
+            <Pagination<Services>
+              data={data}
+              dataName="Services"
+              userType={userType}
+              onPageChange={(page, paginatedData) => setPaginatedServices(paginatedData)}
+            />
           </AccordionContent>
         </AccordionItem>
+
         <AccordionItem value="packages">
           <AccordionTrigger
             className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
@@ -253,9 +266,9 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
           </AccordionTrigger>
 
           <AccordionContent>
-            <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
+            <Table className="font-alexandria">
               <TableHeader>
-                <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+                <TableRow className="bg-[#E4E4E4] h-[54px] hover:bg-[#E4E4E4]">
                   <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
                     Name
                   </TableHead>
@@ -269,14 +282,14 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
               </TableHeader>
 
               <TableBody>
-                {packagesData?.length === 0 ? (
+                {paginatedPackages.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={3} className="h-24 text-center">
                       No Packages Found
                     </TableCell>
                   </TableRow>
                 ) : (
-                  packagesData?.map((pkg, i) => {
+                  paginatedPackages.map((pkg, i) => {
                     const options = [
                       {
                         label: "Edit",
@@ -301,7 +314,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                         >
                           {pkg.name}
                         </TableCell>
-                        <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                        <TableCell className="text-[15px] font-[400] pl-[20px] text-[#666666]">
                           {pkg?.services
                             ?.slice(0, 3)
                             .map((src) => src.name)
@@ -309,11 +322,10 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                           {pkg?.services?.length > 3 && " ..."}
                         </TableCell>
 
-                        <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666] flex justify-between items-center">
+                        <TableCell className="text-[15px] font-[400] pl-[20px] text-[#666666] flex justify-between items-center">
                           <Switch
-                            className={`${
-                              pkg.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"
-                            } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                            className={`${pkg.status ? "!bg-[#6BAE41]" : "!bg-[#E06D5E]"
+                              } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
                             checked={!!pkg.status}
                           />
                           <DropdownActions options={options} />
@@ -324,6 +336,15 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
                 )}
               </TableBody>
             </Table>
+
+            {packagesData && packagesData.length > 0 && (
+              <Pagination<Packages>
+                data={packagesData}
+                dataName="Packages"
+                userType={userType}
+                onPageChange={(page, paginatedData) => setPaginatedPackages(paginatedData)}
+              />
+            )}
           </AccordionContent>
         </AccordionItem>
       </Accordion>

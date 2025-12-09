@@ -127,14 +127,18 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                         <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
                         <span className={`hover:underline text-[15px] font-[400] leading-[32px] ${userType}-text`}>{OrderVendor?.email}</span>
                     </div>
-                    <div className="flex items-center space-x-[18px]">
-                        <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{OrderVendor?.primary_phone}</span>
-                    </div>
-                    <div className="flex items-center space-x-[18px]">
-                        <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                        <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{OrderVendor?.secondary_phone}</span>
-                    </div>
+                    {OrderVendor?.primary_phone &&
+                        <div className="flex items-center space-x-[18px]">
+                            <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
+                            <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{OrderVendor?.primary_phone}</span>
+                        </div>
+                    }
+                    {OrderVendor?.secondary_phone &&
+                        <div className="flex items-center space-x-[18px]">
+                            <Smartphone className="w-[24px] text-[#666666]" strokeWidth={1} />
+                            <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{OrderVendor?.secondary_phone}</span>
+                        </div>
+                    }
                     <div className="grid grid-cols-1 gap-y-[0px]">
                         <span className="text-[#8E8E8E] text-[10px] font-[700]">Service</span>
                         <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">{CurrentService?.name}</span>
@@ -159,6 +163,12 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
 
             <CardFooter className="p-0 mt-10">
                 <div className="w-full flex justify-end gap-[10px]">
+                    <Link
+                        href={`/dashboard/file-manager/${CurrentOrder?.uuid}`}
+                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4e9af1]"
+                    >
+                        Manage Media
+                    </Link>
                     <Button
                         onClick={() => {
                             setOpenDetails(true)
@@ -168,11 +178,7 @@ export default function OrderQuickViewCard({ data, onClose, vendorData, serviceD
                     >
                         Detail View
                     </Button>
-                    {/* <Button
-                        className="bg-[#4290E9] border-[1px] text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff] rounded-none w-[132px] h-[32px] hover:text-white hover:bg-[#4e9af1]"
-                    >
-                        History
-                    </Button> */}
+
                 </div>
             </CardFooter>
         </Card >

@@ -28,6 +28,9 @@ import {
   UpdateFilesData,
   UploadFilesData,
 } from "../file-manager";
+import { GetOneListing } from "../../listings/listing";
+import { Listings } from "../../listings/page";
+import Link from "next/link";
 type Service = {
   uuid: string;
   name: string;
@@ -35,6 +38,7 @@ type Service = {
 type OrerServices = {
   service: Service;
 };
+
 const FileManager = () => {
   const router = useRouter();
   const [services, setServices] = React.useState([]);
@@ -59,14 +63,48 @@ const FileManager = () => {
   } = useFileManagerContext();
 
   const params = useParams();
-  const orderId = params?.id as string;
-  const [showInvoiceDialog, setShowInvoiceDialog] = useState(false);
   const searchParams = useSearchParams();
+  const orderId = params?.id as string;
+  const listingId = searchParams.get('listingId');
+  const isListing = listingId ? true : false;
+
+
+  const [showInvoiceDialog, setShowInvoiceDialog] = useState(false);
+  const [currentListing, setCurrentListing] = useState<Listings | null>(null);
   const pathname = usePathname();
   const serviceIdFromURL = searchParams.get("serviceId");
-  const fullUrl = `/dashboard${pathname.replace("/dashboard", "")}${
-    searchParams.toString() ? `?${searchParams.toString()}` : ""
-  }`;
+  const fullUrl = `/dashboard${pathname.replace("/dashboard", "")}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
+
+
+  useEffect(() => {
+    const fetchListing = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        console.log("Token not found.");
+        return;
+      }
+
+      if (!listingId) {
+        console.log("Listing ID is undefined.");
+        return;
+      }
+
+      try {
+        const res = await GetOneListing(token, listingId);
+        const data = res.data;
+
+        if (data) {
+          setCurrentListing(data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
+    fetchListing();
+  }, [listingId]);
 
   useEffect(() => {
     const sessionId = searchParams.get("session_id");
@@ -152,7 +190,7 @@ const FileManager = () => {
         }
       })
       .catch((err) => console.log(err.message));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
   useEffect(() => {
@@ -160,7 +198,7 @@ const FileManager = () => {
       if (activeTab === "tour" || activeTab === "CreateFeatureSheet") return;
       setActiveTab(serviceIdFromURL);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceIdFromURL]);
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -186,49 +224,46 @@ const FileManager = () => {
     }
     const currentService = servicesData?.find((srv) => srv.uuid === activeTab);
 
-    console.log("currentService", currentService);
-    console.log("currentService", currentService);
-
     const category = currentService?.category?.name;
 
     switch (category) {
       case "Video":
         return (
           <div>
-            <Video currentService={currentService} orderData={orderData} />
+            <Video currentService={currentService} orderData={orderData} isListing={isListing} />
           </div>
         );
       case "Floor Plan":
         return (
-          <Service orderData={orderData} currentService={currentService} />
+          <Service orderData={orderData} currentService={currentService} isListing={isListing} />
         );
       case "HDR Photos":
         return (
-          <FileTab1 currentService={currentService} orderData={orderData} />
+          <FileTab1 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "3d rendering":
         return (
-          <FileTab2 currentService={currentService} orderData={orderData} />
+          <FileTab2 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "drone":
         return (
-          <FileTab1 currentService={currentService} orderData={orderData} />
+          <FileTab1 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "Staging":
         return (
-          <FileTab2 currentService={currentService} orderData={orderData} />
+          <FileTab2 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "Standard Photos":
         return (
-          <FileTab1 currentService={currentService} orderData={orderData} />
+          <FileTab1 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "Twilight Photos":
         return (
-          <FileTab1 currentService={currentService} orderData={orderData} />
+          <FileTab1 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       case "3D Tour":
         return (
-          <FileTab2 currentService={currentService} orderData={orderData} />
+          <FileTab2 currentService={currentService} orderData={orderData} isListing={isListing} />
         );
       default:
         return (
@@ -245,8 +280,6 @@ const FileManager = () => {
     const serviceFromOrder = orderData?.services?.find(
       (srv: OrerServices) => srv.service?.uuid === activeTab
     );
-    console.log("serviceFromOrder", serviceFromOrder);
-    console.log("Services from order what is inside", serviceFromOrder);
     // If no service found at all, return null
     if (!serviceFromData && !serviceFromOrder) {
       return null;
@@ -268,48 +301,6 @@ const FileManager = () => {
   }
   // Use this in your component
   const currentService: CurrentServiceType | null = getCurrentService();
-  console.log("currentService services type to be decided", currentService);
-
-  //  async function handleUpload() {
-  //     const token = localStorage.getItem("token");
-  //     if (!token) return;
-
-  //     try {
-  //         // await
-  //          UploadOrderFiles(
-  //             token,
-  //             orderData?.uuid || "",
-  //             [...selectedFiles, ...floorFiles, ...selectedVideoFiles]
-  //         );
-
-  //         // await
-  //          UploadOrderLinks(
-  //             token,
-  //             orderData?.uuid || "",
-  //             links
-  //         );
-
-  //         // await
-  //         UploadSnapshots(
-  //             token,
-  //             orderData?.uuid || "",
-  //             droppedMarkers
-  //         );
-
-  //         // await
-  //         UploadPreviewSettings(
-  //             token,
-  //             orderData?.uuid || "",
-  //             delay,
-  //             transition,
-  //             selectedAudioTrack || 'none'
-  //         );
-
-  //         toast.success("All changes saved successfully!");
-  //     } catch (error) {
-  //         toast.error(error instanceof Error ? error.message : "An error occurred while saving changes.");
-  //     }
-  // }
 
   useEffect(() => {
     async function fetchFilesData() {
@@ -324,19 +315,19 @@ const FileManager = () => {
           setFilesData(filesData.data[0]);
           setInterval(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.slide_delay || 3000)
+            (filesData.data[0].slide_show.slide_delay || 3000)
           );
           setSelectedAudioTrack(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.background_audio || "none")
+            (filesData.data[0].slide_show.background_audio || "none")
           );
           setTransition(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.transitions || "fade-in")
+            (filesData.data[0].slide_show.transitions || "fade-in")
           );
           setDelay(
             filesData.data[0].slide_show &&
-              (filesData.data[0].slide_show.slide_delay || 3000)
+            (filesData.data[0].slide_show.slide_delay || 3000)
           );
         }
       } catch (error) {
@@ -351,14 +342,12 @@ const FileManager = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderData]);
 
-  console.log("filesData", filesData);
 
   async function handleUpload() {
     const token = localStorage.getItem("token");
     if (!token) return;
 
     try {
-      console.log("update working", filesData);
 
       if (filesData) {
         await UpdateFilesData(
@@ -372,7 +361,6 @@ const FileManager = () => {
           selectedAudioTrack || "none"
         );
       } else {
-        console.log("upload working", filesData);
         await UploadFilesData(
           token,
           orderData?.uuid || "",
@@ -395,7 +383,8 @@ const FileManager = () => {
     }
   }
 
-  console.log("droppedMarkers", droppedMarkers);
+
+
   return (
     <div>
       <div className="w-full h-[80px] bg-[#E4E4E4] font-alexandria pr-5 z-10 relative  flex justify-between items-center">
@@ -410,29 +399,31 @@ const FileManager = () => {
           url={fullUrl}
         />
         <div className="flex items-center gap-x-4">
-          <div
-            className={`flex items-center p-4 gap-x-2.5 ${userType}-bg h-full w-[240px]`}
-          >
-            <Avatar className="h-8 w-8">
-              <AvatarImage src="https://github.com/shadcn.png" />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="text-[14px] font-normal text-white font-alexandria leading-4">
-                BC Floor Plans
-              </p>
-              <p className="text-[14px] font-normal text-white font-alexandria leading-4">
-                Media Company Owner
-              </p>
-              <p className="text-[12px] font-normal text-white font-alexandria leading-4">
-                Taylor Tayburn
-              </p>
+          {!isListing &&
+            <div
+              className={`flex items-center p-4 gap-x-2.5 ${userType}-bg h-full w-[240px]`}
+            >
+              <Avatar className="h-8 w-8">
+                <AvatarImage src="https://github.com/shadcn.png" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="text-[14px] font-normal text-white font-alexandria leading-4">
+                  BC Floor Plans
+                </p>
+                <p className="text-[14px] font-normal text-white font-alexandria leading-4">
+                  Media Company Owner
+                </p>
+                <p className="text-[12px] font-normal text-white font-alexandria leading-4">
+                  Taylor Tayburn
+                </p>
+              </div>
             </div>
-          </div>
+          }
           <p
-            className={`text-[16px] md:text-[24px] font-[400]  ${userType}-text`}
+            className={`text-[16px] md:text-[24px] font-[400] pl-5 ${userType}-text`}
           >
-            File Manager › Order #{orderData?.id || ""}
+            {isListing ? `Listings › ${currentListing?.address || ""}` : `File Manager › Order #${orderData?.id || ""}`}
           </p>
         </div>
         <div className="flex items-center gap-x-2.5">
@@ -458,11 +449,69 @@ const FileManager = () => {
         </div>
         {/* Invoice Payment Dialog */}
       </div>
+      {isListing && (
+        <div
+          className={`w-full h-[160px] ${userType}-bg flex flex-col md:flex-row justify-between items-start py-[32px] px-[25px] relative overflow-hidden`}
+          style={{
+            backgroundImage: `url('${process.env.NEXT_PUBLIC_FILES_API_URL}/${filesData?.files[0].file_path}')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          }}
+        >
+          {/* Dark overlay to ensure text is readable */}
+          <div className="absolute inset-0 bg-black/40 z-0"></div>
+
+          <div className="relative z-10 w-full flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div>
+              <p className="text-[14px] md:text-[20px] font-[500] text-white">
+                {currentListing?.address && currentListing?.province && currentListing?.postal_code && currentListing?.country
+                  ? `${currentListing?.address}, ${currentListing?.province}, ${currentListing?.postal_code}, ${currentListing?.country}`
+                  : `Create Your Property Listing`}
+              </p>
+            </div>
+            <div className="mt-4 md:mt-0">
+              <p className="text-[12px] md:text-[16px] font-[500] text-white">
+                BC Floor Plans
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="w-full h-[60px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
+        <div className="flex items-center justify-center w-full">
+          <div className="flex items-center justify-center gap-x-6 w-full">
+            <div
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${true
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Media
+            </div>
+            <Link
+              href={`/dashboard/listings/create/${currentListing?.uuid}`}
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Property details
+            </Link>
+          </div>
+        </div>
+      </div>
       <div className="w-full h-[90px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
         <div className="px-[26px]">
-          <div
+          {!isListing && <div
             className={`min-h-[32px] w-[115px] flex items-center cursor-pointer rounded-[24px] ${userType}-bg`}
-            onClick={() => router.push(`/dashboard/orders/${orderData?.uuid}`)}
+            onClick={() => {
+              if (isListing) {
+                router.back();
+              } else {
+                router.push(`/dashboard/orders/${orderData?.uuid}`);
+              }
+            }}
           >
             <div className="flex items-center px-[14px] py-[4px] gap-x-[10px]">
               <BackArrow />
@@ -470,7 +519,7 @@ const FileManager = () => {
                 BACK
               </p>
             </div>
-          </div>
+          </div>}
         </div>
         <div className="flex items-center justify-center w-full">
           <div className="flex items-center gap-x-6">
@@ -485,11 +534,10 @@ const FileManager = () => {
                     params.set("serviceId", service.service.uuid);
                     router.replace(`?${params.toString()}`);
                   }}
-                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                    isActive
-                      ? `${userType}-bg text-white ${userType}-border`
-                      : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
-                  }`}
+                  className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${isActive
+                    ? `${userType}-bg text-white ${userType}-border`
+                    : `bg-[#F2F2F2] ${userType}-text ${userType}-border`
+                    }`}
                 >
                   {service.service.name}
                 </div>
@@ -504,35 +552,35 @@ const FileManager = () => {
                 params.delete("serviceId"); // remove serviceId param
                 router.replace(`?${params.toString()}`);
               }}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                activeTab === "tour"
-                  ? `${userType}-bg text-white ${userType}-border`
-                  : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-              }`}
+              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "tour"
+                ? `${userType}-bg text-white ${userType}-border`
+                : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
+                }`}
             >
               Tour
             </div>
-            <div
-              key="CreateFeatureSheet"
-              onClick={() => {
-                setActiveTab("CreateFeatureSheet");
-                const params = new URLSearchParams(searchParams.toString());
-                params.delete("serviceId"); // remove serviceId param
-                router.replace(`?${params.toString()}`);
-              }}
-              className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${
-                activeTab === "CreateFeatureSheet"
+            {!isListing && (
+              <div
+                key="CreateFeatureSheet"
+                onClick={() => {
+                  setActiveTab("CreateFeatureSheet");
+                  const params = new URLSearchParams(searchParams.toString());
+                  params.delete("serviceId"); // remove serviceId param
+                  router.replace(`?${params.toString()}`);
+                }}
+                className={`h-[60px] cursor-pointer flex items-center justify-center font-medium text-[9px] w-[95px] border px-1 text-center rounded-[4px] transition-all duration-200 ${activeTab === "CreateFeatureSheet"
                   ? `${userType}-bg text-white ${userType}-border`
                   : `bg-[#F2F2F2] ${userType}-text  ${userType}-border`
-              }`}
-            >
-              Create Feature Sheet
-            </div>
+                  }`}
+              >
+                Create Feature Sheet
+              </div>
+            )}
           </div>
         </div>
       </div>
       <div>{renderContent()}</div>
-    </div>
+    </div >
   );
 };
 

@@ -157,7 +157,6 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
     const [selectedOrder, setSelectedOrder] = useState<CalendarEvent | null>(null);
     const [popupType, setPopupType] = useState<"time_off" | "break" | "other">("break")
     const [additionalBreakEvents, setAdditionalBreakEvents] = useState<CalendarEvent[]>([]);
-    console.log('date', date);
 
     useEffect(() => {
 

@@ -25,9 +25,7 @@ export interface AgentData {
     activity?: string;
 }
 const Page = () => {
-    const [showForm, setShowForm] = useState(false)
     const [showCard, setShowCard] = React.useState(false);
-    const [type, setType] = React.useState('');
     const [showHeader, setShowHeader] = useState(true)
     const [agentData, setAgentData] = useState<Agent[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -35,8 +33,6 @@ const Page = () => {
 
     const [selectedData, setSelectedData] = useState<AgentData | null>(null);
 
-    console.log('type', type)
-    console.log(showForm);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -78,7 +74,6 @@ const Page = () => {
             }
         }
     };
-    console.log('agents', agentData);
     const agentlength = agentData.length;
     const { userType } = useAppContext();
     return (
@@ -88,7 +83,6 @@ const Page = () => {
                 {userType !== 'vendor' &&
                     <Link href={'/dashboard/agents/create'} onClick={() => {
                         setShowHeader(false)
-                        setShowForm(true)
                     }} className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-95`}>+ New Agent</Link>
                 }
             </div>
@@ -99,16 +93,15 @@ const Page = () => {
                     showHeader={showHeader}
                     setAgentData={setAgentData}
                     setShowHeader={setShowHeader}
-                    onQuickView={(selectedType, data) => {
+                    onQuickView={(data) => {
                         setShowCard(true);
-                        setType(selectedType);
                         setSelectedData(data);
                     }}
                     onDelete={handleDelete}
                     loading={loading}
                     error={error}
                 />
-                {showCard && selectedData  && (
+                {showCard && selectedData && (
                     <QuickViewCard
                         type="agent"
                         data={selectedData}
