@@ -17,7 +17,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
   // const [fullName, setFullName] = useState("");
   // const [email, setEmail] = useState("");
   // const [propertyName, setPropertyName] = useState("");
-  const [amount, setAmount] = useState("");
+  // const [amount, setAmount] = useState("");
   const [strNum, setStrNum] = useState("");
   const [strName, setStrName] = useState("");
   // const [byLawRestrictions, setByLawRestrictions] = useState("");
@@ -36,6 +36,292 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
   // const [builtYear, setBuiltYear] = useState("");
   // const [description, setDescription] = useState("");
   // const [number, setNumber] = useState("");
+
+  // last section stats
+  const [presentedBy, setPresentedBy] = useState("Joe Chan");
+  const [presentedByCompany, setPresentedByCompany] = useState("Sutton Group - 1st West Realty");
+  const [phone, setPhone] = useState("778-668-1668");
+  const [email, setEmail] = useState("joechan@sutton.com");
+  // Status + MLS Section
+  const [mlsNumber, setMlsNumber] = useState("R2236953");
+  const [board, setBoard] = useState("V");
+  const [propertyType, setPropertyType] = useState("Apartment/Condo");
+  const [fullAddress, setFullAddress] = useState("906 555 JERVIS STREET");
+  const [area, setArea] = useState("Vancouver West");
+  const [neighborhood, setNeighborhood] = useState("Coal Harbour");
+  const [postalCode, setPostalCode] = useState("V6E 4N1");
+  const [propertyCategory, setPropertyCategory] = useState("Residential Attached");
+  const [listPrice, setListPrice] = useState("$799,000");
+  const [soldPrice, setSoldPrice] = useState("");
+  // Sold / Lot Info Section - Left Column
+  const [soldDate, setSoldDate] = useState("");
+  const [measureType, setMeasureType] = useState("");
+  const [depthSize, setDepthSize] = useState("");
+  const [lotArea, setLotArea] = useState("0.00");
+  const [floodPlain, setFloodPlain] = useState("");
+  const [councilApproval, setCouncilApproval] = useState("");
+  const [exposure, setExposure] = useState("");
+  // Sold / Lot Info Section - Middle Column
+  const [frontageFeet, setFrontageFeet] = useState("");
+  const [frontageMeters, setFrontageMeters] = useState("");
+  const [depthSizeFeet, setDepthSizeFeet] = useState("");
+  const [bedrooms, setBedrooms] = useState("1");
+  const [bathrooms, setBathrooms] = useState("1");
+  const [fullBaths, setFullBaths] = useState("1");
+  const [halfBaths, setHalfBaths] = useState("0");
+  const [maintenanceFee, setMaintenanceFee] = useState("380.76");
+  // Sold / Lot Info Section - Right Column
+  const [originalPrice, setOriginalPrice] = useState("799,000");
+  const [depth, setDepth] = useState("");
+  const [age, setAge] = useState("21");
+  const [zoning, setZoning] = useState("CD-1");
+  const [grossTaxes, setGrossTaxes] = useState("1,381.81");
+  const [taxYear, setTaxYear] = useState("2017");
+  const [taxIncludeUtilities, setTaxIncludeUtilities] = useState("No");
+  const [pid, setPid] = useState("023-225-629");
+  const [tour, setTour] = useState("");
+  // Additional Info Section
+  const [gstHst, setGstHst] = useState("");
+  const [managementCompany, setManagementCompany] = useState("FirstService Residentia");
+  const [managementPhone, setManagementPhone] = useState("604-683-8900");
+  const [view, setView] = useState("Yes: Coal Harbour & Burrard Inlet");
+  const [complexSubdiv, setComplexSubdiv] = useState("Harbourside Park");
+  const [servicesConnected, setServicesConnected] = useState("Electricity, Sanitary Sewer, Water");
+  // Property Details - Left Column
+  const [styleOfHome, setStyleOfHome] = useState("Corner Unit");
+  const [construction, setConstruction] = useState("Concrete");
+  const [exterior, setExterior] = useState("Glass, Metal, Mixed");
+  const [foundation, setFoundation] = useState("Concrete Perimeter");
+  const [rainScreen, setRainScreen] = useState("");
+  const [renovations, setRenovations] = useState("");
+  const [waterSupply, setWaterSupply] = useState("City/Municipal");
+  const [fireplaceFuel, setFireplaceFuel] = useState("");
+  const [fuelHeating, setFuelHeating] = useState("Baseboard, Electric");
+  const [outdoorArea, setOutdoorArea] = useState("Balcony(s)");
+  const [roofType, setRoofType] = useState("Other");
+  // Property Details - Right Column (Renovations)
+  const [renoYear, setRenoYear] = useState("");
+  const [riPlumbing, setRiPlumbing] = useState("");
+  const [riFireplaces, setRiFireplaces] = useState("");
+  const [numFireplaces, setNumFireplaces] = useState("0");
+  // Parking & Transit Section - Left
+  const [totalParking, setTotalParking] = useState("1");
+  const [coveredParking, setCoveredParking] = useState("1");
+  const [parking, setParking] = useState("Garage; Underground");
+  const [distToPublicTransit, setDistToPublicTransit] = useState("1 Block");
+  const [unitsInDevelopment, setUnitsInDevelopment] = useState("");
+  // Parking & Transit Section - Right
+  const [parkingAccess, setParkingAccess] = useState("Side");
+  const [locker, setLocker] = useState("Y");
+  const [distToSchoolBus, setDistToSchoolBus] = useState("");
+  const [totalUnitsInStrata, setTotalUnitsInStrata] = useState("382");
+  // Additional Property Details
+  const [titleToLand, setTitleToLand] = useState("Freehold Strata");
+  const [propertyDisclosure, setPropertyDisclosure] = useState("No");
+  const [fixturesLeased, setFixturesLeased] = useState("");
+  const [fixturesRemoved, setFixturesRemoved] = useState("Baseboard, Electric");
+  const [floorFinish, setFloorFinish] = useState("Hardwood, Laminate, Mixed");
+  // Maintenance & Features Section
+  const [maintFeeInc, setMaintFeeInc] = useState("Caretaker, Gardening, Hot Water, Management, Recreation Facility");
+  const [legal, setLegal] = useState("PL LMS2064 LT 253 DL 185 LD 36. GROUP 1, UNDIV 620/249910 SHARE IN COM PROP THEREIN TOGETHER WITH AN INTEREST IN THE COMMON PROPERTY IN PROPORTION TO THE UNIT ENTITLEMENT OF THE STRATA LOT AS SHOWN ON FORM 1 OR V, AS APPROPRIATE.");
+  const [amenities, setAmenities] = useState("Elevator, Exercise Centre, In Suite Laundry, Pool; Indoor, Storage, Swirlpool/Hot Tub");
+  const [siteInfluences, setSiteInfluences] = useState("Central Location, Recreation Nearby, Shopping Nearby, Waterfront Property");
+  const [features, setFeatures] = useState("ClthWsh/Dryr/Frdg/Stve/DW, Drapes/Window Coverings, Smoke Alarm, Sprinkler - Fire");
+  // Room Dimensions - First 7 Rooms
+  const [floor1, setFloor1] = useState("Main");
+  const [type1, setType1] = useState("Living Room");
+  const [dimensions1, setDimensions1] = useState("9'11 x 9'2");
+
+  const [floor2, setFloor2] = useState("Main");
+  const [type2, setType2] = useState("Kitchen");
+  const [dimensions2, setDimensions2] = useState("9'2 x 7'4");
+
+  const [floor3, setFloor3] = useState("Main");
+  const [type3, setType3] = useState("Dining Room");
+  const [dimensions3, setDimensions3] = useState("9'11 x 8'4");
+
+  const [floor4, setFloor4] = useState("Main");
+  const [type4, setType4] = useState("Bedroom");
+  const [dimensions4, setDimensions4] = useState("11'4 x 10'8");
+
+  const [floor5, setFloor5] = useState("Main");
+  const [type5, setType5] = useState("Den");
+  const [dimensions5, setDimensions5] = useState("6'6 x 4'8");
+
+  const [floor6, setFloor6] = useState("Main");
+  const [type6, setType6] = useState("Storage");
+  const [dimensions6, setDimensions6] = useState("7'6 x 4'8");
+
+  const [floor7, setFloor7] = useState("Main");
+  const [type7, setType7] = useState("Foyer");
+  const [dimensions7, setDimensions7] = useState("7'2 x 4'7");
+
+  // Empty Room Fields (8-30)
+  const [floor8, setFloor8] = useState("");
+  const [type8, setType8] = useState("");
+  const [dimensions8, setDimensions8] = useState("");
+
+  const [floor9, setFloor9] = useState("");
+  const [type9, setType9] = useState("");
+  const [dimensions9, setDimensions9] = useState("");
+
+  const [floor10, setFloor10] = useState("");
+  const [type10, setType10] = useState("");
+  const [dimensions10, setDimensions10] = useState("");
+
+  const [floor11, setFloor11] = useState("");
+  const [type11, setType11] = useState("");
+  const [dimensions11, setDimensions11] = useState("");
+
+  const [floor12, setFloor12] = useState("");
+  const [type12, setType12] = useState("");
+  const [dimensions12, setDimensions12] = useState("");
+
+  const [floor13, setFloor13] = useState("");
+  const [type13, setType13] = useState("");
+  const [dimensions13, setDimensions13] = useState("");
+
+  const [floor14, setFloor14] = useState("");
+  const [type14, setType14] = useState("");
+  const [dimensions14, setDimensions14] = useState("");
+
+  const [floor15, setFloor15] = useState("");
+  const [type15, setType15] = useState("");
+  const [dimensions15, setDimensions15] = useState("");
+
+  const [floor16, setFloor16] = useState("");
+  const [type16, setType16] = useState("");
+  const [dimensions16, setDimensions16] = useState("");
+
+  const [floor17, setFloor17] = useState("");
+  const [type17, setType17] = useState("");
+  const [dimensions17, setDimensions17] = useState("");
+
+  const [floor18, setFloor18] = useState("");
+  const [type18, setType18] = useState("");
+  const [dimensions18, setDimensions18] = useState("");
+
+  const [floor19, setFloor19] = useState("");
+  const [type19, setType19] = useState("");
+  const [dimensions19, setDimensions19] = useState("");
+
+  const [floor20, setFloor20] = useState("");
+  const [type20, setType20] = useState("");
+  const [dimensions20, setDimensions20] = useState("");
+
+  const [floor21, setFloor21] = useState("");
+  const [type21, setType21] = useState("");
+  const [dimensions21, setDimensions21] = useState("");
+
+  const [floor22, setFloor22] = useState("");
+  const [type22, setType22] = useState("");
+  const [dimensions22, setDimensions22] = useState("");
+
+  const [floor23, setFloor23] = useState("");
+  const [type23, setType23] = useState("");
+  const [dimensions23, setDimensions23] = useState("");
+
+  const [floor24, setFloor24] = useState("");
+  const [type24, setType24] = useState("");
+  const [dimensions24, setDimensions24] = useState("");
+
+  const [floor25, setFloor25] = useState("");
+  const [type25, setType25] = useState("");
+  const [dimensions25, setDimensions25] = useState("");
+
+  const [floor26, setFloor26] = useState("");
+  const [type26, setType26] = useState("");
+  const [dimensions26, setDimensions26] = useState("");
+
+  const [floor27, setFloor27] = useState("");
+  const [type27, setType27] = useState("");
+  const [dimensions27, setDimensions27] = useState("");
+
+  const [floor28, setFloor28] = useState("");
+  const [type28, setType28] = useState("");
+  const [dimensions28, setDimensions28] = useState("");
+
+  const [floor29, setFloor29] = useState("");
+  const [type29, setType29] = useState("");
+  const [dimensions29, setDimensions29] = useState("");
+
+  const [floor30, setFloor30] = useState("");
+  const [type30, setType30] = useState("");
+  const [dimensions30, setDimensions30] = useState("");
+
+  // Floor Area Section
+  const [finishedFloorMain, setFinishedFloorMain] = useState("640");
+  const [finishedFloorAbove, setFinishedFloorAbove] = useState("0");
+  const [finishedFloorBelow, setFinishedFloorBelow] = useState("0");
+  const [finishedFloorBasement, setFinishedFloorBasement] = useState("0");
+  const [finishedFloorTotal, setFinishedFloorTotal] = useState("640");
+  const [unfinishedFloor, setUnfinishedFloor] = useState("0");
+  const [grandTotal, setGrandTotal] = useState("640");
+
+  // Room Counts Section
+  const [numRooms, setNumRooms] = useState("7");
+  const [numKitchens, setNumKitchens] = useState("1");
+  const [numLevels, setNumLevels] = useState("1");
+  const [crawlBasementHeight, setCrawlBasementHeight] = useState("");
+  const [restrictedAge, setRestrictedAge] = useState("");
+  const [numPets, setNumPets] = useState("");
+  const [cats, setCats] = useState("");
+  const [dogs, setDogs] = useState("");
+  const [rentalsAllowed, setRentalsAllowed] = useState("");
+  const [bylawRestrictions, setBylawRestrictions] = useState("Pets Allowed w/Rest., Rentals Allwd w/Restrctns");
+  const [basement, setBasement] = useState("None");
+  // Bathroom Details
+  // Bathroom Details - Complete from 1 to 8
+  const [bath1, setBath1] = useState("1");
+  const [bathType1, setBathType1] = useState("Main");
+  const [bathPieces1, setBathPieces1] = useState("4");
+  const [bathEnsuite1, setBathEnsuite1] = useState("No");
+
+  const [bath2, setBath2] = useState("");
+  const [bathType2, setBathType2] = useState("");
+  const [bathPieces2, setBathPieces2] = useState("");
+  const [bathEnsuite2, setBathEnsuite2] = useState("");
+
+  const [bath3, setBath3] = useState("");
+  const [bathType3, setBathType3] = useState("");
+  const [bathPieces3, setBathPieces3] = useState("");
+  const [bathEnsuite3, setBathEnsuite3] = useState("");
+
+  const [bath4, setBath4] = useState("");
+  const [bathType4, setBathType4] = useState("");
+  const [bathPieces4, setBathPieces4] = useState("");
+  const [bathEnsuite4, setBathEnsuite4] = useState("");
+
+  const [bath5, setBath5] = useState("");
+  const [bathType5, setBathType5] = useState("");
+  const [bathPieces5, setBathPieces5] = useState("");
+  const [bathEnsuite5, setBathEnsuite5] = useState("");
+
+  const [bath6, setBath6] = useState("");
+  const [bathType6, setBathType6] = useState("");
+  const [bathPieces6, setBathPieces6] = useState("");
+  const [bathEnsuite6, setBathEnsuite6] = useState("");
+
+  const [bath7, setBath7] = useState("");
+  const [bathType7, setBathType7] = useState("");
+  const [bathPieces7, setBathPieces7] = useState("");
+  const [bathEnsuite7, setBathEnsuite7] = useState("");
+
+  const [bath8, setBath8] = useState("");
+  const [bathType8, setBathType8] = useState("");
+  const [bathPieces8, setBathPieces8] = useState("");
+  const [bathEnsuite8, setBathEnsuite8] = useState("");
+
+  // Outbuildings Section
+  const [barn, setBarn] = useState("");
+  const [workshopShed, setWorkshopShed] = useState("");
+  const [pool, setPool] = useState("");
+  const [garageSize, setGarageSize] = useState("");
+  const [doorHeight, setDoorHeight] = useState("");
+  // Final Sections
+  const [listingBroker, setListingBroker] = useState("Sutton Group - 1st West Realty");
+  const [description, setDescription] = useState("View! View! View! Ocean view Coal Harbour 1 Bedroom + Den/Office Condo with gorgeous water view of Burrard Inlet. Great layout with Floor-to-ceiling Windows in living room. Spacious bedroom with separate area for home office. Bright kitchen with windows. 1 underground parking & 1 storage locker. Very convenient location with just a few steps to the Seawall, Stanley Park, Robson St. This Harbourside Park condo complex is Architecturally Stunning designed by Arthur Erickson with full amenities including indoor pool, exercise centre, swirlpool/ hot tub. Don't miss the great opportunity to own this nice Condo at an affordable price! Won't last long! Come and visit the Open House on November 25th & 26th (Sat & Sunday) 2-4pm.");
+
 
   // --- images States ---
   const [images, setImages] = useState({
@@ -472,25 +758,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
             <div className="grid grid-cols-2 gap-4">
               <div
                 className="h-[250px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image2", e)}
+                onMouseMove={(e) => handleMouseMove("image2", e)}
+                onMouseUp={() => handleMouseUp("image2")}
+                onMouseLeave={() => handleMouseLeave("image2")}
               >
-                {images.image1 ? (
+                {images.image2 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image2}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
+                        cursor: dragging.image2
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image2 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -499,7 +785,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image2", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -507,7 +793,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image2", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -517,7 +803,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image2")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -526,7 +812,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image2", fileInputRef2)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -535,7 +821,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image2")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -545,32 +831,32 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef2}
+                  onChange={(e) => handleImageChange("image2", e)}
                   className="hidden"
                 />
               </div>
               <div
                 className="h-[250px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image3", e)}
+                onMouseMove={(e) => handleMouseMove("image3", e)}
+                onMouseUp={() => handleMouseUp("image3")}
+                onMouseLeave={() => handleMouseLeave("image3")}
               >
-                {images.image1 ? (
+                {images.image3 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image3}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image3}) translate(${position.image3.x}px, ${position.image3.y}px)`,
+                        cursor: dragging.image3
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image3 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -579,7 +865,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image3", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -587,7 +873,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image3", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -597,7 +883,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image3")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -606,7 +892,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image3", fileInputRef3)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -615,7 +901,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image3")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -625,32 +911,32 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef3}
+                  onChange={(e) => handleImageChange("image3", e)}
                   className="hidden"
                 />
               </div>
               <div
                 className="h-[250px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image4", e)}
+                onMouseMove={(e) => handleMouseMove("image4", e)}
+                onMouseUp={() => handleMouseUp("image4")}
+                onMouseLeave={() => handleMouseLeave("image4")}
               >
-                {images.image1 ? (
+                {images.image4 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image4}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image4}) translate(${position.image4.x}px, ${position.image4.y}px)`,
+                        cursor: dragging.image4
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image4 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -659,7 +945,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image4", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -667,7 +953,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image4", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -677,7 +963,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image4")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -686,7 +972,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image4", fileInputRef4)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -695,7 +981,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image4")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -705,32 +991,32 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef4}
+                  onChange={(e) => handleImageChange("image4", e)}
                   className="hidden"
                 />
               </div>
               <div
                 className="h-[250px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image5", e)}
+                onMouseMove={(e) => handleMouseMove("image5", e)}
+                onMouseUp={() => handleMouseUp("image5")}
+                onMouseLeave={() => handleMouseLeave("image5")}
               >
-                {images.image1 ? (
+                {images.image5 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image5}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
+                        cursor: dragging.image5
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image5 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -739,7 +1025,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image5", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -747,7 +1033,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image5", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -757,7 +1043,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image5")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -766,7 +1052,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image5", fileInputRef5)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -775,7 +1061,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image5")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -785,8 +1071,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef5}
+                  onChange={(e) => handleImageChange("image5", e)}
                   className="hidden"
                 />
               </div>
@@ -801,25 +1087,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               >
                 <div
                   className="h-full w-full group relative overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image5", e)}
-                  onMouseMove={(e) => handleMouseMove("image5", e)}
-                  onMouseUp={() => handleMouseUp("image5")}
-                  onMouseLeave={() => handleMouseLeave("image5")}
+                  onMouseDown={(e) => handleMouseDown("image6", e)}
+                  onMouseMove={(e) => handleMouseMove("image6", e)}
+                  onMouseUp={() => handleMouseUp("image6")}
+                  onMouseLeave={() => handleMouseLeave("image6")}
                 >
-                  {images.image5 ? (
+                  {images.image6 ? (
                     <>
                       <Image
                         unoptimized
-                        src={images.image5}
+                        src={images.image6}
                         alt="uploaded"
                         width={200}
                         height={300}
                         className="w-full h-full object-cover transition-transform duration-150"
                         style={{
-                          transform: `scale(${scale.image5}) translate(${position.image5.x}px, ${position.image5.y}px)`,
-                          cursor: dragging.image5
+                          transform: `scale(${scale.image6}) translate(${position.image6.x}px, ${position.image6.y}px)`,
+                          cursor: dragging.image6
                             ? "grabbing"
-                            : scale.image5 > 1
+                            : scale.image6 > 1
                             ? "grab"
                             : "default",
                         }}
@@ -828,7 +1114,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="absolute top-[20%] right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                         <button
                           type="button"
-                          onClick={() => handleZoom("image5", "in")}
+                          onClick={() => handleZoom("image6", "in")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom In"
                         >
@@ -836,7 +1122,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleZoom("image5", "out")}
+                          onClick={() => handleZoom("image6", "out")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom Out"
                         >
@@ -846,7 +1132,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => openImageSourceModal("image5")}
+                        onClick={() => openImageSourceModal("image6")}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -855,7 +1141,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete("image5", fileInputRef5)}
+                        onClick={() => handleDelete("image6", fileInputRef6)}
                         className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Delete image"
                       >
@@ -864,7 +1150,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => openImageSourceModal("image5")}
+                      onClick={() => openImageSourceModal("image6")}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-start pt-20 justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                     >
                       Select Image
@@ -874,8 +1160,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <input
                     type="file"
                     accept="image/*"
-                    ref={fileInputRef5}
-                    onChange={(e) => handleImageChange("image5", e)}
+                    ref={fileInputRef6}
+                    onChange={(e) => handleImageChange("image6", e)}
                     className="hidden"
                   />
                 </div>
@@ -888,25 +1174,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               >
                 <div
                   className="h-full w-full group relative overflow-hidden"
-                  onMouseDown={(e) => handleMouseDown("image2", e)}
-                  onMouseMove={(e) => handleMouseMove("image2", e)}
-                  onMouseUp={() => handleMouseUp("image2")}
-                  onMouseLeave={() => handleMouseLeave("image2")}
+                  onMouseDown={(e) => handleMouseDown("image7", e)}
+                  onMouseMove={(e) => handleMouseMove("image7", e)}
+                  onMouseUp={() => handleMouseUp("image7")}
+                  onMouseLeave={() => handleMouseLeave("image7")}
                 >
-                  {images.image2 ? (
+                  {images.image7 ? (
                     <>
                       <Image
                         unoptimized
-                        src={images.image2}
+                        src={images.image7}
                         alt="uploaded"
                         width={200}
                         height={300}
                         className="w-full h-full object-cover transition-transform duration-150"
                         style={{
-                          transform: `scale(${scale.image2}) translate(${position.image2.x}px, ${position.image2.y}px)`,
-                          cursor: dragging.image2
+                          transform: `scale(${scale.image7}) translate(${position.image7.x}px, ${position.image7.y}px)`,
+                          cursor: dragging.image7
                             ? "grabbing"
-                            : scale.image2 > 1
+                            : scale.image7 > 1
                             ? "grab"
                             : "default",
                         }}
@@ -915,7 +1201,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="absolute bottom-3 right-[50%] flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                         <button
                           type="button"
-                          onClick={() => handleZoom("image2", "in")}
+                          onClick={() => handleZoom("image7", "in")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom In"
                         >
@@ -923,7 +1209,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleZoom("image2", "out")}
+                          onClick={() => handleZoom("image7", "out")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom Out"
                         >
@@ -933,7 +1219,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => openImageSourceModal("image2")}
+                        onClick={() => openImageSourceModal("image7")}
                         className="absolute top-[17%] left-1 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -942,7 +1228,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete("image2", fileInputRef2)}
+                        onClick={() => handleDelete("image7", fileInputRef7)}
                         className="absolute top-[20%] left-1 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Delete image"
                       >
@@ -951,7 +1237,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => openImageSourceModal("image2")}
+                      onClick={() => openImageSourceModal("image7")}
                       className="w-full h-full bg-gray-200 text-gray-600 flex items-end pb-20 justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                     >
                       Select Image
@@ -961,8 +1247,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <input
                     type="file"
                     accept="image/*"
-                    ref={fileInputRef2}
-                    onChange={(e) => handleImageChange("image2", e)}
+                    ref={fileInputRef7}
+                    onChange={(e) => handleImageChange("image7", e)}
                     className="hidden"
                   />
                 </div>
@@ -979,25 +1265,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <div className="h-[50%] w-full flex flex-col justify-between px-[75px] pt-[80px]">
                 <div
                     className="h-[90px] w-[160px] relative overflow-hidden group-hover:z-[11] "
-                    onMouseDown={(e) => handleMouseDown("image1", e)}
-                    onMouseMove={(e) => handleMouseMove("image1", e)}
-                    onMouseUp={() => handleMouseUp("image1")}
-                    onMouseLeave={() => handleMouseLeave("image1")}
+                    onMouseDown={(e) => handleMouseDown("image8", e)}
+                    onMouseMove={(e) => handleMouseMove("image8", e)}
+                    onMouseUp={() => handleMouseUp("image8")}
+                    onMouseLeave={() => handleMouseLeave("image8")}
                   >
-                    {images.image1 ? (
+                    {images.image8 ? (
                       <>
                         <Image
                           unoptimized
-                          src={images.image1}
+                          src={images.image8}
                           alt="uploaded"
                           width={200}
                           height={300}
                           className="w-full h-full object-cover transition-transform duration-150"
                           style={{
-                            transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                            cursor: dragging.image1
+                            transform: `scale(${scale.image8}) translate(${position.image8.x}px, ${position.image8.y}px)`,
+                            cursor: dragging.image8
                               ? "grabbing"
-                              : scale.image1 > 1
+                              : scale.image8 > 1
                               ? "grab"
                               : "default",
                           }}
@@ -1006,7 +1292,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                           <button
                             type="button"
-                            onClick={() => handleZoom("image1", "in")}
+                            onClick={() => handleZoom("image8", "in")}
                             className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                             title="Zoom In"
                           >
@@ -1014,7 +1300,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleZoom("image1", "out")}
+                            onClick={() => handleZoom("image8", "out")}
                             className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                             title="Zoom Out"
                           >
@@ -1024,7 +1310,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                         <button
                           type="button"
-                          onClick={() => openImageSourceModal("image1")}
+                          onClick={() => openImageSourceModal("image8")}
                           className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                           title="Edit image"
                         >
@@ -1033,7 +1319,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                         <button
                           type="button"
-                          onClick={() => handleDelete("image1", fileInputRef1)}
+                          onClick={() => handleDelete("image8", fileInputRef8)}
                           className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                           title="Delete image"
                         >
@@ -1042,7 +1328,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </>
                     ) : (
                       <div
-                        onClick={() => openImageSourceModal("image1")}
+                        onClick={() => openImageSourceModal("image8")}
                         className="w-full h-full bg-gray-200 text-gray-600 flex  items-center justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                       >
                         Select Image
@@ -1052,8 +1338,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <input
                       type="file"
                       accept="image/*"
-                      ref={fileInputRef1}
-                      onChange={(e) => handleImageChange("image1", e)}
+                      ref={fileInputRef8}
+                      onChange={(e) => handleImageChange("image8", e)}
                       className="hidden"
                     />
                   </div>
@@ -1140,25 +1426,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
           <div className="w-1/2 gap-4 flex flex-col py-[40px] pl-[40px] ">
             <div
               className="h-[510px] w-full group relative overflow-hidden"
-              onMouseDown={(e) => handleMouseDown("image1", e)}
-              onMouseMove={(e) => handleMouseMove("image1", e)}
-              onMouseUp={() => handleMouseUp("image1")}
-              onMouseLeave={() => handleMouseLeave("image1")}
+              onMouseDown={(e) => handleMouseDown("image9", e)}
+              onMouseMove={(e) => handleMouseMove("image9", e)}
+              onMouseUp={() => handleMouseUp("image9")}
+              onMouseLeave={() => handleMouseLeave("image9")}
             >
-              {images.image1 ? (
+              {images.image9 ? (
                 <>
                   <Image
                     unoptimized
-                    src={images.image1}
+                    src={images.image9}
                     alt="uploaded"
                     width={200}
                     height={300}
                     className="w-full h-full object-cover transition-transform duration-150"
                     style={{
-                      transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                      cursor: dragging.image1
+                      transform: `scale(${scale.image9}) translate(${position.image9.x}px, ${position.image9.y}px)`,
+                      cursor: dragging.image9
                         ? "grabbing"
-                        : scale.image1 > 1
+                        : scale.image9 > 1
                         ? "grab"
                         : "default",
                     }}
@@ -1167,7 +1453,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                     <button
                       type="button"
-                      onClick={() => handleZoom("image1", "in")}
+                      onClick={() => handleZoom("image9", "in")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom In"
                     >
@@ -1175,7 +1461,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleZoom("image1", "out")}
+                      onClick={() => handleZoom("image9", "out")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom Out"
                     >
@@ -1185,7 +1471,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image9")}
                     className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
@@ -1194,7 +1480,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => handleDelete("image1", fileInputRef1)}
+                    onClick={() => handleDelete("image9", fileInputRef9)}
                     className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1203,7 +1489,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => openImageSourceModal("image1")}
+                  onClick={() => openImageSourceModal("image9")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -1213,8 +1499,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <input
                 type="file"
                 accept="image/*"
-                ref={fileInputRef1}
-                onChange={(e) => handleImageChange("image1", e)}
+                ref={fileInputRef9}
+                onChange={(e) => handleImageChange("image9", e)}
                 className="hidden"
               />
             </div>
@@ -1222,25 +1508,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
             <div className="grid grid-cols-2 gap-4">
               <div
                 className="h-[500px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image10", e)}
+                onMouseMove={(e) => handleMouseMove("image10", e)}
+                onMouseUp={() => handleMouseUp("image10")}
+                onMouseLeave={() => handleMouseLeave("image10")}
               >
-                {images.image1 ? (
+                {images.image10 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image10}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image10}) translate(${position.image10.x}px, ${position.image10.y}px)`,
+                        cursor: dragging.image10
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image10 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -1249,7 +1535,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image10", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -1257,7 +1543,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image10", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -1267,7 +1553,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image10")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1276,7 +1562,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image10", fileInputRef10)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -1285,7 +1571,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image10")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1295,32 +1581,32 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef10}
+                  onChange={(e) => handleImageChange("image10", e)}
                   className="hidden"
                 />
               </div>
               <div
                 className="h-[500px] w-full group relative overflow-hidden"
-                onMouseDown={(e) => handleMouseDown("image1", e)}
-                onMouseMove={(e) => handleMouseMove("image1", e)}
-                onMouseUp={() => handleMouseUp("image1")}
-                onMouseLeave={() => handleMouseLeave("image1")}
+                onMouseDown={(e) => handleMouseDown("image11", e)}
+                onMouseMove={(e) => handleMouseMove("image11", e)}
+                onMouseUp={() => handleMouseUp("image11")}
+                onMouseLeave={() => handleMouseLeave("image11")}
               >
-                {images.image1 ? (
+                {images.image11 ? (
                   <>
                     <Image
                       unoptimized
-                      src={images.image1}
+                      src={images.image11}
                       alt="uploaded"
                       width={200}
                       height={300}
                       className="w-full h-full object-cover transition-transform duration-150"
                       style={{
-                        transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                        cursor: dragging.image1
+                        transform: `scale(${scale.image11}) translate(${position.image11.x}px, ${position.image11.y}px)`,
+                        cursor: dragging.image11
                           ? "grabbing"
-                          : scale.image1 > 1
+                          : scale.image11 > 1
                           ? "grab"
                           : "default",
                       }}
@@ -1329,7 +1615,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "in")}
+                        onClick={() => handleZoom("image11", "in")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom In"
                       >
@@ -1337,7 +1623,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleZoom("image1", "out")}
+                        onClick={() => handleZoom("image11", "out")}
                         className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                         title="Zoom Out"
                       >
@@ -1347,7 +1633,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image11")}
                       className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Edit image"
                     >
@@ -1356,7 +1642,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete("image1", fileInputRef1)}
+                      onClick={() => handleDelete("image11", fileInputRef11)}
                       className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                       title="Delete image"
                     >
@@ -1365,7 +1651,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </>
                 ) : (
                   <div
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image11")}
                     className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                   >
                     Select Image
@@ -1375,8 +1661,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <input
                   type="file"
                   accept="image/*"
-                  ref={fileInputRef1}
-                  onChange={(e) => handleImageChange("image1", e)}
+                  ref={fileInputRef11}
+                  onChange={(e) => handleImageChange("image11", e)}
                   className="hidden"
                 />
               </div>
@@ -1384,25 +1670,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
             <div
               className="h-[510px] w-full group relative overflow-hidden"
-              onMouseDown={(e) => handleMouseDown("image1", e)}
-              onMouseMove={(e) => handleMouseMove("image1", e)}
-              onMouseUp={() => handleMouseUp("image1")}
-              onMouseLeave={() => handleMouseLeave("image1")}
+              onMouseDown={(e) => handleMouseDown("image12", e)}
+              onMouseMove={(e) => handleMouseMove("image12", e)}
+              onMouseUp={() => handleMouseUp("image12")}
+              onMouseLeave={() => handleMouseLeave("image12")}
             >
-              {images.image1 ? (
+              {images.image12 ? (
                 <>
                   <Image
                     unoptimized
-                    src={images.image1}
+                    src={images.image12}
                     alt="uploaded"
                     width={200}
                     height={300}
                     className="w-full h-full object-cover transition-transform duration-150"
                     style={{
-                      transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                      cursor: dragging.image1
+                      transform: `scale(${scale.image12}) translate(${position.image12.x}px, ${position.image12.y}px)`,
+                      cursor: dragging.image12
                         ? "grabbing"
-                        : scale.image1 > 1
+                        : scale.image12 > 1
                         ? "grab"
                         : "default",
                     }}
@@ -1411,7 +1697,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                     <button
                       type="button"
-                      onClick={() => handleZoom("image1", "in")}
+                      onClick={() => handleZoom("image12", "in")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom In"
                     >
@@ -1419,7 +1705,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleZoom("image1", "out")}
+                      onClick={() => handleZoom("image12", "out")}
                       className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                       title="Zoom Out"
                     >
@@ -1429,7 +1715,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => openImageSourceModal("image1")}
+                    onClick={() => openImageSourceModal("image12")}
                     className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Edit image"
                   >
@@ -1438,7 +1724,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                   <button
                     type="button"
-                    onClick={() => handleDelete("image1", fileInputRef1)}
+                    onClick={() => handleDelete("image12", fileInputRef12)}
                     className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                     title="Delete image"
                   >
@@ -1447,7 +1733,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </>
               ) : (
                 <div
-                  onClick={() => openImageSourceModal("image1")}
+                  onClick={() => openImageSourceModal("image12")}
                   className="w-full h-full bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer border border-dashed border-gray-400"
                 >
                   Select Image
@@ -1457,12 +1743,13 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <input
                 type="file"
                 accept="image/*"
-                ref={fileInputRef1}
-                onChange={(e) => handleImageChange("image1", e)}
+                ref={fileInputRef12}
+                onChange={(e) => handleImageChange("image12", e)}
                 className="hidden"
               />
             </div>
           </div>
+          {/*  */}
           <div className="w-1/2 gap-4 flex flex-col py-[40px] pr-[10px]">
             <div className="bg-white text-black p-4 space-y-2">
 
@@ -1470,25 +1757,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
               <div className="flex items-center justify-between pb-2">
                 <div
                   className="h-[90px] w-[90px] relative overflow-hidden group "
-                  onMouseDown={(e) => handleMouseDown("image1", e)}
-                  onMouseMove={(e) => handleMouseMove("image1", e)}
-                  onMouseUp={() => handleMouseUp("image1")}
-                  onMouseLeave={() => handleMouseLeave("image1")}
+                  onMouseDown={(e) => handleMouseDown("image13", e)}
+                  onMouseMove={(e) => handleMouseMove("image13", e)}
+                  onMouseUp={() => handleMouseUp("image13")}
+                  onMouseLeave={() => handleMouseLeave("image13")}
                 >
-                  {images.image1 ? (
+                  {images.image13 ? (
                     <>
                       <Image
                         unoptimized
-                        src={images.image1}
+                        src={images.image13}
                         alt="uploaded"
                         width={200}
                         height={300}
                         className="w-full h-full object-cover transition-transform duration-150"
                         style={{
-                          transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                          cursor: dragging.image1
+                          transform: `scale(${scale.image13}) translate(${position.image13.x}px, ${position.image13.y}px)`,
+                          cursor: dragging.image13
                             ? "grabbing"
-                            : scale.image1 > 1
+                            : scale.image13 > 1
                             ? "grab"
                             : "default",
                         }}
@@ -1497,7 +1784,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                         <button
                           type="button"
-                          onClick={() => handleZoom("image1", "in")}
+                          onClick={() => handleZoom("image13", "in")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom In"
                         >
@@ -1505,7 +1792,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleZoom("image1", "out")}
+                          onClick={() => handleZoom("image13", "out")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom Out"
                         >
@@ -1515,7 +1802,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => openImageSourceModal("image1")}
+                        onClick={() => openImageSourceModal("image13")}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1524,7 +1811,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete("image1", fileInputRef1)}
+                        onClick={() => handleDelete("image13", fileInputRef13)}
                         className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Delete image"
                       >
@@ -1533,7 +1820,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image13")}
                       className="w-full h-full bg-gray-200 text-gray-600 flex text-center  items-center justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                     >
                       Select Image
@@ -1543,8 +1830,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <input
                     type="file"
                     accept="image/*"
-                    ref={fileInputRef1}
-                    onChange={(e) => handleImageChange("image1", e)}
+                    ref={fileInputRef13}
+                    onChange={(e) => handleImageChange("image13", e)}
                     className="hidden"
                   />
                 </div>
@@ -1553,8 +1840,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div>Presented by:</div>
                   <div className="font-bold text-lg">
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={presentedBy}
+                      onChange={(e) => setPresentedBy(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent font-bold text-black placeholder:text-black placeholder:font-bold text-center w-full focus:outline-none border-none "
                       placeholder="Joe Chan"
@@ -1562,8 +1849,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </div>
                   <div>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={presentedByCompany}
+                      onChange={(e) => setPresentedByCompany(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-thin text-black placeholder:text-black placeholder:font-thin text-center w-full focus:outline-none border-none "
                       placeholder="Sutton Group - 1st West Realty"
@@ -1571,8 +1858,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </div>
                   <div className="flex gap-1 justify-center w-fit content-center place-self-center">Phone: 
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-thin text-black placeholder:text-black placeholder:font-thin text-left w-full focus:outline-none border-none "
                       placeholder="778-668-1668"
@@ -1580,8 +1867,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   </div>
                   <div className="flex gap-1 justify-center w-fit content-center place-self-center"> 
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-thin text-black placeholder:text-black placeholder:font-thin text-center w-full focus:outline-none border-none "
                       placeholder="joechan@sutton.com"
@@ -1591,25 +1878,25 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                 <div
                   className="h-[90px] w-[160px] relative overflow-hidden group "
-                  onMouseDown={(e) => handleMouseDown("image1", e)}
-                  onMouseMove={(e) => handleMouseMove("image1", e)}
-                  onMouseUp={() => handleMouseUp("image1")}
-                  onMouseLeave={() => handleMouseLeave("image1")}
+                  onMouseDown={(e) => handleMouseDown("image14", e)}
+                  onMouseMove={(e) => handleMouseMove("image14", e)}
+                  onMouseUp={() => handleMouseUp("image14")}
+                  onMouseLeave={() => handleMouseLeave("image14")}
                 >
-                  {images.image1 ? (
+                  {images.image14 ? (
                     <>
                       <Image
                         unoptimized
-                        src={images.image1}
+                        src={images.image14}
                         alt="uploaded"
                         width={200}
                         height={300}
                         className="w-full h-full object-cover transition-transform duration-150"
                         style={{
-                          transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                          cursor: dragging.image1
+                          transform: `scale(${scale.image14}) translate(${position.image14.x}px, ${position.image14.y}px)`,
+                          cursor: dragging.image14
                             ? "grabbing"
-                            : scale.image1 > 1
+                            : scale.image14 > 1
                             ? "grab"
                             : "default",
                         }}
@@ -1618,7 +1905,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                         <button
                           type="button"
-                          onClick={() => handleZoom("image1", "in")}
+                          onClick={() => handleZoom("image14", "in")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom In"
                         >
@@ -1626,7 +1913,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleZoom("image1", "out")}
+                          onClick={() => handleZoom("image14", "out")}
                           className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                           title="Zoom Out"
                         >
@@ -1636,7 +1923,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => openImageSourceModal("image1")}
+                        onClick={() => openImageSourceModal("image14")}
                         className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Edit image"
                       >
@@ -1645,7 +1932,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete("image1", fileInputRef1)}
+                        onClick={() => handleDelete("image14", fileInputRef14)}
                         className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                         title="Delete image"
                       >
@@ -1654,7 +1941,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </>
                   ) : (
                     <div
-                      onClick={() => openImageSourceModal("image1")}
+                      onClick={() => openImageSourceModal("image14")}
                       className="w-full h-full bg-gray-200 text-gray-600 flex  items-center justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                     >
                       Select Image
@@ -1664,8 +1951,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <input
                     type="file"
                     accept="image/*"
-                    ref={fileInputRef1}
-                    onChange={(e) => handleImageChange("image1", e)}
+                    ref={fileInputRef14}
+                    onChange={(e) => handleImageChange("image14", e)}
                     className="hidden"
                   />
                 </div>
@@ -1677,8 +1964,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     <div className="text-red-500 font-bold">Active</div>
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={mlsNumber}
+                        onChange={(e) => setMlsNumber(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-bold placeholder:font-bold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                         placeholder="R2236953"
@@ -1686,8 +1973,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center font-normal "> Board:
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={board}
+                        onChange={(e) => setBoard(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                         placeholder="V"
@@ -1695,8 +1982,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center font-normal"> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={propertyType}
+                        onChange={(e) => setPropertyType(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                         placeholder="Apartment/Condo"
@@ -1706,8 +1993,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex flex-col text-center items-center">
                     <div className="flex gap-1  w-[200px] content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={fullAddress}
+                        onChange={(e) => setFullAddress(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-bold placeholder:font-bold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                         placeholder="906 555 JERVIS STREET"
@@ -1715,8 +2002,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={area}
+                        onChange={(e) => setArea(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                         placeholder="Vancouver West"
@@ -1724,8 +2011,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={neighborhood}
+                        onChange={(e) => setNeighborhood(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                         placeholder="Coal Harbour"
@@ -1733,8 +2020,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={postalCode}
+                        onChange={(e) => setPostalCode(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                         placeholder="V6E 4N1"
@@ -1744,8 +2031,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex flex-col text-right">
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={propertyCategory}
+                        onChange={(e) => setPropertyCategory(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-right w-full focus:outline-none border-none "
                         placeholder="Residential Attached"
@@ -1753,8 +2040,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1 text-[12px]  w-fit content-center font-normal "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={listPrice}
+                        onChange={(e) => setListPrice(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-bold placeholder:font-bold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
                         placeholder="$799,000 "
@@ -1762,8 +2049,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                     </div>
                     <div className="flex gap-1  w-fit content-center "> 
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={soldPrice}
+                        onChange={(e) => setSoldPrice(e.target.value)}
                         rows={1}
                         className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-right w-full focus:outline-none border-none "
                         placeholder="(SP)"
@@ -1774,29 +2061,29 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
 
                 {/* Image and Sold / Lot Info */}
-                <div className="flex gap-2 border border-[#929D9B] ">
+                <div  className="flex gap-2 border border-[#929D9B]">
                   <div className="w-[30%]">
                     <div
                         className="h-[250px] w-full relative overflow-hidden group "
-                        onMouseDown={(e) => handleMouseDown("image1", e)}
-                        onMouseMove={(e) => handleMouseMove("image1", e)}
-                        onMouseUp={() => handleMouseUp("image1")}
-                        onMouseLeave={() => handleMouseLeave("image1")}
+                        onMouseDown={(e) => handleMouseDown("image15", e)}
+                        onMouseMove={(e) => handleMouseMove("image15", e)}
+                        onMouseUp={() => handleMouseUp("image15")}
+                        onMouseLeave={() => handleMouseLeave("image15")}
                       >
-                        {images.image1 ? (
+                        {images.image15 ? (
                           <>
                             <Image
                               unoptimized
-                              src={images.image1}
+                              src={images.image15}
                               alt="uploaded"
                               width={200}
                               height={300}
                               className="w-full h-full object-cover transition-transform duration-150"
                               style={{
-                                transform: `scale(${scale.image1}) translate(${position.image1.x}px, ${position.image1.y}px)`,
-                                cursor: dragging.image1
+                                transform: `scale(${scale.image15}) translate(${position.image15.x}px, ${position.image15.y}px)`,
+                                cursor: dragging.image15
                                   ? "grabbing"
-                                  : scale.image1 > 1
+                                  : scale.image15 > 1
                                   ? "grab"
                                   : "default",
                               }}
@@ -1805,7 +2092,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                             <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
                               <button
                                 type="button"
-                                onClick={() => handleZoom("image1", "in")}
+                                onClick={() => handleZoom("image15", "in")}
                                 className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                                 title="Zoom In"
                               >
@@ -1813,7 +2100,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleZoom("image1", "out")}
+                                onClick={() => handleZoom("image15", "out")}
                                 className="bg-white p-2 rounded-full shadow hover:bg-gray-100"
                                 title="Zoom Out"
                               >
@@ -1823,7 +2110,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                             <button
                               type="button"
-                              onClick={() => openImageSourceModal("image1")}
+                              onClick={() => openImageSourceModal("image15")}
                               className="absolute top-2 right-10 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                               title="Edit image"
                             >
@@ -1832,7 +2119,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
 
                             <button
                               type="button"
-                              onClick={() => handleDelete("image1", fileInputRef1)}
+                              onClick={() => handleDelete("image15", fileInputRef15)}
                               className="absolute top-2 right-2 bg-white p-1 rounded-full shadow hover:bg-gray-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
                               title="Delete image"
                             >
@@ -1841,7 +2128,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                           </>
                         ) : (
                           <div
-                            onClick={() => openImageSourceModal("image1")}
+                            onClick={() => openImageSourceModal("image15")}
                             className="w-full h-full bg-gray-200 text-gray-600 flex text-center  items-center justify-center cursor-pointer border border-dashed border-gray-400 hover:bg-gray-300"
                           >
                             Select Image
@@ -1851,8 +2138,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <input
                           type="file"
                           accept="image/*"
-                          ref={fileInputRef1}
-                          onChange={(e) => handleImageChange("image1", e)}
+                          ref={fileInputRef15}
+                          onChange={(e) => handleImageChange("image15", e)}
                           className="hidden"
                         />
                       </div>
@@ -1863,8 +2150,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Sold Date:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={soldDate}
+                            onChange={(e) => setSoldDate(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1873,8 +2160,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Meas. Type:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={measureType}
+                            onChange={(e) => setMeasureType(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1883,8 +2170,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Depth / Size (ft.):</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={depthSize}
+                            onChange={(e) => setDepthSize(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1893,8 +2180,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Lot Area (sq.ft.): </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={lotArea}
+                            onChange={(e) => setLotArea(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="0.00"
@@ -1903,8 +2190,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Flood Plain:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={floodPlain}
+                            onChange={(e) => setFloodPlain(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1913,8 +2200,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Council Apprv?:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={councilApproval}
+                            onChange={(e) => setCouncilApproval(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1923,8 +2210,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Exposure:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={exposure}
+                            onChange={(e) => setExposure(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-normal placeholder:font-normal text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1935,8 +2222,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]" >    
                           <span className="whitespace-nowrap">Frontage (feet):</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={frontageFeet}
+                            onChange={(e) => setFrontageFeet(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1945,8 +2232,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Frontage (metres):</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={frontageMeters}
+                            onChange={(e) => setFrontageMeters(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1955,8 +2242,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Depth / Size (ft.):</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={depthSizeFeet}
+                            onChange={(e) => setDepthSizeFeet(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -1965,8 +2252,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Bedrooms: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={bedrooms}
+                            onChange={(e) => setBedrooms(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1"
@@ -1975,8 +2262,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Bathrooms: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={bathrooms}
+                            onChange={(e) => setBathrooms(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1"
@@ -1985,8 +2272,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Full Baths: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={fullBaths}
+                            onChange={(e) => setFullBaths(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1"
@@ -1995,8 +2282,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Half Baths: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={halfBaths}
+                            onChange={(e) => setHalfBaths(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="0"
@@ -2005,8 +2292,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Maint. Fee: $</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={maintenanceFee}
+                            onChange={(e) => setMaintenanceFee(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="380.76"
@@ -2017,8 +2304,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Original Price: $</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={originalPrice}
+                            onChange={(e) => setOriginalPrice(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="799,000"
@@ -2027,8 +2314,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Depth</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={depth}
+                            onChange={(e) => setDepth(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -2037,8 +2324,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Age: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={age}
+                            onChange={(e) => setAge(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="21"
@@ -2047,8 +2334,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Zoning: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={zoning}
+                            onChange={(e) => setZoning(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="CD-1"
@@ -2057,8 +2344,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Gross Taxes: $</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={grossTaxes}
+                            onChange={(e) => setGrossTaxes(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1,381.81"
@@ -2067,8 +2354,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">For Tax Year: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={taxYear}
+                            onChange={(e) => setTaxYear(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="2017"
@@ -2077,8 +2364,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Tax Inc. Utilities?: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={taxIncludeUtilities}
+                            onChange={(e) => setTaxIncludeUtilities(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="No"
@@ -2087,8 +2374,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">P.I.D.: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={pid}
+                            onChange={(e) => setPid(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="023-225-629"
@@ -2097,8 +2384,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Tour:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={tour}
+                            onChange={(e) => setTour(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -2110,8 +2397,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">If new, GST/HST inc?: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={gstHst}
+                          onChange={(e) => setGstHst(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2120,8 +2407,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Mgmt. Co&apos;s Name: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={managementCompany}
+                          onChange={(e) => setManagementCompany(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="FirstService Residentia"
@@ -2130,8 +2417,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Mgmt. Co&apos;s Phone: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={managementPhone}
+                          onChange={(e) => setManagementPhone(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="604-683-8900"
@@ -2140,8 +2427,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">View: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={view}
+                          onChange={(e) => setView(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Yes: Coal Harbour & Burrard Inlet"
@@ -2150,8 +2437,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Complex / Subdiv: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={complexSubdiv}
+                          onChange={(e) => setComplexSubdiv(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Harbourside Park"
@@ -2160,8 +2447,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Services Connected: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={servicesConnected}
+                          onChange={(e) => setServicesConnected(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Electricity, Sanitary Sewer, Water"
@@ -2179,8 +2466,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Style of Home: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={styleOfHome}
+                          onChange={(e) => setStyleOfHome(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Corner Unit"
@@ -2189,8 +2476,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Construction: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={construction}
+                          onChange={(e) => setConstruction(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Concrete"
@@ -2199,8 +2486,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Exterior: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={exterior}
+                          onChange={(e) => setExterior(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Glass, Metal, Mixed"
@@ -2209,8 +2496,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Foundation: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={foundation}
+                          onChange={(e) => setFoundation(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Concrete Perimeter"
@@ -2219,8 +2506,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Rain Screen: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={rainScreen}
+                          onChange={(e) => setRainScreen(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2229,8 +2516,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Renovations: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={renovations}
+                          onChange={(e) => setRenovations(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2239,8 +2526,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Water Supply:</span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={waterSupply}
+                          onChange={(e) => setWaterSupply(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="City/Municipal"
@@ -2249,8 +2536,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Fireplace Fuel: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={fireplaceFuel}
+                          onChange={(e) => setFireplaceFuel(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2259,8 +2546,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Fuel/Heating: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={fuelHeating}
+                          onChange={(e) => setFuelHeating(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Baseboard, Electric"
@@ -2269,8 +2556,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Outdoor Area: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={outdoorArea}
+                          onChange={(e) => setOutdoorArea(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Balcony(s)"
@@ -2279,8 +2566,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Type of Roof: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={roofType}
+                          onChange={(e) => setRoofType(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Other"
@@ -2291,8 +2578,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Reno. Year: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={renoYear}
+                          onChange={(e) => setRenoYear(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2301,8 +2588,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">R.I. Plumbing: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={riPlumbing}
+                          onChange={(e) => setRiPlumbing(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2311,8 +2598,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">R.I. Fireplaces: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={riFireplaces}
+                          onChange={(e) => setRiFireplaces(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2321,8 +2608,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap"># of Fireplaces: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={numFireplaces}
+                          onChange={(e) => setNumFireplaces(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="0"
@@ -2336,8 +2623,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Total Parking: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={totalParking}
+                            onChange={(e) => setTotalParking(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1"
@@ -2346,8 +2633,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Covered Parking:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={coveredParking}
+                            onChange={(e) => setCoveredParking(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1"
@@ -2356,8 +2643,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Parking: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={parking}
+                            onChange={(e) => setParking(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="Garage; Underground"
@@ -2366,8 +2653,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Dist. to Public Transit:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={distToPublicTransit}
+                            onChange={(e) => setDistToPublicTransit(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="1 Block"
@@ -2376,8 +2663,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Units in Development:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={unitsInDevelopment}
+                            onChange={(e) => setUnitsInDevelopment(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -2388,8 +2675,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Parking Access:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={parkingAccess}
+                            onChange={(e) => setParkingAccess(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="Side"
@@ -2398,8 +2685,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Locker:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={locker}
+                            onChange={(e) => setLocker(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="Y"
@@ -2408,8 +2695,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Dist. to School Bus:</span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={distToSchoolBus}
+                            onChange={(e) => setDistToSchoolBus(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder=""
@@ -2418,8 +2705,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                         <div className="flex content-center h-[20px]">  
                           <span className="whitespace-nowrap">Total Units in Strata: </span>
                           <StyledInput
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            value={totalUnitsInStrata}
+                            onChange={(e) => setTotalUnitsInStrata(e.target.value)}
                             rows={1}
                             className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                             placeholder="382"
@@ -2431,8 +2718,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Title to Land:</span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={titleToLand}
+                          onChange={(e) => setTitleToLand(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Freehold Strata"
@@ -2441,8 +2728,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Property Disc.:</span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={propertyDisclosure}
+                          onChange={(e) => setPropertyDisclosure(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="No"
@@ -2451,8 +2738,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Fixtures Leased: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={fixturesLeased}
+                          onChange={(e) => setFixturesLeased(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2461,8 +2748,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Fixtures Rmvd: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={fixturesRemoved}
+                          onChange={(e) => setFixturesRemoved(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Baseboard, Electric"
@@ -2471,8 +2758,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Floor Finish: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floorFinish}
+                          onChange={(e) => setFloorFinish(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Hardwood, Laminate, Mixed"
@@ -2487,8 +2774,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex content-center h-[20px]">  
                     <span className="whitespace-nowrap">Maint Fee Inc:</span>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={maintFeeInc}
+                      onChange={(e) => setMaintFeeInc(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                       placeholder="Caretaker, Gardening, Hot Water, Management, Recreation Facility"
@@ -2497,8 +2784,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex content-center ">  
                     <span className="whitespace-nowrap">Legal:</span>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={legal}
+                      onChange={(e) => setLegal(e.target.value)}
                       rows={2}
                       className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                       placeholder="PL LMS2064 LT 253 DL 185 LD 36. GROUP 1, UNDIV 620/249910 SHARE IN COM PROP THEREIN TOGETHER WITH AN INTEREST IN THE
@@ -2508,8 +2795,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex content-center h-[20px]">  
                     <span className="whitespace-nowrap">Amenities:</span>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={amenities}
+                      onChange={(e) => setAmenities(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                       placeholder="Elevator, Exercise Centre, In Suite Laundry, Pool; Indoor, Storage, Swirlpool/Hot Tub"
@@ -2518,8 +2805,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex content-center h-[20px]">  
                     <span className="whitespace-nowrap">Site Influences:</span>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={siteInfluences}
+                      onChange={(e) => setSiteInfluences(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                       placeholder="Central Location, Recreation Nearby, Shopping Nearby, Waterfront Property"
@@ -2528,8 +2815,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                   <div className="flex content-center h-[20px]">  
                     <span className="whitespace-nowrap">Features:</span>
                     <StyledInput
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={features}
+                      onChange={(e) => setFeatures(e.target.value)}
                       rows={1}
                       className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                       placeholder="ClthWsh/Dryr/Frdg/Stve/DW, Drapes/Window Coverings, Smoke Alarm, Sprinkler - Fire"
@@ -2544,8 +2831,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Floor</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor1}
+                          onChange={(e) => setFloor1(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2553,8 +2840,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor2}
+                          onChange={(e) => setFloor2(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2562,8 +2849,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor3}
+                          onChange={(e) => setFloor3(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2571,8 +2858,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor4}
+                          onChange={(e) => setFloor4(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2580,8 +2867,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor5}
+                          onChange={(e) => setFloor5(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2589,8 +2876,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor6}
+                          onChange={(e) => setFloor6(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2598,8 +2885,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor7}
+                          onChange={(e) => setFloor7(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Main"
@@ -2607,8 +2894,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor8}
+                          onChange={(e) => setFloor8(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2616,8 +2903,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor9}
+                          onChange={(e) => setFloor9(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2625,8 +2912,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor10}
+                          onChange={(e) => setFloor10(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2637,8 +2924,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Type</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type1}
+                          onChange={(e) => setType1(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Living Room"
@@ -2646,8 +2933,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type2}
+                          onChange={(e) => setType2(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Kitchen"
@@ -2655,8 +2942,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type3}
+                          onChange={(e) => setType3(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Dining Room"
@@ -2664,8 +2951,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type4}
+                          onChange={(e) => setType4(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Bedroom"
@@ -2673,8 +2960,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type5}
+                          onChange={(e) => setType5(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Den"
@@ -2682,8 +2969,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type6}
+                          onChange={(e) => setType6(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Storage"
@@ -2691,8 +2978,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type7}
+                          onChange={(e) => setType7(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder="Foyer"
@@ -2700,8 +2987,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type8}
+                          onChange={(e) => setType8(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2709,8 +2996,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type9}
+                          onChange={(e) => setType9(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2718,8 +3005,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type10}
+                          onChange={(e) => setType10(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
                           placeholder=""
@@ -2730,8 +3017,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Dimensions</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions1}
+                          onChange={(e) => setDimensions1(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="9'11 x 9'2"
@@ -2739,8 +3026,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions2}
+                          onChange={(e) => setDimensions2(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="9'2 x 7'4"
@@ -2748,8 +3035,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions3}
+                          onChange={(e) => setDimensions3(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="9'11 x 8'4"
@@ -2757,8 +3044,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions4}
+                          onChange={(e) => setDimensions4(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="11'4 x 10'8"
@@ -2766,8 +3053,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions5}
+                          onChange={(e) => setDimensions5(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="6'6 x 4'8"
@@ -2775,8 +3062,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions6}
+                          onChange={(e) => setDimensions6(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="7'6 x 4'8"
@@ -2784,8 +3071,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions7}
+                          onChange={(e) => setDimensions7(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="7'2 x 4'7"
@@ -2793,8 +3080,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions8}
+                          onChange={(e) => setDimensions8(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="x"
@@ -2802,8 +3089,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions9}
+                          onChange={(e) => setDimensions9(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="x"
@@ -2811,289 +3098,8 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="w-1/3 flex gap-4 border border-[#929D9B] text-[10px] p-1">
-                    <div className="">
-                      <div className="underline">Floor</div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                    </div>
-                    <div className="">
-                      <div className="underline">Type</div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder=""
-                        />
-                      </div>
-                    </div>
-                    <div className="">
-                      <div className="underline">Dimensions</div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
-                          placeholder="x"
-                        />
-                      </div>
-                      <div className="flex content-center h-[20px]">  
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions10}
+                          onChange={(e) => setDimensions10(e.target.value)}
                           rows={1}
                           className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
                           placeholder="x"
@@ -3106,91 +3112,91 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Floor</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor11}
+                          onChange={(e) => setFloor11(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor12}
+                          onChange={(e) => setFloor12(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor13}
+                          onChange={(e) => setFloor13(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor14}
+                          onChange={(e) => setFloor14(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor15}
+                          onChange={(e) => setFloor15(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor16}
+                          onChange={(e) => setFloor16(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor17}
+                          onChange={(e) => setFloor17(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor18}
+                          onChange={(e) => setFloor18(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor19}
+                          onChange={(e) => setFloor19(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={floor20}
+                          onChange={(e) => setFloor20(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3199,91 +3205,91 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Type</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type11}
+                          onChange={(e) => setType11(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type12}
+                          onChange={(e) => setType12(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type13}
+                          onChange={(e) => setType13(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type14}
+                          onChange={(e) => setType14(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type15}
+                          onChange={(e) => setType15(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type16}
+                          onChange={(e) => setType16(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type17}
+                          onChange={(e) => setType17(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type18}
+                          onChange={(e) => setType18(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type19}
+                          onChange={(e) => setType19(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={type20}
+                          onChange={(e) => setType20(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3292,91 +3298,372 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline">Dimensions</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions11}
+                          onChange={(e) => setDimensions11(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions12}
+                          onChange={(e) => setDimensions12(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions13}
+                          onChange={(e) => setDimensions13(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions14}
+                          onChange={(e) => setDimensions14(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions15}
+                          onChange={(e) => setDimensions15(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions16}
+                          onChange={(e) => setDimensions16(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions17}
+                          onChange={(e) => setDimensions17(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions18}
+                          onChange={(e) => setDimensions18(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions19}
+                          onChange={(e) => setDimensions19(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dimensions20}
+                          onChange={(e) => setDimensions20(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="w-1/3 flex gap-4 border border-[#929D9B] text-[10px] p-1">
+                    <div className="">
+                      <div className="underline">Floor</div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor21}
+                          onChange={(e) => setFloor21(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor22}
+                          onChange={(e) => setFloor22(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor23}
+                          onChange={(e) => setFloor23(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor24}
+                          onChange={(e) => setFloor24(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor25}
+                          onChange={(e) => setFloor25(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor26}
+                          onChange={(e) => setFloor26(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor27}
+                          onChange={(e) => setFloor27(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor28}
+                          onChange={(e) => setFloor28(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor29}
+                          onChange={(e) => setFloor29(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={floor30}
+                          onChange={(e) => setFloor30(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                    </div>
+                    <div className="">
+                      <div className="underline">Type</div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type21}
+                          onChange={(e) => setType21(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type22}
+                          onChange={(e) => setType22(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type23}
+                          onChange={(e) => setType23(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type24}
+                          onChange={(e) => setType24(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type25}
+                          onChange={(e) => setType25(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type26}
+                          onChange={(e) => setType26(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type27}
+                          onChange={(e) => setType27(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type28}
+                          onChange={(e) => setType28(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type29}
+                          onChange={(e) => setType29(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={type30}
+                          onChange={(e) => setType30(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                    </div>
+                    <div className="">
+                      <div className="underline">Dimensions</div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions21}
+                          onChange={(e) => setDimensions21(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions22}
+                          onChange={(e) => setDimensions22(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions23}
+                          onChange={(e) => setDimensions23(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions24}
+                          onChange={(e) => setDimensions24(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions25}
+                          onChange={(e) => setDimensions25(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions26}
+                          onChange={(e) => setDimensions26(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions27}
+                          onChange={(e) => setDimensions27(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions28}
+                          onChange={(e) => setDimensions28(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions29}
+                          onChange={(e) => setDimensions29(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
+                          placeholder="x"
+                        />
+                      </div>
+                      <div className="flex content-center h-[20px]">  
+                        <StyledInput
+                          value={dimensions30}
+                          onChange={(e) => setDimensions30(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="x"
                         />
                       </div>
@@ -3386,75 +3673,75 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 
 
                 {/* ---ffff */}
-                <div className="flex ">
+                <div className="flex">
                   <div className="flex flex-col w-[25%] border border-[#929D9B] text-[10px] p-1">
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Finished Floor (Main): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={finishedFloorMain}
+                        onChange={(e) => setFinishedFloorMain(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="640"
                       />
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Finished Floor (Above): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={finishedFloorAbove}
+                        onChange={(e) => setFinishedFloorAbove(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="0"
                       />
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Finished Floor (Below): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={finishedFloorBelow}
+                        onChange={(e) => setFinishedFloorBelow(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="0"
                       />
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Finished Floor (Basement): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={finishedFloorBasement}
+                        onChange={(e) => setFinishedFloorBasement(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent border-b border-dotted border-gray-400 border-x-0 border-t-0 rounded-none  text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none "
-                        placeholder=""
+                        className="h-full bg-transparent border-b border-dotted border-gray-400 border-x-0 border-t-0 rounded-none text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none"
+                        placeholder="0"
                       />
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Finished Floor (Total): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={finishedFloorTotal}
+                        onChange={(e) => setFinishedFloorTotal(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="640"
                       /> sqft
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Unfinished Floor: </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={unfinishedFloor}
+                        onChange={(e) => setUnfinishedFloor(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent border-b border-dotted border-gray-400 border-x-0 border-t-0 rounded-none  text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none "
+                        className="h-full bg-transparent border-b border-dotted border-gray-400 border-x-0 border-t-0 rounded-none text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none"
                         placeholder="0"
                       />
                     </div>
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Grand Total: </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={grandTotal}
+                        onChange={(e) => setGrandTotal(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="640"
                       /> sqft
                     </div>
@@ -3464,53 +3751,53 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap"># of Rooms: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={numRooms}
+                          onChange={(e) => setNumRooms(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="7"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap"># of Kitchens: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={numKitchens}
+                          onChange={(e) => setNumKitchens(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="1"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap"># of Levels: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={numLevels}
+                          onChange={(e) => setNumLevels(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="1"
                         />
                       </div>
                     </div>
-                    <div className="" >
+                    <div className="">
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Crawl/Bsmt. Height: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={crawlBasementHeight}
+                          onChange={(e) => setCrawlBasementHeight(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder="7"
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Restricted Age: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={restrictedAge}
+                          onChange={(e) => setRestrictedAge(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder="7"
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
                         />
                       </div>
                     </div>
@@ -3518,62 +3805,62 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap"># of Pets: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={numPets}
+                          onChange={(e) => setNumPets(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder="7"
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Cats: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={cats}
+                          onChange={(e) => setCats(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder="1"
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Dogs: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={dogs}
+                          onChange={(e) => setDogs(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
-                          placeholder="1"
-                        />
-                      </div>
-                    </div>
-                    <div className="" >
-                      <div className="flex content-center h-[20px]">  
-                        <span className="whitespace-nowrap"># or % of Rentals Allowed: </span>
-                        <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
-                      <div className="flex content-center ">  
+                    </div>
+                    <div className="">
+                      <div className="flex content-center h-[20px]">  
+                        <span className="whitespace-nowrap"># or % of Rentals Allowed: </span>
+                        <StyledInput
+                          value={rentalsAllowed}
+                          onChange={(e) => setRentalsAllowed(e.target.value)}
+                          rows={1}
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
+                          placeholder=""
+                        />
+                      </div>
+                      <div className="flex content-center">  
                         <span className="whitespace-nowrap">Bylaw Restric: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bylawRestrictions}
+                          onChange={(e) => setBylawRestrictions(e.target.value)}
                           rows={2}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="Pets Allowed w/Rest., Rentals Allwd w/Restrctns"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Basement: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={basement}
+                          onChange={(e) => setBasement(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="None"
                         />
                       </div>
@@ -3584,73 +3871,73 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline whitespace-nowrap">Bath</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath1}
+                          onChange={(e) => setBath1(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="1"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath2}
+                          onChange={(e) => setBath2(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="2"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath3}
+                          onChange={(e) => setBath3(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="3"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath4}
+                          onChange={(e) => setBath4(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="4"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath5}
+                          onChange={(e) => setBath5(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="5"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath6}
+                          onChange={(e) => setBath6(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="6"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath7}
+                          onChange={(e) => setBath7(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="7"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bath8}
+                          onChange={(e) => setBath8(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="8"
                         />
                       </div>
@@ -3659,73 +3946,73 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline whitespace-nowrap">Type</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType1}
+                          onChange={(e) => setBathType1(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder="Main"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType2}
+                          onChange={(e) => setBathType2(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType3}
+                          onChange={(e) => setBathType3(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType4}
+                          onChange={(e) => setBathType4(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType5}
+                          onChange={(e) => setBathType5(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType6}
+                          onChange={(e) => setBathType6(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType7}
+                          onChange={(e) => setBathType7(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathType8}
+                          onChange={(e) => setBathType8(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3734,73 +4021,73 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline whitespace-nowrap"># of Pieces</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces1}
+                          onChange={(e) => setBathPieces1(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="4"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces2}
+                          onChange={(e) => setBathPieces2(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces3}
+                          onChange={(e) => setBathPieces3(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces4}
+                          onChange={(e) => setBathPieces4(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces5}
+                          onChange={(e) => setBathPieces5(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces6}
+                          onChange={(e) => setBathPieces6(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces7}
+                          onChange={(e) => setBathPieces7(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathPieces8}
+                          onChange={(e) => setBathPieces8(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3809,73 +4096,73 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="underline whitespace-nowrap">Ensuite?</div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite1}
+                          onChange={(e) => setBathEnsuite1(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder="No"
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite2}
+                          onChange={(e) => setBathEnsuite2(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite3}
+                          onChange={(e) => setBathEnsuite3(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite4}
+                          onChange={(e) => setBathEnsuite4(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite5}
+                          onChange={(e) => setBathEnsuite5(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite6}
+                          onChange={(e) => setBathEnsuite6(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite7}
+                          onChange={(e) => setBathEnsuite7(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={bathEnsuite8}
+                          onChange={(e) => setBathEnsuite8(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3887,50 +4174,50 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Barn: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={barn}
+                          onChange={(e) => setBarn(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Workshop/Shed: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={workshopShed}
+                          onChange={(e) => setWorkshopShed(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Pool: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={pool}
+                          onChange={(e) => setPool(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Garage Sz: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={garageSize}
+                          onChange={(e) => setGarageSize(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
                       <div className="flex content-center h-[20px]">  
                         <span className="whitespace-nowrap">Door Height: </span>
                         <StyledInput
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
+                          value={doorHeight}
+                          onChange={(e) => setDoorHeight(e.target.value)}
                           rows={1}
-                          className=" h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none "
+                          className="h-full bg-transparent text-[10px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-center w-full focus:outline-none border-none"
                           placeholder=""
                         />
                       </div>
@@ -3939,15 +4226,15 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </div>
 
                 {/* -- */}
-                <div className=" ">
+                <div className="">
                   <div className="flex border border-[#929D9B] text-[10px] p-1">
                     <div className="flex content-center h-[20px]">  
                       <span className="whitespace-nowrap">Listing Broker(s): </span>
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={listingBroker}
+                        onChange={(e) => setListingBroker(e.target.value)}
                         rows={1}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-right w-full focus:outline-none border-none"
                         placeholder="Sutton Group - 1st West Realty"
                       />
                     </div>
@@ -3955,14 +4242,14 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 </div>
 
                 {/* Description */}
-                <div className=" ">
+                <div className="">
                   <div className="flex border border-[#929D9B] text-[10px] p-1">
                     <div className="flex content-center w-full">  
                       <StyledInput
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
                         rows={6}
-                        className=" h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none "
+                        className="h-full bg-transparent text-[12px] font-semibold placeholder:font-semibold text-black placeholder:text-black text-left w-full focus:outline-none border-none"
                         placeholder="View! View! View! Ocean view Coal Harbour 1 Bedroom + Den/Office Condo with gorgeous water view of Burrard Inlet. Great layout with
                         Floor-to-ceiling Windows in living room. Spacious bedroom with separate area for home office. Bright kitchen with windows. 1 underground parking &
                         1 storage locker. Very convenient location with just a few steps to the Seawall, Stanley Park, Robson St. This Harbourside Park condo complex is

@@ -18,12 +18,12 @@ const KanbanViewCard = ({ listing, onQuickView }: KanbanViewCardProps) => {
   useEffect(() => {
     async function fetchFilesData() {
       const token = localStorage.getItem("token");
-      if (!token || !listing.orders?.[0].uuid) {
+      if (!token || !listing.orders?.[0]?.uuid) {
         console.log("Token not found.");
         return;
       }
       try {
-        const filesData = await GetFilesData(token, listing?.orders?.[0].uuid || "");
+        const filesData = await GetFilesData(token, listing?.orders?.[0]?.uuid || "");
         if (filesData.data[0]) {
           setFilesData(filesData.data[0]);
 
@@ -44,7 +44,7 @@ const KanbanViewCard = ({ listing, onQuickView }: KanbanViewCardProps) => {
     <div className='flex flex-col w-full bg-white'>
       <div className='flex items-center justify-center gap-2 bg-[#D9D8D8] w-full h-[173px]'
         style={{
-          backgroundImage: `url('${process.env.NEXT_PUBLIC_FILES_API_URL}/${filesData?.files[0].file_path}')`,
+          backgroundImage: `url('${process.env.NEXT_PUBLIC_FILES_API_URL}/${filesData?.files[0]?.file_path}')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',

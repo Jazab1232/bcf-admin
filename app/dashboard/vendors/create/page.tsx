@@ -18,7 +18,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Country, State } from "country-state-city";
-import { DateTime } from "luxon";
 //import ToggleButtons from '@/components/ui/toogle'
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
@@ -39,7 +38,6 @@ import {
 import { SaveModal } from "@/components/SaveModal";
 import { Plus, X } from "lucide-react";
 import {
-  friendlyTimeZoneNames,
   PaymentCard,
 } from "@/components/GlobalSettings";
 import TravelTable from "@/components/TravelTable";
@@ -99,10 +97,7 @@ type CurrentUser = {
   stripe_account_id?: string;
   // add other fields as needed
 };
-type TimeZoneOption = {
-  label: string;
-  value: string;
-};
+
 const daysOfWeek = [
   { key: 'mon', label: 'Monday' },
   { key: 'tue', label: 'Tuesday' },
@@ -194,7 +189,6 @@ const VendorForm = () => {
   const [isEnableGoogle, setIsEnableGoogle] = useState(false);
   const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
   const [syncEmailType, setSyncEmailType] = useState("");
-  const [timeZoneOptions, setTimeZoneOptions] = useState<TimeZoneOption[]>([]);
   const [workHours, setWorkHours] = useState<WorkHoursData>({
     work_days: daysOfWeek.map(day => ({
       day: day.key,
@@ -212,7 +206,6 @@ const VendorForm = () => {
     googleSyncEnabled: false,
     emailType: "",
   });
-  console.log('timeZoneOptions', timeZoneOptions);
 
 
 
@@ -226,7 +219,6 @@ const VendorForm = () => {
   const [cards, setCards] = useState<PaymentCard[]>([]);
   const [map_coordinates, setmap_coordinates] = useState<LatLng[]>([]);
   const [isStripeLoading, setIsStripeLoading] = useState(false);
-  console.log("vendorServices", vendorServices);
 
   const { userType } = useAppContext();
   const { isDirty, setIsDirty } = useUnsaved();
@@ -237,7 +229,6 @@ const VendorForm = () => {
     setPassword("");
   };
   const router = useRouter();
-  console.log("current user", currentUser);
   const params = useParams();
   const userId = params?.id as string;
   useEffect(() => {
@@ -286,34 +277,6 @@ const VendorForm = () => {
       setBillingProvince("");
     }
   }, [billingCountry]);
-  useEffect(() => {
-    // Get all time zones from Intl API
-    const zones = Intl.supportedValuesOf("timeZone");
-
-    const options = zones.map((zone) => {
-      // Get offset in minutes at current time for this zone
-      const offsetInMinutes = DateTime.now().setZone(zone).offset;
-      // Convert to (GMT±HH:mm)
-      const offsetHours = Math.floor(Math.abs(offsetInMinutes) / 60);
-      const offsetMinutes = Math.abs(offsetInMinutes) % 60;
-      const sign = offsetInMinutes >= 0 ? "+" : "-";
-      const gmtOffset = `(GMT${sign}${offsetHours
-        .toString()
-        .padStart(2, "0")}:${offsetMinutes.toString().padStart(2, "0")})`;
-
-      // Get friendly name or fallback to city part
-      const friendlyName =
-        friendlyTimeZoneNames[zone] ||
-        zone.replace(/_/g, " ").split("/").slice(1).join(" - "); // e.g., America/Argentina/Buenos_Aires → Argentina - Buenos Aires
-
-      return {
-        label: `${gmtOffset} ${friendlyName}`,
-        value: zone,
-      };
-    });
-
-    setTimeZoneOptions(options);
-  }, []);
 
   const fetchPaymentMethods = useCallback(() => {
     const token = localStorage.getItem("token");
@@ -722,7 +685,6 @@ const VendorForm = () => {
         // Add _method: 'PUT' to payload for method override
         const updatedPayload = { ...payload, _method: "PUT" };
 
-        console.log('updatedPayload', updatedPayload);
 
         await Edit(idToUse, updatedPayload, token);
         setIsLoading(true);
@@ -747,7 +709,6 @@ const VendorForm = () => {
     } catch (error) {
       setIsLoading(false);
       setOpenSaveDialog(false);
-      console.log("Raw error:", error);
       setFieldErrors({});
 
       const apiError = error as {
@@ -800,7 +761,6 @@ const VendorForm = () => {
       }
     }
   };
-  console.log("fieldErrors", fieldErrors);
 
   const handleConnectStripe = async (
     e: React.MouseEvent<HTMLButtonElement>
@@ -1694,55 +1654,7 @@ const VendorForm = () => {
                   </AccordionContent>
                 </AccordionItem>
               )}
-              {currentUser && (
-                <AccordionItem value="account" className="border-none">
-                  <AccordionTrigger
-                    className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
-                  >
-                    ACCOUNT MANAGEMENT
-                  </AccordionTrigger>
-                  <AccordionContent className="grid gap-4">
-                    <div className="w-full flex flex-col items-center">
-                      <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
-                        <div className="grid grid-cols-2 gap-[16px]">
-                          <div className="col-span-2">
-                            <label htmlFor="">Password Change</label>
-                            <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden mt-[12px]">
-                              <input
-                                type="password"
-                                id="password"
-                                value={password}
-                                disabled
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="bg-[#EEEEEE] text-[16px] font-medium w-full h-full px-4 focus:outline-none"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleReset();
-                                  setOpenChangePasswordDialog(true);
-                                }}
-                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
-                              >
-                                Reset
-                              </button>
-                              <ChangePasswordDialog
-                                userId={currentUser.uuid}
-                                open={openChangePasswordDialog}
-                                setOpen={setOpenChangePasswordDialog}
-                                type="vendor"
-                              />
-                            </div>
-                          </div>
-                          <hr className="bg-[#666666] col-span-2" />
-                        </div>
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
 
-
-              )}
               <AccordionItem value="vendor" className='border-none'>
                 <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>VENDOR RATE SETTINGS</AccordionTrigger>
                 <AccordionContent className="grid gap-4">
@@ -1810,20 +1722,71 @@ const VendorForm = () => {
                         Force Service Area
                       </p>
                     </div>
-                    <WorkAreaMap
-                      providerId={idToUse}
-                      address={companyAddress}
-                      city={companyCity}
-                      province={companyProvince}
-                      country={companyCountry}
-                      coords={map_coordinates}
-                      setmap_coordinates={setmap_coordinates}
-                    />
+                    {(userType === "admin" || (userType === "vendor" && enableServiceArea)) && (
+                      <WorkAreaMap
+                        providerId={idToUse}
+                        address={companyAddress}
+                        city={companyCity}
+                        province={companyProvince}
+                        country={companyCountry}
+                        coords={map_coordinates}
+                        setmap_coordinates={setmap_coordinates}
+                      />
+                    )}
+
                   </div>
 
                 </AccordionContent>
               </AccordionItem>
+              {currentUser && (
+                <AccordionItem value="account" className="border-none">
+                  <AccordionTrigger
+                    className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
+                  >
+                    ACCOUNT MANAGEMENT
+                  </AccordionTrigger>
+                  <AccordionContent className="grid gap-4">
+                    <div className="w-full flex flex-col items-center">
+                      <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
+                        <div className="grid grid-cols-2 gap-[16px]">
+                          <div className="col-span-2">
+                            <label htmlFor="">Password Change</label>
+                            <div className="flex items-center bg-gray-100 border border-[#A8A8A8] rounded-[8px] shadow-inner w-full h-10 overflow-hidden mt-[12px]">
+                              <input
+                                type="password"
+                                id="password"
+                                value={password}
+                                disabled
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="bg-[#EEEEEE] text-[16px] font-medium w-full h-full px-4 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleReset();
+                                  setOpenChangePasswordDialog(true);
+                                }}
+                                className="px-4 bg-[#E4E4E4] text-base font-normal w-[94px] h-full text-[#7D7D7D] border-l border-[#A8A8A8]"
+                              >
+                                Reset
+                              </button>
+                              <ChangePasswordDialog
+                                userId={currentUser.uuid}
+                                open={openChangePasswordDialog}
+                                setOpen={setOpenChangePasswordDialog}
+                                type="vendor"
+                              />
+                            </div>
+                          </div>
+                          <hr className="bg-[#666666] col-span-2" />
+                        </div>
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
 
+
+              )}
             </Accordion>
           </form>
         )}

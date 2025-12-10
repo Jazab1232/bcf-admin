@@ -66,7 +66,6 @@ const Page = () => {
         }
     };
     const length = vendorData.length;
-    console.log("vendor data", vendorData)
     return (
         <div>
 

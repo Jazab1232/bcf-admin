@@ -478,29 +478,31 @@ const FileManager = () => {
           </div>
         </div>
       )}
-      <div className="w-full h-[60px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
-        <div className="flex items-center justify-center w-full">
-          <div className="flex items-center justify-center gap-x-6 w-full">
-            <div
-              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${true
-                ? `${userType}-bg text-white font-[700] ${userType}-border`
-                : `bg-[#fff] text-[#666666] font-[700] `
-                }`}
-            >
-              Media
+      {isListing &&
+        <div className="w-full h-[60px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
+          <div className="flex items-center justify-center w-full">
+            <div className="flex items-center justify-center gap-x-6 w-full">
+              <div
+                className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${true
+                  ? `${userType}-bg text-white font-[700] ${userType}-border`
+                  : `bg-[#fff] text-[#666666] font-[700] `
+                  }`}
+              >
+                Media
+              </div>
+              <Link
+                href={`/dashboard/listings/create/${currentListing?.uuid}`}
+                className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                  ? `${userType}-bg text-white font-[700] ${userType}-border`
+                  : `bg-[#fff] text-[#666666] font-[700] `
+                  }`}
+              >
+                Property details
+              </Link>
             </div>
-            <Link
-              href={`/dashboard/listings/create/${currentListing?.uuid}`}
-              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
-                ? `${userType}-bg text-white font-[700] ${userType}-border`
-                : `bg-[#fff] text-[#666666] font-[700] `
-                }`}
-            >
-              Property details
-            </Link>
           </div>
         </div>
-      </div>
+      }
       <div className="w-full h-[90px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
         <div className="px-[26px]">
           {!isListing && <div

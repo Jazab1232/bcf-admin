@@ -154,3 +154,30 @@ export async function DeleteListing(listingId: string, token: string) {
 
     return data;
 }
+export async function fetchMlsData(token: string, mls_id: string) {
+ const API_URL = process.env.NEXT_PUBLIC_API_URL;
+ try {
+  const response = await fetch(
+   `${API_URL}/vendor/fetch-mls-data/?mls_number=${mls_id}`,
+   {
+    method: "GET",
+    headers: {
+     Authorization: `Bearer ${token}`,
+     "Content-Type": "application/json",
+    },
+   }
+  );
+  if (!response.ok) {
+   const error = await response.json().catch(() => ({}));
+   throw new Error(
+    error.message || `Request failed with status ${response.status}`
+   );
+  }
+  const mlsData = await response.json();
+  return mlsData;
+  // return response;
+ } catch (error) {
+  console.error("Failed to fetch MLS data:", error);
+  return error;
+ }
+}

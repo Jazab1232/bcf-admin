@@ -29,6 +29,8 @@ import { AgentData } from "@/app/dashboard/agents/page";
 import { UpdateAgentStatus } from "@/app/dashboard/agents/agents";
 import { useAppContext } from "@/app/context/AppContext";
 import { Button } from "./ui/button";
+import { UploadRightIcon } from "./Icons";
+import Link from "next/link";
 
 export type Agent = {
     uuid?: string;
@@ -73,7 +75,6 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
     const router = useRouter();
     const { userType } = useAppContext();
 
-    console.log("agent data", agentData)
     const handleUpdateStatus = async (uuid: string, status: boolean) => {
         try {
             const token = localStorage.getItem('token') || '';
@@ -232,46 +233,57 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
 
                 return (
                     userType !== "vendor" &&
-                    <div> <DropdownActions
-                        options={[
-                            {
-                                label: "Edit",
-                                onClick: () => {
-                                    const uuid = row.original.uuid;
-                                    if (uuid) {
-                                        router.push(`/dashboard/agents/create/${uuid}`);
-                                    }
-                                },
-                            },
-                            {
-                                label: "Quick View",
-                                onClick: () => {
-                                    const { roles, ...rest } = row.original;
-                                    const mappedRoles =
-                                        roles && roles.length > 0
-                                            ? [{ id: roles[0].id, name: roles[0].name }] as { id: number; name: string; }[]
-                                            : undefined;
-                                    onQuickView({ ...rest, roles: mappedRoles });
-                                },
-                            },
-                            ...(selectedRowCount === 2
-                                ? [{
-                                    label: "Merge",
+                    <div className="flex gap-2 justify-center items-center">
+                        <Link
+                            className={`w-[90px]  h-[30px]   justify-center rounded-[6px] border-[1px] ${userType}-border ${userType}-bg text-[12px]  font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg hover:opacity-95`}
+                            href={`/dashboard/listings${row.original.uuid ? `?agent=${row.original.uuid}` : ''}`}
+                        >
+                            <span>Tour</span>
+                            <UploadRightIcon size={14} color="#fff" />
+                        </Link>
+
+                        <DropdownActions
+                            options={[
+                                {
+                                    label: "Edit",
                                     onClick: () => {
-                                        console.log("Merge!")
-                                        toast.success('Agents merged ')
+                                        const uuid = row.original.uuid;
+                                        if (uuid) {
+                                            router.push(`/dashboard/agents/create/${uuid}`);
+                                        }
                                     },
-                                    confirm2: true,
-                                }]
-                                : []),
-                            {
-                                label: "Delete",
-                                onClick: () => onDelete(row.original.uuid ?? ""),
-                                confirm1: true,
-                            }
-                        ]}
-                        data={selectedAgents}
-                    /></div>
+                                },
+                                {
+                                    label: "Quick View",
+                                    onClick: () => {
+                                        const { roles, ...rest } = row.original;
+                                        const mappedRoles =
+                                            roles && roles.length > 0
+                                                ? [{ id: roles[0].id, name: roles[0].name }] as { id: number; name: string; }[]
+                                                : undefined;
+                                        onQuickView({ ...rest, roles: mappedRoles });
+                                    },
+                                },
+                                ...(selectedRowCount === 2
+                                    ? [{
+                                        label: "Merge",
+                                        onClick: () => {
+                                            console.log("Merge!")
+                                            toast.success('Agents merged ')
+                                        },
+                                        confirm2: true,
+                                    }]
+                                    : []),
+                                {
+                                    label: "Delete",
+                                    onClick: () => onDelete(row.original.uuid ?? ""),
+                                    confirm1: true,
+                                }
+                            ]}
+                            data={selectedAgents}
+                        />
+
+                    </div>
                 );
             },
         }

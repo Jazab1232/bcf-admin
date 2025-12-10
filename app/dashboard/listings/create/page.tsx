@@ -21,7 +21,7 @@ import { Calendar } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { TagsInput } from "@/components/TagsInput";
 import { toast } from "sonner";
-import { CreateListings, EditListings, GetOneListing } from "../listing";
+import { CreateListings, EditListings, fetchMlsData, GetOneListing } from "../listing";
 import { useParams, useRouter } from "next/navigation";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { Listings } from "../page";
@@ -298,6 +298,282 @@ const ListingsFrom = () => {
     }
   };
 
+  
+  async function handleMlsFetch(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    const token = localStorage.getItem("token") || "";
+
+    if (!mls) {
+      toast.error("Please enter an MLS number first");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await fetchMlsData(token, mls);
+      console.log("MLS API Response:", response);
+
+      // Check if data is nested under 'mls' property
+      const mls_data = response.mls || response;
+      console.log("Processed MLS data:", mls_data);
+
+      if (mls_data && !mls_data.error) {
+        isPopulatingData.current = true;
+
+        // Set all states from MLS data
+
+        // Basic property information
+        setListingPrice(mls_data.listPrice?.toString() || "");
+        setBedrooms(mls_data.details?.numBedrooms?.toString() || "");
+        setBathrooms(mls_data.details?.numBathrooms?.toString() || "");
+
+        // Property type mapping
+        const style = mls_data.details?.style || "";
+        if (style.includes("Single Family Residence")) {
+          setPropertyType("Detached Home");
+        } else if (style.includes("Townhouse") || style.includes("Townhome")) {
+          setPropertyType("Townhouse");
+        } else if (style.includes("Condo") || style.includes("Condominium")) {
+          setPropertyType("Condo");
+        } else if (style.includes("Apartment")) {
+          setPropertyType("Apartment");
+        } else if (style.includes("Commercial")) {
+          setPropertyType("Commercial");
+        }
+
+        // Square footage
+        setSquareFootage(mls_data.details?.sqft?.toString() || "");
+
+        // Year constructed
+        setYearConstructed(mls_data.details?.yearBuilt?.toString() || "");
+
+        // Parking spots
+        const parkingSpots =
+          mls_data.details?.numParkingSpaces ||
+          mls_data.details?.numDrivewaySpaces;
+        setParkingSpots(parkingSpots?.toString() || "");
+
+        // Property status mapping
+        const standardStatus = mls_data.standardStatus || "";
+        if (standardStatus.includes("Active Under Contract")) {
+          setPropertyStatus("Under contract");
+        } else if (mls_data.status === "A") {
+          setPropertyStatus("Just listed");
+        } else if (mls_data.status === "S" || mls_data.status === "Sld") {
+          setPropertyStatus("Sold");
+        } else if (mls_data.status === "P") {
+          setPropertyStatus("Pending");
+        }
+
+        // Address information
+        const addressParts = [];
+        if (mls_data.address?.streetNumber)
+          addressParts.push(mls_data.address.streetNumber);
+        if (mls_data.address?.streetName)
+          addressParts.push(mls_data.address.streetName);
+        if (mls_data.address?.streetSuffix)
+          addressParts.push(mls_data.address.streetSuffix);
+
+        const fullAddress = addressParts.join(" ");
+        setAddress(fullAddress.trim());
+
+        setCity(mls_data.address?.city || "");
+        setPostalCode(mls_data.address?.zip || "");
+
+        // Country and province/state mapping
+        if (mls_data.address?.state === "NC") {
+          setCountry("US");
+          setProvince("NC");
+        } else if (
+          mls_data.address?.country === "US" ||
+          mls_data.address?.state
+        ) {
+          setCountry("US");
+          if (mls_data.address?.state) {
+            setProvince(mls_data.address.state);
+          }
+        }
+
+        // Lot size - use acres from lot.size
+        if (mls_data.lot?.size) {
+          setLotSize(mls_data.lot.size.toString());
+        } else if (mls_data.lot?.squareFeet) {
+          // Convert square feet to acres
+          const acres = mls_data.lot.squareFeet / 43560;
+          setLotSize(acres.toFixed(2));
+        } else if (mls_data.lot?.acres) {
+          setLotSize(mls_data.lot.acres.toString());
+        }
+
+        // Description
+        setDescription(mls_data.details?.description || "");
+
+        // Heading/title
+        if (!heading || heading.trim() === "") {
+          const generatedHeading = `${mls_data.address?.streetNumber || ""} ${
+            mls_data.address?.streetName || ""
+          } ${mls_data.details?.style || "Property"}`;
+          setHeading(generatedHeading.trim());
+        }
+
+        // Suite/Apartment number
+        if (mls_data.address?.unitNumber) {
+          setSuite(mls_data.address.unitNumber);
+        }
+
+        // Publish date from listDate
+        if (mls_data.listDate) {
+          try {
+            const date = new Date(mls_data.listDate);
+            if (!isNaN(date.getTime())) {
+              const formattedDate = date.toISOString().split("T")[0];
+              setPublishDate(formattedDate);
+            }
+          } catch (error) {
+            console.error("Error parsing listDate:", error);
+          }
+        }
+
+        // Virtual tour URL for property website
+        if (mls_data.details?.virtualTourUrl) {
+          setPropertyWebsite(mls_data.details.virtualTourUrl);
+        } else if (mls_data.details?.alternateURLVideoLink) {
+          setPropertyWebsite(mls_data.details.alternateURLVideoLink);
+        }
+
+        // MLS Property
+        setMlsProperty(`MLS#: ${mls_data.mlsNumber || mls}`);
+
+        // Occupancy
+        if (mls_data.occupancy) {
+          const occupancyLower = mls_data.occupancy.toLowerCase();
+          if (occupancyLower.includes("owner")) {
+            setOccupancy("Owner Occupied");
+          } else if (occupancyLower.includes("tenant")) {
+            setOccupancy("Tenant Occupied");
+          } else if (occupancyLower.includes("vacant")) {
+            setOccupancy("Single Vacant");
+          }
+        }
+
+        // Media Creator Access
+        const extras = (mls_data.details?.extras || "").toLowerCase();
+        const descriptionText = (
+          mls_data.details?.description || ""
+        ).toLowerCase();
+
+        if (extras.includes("lockbox") || descriptionText.includes("lockbox")) {
+          setMediaCreatorAccess("Lockbox");
+        } else if (extras.includes("key") || descriptionText.includes("key")) {
+          setMediaCreatorAccess("Key");
+        } else if (
+          descriptionText.includes("access code") ||
+          descriptionText.includes("code access")
+        ) {
+          setMediaCreatorAccess("Access Code");
+        } else if (
+          descriptionText.includes("listing agent") ||
+          descriptionText.includes("agent only")
+        ) {
+          setMediaCreatorAccess("Listing Agent Only");
+        } else {
+          setMediaCreatorAccess("Appointment Only");
+        }
+
+        // Instructions - include zoning and other details
+        const additionalInstructions = [];
+
+        if (mls_data.details?.zoning) {
+          additionalInstructions.push(`Zoning: ${mls_data.details.zoning}`);
+        }
+
+        if (mls_data.details?.waterSource) {
+          additionalInstructions.push(
+            `Water Source: ${mls_data.details.waterSource}`
+          );
+        }
+
+        if (mls_data.details?.sewer) {
+          additionalInstructions.push(`Sewer: ${mls_data.details.sewer}`);
+        }
+
+        if (mls_data.details?.extras) {
+          additionalInstructions.push(
+            `Included Extras: ${mls_data.details.extras}`
+          );
+        }
+
+        if (additionalInstructions.length > 0) {
+          const currentInstructions = instructions || "";
+          const newInstructions = additionalInstructions.join("\n");
+          setInstructions(
+            currentInstructions
+              ? `${currentInstructions}\n${newInstructions}`
+              : newInstructions
+          );
+        }
+
+        // Animals on property
+        const descriptionLower = (
+          mls_data.details?.description || ""
+        ).toLowerCase();
+        if (
+          descriptionLower.includes("pet") ||
+          descriptionLower.includes("dog") ||
+          descriptionLower.includes("cat")
+        ) {
+          if (
+            descriptionLower.includes("no pet") ||
+            descriptionLower.includes("no animal")
+          ) {
+            setAnimalsOnProperty(false);
+          } else {
+            setAnimalsOnProperty(true);
+          }
+        }
+
+        // Co-agents from agents array
+        if (mls_data.agents && mls_data.agents.length > 0) {
+          // Define the agent type
+          type MlsAgent = {
+            email?: string;
+            name?: string;
+            agentId?: string;
+            phones?: string[];
+          };
+
+          const agentEmails = (mls_data.agents as MlsAgent[])
+            .map((agent: MlsAgent) => agent.email)
+            .filter(
+              (email: string | undefined): email is string =>
+                email !== undefined && email !== "REDACTED"
+            );
+
+          if (agentEmails.length > 0) {
+            const newCoAgents = [...new Set([...coAgents, ...agentEmails])];
+            setCoAgents(newCoAgents);
+          }
+        }
+
+        toast.success("MLS data fetched and populated successfully!");
+
+        requestAnimationFrame(() => {
+          isPopulatingData.current = false;
+        });
+        setIsDirty(true);
+      } else {
+        toast.error("Failed to fetch MLS data or no data returned");
+      }
+    } catch (error) {
+      console.error("Error fetching MLS data:", error);
+      toast.error(
+        "Error fetching MLS data. Please check the MLS number and try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const openCalendar = () => {
@@ -455,21 +731,33 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="">MLS# <span className="text-red-500">*</span></label>
-                        <Input
-                          value={mls}
-                          onChange={(e) => setMls(e.target.value)}
-                          placeholder="e.g A2206608"
-                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                          type="text"
-                        />
+            <label htmlFor="">
+             MLS# <span className="text-red-500">*</span>
+            </label>
+            <Input
+             value={mls}
+             onChange={(e) => setMls(e.target.value)}
+             placeholder="e.g A2206608"
+             className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+             type="text"
+            />
+            <span>
+             <button
+              type="button"
+              onClick={(e) => handleMlsFetch(e)}
+              disabled={isLoading || !mls}
+              className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
+             >
+              {isLoading ? "Syncing..." : "Sync MLS Data"}
+             </button>
+            </span>
 
-                        {fieldErrors.mls_number && (
-                          <p className="text-red-500 text-[10px]">
-                            {fieldErrors.mls_number[0]}
-                          </p>
-                        )}
-                      </div>
+            {fieldErrors.mls_number && (
+             <p className="text-red-500 text-[10px]">
+              {fieldErrors.mls_number[0]}
+             </p>
+            )}
+           </div>
                       <div className={`relative w-full `}>
                         <label htmlFor="bedroom" className="block text-sm font-normal">
                           Bedrooms

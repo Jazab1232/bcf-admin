@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { useAppContext } from "@/app/context/AppContext";
 import { List } from "lucide-react";
 import KanbanViewCard from "./components/KanbanViewCard";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useSearchParams } from "next/navigation";
 type Service = {
   id: number;
   uuid: string;
@@ -107,7 +110,6 @@ export interface Listings {
 const Page = () => {
   const { userType } = useAppContext();
   const [showCard, setShowCard] = React.useState(false);
-  const [countListing, setCountListing] = useState();
   const [type, setType] = React.useState("");
   const [listingsData, setListingsData] = useState<Listings[]>([]);
   const [selectedData, setSelectedData] = useState<Listings | null>(null);
@@ -115,6 +117,13 @@ const Page = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
   const [activeView, setActiveView] = useState('kanban');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterTour, setFilterTour] = useState("all");
+
+  const searchParams = useSearchParams();
+  const agentFilter = searchParams.get("agent") || "";
+
 
   const handleViewChange = (view: string) => {
     setActiveView(view);
@@ -133,7 +142,6 @@ const Page = () => {
     GetListing(token)
       .then((data) => {
         setListingsData(Array.isArray(data.data) ? data.data : []);
-        setCountListing(data.data.length);
       })
       .catch((err) => {
         console.log(err.message);
@@ -161,6 +169,37 @@ const Page = () => {
       }
     }
   };
+
+
+  const filteredListings = listingsData.filter((listing) => {
+    const search = searchQuery.toLowerCase();
+
+    const matchesSearch =
+      listing.address?.toLowerCase().includes(search) ||
+      listing.city?.toLowerCase().includes(search) ||
+      listing.agent?.first_name?.toLowerCase().includes(search) ||
+      listing.agent?.last_name?.toLowerCase().includes(search) ||
+      (listing.tour_activated ? "active" : "inactive").includes(search);
+
+    const matchesStatus =
+      filterStatus === "all" ||
+      filterStatus === "" ||
+      listing.property_status === filterStatus;
+
+    const matchesTour =
+      filterTour === "all" ||
+      (filterTour === "true" && listing.tour_activated === true) ||
+      (filterTour === "false" && listing.tour_activated === false);
+
+    const matchesAgent =
+      agentFilter === "" || listing.agent?.uuid === agentFilter;
+
+    return matchesSearch && matchesStatus && matchesTour && matchesAgent;
+  });
+
+
+
+
   return (
     <div className="bg-[#F2F2F2]">
       <div
@@ -168,7 +207,7 @@ const Page = () => {
         style={{ boxShadow: "0px 4px 4px #0000001F" }}
       >
         <p className={`text-[16px] md:text-[24px] font-[400] ${userType}-text`}>
-          Listings ({countListing})
+          Listings ({filteredListings?.length})
         </p>
         <div className="flex justify-end items-center gap-4">
           <div className="flex items-center gap-4">
@@ -203,11 +242,50 @@ const Page = () => {
         </div>
       </div>
 
+      <div
+        className="w-full px-4 py-3 border-b border-gray-200 border border-b-gray-300 grid grid-cols-3 gap-4 h-[60px] bg-[#E4E4E4] font-alexandria">
+
+        <Input
+          placeholder="Search listings..."
+          className="h-[38px] w-full bg-white"
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+
+        <Select onValueChange={(value) => setFilterStatus(value)}>
+          <SelectTrigger className="w-full h-[38px] bg-white">
+            <SelectValue placeholder="Property Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="Just listed">Just listed</SelectItem>
+            <SelectItem value="Sold">Sold</SelectItem>
+            <SelectItem value="Pending">Pending</SelectItem>
+            <SelectItem value="Under contract">Under contract</SelectItem>
+            <SelectItem value="Withdrawn">Withdrawn</SelectItem>
+          </SelectContent>
+        </Select>
+
+
+        <Select onValueChange={(value) => setFilterTour(value)}>
+          <SelectTrigger className="h-[38px] w-full bg-white">
+            <SelectValue placeholder="Tour Status" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="true">Tour Active</SelectItem>
+            <SelectItem value="false">Tour InActive</SelectItem>
+          </SelectContent>
+        </Select>
+
+
+      </div>
+
       <>
         {activeView === 'listings' && (
           <div className="w-full">
             <ListingsTable
-              data={listingsData}
+              data={filteredListings}
               setListingsData={setListingsData}
               onQuickView={(selectedType, data) => {
                 setShowCard(true);
@@ -242,7 +320,7 @@ const Page = () => {
         {activeView === 'kanban' && (
           <>
             <div className="w-full grid grid-cols-4 gap-8 p-4 mt-20">
-              {listingsData.map((listing) => (
+              {filteredListings.map((listing) => (
                 <KanbanViewCard
                   key={listing.uuid}
                   listing={listing}

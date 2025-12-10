@@ -37,7 +37,6 @@ export default function WorkAreaMap({
   const { setIsDirty } = useUnsaved();
   const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(null);
 
-  console.log('coords', coords);
 
   const parsedCoord = JSON.parse(JSON.stringify(coords));
   const { isLoaded, loadError } = useLoadScript({
@@ -129,7 +128,6 @@ export default function WorkAreaMap({
 
           setmap_coordinates(coords);
           setIsDirty(true);
-          console.log("Polygon completed. Coordinates saved:", coords);
 
           google.maps.event.addListener(polygonRef.current.getPath(), "set_at", () => {
             const updated = polygonRef.current!
@@ -179,8 +177,7 @@ export default function WorkAreaMap({
       coords.push({ ...coords[0] });
     }
     setmap_coordinates(coords)
-    console.log('coords', coords);
-    console.log('parsedCoord', parsedCoord);
+
 
   };
 
@@ -216,7 +213,6 @@ export default function WorkAreaMap({
         map.setZoom(13);
       });
 
-      console.log(":white_check_mark: Polygon + pin loaded successfully");
     } catch (err) {
       console.error(":x: Error loading polygon:", err);
       // alert("Error loading polygon");
@@ -248,7 +244,6 @@ export default function WorkAreaMap({
       drawingManagerRef.current.setMap(map);
     }
 
-    console.log("Fence reset (both in-progress and completed)");
   };
 
 
