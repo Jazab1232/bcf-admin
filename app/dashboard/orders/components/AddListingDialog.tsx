@@ -140,7 +140,7 @@ const AddListingDialog: React.FC<Props> = ({
         }
 
         if (token) {
-            Get(token)
+            Get()
                 .then(data => setAgent(data.data))
                 .catch(err => console.log(err.message));
         } else {

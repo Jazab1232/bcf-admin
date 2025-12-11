@@ -77,14 +77,13 @@ export default function AgentTable({ setAgentData, onQuickView, agentData, onDel
 
     const handleUpdateStatus = async (uuid: string, status: boolean) => {
         try {
-            const token = localStorage.getItem('token') || '';
 
             const payload = {
                 status: status,
                 _method: 'PUT'
             };
 
-            const result = await UpdateAgentStatus(uuid, payload, token);
+            const result = await UpdateAgentStatus(uuid, payload);
             toast.success('Agent Status updated successfully');
             console.log('result', result);
 

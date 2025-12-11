@@ -8,6 +8,7 @@ import { DeleteVendorService } from "@/app/dashboard/vendors/vendors";
 import { Button } from "./ui/button";
 import { useAppContext } from "@/app/context/AppContext";
 import { CurrentUser, SelectedService, Services } from "./WorkHours";
+import { toast } from "sonner";
 
 // Define timeNeededOptions as an array of strings
 const timeNeededOptions = [
@@ -59,9 +60,9 @@ const ServiceItem = ({ selectedService, servicesData, index, onChange, currentUs
     };
 
     async function handleRemove(service_id: string) {
-        const token = localStorage.getItem('token');
         try {
-            await DeleteVendorService(currentUser?.uuid ?? '', service_id, token ?? '')
+            await DeleteVendorService(currentUser?.uuid ?? '', service_id)
+            toast.success('Service removed successfully');
         } catch (error) {
             console.log(error);
 
@@ -141,9 +142,9 @@ const ServiceItem = ({ selectedService, servicesData, index, onChange, currentUs
                     </Accordion>
                 </div>
             )}
-            <div>
+            <div className="flex justify-end mr-9 mt-4">
                 <Button
-                    className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}
+                    className={`w-[110px] h-[35px] border-[1px] ${userType}-border ${userType}-bg text-[14px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg`}
                     onClick={() => handleRemove(selectedService?.vendor_service_id ?? '')}>Remove</Button>
             </div>
             {showTimeFields && productOptions.length === 0 && (

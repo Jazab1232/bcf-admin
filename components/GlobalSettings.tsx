@@ -351,7 +351,7 @@ const GlobalSettings = () => {
                     setIsDirty(false);
                 });
         } else if (userType === 'agent') {
-            GetOne(token, userInfo.uuid)
+            GetOne(userInfo.uuid)
                 .then((res) => {
                     console.log("Agent Data:", res);
                     const data = res.data;
@@ -558,7 +558,7 @@ const GlobalSettings = () => {
                 };
 
                 try {
-                    await EditAgent(userInfo.uuid, payload, token);
+                    await EditAgent(userInfo.uuid, payload);
                     setIsLoading(true);
                     setOpenSaveDialog(true);
                     toast.success('settings updated successfully')
@@ -1768,19 +1768,19 @@ const GlobalSettings = () => {
                                                 ))}
                                             </div>
                                         </div>
-                                            <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
+                                        <div className='w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
 
                                             {!quickBookStatus &&
                                                 <Button
                                                     onClick={handleQuickBookStatus}
-                                                    type='button' 
+                                                    type='button'
                                                     className={`${userType}-bg hover-${userType}-bg`}>
                                                     {isLoading ? 'Connecting...' : '  Connect Quick Book'}
                                                 </Button>
                                             }
-                                             {quickBookStatus &&
+                                            {quickBookStatus &&
                                                 <Button
-                                                    type='button' 
+                                                    type='button'
                                                     disabled
                                                     className={`${userType}-bg hover-${userType}-bg justify-self-start`}>
                                                     Connected

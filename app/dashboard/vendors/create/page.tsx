@@ -33,6 +33,7 @@ import {
   VendorAddress,
   VendorPayload,
   VendorSettings,
+  VendorTourMedia,
   WorkHours,
 } from "../vendors";
 import { SaveModal } from "@/components/SaveModal";
@@ -95,8 +96,20 @@ type CurrentUser = {
   work_hours?: WorkHours;
   coordinates?: string[];
   stripe_account_id?: string;
+  portfolio_images: VendorPortfolioImage[];
   // add other fields as needed
 };
+export interface VendorPortfolioImage {
+  id: number;
+  uuid: string;
+  vendor_id: number;
+  image_path: string;
+  created_at: string;
+  updated_at: string;
+  image_url: string;
+  full_storage_path: string;
+  file_exists: boolean;
+}
 
 const daysOfWeek = [
   { key: 'mon', label: 'Monday' },
@@ -116,19 +129,16 @@ function convertIanaToDisplay(ianaTimezone?: string): string {
     "America/Halifax": "America/Halifax",
   };
 
-  // If no timezone provided, return a sensible default
   if (!ianaTimezone) {
     return displayMap["America/Edmonton"];
   }
 
-  // Return mapped display name if available, otherwise fall back to the original IANA name
   return displayMap[ianaTimezone] ?? ianaTimezone;
 }
 
 const VendorForm = () => {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [openSaveDialog, setOpenSaveDialog] = useState(false);
-  //const [openCloseDialog, setOpenCloseDialog] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -148,9 +158,7 @@ const VendorForm = () => {
   const [companyName, setCompanyName] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [active, setActive] = useState("details");
-  const [countries, setCountries] = useState<
-    { name: string; isoCode: string }[]
-  >([]);
+  const [countries, setCountries] = useState<{ name: string; isoCode: string }[]>([]);
   const [states, setStates] = useState<{ name: string; isoCode: string }[]>([]);
   const [companyAddress, setCompanyAddress] = useState("");
   const [companyCity, setCompanyCity] = useState("");
@@ -160,10 +168,8 @@ const VendorForm = () => {
   const [billingCity, setBillingCity] = useState("");
   const [billingProvince, setBillingProvince] = useState("");
   const [billingCountry, setBillingCountry] = useState("CA");
-  // const [vendorServicesId, setVendorServicesId] = useState("");
   const [password, setPassword] = useState("");
-  const [openChangePasswordDialog, setOpenChangePasswordDialog] =
-    useState(false);
+  const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false);
   const CompanyLogofileInputRef = useRef(null);
   const [CompanyLogofileName, setCompanyLogoFileName] = useState("");
   const [CompanyLogoUrl, setCompanyLogoUrl] = useState("");
@@ -178,14 +184,6 @@ const VendorForm = () => {
   const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
   const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  // const [startTime, setStartTime] = useState("8:00 AM");
-  // const [endTime, setEndTime] = useState("8:00 AM");
-  // const [breakStartTime, setBreakStartTime] = useState("8:00 AM");
-  // const [breakEndTime, setBreakEndTime] = useState("8:00 AM");
-  // const [workWeek, setWorkWeek] = useState<string[]>([]);
-  // const [repeat, setRepeat] = useState("Repeat every week");
-  // const [timeZone, setTimeZone] = useState("America/Edmonton");
-  // const [commuteTime, setCommuteTime] = useState("");
   const [isEnableGoogle, setIsEnableGoogle] = useState(false);
   const [isSyncToGoogle, setIsSyncToGoogle] = useState(false);
   const [syncEmailType, setSyncEmailType] = useState("");
@@ -206,12 +204,6 @@ const VendorForm = () => {
     googleSyncEnabled: false,
     emailType: "",
   });
-
-
-
-  // const [serviceId, setServiceId] = useState("");
-  // const [hourlyRate, setHourlyRate] = useState<number | ''>('');
-  // const [timeNeeded, setTimeNeeded] = useState("");
   const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
   const [vendorServices, setVendorServices] = useState<SelectedService[]>([]);
   const [servicesData, setServicesData] = useState<Services[]>([]);
@@ -219,6 +211,10 @@ const VendorForm = () => {
   const [cards, setCards] = useState<PaymentCard[]>([]);
   const [map_coordinates, setmap_coordinates] = useState<LatLng[]>([]);
   const [isStripeLoading, setIsStripeLoading] = useState(false);
+  const [portfolioImages, setPortfolioImages] = useState<File[]>([]);
+  const [portfolioImagesUrls, setPortfolioImagesUrl] = useState<VendorPortfolioImage[]>([]);
+  const [tourMediaSettings, setTourMediaSettings] = useState<VendorPortfolioImage[]>([]);
+  console.log('tourMediaSettings', tourMediaSettings);
 
   const { userType } = useAppContext();
   const { isDirty, setIsDirty } = useUnsaved();
@@ -295,32 +291,6 @@ const VendorForm = () => {
     fetchPaymentMethods();
   }, [fetchPaymentMethods]);
 
-  // useEffect(() => {
-  //     if (!serviceId || !hourlyRate || !timeNeeded) return;
-
-  //     const alreadyExists = services.some(
-  //         s =>
-  //             s.serviceId === serviceId &&
-  //             s.hourlyRate === hourlyRate &&
-  //             s.timeNeeded === timeNeeded
-  //     );
-
-  //     if (!alreadyExists) {
-  //         const newService = {
-  //             serviceId,
-  //             hourlyRate,
-  //             timeNeeded,
-  //         };
-
-  //         setServices(prev => [...prev, newService]);
-
-  //         // Clear inputs after adding
-  //         setServiceId("");
-  //         setHourlyRate(0);
-  //         setTimeNeeded("");
-  //     }
-  // }, [serviceId, hourlyRate, timeNeeded, services]);
-
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -329,7 +299,7 @@ const VendorForm = () => {
       return;
     }
 
-    GetServices(token)
+    GetServices()
       .then((data) => {
         setServicesData(Array.isArray(data.data) ? data.data : []);
       })
@@ -359,9 +329,15 @@ const VendorForm = () => {
       console.log("Token not found.");
       return;
     }
-
     if (idToUse) {
-      GetOne(token, idToUse)
+      VendorTourMedia(idToUse)
+        .then((data) => {
+          setTourMediaSettings(data.data.media);
+        })
+        .catch((err) => console.log(err.message));
+    }
+    if (idToUse) {
+      GetOne(idToUse)
         .then((data) => {
           setCurrentUser(data.data);
         })
@@ -437,7 +413,9 @@ const VendorForm = () => {
         setCompanyName(currentUser.company.company_name || "");
         setCompanyWebsite(currentUser.company.company_website || "");
       }
-
+      if (currentUser.portfolio_images) {
+        setPortfolioImagesUrl(currentUser.portfolio_images);
+      }
       if (currentUser.vendor_services) {
         const transformedServices: SelectedService[] = currentUser.vendor_services.map(vs => ({
           service_id: vs.service?.uuid || '',
@@ -461,7 +439,6 @@ const VendorForm = () => {
           parsed = currentUser.work_hours.work_days;
         }
 
-        // Transform the API data to match your state structure
         const transformedWorkDays = parsed.map(dayObj => ({
           day: dayObj.day, // 'mon', 'tue', etc.
           start_time: dayObj.start_time || "08:00",
@@ -470,7 +447,6 @@ const VendorForm = () => {
           is_twilight: dayObj.is_twilight === "1" || dayObj.is_twilight === true,
         }));
 
-        // Update the workHours state
         setWorkHours(prev => ({
           ...prev,
           work_days: transformedWorkDays
@@ -482,11 +458,7 @@ const VendorForm = () => {
             timezone: convertIanaToDisplay(currentUser?.work_hours?.timezone) || "(GMT-06:00) Mountain Time - Edmonton"
           }));
         }
-        // For workWeek (if you still need it)
-        // const capitalized = parsed.map(
-        //   (day) => day.day.charAt(0).toUpperCase() + day.day.slice(1)
-        // );
-        // setWorkWeek(capitalized);
+
       }
 
       setShowVendorName(currentUser.name_on_booking);
@@ -547,13 +519,7 @@ const VendorForm = () => {
       (CompanyBannerfileInputRef.current as HTMLInputElement).click();
     }
   };
-  // const formatTime = (timeStr: string) => {
-  //   const [hours, minutes] = timeStr.split(":");
-  //   const hour = parseInt(hours, 10);
-  //   const period = hour >= 12 ? "PM" : "AM";
-  //   const hour12 = hour % 12 || 12;
-  //   return `${hour12}:${minutes} ${period}`;
-  // };
+
   const convertTo24HourFormat = (time12h: string): string => {
     const [time, modifier] = time12h.trim().split(" "); // e.g. "2:09", "PM"
     const [rawHours, rawMinutes] = time.split(":");
@@ -643,24 +609,12 @@ const VendorForm = () => {
         },
         payment_per_km: Number(paymentPerKm),
         services: selectedServices,
-        // company: {
-        //   name: companyName,
-        //   website: formattedWebsite,
-        //   // company_logo: companyLogoFile,
-        //   // company_banner: companyBannerFile
-        // },
-
-        // services: services.map(s => ({
-        //     uuid: vendorServicesId,
-        //     service_id: s.serviceId,
-        //     hourly_rate: s.hourlyRate,
-        //     time_needed: parseInt(s.timeNeeded)
-        // })),
         settings: {
           payment_per_km: Number(paymentPerKm),
           enable_service_area: enableServiceArea ? 1 : 0,
           force_service_area: forceServiceArea ? 1 : 0,
         },
+        portfolio_images: portfolioImages.length > 0 ? portfolioImages : undefined,
       };
       let idToUse: string = "";
 
@@ -682,11 +636,10 @@ const VendorForm = () => {
         return;
       }
       if (idToUse) {
-        // Add _method: 'PUT' to payload for method override
         const updatedPayload = { ...payload, _method: "PUT" };
 
 
-        await Edit(idToUse, updatedPayload, token);
+        await Edit(idToUse, updatedPayload);
         setIsLoading(true);
         setIsDirty(false);
         if (userType !== "vendor") {
@@ -698,7 +651,7 @@ const VendorForm = () => {
         }
         setIsLoading(false);
       } else {
-        await Create(payload, token);
+        await Create(payload);
         toast.success("Vendors created successfully");
         setIsLoading(true);
         setOpenSaveDialog(true);
@@ -720,7 +673,6 @@ const VendorForm = () => {
         const normalizedErrors: Record<string, string[]> = {};
 
         Object.entries(apiError.errors).forEach(([key, messages]) => {
-          // Keep the full key, including dot-notation (e.g., product_options.0.title)
           if (!normalizedErrors[key]) {
             normalizedErrors[key] = [];
           }
@@ -729,8 +681,6 @@ const VendorForm = () => {
 
         setFieldErrors(normalizedErrors);
 
-        //const firstError = Object.values(normalizedErrors).flat()[0];
-        // toast.error(firstError || 'Validation error');
         toast.error("Validation error kindly re-check your form");
       } else if (error instanceof Error) {
         toast.error(error.message);
@@ -775,18 +725,15 @@ const VendorForm = () => {
         return;
       }
 
-      // Determine which vendor ID to use
       let vendorIdToUse: string = "";
 
       if (userType === "admin") {
-        // Admin is connecting for a specific vendor - use the current vendor's ID
         vendorIdToUse = currentUser?.uuid || "";
         if (!vendorIdToUse) {
           toast.error("No vendor selected");
           return;
         }
       } else if (userType === "vendor") {
-        // Vendor is connecting for themselves - use their own ID
         const userInfo = localStorage.getItem("userInfo");
         if (userInfo) {
           try {
@@ -803,7 +750,7 @@ const VendorForm = () => {
         return;
       }
 
-      const result = await connectStripe(token, vendorIdToUse);
+      const result = await connectStripe(vendorIdToUse);
 
       if (result.success) {
         toast.success("Redirecting to Stripe...");
@@ -900,13 +847,6 @@ const VendorForm = () => {
             >
               WORK HOURS
             </button>
-            {/* <button
-                        onClick={() => setActive("history")}
-                        className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
-                ${active === "history" ? "bg-[#4290E9] text-white" : "bg-[#E4E4E4] text-[#666666]"}`}
-                    >
-                        HISTORY
-                    </button> */}
             {userType !== "vendor" && currentUser?.uuid && (
               <button
                 onClick={() => setActive("travel")}
@@ -1821,6 +1761,9 @@ const VendorForm = () => {
             syncEmailType={syncEmailType}
             vendorServices={vendorServices}
             setVendorServices={setVendorServices}
+            portfolioImages={portfolioImages}
+            setPortfolioImages={setPortfolioImages}
+            portfolioImagesUrls={portfolioImagesUrls}
           />
         )}
       </div>

@@ -1,3 +1,4 @@
+import { api } from "@/lib/api";
 import { Area, CoAgent } from "./components/OrderDetailView";
 
 type AgentNote = {
@@ -89,21 +90,13 @@ function payloadToFormData(payload: OrderPayload): FormData {
 
   return formData;
 }
-export async function GetAgents(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+export async function GetAgents() {
   try {
-    const response = await fetch(`${API_URL}/agents`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await api.get(`/agents`);
 
-    const agentData = await response.json();
+    const agentData = await response.data;
 
-    if (!response.ok) {
+    if (response.status !== 200) {
       throw new Error(
         agentData.message || `Request failed with status ${response.status}`
       );
@@ -117,27 +110,20 @@ export async function GetAgents(token: string) {
 }
 
 
-export async function GetOne(token: string, orderId: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function GetOne(orderId: string) {
 
   try {
-    const response = await fetch(`${API_URL}/orders/${orderId}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await api.get(`/orders/${orderId}`);
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data;
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const adminData = await response.json();
-    return adminData;
+    const orderData = await response.data;
+    return orderData;
   } catch (error) {
     console.error("Failed to fetch Order data:", error);
     throw error;
@@ -234,23 +220,23 @@ export async function updateVendorBreak(breakId: string, payload: AddVendorBreak
   }
 }
 
-export async function DeleteVendorBreak(uuid: string, token: string) { 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL; 
- 
-    const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, { 
-        method: 'DELETE', 
-        headers: { 
-            'Authorization': `Bearer ${token}`, 
-            'Content-Type': 'application/json', 
-        }, 
-        body: JSON.stringify({ _method: 'DELETE' }), 
-    }); 
- 
-    const data = await response.json(); 
- 
-    if (!response.ok) { 
-        throw new Error(data.message || 'Failed to delete vendor break'); 
-    } 
- 
-    return data; 
+export async function DeleteVendorBreak(uuid: string, token: string) {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ _method: 'DELETE' }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to delete vendor break');
+  }
+
+  return data;
 }

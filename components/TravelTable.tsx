@@ -187,7 +187,7 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
             return;
         }
 
-        GetOne(token, userId || "")
+        GetOne(userId || "")
             .then(data => {
                 const vendor = data.data;
                 if (vendor) {
@@ -337,7 +337,7 @@ const TravelTable: React.FC<TravelTableProps> = ({ userId }) => {
         }
 
         calculateAllDistances();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vendor_address]);
 
 

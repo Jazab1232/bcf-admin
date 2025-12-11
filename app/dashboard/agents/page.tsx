@@ -47,7 +47,7 @@ const Page = () => {
         setLoading(true);
         setError(false);
 
-        Get(token)
+        Get()
             .then(data => setAgentData(Array.isArray(data.data) ? data.data : []))
             .catch(err => {
                 console.log(err.message);
@@ -60,8 +60,7 @@ const Page = () => {
 
     const handleDelete = async (uuid: string) => {
         try {
-            const token = localStorage.getItem('token') || '';
-            await Delete(uuid, token);
+            await Delete(uuid);
             toast.success('Agent deleted successfully');
             setAgentData(prev => prev.filter(agent => agent.uuid !== uuid));
         } catch (error) {

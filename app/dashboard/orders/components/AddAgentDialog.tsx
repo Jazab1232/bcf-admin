@@ -141,7 +141,7 @@ const AddAgentDialog: React.FC<Props> = ({
         }
 
         if (open && uuid) {
-            GetOne(token, uuid)
+            GetOne(uuid)
                 .then(data => setCurrentUser(data.data))
                 .catch(err => console.log(err.message));
         } else {
@@ -218,7 +218,7 @@ const AddAgentDialog: React.FC<Props> = ({
             if (uuid) {
                 // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
-                await EditAgent(uuid, updatedPayload, token);
+                await EditAgent(uuid, updatedPayload);
                 toast.success('Agent updated successfully');
                 resetForm();
                 setIsLoading(true)
@@ -228,7 +228,7 @@ const AddAgentDialog: React.FC<Props> = ({
                 setOpenSaveDialog(false)
                 if (onSuccess) onSuccess();
             } else {
-                await CreateAgent(payload, token);
+                await CreateAgent(payload);
                 toast.success('Agent created successfully');
                 resetForm();
                 setIsLoading(true)

@@ -1,4 +1,5 @@
 import { SelectedService } from "@/components/WorkHours";
+import { api } from "@/lib/api";
 
 export interface VendorService {
   uuid?: string;
@@ -74,6 +75,7 @@ export interface VendorPayload {
   work_hours?: WorkHours;
   coordinates?: string;
   payment_per_km?: number;
+  portfolio_images?: File[];
 }
 
 export interface FetchErrors {
@@ -94,38 +96,7 @@ export interface ResetPassword {
   password_confirmation: string;
   current_password: string;
 }
-// function payloadToFormData(payload: VendorPayload): FormData {
-//   const formData = new FormData();
 
-//   Object.entries(payload).forEach(([key, value]) => {
-//     if (value !== undefined && value !== null) {
-//       if (value instanceof File) {
-//         formData.append(key, value);
-//       } else if (Array.isArray(value)) {
-//         if (key === "co_agents") {
-//           value.forEach((agent, index) => {
-//             formData.append(`${key}[${index}][name]`, agent.name);
-//             formData.append(`${key}[${index}][email]`, agent.email);
-//             formData.append(
-//               `${key}[${index}][primary_phone]`,
-//               agent.primary_phone
-//             );
-//           });
-//         } else {
-//           value.forEach((val) => {
-//             formData.append(key + "[]", val);
-//           });
-//         }
-//       } else if (typeof value === "object") {
-//         formData.append(key, JSON.stringify(value));
-//       } else {
-//         formData.append(key, value);
-//       }
-//     }
-//   });
-
-//   return formData;
-// }
 function payloadToFormData(payload: VendorPayload): FormData {
   const formData = new FormData();
 
@@ -134,6 +105,16 @@ function payloadToFormData(payload: VendorPayload): FormData {
 
     if (value instanceof File) {
       formData.append(key, value);
+    } else if (Array.isArray(value)) {
+      // ADD THIS SECTION FOR PORTFOLIO_IMAGES
+      if (key === "portfolio_images") {
+        // Handle array of files
+        value.forEach((file, index) => {
+          if (file instanceof File) {
+            formData.append(`${key}[${index}]`, file);
+          }
+        });
+      }
     } else if (Array.isArray(value)) {
       if (key === "addresses") {
         value.forEach((address, index) => {
@@ -220,25 +201,12 @@ function payloadToFormData(payload: VendorPayload): FormData {
   return formData;
 }
 
-export async function Create(payload: VendorPayload, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function Create(payload: VendorPayload) {
   const formData = payloadToFormData(payload);
 
-  const response = await fetch(`${API_URL}/vendors`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
+  const response = await api.post(`/vendors`, formData);
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    const error = new Error(data.message || "Request failed");
-    (error as FetchErrors).errors = data.errors;
-    throw error;
-  }
+  const data = await response.data;
 
   return data;
 }
@@ -246,51 +214,22 @@ export async function Create(payload: VendorPayload, token: string) {
 export async function Edit(
   userId: string,
   payload: VendorPayload,
-  token: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
-  console.log('payload', payload);
 
-  const response = await fetch(`${API_URL}/vendors/${userId}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
+  const response = await api.post(`/vendors/${userId}`, formData);
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    const error = new Error(data.message || "Request failed");
-    (error as FetchErrors).errors = data.errors;
-    throw error;
-  }
+  const data = await response.data;
 
   return data;
 }
 
-export async function Get(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function Get() {
 
   try {
-    const response = await fetch(`${API_URL}/vendors`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await api.get(`/vendors`);
 
-    const SubAccountData = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        SubAccountData.message ||
-        `Request failed with status ${response.status}`
-      );
-    }
+    const SubAccountData = response.data;
 
     return SubAccountData;
   } catch (error) {
@@ -308,117 +247,57 @@ export async function UpdateStatus(
   payload: UpdateSubAccountPayload,
   token: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-  const response = await fetch(`${API_URL}/vendors/${userId}/status`, {
-    method: "POST",
+  const response = await api.post(`/vendors/${userId}/status`, payload, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to update vendor");
-  }
+  const data = await response.data;
 
   return data;
+
 }
 
-export async function GetOne(token: string, userId: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+export async function GetOne(userId: string) {
   try {
-    const response = await fetch(`${API_URL}/vendors/${userId}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await api.get(`/vendors/${userId}`);
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(
-        error.message || `Request failed with status ${response.status}`
-      );
-    }
-
-    const adminData = await response.json();
+    const adminData = await response.data;
     return adminData;
   } catch (error) {
     console.error("Failed to fetch vendor data:", error);
     throw error;
   }
 }
-export async function Delete(userId: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function Delete(userId: string) {
 
-  const response = await fetch(`${API_URL}/vendors/${userId}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+  const response = await api.post(`/vendors/${userId}`, {
     body: JSON.stringify({ _method: "DELETE" }),
   });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to delete user");
-  }
+  const data = await response.data;
 
   return data;
 }
 
 export async function ResetPasswordVendor(
   payload: ResetPassword,
-  userId: string,
-  token: string
+  userId: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/vendors/${userId}/password`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  const response = await api.put(`/vendors/${userId}/password`, payload);
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to update password");
-  }
+  const data = await response.data;
 
   return data;
 }
-export async function GetServices(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function GetServices() {
 
   try {
-    const response = await fetch(`${API_URL}/services`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await api.get(`/services`);
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(
-        error.message || `Request failed with status ${response.status}`
-      );
-    }
-
-    const adminData = await response.json();
+    const adminData = await response.data;
     return adminData;
   } catch (error) {
     console.error("Failed to fetch admin data:", error);
@@ -502,26 +381,14 @@ export interface StripeConnectResponse {
 }
 
 export const connectStripe = async (
-  token: string,
   vendorId: string
 ): Promise<StripeConnectResponse> => {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/vendor/stripe/connect`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ vendor_id: vendorId }),
-    });
+    const response = await api.post(`/vendor/stripe/connect`, { vendor_id: vendorId });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
 
-    const data = await response.json();
+    const data = await response.data;
 
     return {
       success: true,
@@ -540,44 +407,29 @@ export const connectStripe = async (
 };
 
 
-export async function DeleteVendorBreak(uuid: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function DeleteVendorBreak(uuid: string) {
 
-  const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, {
-    method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ _method: 'DELETE' }),
-  });
+  const response = await api.delete(`/vendor-breaks/${uuid}`);
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Failed to delete vendor break');
-  }
+  const data = await response.data;
 
   return data;
 }
 
-export async function DeleteVendorService(uuid: string, service_id: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function DeleteVendorService(uuid: string, service_id: string) {
 
-  const response = await fetch(`${API_URL}/vendors/${uuid}/services/${service_id}`, {
-    method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ _method: 'DELETE' }),
-  });
+  const response = await api.delete(`/vendors/${uuid}/services/${service_id}`);
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
-    throw new Error(data.message || 'Failed to delete vendor break');
-  }
+  return data;
+}
+
+export async function VendorTourMedia(uuid: string) {
+
+  const response = await api.get(`/vendor/tour-media-settings?vendor_uuid=${uuid}`);
+
+  const data = await response.data;
 
   return data;
 }

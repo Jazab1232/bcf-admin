@@ -93,14 +93,7 @@ const AdminForm = () => {
     const userId = params?.id as string;
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            console.log('Token not found.')
-            return;
-        }
-
-        GetRole(token)
+        GetRole()
             .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
@@ -200,15 +193,9 @@ const AdminForm = () => {
     };
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            console.log('Token not found.')
-            return;
-        }
 
         if (userId) {
-            GetOne(token, userId)
+            GetOne(userId)
                 .then(data => setCurrentUser(data.data))
                 .catch(err => console.log(err.message));
         } else {
@@ -219,14 +206,7 @@ const AdminForm = () => {
 
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            console.log('Token not found.')
-            return;
-        }
-
-        GetPermissions(token)
+        GetPermissions()
             .then(data => setPermissions(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
@@ -235,7 +215,6 @@ const AdminForm = () => {
         e.preventDefault();
 
         try {
-            const token = localStorage.getItem('token') || '';
             let formattedWebsite = companyWebsite?.trim();
             if (formattedWebsite && !/^https?:\/\//i.test(formattedWebsite)) {
                 formattedWebsite = 'https://' + formattedWebsite;
@@ -265,7 +244,7 @@ const AdminForm = () => {
 
             if (userId) {
                 const updatedPayload = { ...payload, _method: 'PUT' };
-                await Edit(userId, updatedPayload, token);
+                await Edit(userId, updatedPayload);
                 toast.success('User updated successfully');
                 setIsLoading(true)
                 setOpen(true)
@@ -273,7 +252,7 @@ const AdminForm = () => {
                 setIsLoading(false)
                 setIsDirty(false)
             } else {
-                await Create(payload, token);
+                await Create(payload);
                 toast.success('User created successfully');
                 setIsLoading(true)
                 setOpen(true)
@@ -316,7 +295,6 @@ const AdminForm = () => {
 
     const handlePasswordReset = async (userId: string) => {
         try {
-            const token = localStorage.getItem('token') || '';
 
             const payload = {
                 new_password: password,
@@ -325,7 +303,7 @@ const AdminForm = () => {
             }
             console.log('payload', payload);
 
-            await ResetPassword(payload, userId, token);
+            await ResetPassword(payload, userId);
             toast.success('Reset email Send successfully');
         } catch (error) {
             if (error instanceof Error) {

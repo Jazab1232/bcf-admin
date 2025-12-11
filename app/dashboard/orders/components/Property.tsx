@@ -98,7 +98,7 @@ const Property = () => {
             return;
         }
 
-        Get(token)
+        Get()
             .then((data) => {
                 const allAgents = Array.isArray(data.data) ? data.data : [];
 
@@ -163,7 +163,7 @@ const Property = () => {
     const [agent, setAgent] = useState<{ uuid: string; first_name: string; last_name: string; email: string; created_at: string }[]>([]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '');
-    
+
     useEffect(() => {
         const currentListing = listingData.find((list) => list.uuid === selectedListingId)
         setSelectedCurrentListing(currentListing ?? null)
@@ -228,7 +228,7 @@ const Property = () => {
         }
 
         if (token) {
-            Get(token)
+            Get()
                 .then(data => setAgent(data.data))
                 .catch(err => console.log(err.message));
         } else {

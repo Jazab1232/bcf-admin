@@ -142,7 +142,7 @@ const AgentForm = () => {
             return;
         }
 
-        GetRole(token)
+        GetRole()
             .then(data => setRoles(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
@@ -263,7 +263,7 @@ const AgentForm = () => {
         }
 
         if (idToUse) {
-            GetOne(token, idToUse)
+            GetOne(idToUse)
                 .then(data => setCurrentUser(data.data))
                 .catch(err => console.log(err.message));
         } else {
@@ -318,7 +318,7 @@ const AgentForm = () => {
             if (userId) {
                 // Add _method: 'PUT' to payload for method override
                 const updatedPayload = { ...payload, _method: 'PUT' };
-                await EditAgent(userId, updatedPayload, token);
+                await EditAgent(userId, updatedPayload);
                 toast.success('Agent updated successfully');
                 setIsLoading(true)
                 setOpen(true)
@@ -326,7 +326,7 @@ const AgentForm = () => {
                 setIsLoading(false)
                 setIsDirty(false)
             } else {
-                await CreateAgent(payload, token);
+                await CreateAgent(payload);
                 toast.success('Agent created successfully');
                 setIsLoading(true)
                 setOpen(true)

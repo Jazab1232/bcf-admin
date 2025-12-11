@@ -154,7 +154,7 @@ const AdminForm = () => {
             return;
         }
 
-        GetRole(token)
+        GetRole()
             .then(data => {
                 console.log('Fetched roles:', data);
                 setRoles(data.data); // verify shape of data
@@ -172,19 +172,16 @@ const AdminForm = () => {
             return;
         }
 
-        GetPermissions(token)
+        GetPermissions()
             .then(data => setPermissions(Array.isArray(data.data) ? data.data : []))
             .catch(err => console.log(err.message));
     }, []);
 
-    console.log('roles', roles);
-    console.log('permissions', permissions);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         try {
-            const token = localStorage.getItem('token') || '';
 
             const payload = {
                 first_name: firstName,
@@ -202,17 +199,17 @@ const AdminForm = () => {
                 // roles: [Number(role)], // ensure this is a number
                 // permissions: selectedPermissions, // ensure this is number[]
                 roles: Array.isArray(role) ? role.map(Number) : [Number(role)].filter(n => !isNaN(n)),
-                permissions: Array.isArray(selectedPermissions) 
-                    ? selectedPermissions.map(Number).filter(n => !isNaN(n)) 
+                permissions: Array.isArray(selectedPermissions)
+                    ? selectedPermissions.map(Number).filter(n => !isNaN(n))
                     : [],
                 ...(password ? {
                     password,
                     password_confirmation: password,
                 }
-                : {}),
+                    : {}),
             };
 
-            const result = await Create(payload, token);
+            const result = await Create(payload);
 
             console.log('User created successfully:', result);
             toast.success('User created successfully')

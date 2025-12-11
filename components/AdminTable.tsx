@@ -67,14 +67,13 @@ export default function AdminTable({ setAdminData, onQuickView, adminData, onDel
 
   const handleUpdateStatus = async (userId: string, status: boolean) => {
     try {
-      const token = localStorage.getItem('token') || '';
 
       const payload = {
         status: status,
         _method: 'PUT'
       };
 
-      const result = await UpdateStatus(userId, payload, token);
+      const result = await UpdateStatus(userId, payload);
       toast.success('User updated successfully');
       console.log('result', result);
 

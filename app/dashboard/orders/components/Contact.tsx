@@ -157,7 +157,7 @@ const Contact = () => {
             return;
         }
 
-        Get(token)
+        Get()
             .then((data) => setAgentData(Array.isArray(data.data) ? data.data : []))
             .catch((err) => console.log("Error fetching data:", err.message));
     }, []);
@@ -607,7 +607,7 @@ const Contact = () => {
                                                                     className="w-full h-[42px] p-3 rounded-[6px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] text-[#666666] font-medium"
                                                                     value={userName}
                                                                 />
-                                                                {token && userType !=='agent' &&
+                                                                {token && userType !== 'agent' &&
                                                                     (
                                                                         isEditing ? (
                                                                             editingNote?.internal === "true" ? (
@@ -737,7 +737,7 @@ const Contact = () => {
                     </div>
                 </div >
             </div >
-            <RealtorSignInModal open={showSignIn} setOpen={setShowSignIn}/>
+            <RealtorSignInModal open={showSignIn} setOpen={setShowSignIn} />
         </div >
     )
 }

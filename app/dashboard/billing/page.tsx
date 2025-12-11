@@ -194,11 +194,9 @@ const Page = () => {
     }
   ) => {
     try {
-      const token = localStorage.getItem("token");
       const url = "/dashboard/billing";
       await createQuickBilling(
         order_uuid,
-        token ?? "",
         url,
         agent_uuid,
         amount,

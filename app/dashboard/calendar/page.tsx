@@ -125,7 +125,7 @@ const Page = () => {
             return;
         }
 
-        GetAgents(token)
+        GetAgents()
             .then((data) => {
                 const allAgents = Array.isArray(data.data) ? data.data : [];
                 const filteredAgents = allAgents.filter((agent: Agent) => agent.status === true);

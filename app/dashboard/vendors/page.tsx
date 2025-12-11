@@ -7,9 +7,7 @@ import { Delete, Get } from './vendors';
 import VendorTable, { Vendor } from '@/components/VendorTable';
 
 const Page = () => {
-    const [showForm, setShowForm] = useState(false)
     const [showCard, setShowCard] = React.useState(false);
-    const [type, setType] = React.useState('');
     const [showHeader, setShowHeader] = useState(true)
     const [vendorData, setVendorData] = useState<Vendor[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -17,8 +15,6 @@ const Page = () => {
 
     const [selectedData, setSelectedData] = useState<VendorData | null>(null);
 
-    console.log('type', type)
-    console.log(showForm);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -32,7 +28,7 @@ const Page = () => {
         setLoading(true);
         setError(false);
 
-        Get(token)
+        Get()
             .then(res => {
                 if (Array.isArray(res.data)) {
                     setVendorData(res.data);
@@ -51,8 +47,7 @@ const Page = () => {
 
     const handleDelete = async (userId: string) => {
         try {
-            const token = localStorage.getItem('token') || '';
-            await Delete(userId, token);
+            await Delete(userId);
             toast.success('vendor deleted successfully');
             setVendorData(prev => prev.filter(vendor => vendor.uuid !== userId));
         } catch (error) {
@@ -73,7 +68,6 @@ const Page = () => {
                 <p className='text-[16px] md:text-[24px] font-[400]  text-[#4290E9]'>Vendors ({length})</p>
                 <Link href={'/dashboard/vendors/create'} onClick={() => {
                     setShowHeader(false)
-                    setShowForm(true)
                 }} className='w-[110px] md:w-[143px] h-[35px] md:h-[44px]  justify-center rounded-[6px] border-[1px] border-[#4290E9] bg-[#4290E9] text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover:bg-[#4290E9]'>+ New Vendor</Link>
             </div>
 
@@ -85,7 +79,6 @@ const Page = () => {
                     setShowHeader={setShowHeader}
                     onQuickView={(selectedType, data) => {
                         setShowCard(true);
-                        setType(selectedType);
                         setSelectedData(data);
                     }}
                     onDelete={handleDelete}

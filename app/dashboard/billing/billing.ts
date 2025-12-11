@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 export interface ServiceInvoices {
   invoice_url: string;
   amount: number;
@@ -58,23 +60,16 @@ export interface BillingItem {
 }
 
 export const getBillings = async (): Promise<BillingItem[]> => {
-  const token = localStorage.getItem("token");
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/billing`, {
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const res = await api.get(`/billing`);
 
-  if (!res.ok) throw new Error("Failed to fetch billing data");
+  if (res.status !== 200) throw new Error("Failed to fetch billing data");
 
-  const json = await res.json();
+  const json = await res.data;
   return json.data as BillingItem[];
 };
 
 export async function createQuickBilling(
   order_uuid: number,
-  token: string,
   url: string,
   agent_uuid: string,
   amount: number,
@@ -85,7 +80,6 @@ export async function createQuickBilling(
   }
 ) {
   try {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     let description = "Payment for voice service";
     if (options?.paymentType === "service" && options?.serviceName) {
@@ -105,21 +99,13 @@ export async function createQuickBilling(
       payment_type: options?.paymentType || "full",
     };
 
-    const response = await fetch(`${API_URL}/agent/pay/create-session`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        "Cache-Control": "no-cache",
-      },
-      body: JSON.stringify(body),
-    });
+    const response = await api.post(`/agent/pay/create-session`, body);
 
-    if (!response.ok) {
+    if (response.status !== 200) {
       throw new Error(`HTTP ${response.status} - ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = await response.data;
 
     if (data.success && data.url) {
       window.location.href = data.url;

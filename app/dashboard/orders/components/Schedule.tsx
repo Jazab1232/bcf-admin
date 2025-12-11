@@ -6,6 +6,7 @@ import { fetchTwilightTime, GetServices, GetVendors, TwilightResponse } from '..
 import { VendorData } from '../[id]/page'
 import { useOrderContext } from '../context/OrderContext'
 import { Services } from '../../services/page'
+import VendorWorkCarousel from './VendorWorkCarousel'
 
 interface Coordinate {
     lat: number
@@ -73,6 +74,9 @@ const Schedule = () => {
     const [filteredVendorsByService, setFilteredVendorsByService] = useState<Record<string, VendorData[]>>({});
     const [selectedDate, setSelectedDate] = useState<string>('');
     const [vendorDistances, setVendorDistances] = useState<Record<string, number>>({});
+    const [selectedVendorForModal, setSelectedVendorForModal] = useState<VendorData | null>(null);
+    const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
+
     console.log('vendorDistances', vendorDistances);
 
     const {
@@ -384,6 +388,80 @@ const Schedule = () => {
 
                                     </Select>
 
+                                    {/* SELECTED VENDOR DISPLAY */}
+                                    <div className="mt-3 flex flex-col gap-2">
+
+                                        {Array.isArray(selectedVendor) ? (
+                                            selectedVendor.map((uuid) => {
+                                                const vendor = service.uuid
+                                                    ? (filteredVendorsByService[service.uuid] ?? [])
+                                                        .find((v) => v.uuid === uuid)
+                                                    : undefined;
+
+                                                if (!vendor) return null;
+
+                                                return (
+                                                    <button
+                                                        key={uuid}
+                                                        onClick={() => {
+                                                            setSelectedVendorForModal(vendor);
+                                                            setIsVendorModalOpen(true);
+                                                        }}
+                                                        className="text-sm text-[#4290E9] underline text-left capitalize"
+                                                    >
+                                                        {`${vendor.first_name} ${vendor.last_name}'s Work`}
+                                                    </button>
+                                                );
+                                            })
+                                        ) : selectedVendor !== "all" ? (
+                                            (() => {
+                                                const vendor = service.uuid
+                                                    ? (filteredVendorsByService[service.uuid] ?? [])
+                                                        .find((v) => v.uuid === selectedVendor)
+                                                    : undefined;
+                                                if (!vendor) return null;
+
+                                                return (
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedVendorForModal(vendor);
+                                                            setIsVendorModalOpen(true);
+                                                        }}
+                                                        className="text-sm text-[#4290E9] underline text-left capitalize"
+                                                    >
+                                                        {`${vendor.first_name} ${vendor.last_name}'s Work`}
+                                                    </button>
+                                                );
+                                            })()
+                                        ) : null}
+                                    </div>
+                                    {isVendorModalOpen && selectedVendorForModal && (
+                                        <VendorWorkCarousel
+                                            open={isVendorModalOpen}
+                                            setOpen={setIsVendorModalOpen}
+                                            images={selectedVendorForModal?.portfolio_images ?? []}
+                                            title={`${selectedVendorForModal.first_name} ${selectedVendorForModal.last_name}'s Work`}
+                                        />
+                                        // <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                                        //     <div className="bg-white p-6 rounded-lg w-[400px] shadow-lg">
+                                        //         <h2 className="text-xl font-semibold mb-4">
+                                        //             {selectedVendorForModal.first_name} {selectedVendorForModal.last_name}
+                                        //         </h2>
+
+                                        //         <p className="text-sm text-gray-600 mb-4">
+                                        //             Vendor UUID: {selectedVendorForModal.uuid}
+                                        //         </p>
+
+                                        //         <button
+                                        //             onClick={() => setIsVendorModalOpen(false)}
+                                        //             className="mt-4 px-4 py-2 bg-blue-600 text-white rounded"
+                                        //         >
+                                        //             Close
+                                        //         </button>
+                                        //     </div>
+                                        // </div>
+                                    )}
+
                                     <div className="mt-[20px]">
                                         <OneDayCalendar
                                             selectedVendors={
@@ -450,6 +528,7 @@ const Schedule = () => {
                                     )}
 
                                 </div>
+
                             </div>
 
                             {idx === 2 && (

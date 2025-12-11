@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { TriangleAlert } from "lucide-react";
 //import Link from 'next/link';
 import React, { useEffect, useState } from "react";
-import {  EditOrderStatus, GetOneOrder, GetVendors } from "../orders";
+import { EditOrderStatus, GetOneOrder, GetVendors } from "../orders";
 import { useParams, useRouter } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
@@ -22,6 +22,7 @@ import OrderDetailView from "../components/OrderDetailView";
 import { Agent } from "@/components/AgentTable";
 import { GetAgents } from "../../calendar/calendar";
 import { toast } from "sonner";
+import { VendorPortfolioImage } from "../../vendors/create/page";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -48,6 +49,7 @@ export interface VendorData {
   }[]
   coordinates: string[]
   company: { vendor_id: string }
+  portfolio_images?: VendorPortfolioImage[]
 }
 export interface OrderData {
   uuid: string;
@@ -111,7 +113,7 @@ function Page() {
       return;
     }
 
-    GetAgents(token)
+    GetAgents()
       .then((data) => {
         const allAgents = Array.isArray(data.data) ? data.data : [];
         const filteredAgents = allAgents.filter((agent: Agent) => agent.status === true);
@@ -204,7 +206,7 @@ function Page() {
         property_website: property_website,
         mls_property: mls_property,
         vendor_uuid: selectedVendors,
-        _method: 'PUT' 
+        _method: 'PUT'
       };
 
       await EditOrderStatus(orderId, payload, token);
@@ -279,7 +281,7 @@ function Page() {
             ) : (
               "Save Changes"
             )}
-            
+
           </Button>
 
         </div>

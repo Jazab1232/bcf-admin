@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { useAppContext } from "@/app/context/AppContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropDownArrow } from "./Icons";
-import { ChevronDownIcon, Plus } from "lucide-react";
+import { ChevronDownIcon, Plus, X } from "lucide-react";
 import ServiceItem from "./ServiceItem";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
 import { LatLng } from "./WorkAreaMap";
@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import DropdownActions from "./DropdownActions";
 import { DeleteVendorBreak } from "@/app/dashboard/vendors/vendors";
 import { toast } from "sonner";
+import { VendorPortfolioImage } from "@/app/dashboard/vendors/create/page";
 
 export interface DaySchedule {
     day: string;
@@ -156,6 +157,9 @@ interface WorkDetailProps {
     setVendorServices: React.Dispatch<React.SetStateAction<SelectedService[]>>;
     syncEmailType: string;
     setSyncEmailType: React.Dispatch<React.SetStateAction<string>>;
+    portfolioImages?: File[];
+    setPortfolioImages?: React.Dispatch<React.SetStateAction<File[]>>;
+    portfolioImagesUrls?: VendorPortfolioImage[];
 }
 
 export interface WorkHoursData {
@@ -246,7 +250,10 @@ const VendorWorkHours = ({
     workHours, setWorkHours,
     selectedServices, setSelectedServices,
     setSyncEmailType, syncEmailType,
-    vendorServices
+    vendorServices,
+    portfolioImages = [],
+    setPortfolioImages,
+    portfolioImagesUrls = [],
 }: WorkDetailProps) => {
     const [isAddingService, setIsAddingService] = useState(false);
     const [serviceId, setServiceId] = useState("");
@@ -258,8 +265,6 @@ const VendorWorkHours = ({
     const [files, setFiles] = useState<File[]>([]);
     const [tempOptionPrices, setTempOptionPrices] = useState<{ [key: string]: number }>({});
     const [tempOptionTimes, setTempOptionTimes] = useState<{ [key: string]: string }>({});
-
-
 
 
     const handleDayToggle = (dayKey: string) => {
@@ -384,33 +389,52 @@ const VendorWorkHours = ({
     };
 
     const handleFilesChange = (selectedFiles: File[]) => {
-        setFiles((prev) => [...prev, ...selectedFiles]);
+        const newFiles = [...files, ...selectedFiles];
+        setFiles(newFiles);
+
+        // Update parent if prop exists
+        if (setPortfolioImages) {
+            setPortfolioImages(newFiles);
+        }
     };
 
+    const handleRemoveFile = (index: number) => {
+        const newFiles = files.filter((_, i) => i !== index);
+        setFiles(newFiles);
+
+        // Update parent if prop exists
+        if (setPortfolioImages) {
+            setPortfolioImages(newFiles);
+        }
+    };
 
     async function handleDelete(breakUuid: string) {
-        const token = localStorage.getItem('token');
-
         try {
-            await DeleteVendorBreak(breakUuid ?? '', token ?? '');
-
-            if (breakUuid) {
-                // deleteVendorBreakFromUI(selectedBreak.uuid);
-            }
-
+            await DeleteVendorBreak(breakUuid ?? '');
             setBreaks(prev => prev.filter(event => event.uuid !== breakUuid));
-
-            // setAdditionalBreakEvents(prev => prev.filter(event => event.uuid !== selectedBreakEvent?.uuid));
-
             toast.success('Break deleted successfully');
-
-            // setSelectedBreakEvent(null);
-
         } catch (error) {
             console.log(error);
             toast.error('Failed to delete break');
         }
     }
+
+    const allImagesForDisplay = [
+        // Existing images from API
+        ...portfolioImagesUrls.map(img => ({
+            id: `existing-${img.uuid}`,
+            url: img.image_url,
+            type: 'existing' as const,
+            api: true
+        })),
+        // New uploaded files
+        ...portfolioImages.map((file, index) => ({
+            id: `new-${index}-${file.name}`,
+            url: URL.createObjectURL(file),
+            type: 'new' as const,
+            api: false
+        }))
+    ];
 
 
     return (
@@ -907,22 +931,32 @@ const VendorWorkHours = ({
                                 <div className="flex flex-col items-center">
                                     <FileUploader onFilesChange={handleFilesChange} />
                                 </div>
-                                {files.length > 0 && (
+                                {allImagesForDisplay.length > 0 && (
                                     <div className="w-full mt-8 flex justify-center">
                                         <Carousel className="relative w-full max-w-[1100px]">
                                             <CarouselContent>
-                                                {files.map((file, index) => (
+                                                {allImagesForDisplay.map((file, index) => (
                                                     <CarouselItem
                                                         key={index}
-                                                        className="basis-1/6 flex justify-center items-center" // 6 visible per view
+                                                        className="basis-1/6 flex justify-center items-center relative group"
                                                     >
                                                         <div className="relative w-[160px] h-[160px] rounded-lg overflow-hidden border border-gray-300">
                                                             <Image
-                                                                src={URL.createObjectURL(file)}
+                                                            unoptimized
+                                                                src={file.url}
                                                                 alt={`preview-${index}`}
                                                                 fill
                                                                 className="object-cover"
                                                             />
+                                                            {!file.api &&
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleRemoveFile(index)}
+                                                                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                >
+                                                                    <X className="w-4 h-4" />
+                                                                </button>
+                                                            }
                                                         </div>
                                                     </CarouselItem>
                                                 ))}

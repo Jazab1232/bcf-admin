@@ -55,7 +55,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                 password_confirmation: confirmPassword,
             };
             if (type === "agents" && payload) {
-                await ResetPasswordAgent(payload, userId, token);
+                await ResetPasswordAgent(payload, userId);
                 toast.success('Password Changed successfully');
                 setConfirmPassword("");
                 setCurrentPassword("");
@@ -64,7 +64,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
                 setOpen(false);
             }
             if (type === "vendor" && payload) {
-                await ResetPasswordVendor(payload, userId, token);
+                await ResetPasswordVendor(payload, userId);
                 toast.success('Password Changed successfully');
                 setConfirmPassword("");
                 setCurrentPassword("");
@@ -111,7 +111,7 @@ const ChangePasswordDialog: React.FC<Props> = ({
         }
 
     }
-    const {userType} = useAppContext(); 
+    const { userType } = useAppContext();
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent className="w-[320px] md:w-[416px] rounded-[8px] p-4 md:p-6 gap-[10px] font-alexandria">
@@ -189,8 +189,8 @@ const ChangePasswordDialog: React.FC<Props> = ({
                     </div>
                     <hr className="w-full h-[1px] text-[#BBBBBB]" />
                     <AlertDialogFooter className="flex flex-col md:flex-row md:justify-between gap-[5px]  mt-2 font-alexandria">
-                        <AlertDialogCancel 
-                        className={`bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border ${userType}-border ${userType}-text hover-${userType}-bg ${userType}-button`}
+                        <AlertDialogCancel
+                            className={`bg-white w-full md:w-[170px] h-[44px] text-[20px] font-[400] border ${userType}-border ${userType}-text hover-${userType}-bg ${userType}-button`}
                         >
                             Cancel
                         </AlertDialogCancel>

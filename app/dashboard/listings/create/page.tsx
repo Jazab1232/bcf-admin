@@ -109,7 +109,7 @@ const ListingsFrom = () => {
     }
 
     if (token) {
-      Get(token)
+      Get()
         .then(data => setAgent(data.data))
         .catch(err => console.log(err.message));
     } else {
@@ -298,7 +298,7 @@ const ListingsFrom = () => {
     }
   };
 
-  
+
   async function handleMlsFetch(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     const token = localStorage.getItem("token") || "";
@@ -410,9 +410,8 @@ const ListingsFrom = () => {
 
         // Heading/title
         if (!heading || heading.trim() === "") {
-          const generatedHeading = `${mls_data.address?.streetNumber || ""} ${
-            mls_data.address?.streetName || ""
-          } ${mls_data.details?.style || "Property"}`;
+          const generatedHeading = `${mls_data.address?.streetNumber || ""} ${mls_data.address?.streetName || ""
+            } ${mls_data.details?.style || "Property"}`;
           setHeading(generatedHeading.trim());
         }
 
@@ -731,33 +730,33 @@ const ListingsFrom = () => {
                         />
                       </div>
                       <div>
-            <label htmlFor="">
-             MLS# <span className="text-red-500">*</span>
-            </label>
-            <Input
-             value={mls}
-             onChange={(e) => setMls(e.target.value)}
-             placeholder="e.g A2206608"
-             className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-             type="text"
-            />
-            <span>
-             <button
-              type="button"
-              onClick={(e) => handleMlsFetch(e)}
-              disabled={isLoading || !mls}
-              className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
-             >
-              {isLoading ? "Syncing..." : "Sync MLS Data"}
-             </button>
-            </span>
+                        <label htmlFor="">
+                          MLS# <span className="text-red-500">*</span>
+                        </label>
+                        <Input
+                          value={mls}
+                          onChange={(e) => setMls(e.target.value)}
+                          placeholder="e.g A2206608"
+                          className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                          type="text"
+                        />
+                        <span>
+                          <button
+                            type="button"
+                            onClick={(e) => handleMlsFetch(e)}
+                            disabled={isLoading || !mls}
+                            className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                          >
+                            {isLoading ? "Syncing..." : "Sync MLS Data"}
+                          </button>
+                        </span>
 
-            {fieldErrors.mls_number && (
-             <p className="text-red-500 text-[10px]">
-              {fieldErrors.mls_number[0]}
-             </p>
-            )}
-           </div>
+                        {fieldErrors.mls_number && (
+                          <p className="text-red-500 text-[10px]">
+                            {fieldErrors.mls_number[0]}
+                          </p>
+                        )}
+                      </div>
                       <div className={`relative w-full `}>
                         <label htmlFor="bedroom" className="block text-sm font-normal">
                           Bedrooms

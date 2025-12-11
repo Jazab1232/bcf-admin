@@ -284,7 +284,7 @@ const OrdersForm = () => {
         }
 
         if (token) {
-            Get(token)
+            Get()
                 .then(data => setAgent(data.data))
                 .catch(err => console.log(err.message));
         } else {
