@@ -7,6 +7,7 @@ import { useFileManagerContext } from "../FileManagerContext ";
 import React, { JSX, useRef, useState } from "react";
 import { Order } from "../../orders/page";
 import '../../../globals.css';
+import StyledInput from "./StyledInput";
 
 interface BcfpStandard {
   orderData: Order | null;
@@ -159,12 +160,18 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
             <div className="font-bold text-[20px] md:text-[26px] text-[#F2F2F2]">
               Offered at
             </div>
-            <input
+            {/* <input
               type="text"
               value={offeredAtPrice}
               onChange={(e) => setOfferedAtPrice(e.target.value)}
               className="text-[40px] md:text-[80px] leading-[40px] md:leading-[80px] font-light text-[#F2F2F2] bg-transparent border-none outline-none text-center md:text-right w-full"
-            />
+            /> */}
+            <StyledInput
+                value={offeredAtPrice}
+                onChange={(e) => setOfferedAtPrice(e.target.value)}
+                className=" text-[80px] text-[#F2F2F2] bg-transparent text-right w-full focus:outline-none border-none placeholder-[#F2F2F2] placeholder:font-[500]"
+                placeholder="FIRSTNAME LASTNAME"
+              />
           </div>
 
           <div className="flex flex-col md:flex-row gap-3 md:gap-5 items-center font-alexandria w-full justify-center md:justify-start">

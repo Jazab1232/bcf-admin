@@ -63,8 +63,6 @@ const CustomSlideshow: React.FC<CustomSlideshowProps> = ({
   ];
 
 
-  console.log('allImages', allImages);
-
 
 
   const getTransitionClass = () =>
@@ -101,7 +99,7 @@ const CustomSlideshow: React.FC<CustomSlideshowProps> = ({
 
 
   return (
-    <div className="relative w-full h-[700px] overflow-hidden bg-black">
+    <div className="relative w-full h-[100vh] overflow-hidden bg-black">
       {/* Audio */}
       {audioUrl && (
         <audio ref={audioRef} key={audioUrl} autoPlay loop>

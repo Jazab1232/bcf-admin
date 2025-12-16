@@ -75,7 +75,7 @@ export interface VendorPayload {
   work_hours?: WorkHours;
   coordinates?: string;
   payment_per_km?: number;
-  portfolio_images?: File[];
+  portfolio_images?: (File | string)[];
 }
 
 export interface FetchErrors {
@@ -103,49 +103,43 @@ function payloadToFormData(payload: VendorPayload): FormData {
   Object.entries(payload).forEach(([key, value]) => {
     if (value === undefined || value === null) return;
 
-    if (value instanceof File) {
-      formData.append(key, value);
-    } else if (Array.isArray(value)) {
-      // ADD THIS SECTION FOR PORTFOLIO_IMAGES
+    if (Array.isArray(value)) {
       if (key === "portfolio_images") {
-        // Handle array of files
-        value.forEach((file, index) => {
-          if (file instanceof File) {
-            formData.append(`${key}[${index}]`, file);
+        value.forEach((item, index) => {
+          if (item instanceof File) {
+            formData.append(`${key}[${index}]`, item);
+          } else if (typeof item === 'string') {
+            formData.append(`${key}[${index}]`, item);
           }
         });
-      }
-    } else if (Array.isArray(value)) {
-      if (key === "addresses") {
+      } else if (key === "addresses") {
         value.forEach((address, index) => {
           Object.entries(address).forEach(([k, v]) => {
-            formData.append(
-              `${key}[${index}][${k}]`,
-              v !== null && v !== undefined ? String(v) : ""
-            );
+            formData.append(`${key}[${index}][${k}]`, v != null ? String(v) : "");
           });
         });
       } else if (key === "services") {
         value.forEach((service, index) => {
           formData.append(`services[${index}][service_id]`, String(service.service_id));
-
-          service.options.forEach((opt: { uuid?: string; option_uuid: string; vendor_price: number; adjustment_time: string }, optIndex: number) => {
-            formData.append(
-              `services[${index}][options][${optIndex}][option_uuid]`,
-              String(opt.option_uuid)
-            );
-            formData.append(
-              `services[${index}][options][${optIndex}][vendor_price]`,
-              String(opt.vendor_price)
-            );
-            formData.append(
-              `services[${index}][options][${optIndex}][adjustment_time]`,
-              String(opt.adjustment_time)
-            );
-          });
+          service.options?.forEach(
+            (opt: { uuid?: string; option_uuid: string; vendor_price: number; adjustment_time: string }, optIndex: number
+            ) => {
+              formData.append(
+                `services[${index}][options][${optIndex}][option_uuid]`,
+                String(opt.option_uuid)
+              );
+              formData.append(
+                `services[${index}][options][${optIndex}][vendor_price]`,
+                String(opt.vendor_price)
+              );
+              formData.append(
+                `services[${index}][options][${optIndex}][adjustment_time]`,
+                String(opt.adjustment_time)
+              );
+            }
+          );
         });
-      }
-      else if (key === "coordinates") {
+      } else if (key === "coordinates") {
         formData.append(key, JSON.stringify(value));
       }
       else if (key === "sync_email") {
@@ -272,9 +266,7 @@ export async function GetOne(userId: string) {
 }
 export async function Delete(userId: string) {
 
-  const response = await api.post(`/vendors/${userId}`, {
-    body: JSON.stringify({ _method: "DELETE" }),
-  });
+  const response = await api.delete(`/vendors/${userId}`);
 
   const data = await response.data;
 

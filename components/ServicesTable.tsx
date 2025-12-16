@@ -112,151 +112,142 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
 
   return (
     <div className="w-full">
+      <div className="overflow-x-auto">
+        <Table className="font-alexandria">
+          <TableHeader>
+            <TableRow className="bg-[#E4E4E4] h-[54px] hover:bg-[#E4E4E4]">
+              <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
+                Description
+              </TableHead>
+              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                Category
+              </TableHead>
+              <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                Color
+              </TableHead>
+              {userType !== "vendor" && (
+                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
+                  Status
+                </TableHead>
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paginatedServices.length === 0 ? (
+              loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    Loading Services ...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    No Service Found.
+                  </TableCell>
+                </TableRow>
+              ) : null
+            ) : (
+              paginatedServices.map((service, i) => {
+                const options = [
+                  {
+                    label: "Edit",
+                    onClick: () => {
+                      if (service.uuid) {
+                        router.push(
+                          `/dashboard/services/create/${service.uuid}`
+                        );
+                      }
+                    },
+                  },
+                  {
+                    label: "Delete",
+                    onClick: () => handleDelete(service.uuid),
+                    confirm1: true,
+                  },
+                ];
+
+                return (
+                  <TableRow key={i}>
+                    <TableCell
+                      className={`text-[15px] flex justify-start gap-4 items-center font-[400] ${userType}-text pl-[20px]`}
+                    >
+                      <div
+                        onClick={() => {
+                          setSelectedImageUrl(service.thumbnail_url);
+                          setImagePopupOpen(true);
+                        }}
+                        className="cursor-pointer rounded-full border border-gray-300"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={service.thumbnail_url}
+                          alt={service.name}
+                          className="w-[40px] h-[40px] object-cover rounded-full bg-gray-200"
+                        />
+                      </div>
+                      {service.name}
+                    </TableCell>
+                    <TableCell className="text-[15px] font-[400] pl-[20px] text-[#666666]">
+                      {service.category?.name}
+                    </TableCell>
+                    <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
+                      <div
+                        className="w-[20px] h-[20px] rounded-full"
+                        style={{
+                          backgroundColor: service.background_color,
+                          border: `1px solid ${service.border_color}`,
+                        }}
+                      ></div>
+                    </TableCell>
+
+                    {userType !== "vendor" && (
+                      <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
+                        <Switch
+                          checked={!!service.status}
+                          onCheckedChange={async (checked) => {
+                            const data = await handleUpdateStatus(
+                              service.uuid || "",
+                              checked
+                            );
+                            if (setServicesData && data?.data?.uuid) {
+                              setServicesData((prev: Services[]) =>
+                                prev.map((list: Services) =>
+                                  list.uuid === data.data.uuid
+                                    ? { ...list, status: checked }
+                                    : list
+                                )
+                              );
+                            }
+                          }}
+                          className={`${service.status
+                            ? "!bg-[#6BAE41]"
+                            : "!bg-[#E06D5E]"
+                            } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
+                        />
+                        <DropdownActions options={options} />
+                      </TableCell>
+                    )}
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
       <Accordion
         type="multiple"
         defaultValue={["services", "packages"]}
         className="w-full space-y-4"
       >
-        <AccordionItem value="services">
-          <AccordionTrigger
-            className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}
-          >
-            Services
-          </AccordionTrigger>
 
-          <AccordionContent>
-            <div className="overflow-x-auto">
-              <Table className="font-alexandria">
-                <TableHeader>
-                  <TableRow className="bg-[#E4E4E4] h-[54px] hover:bg-[#E4E4E4]">
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D] pl-[20px]">
-                      Description
-                    </TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                      Category
-                    </TableHead>
-                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                      Color
-                    </TableHead>
-                    {userType !== "vendor" && (
-                      <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">
-                        Status
-                      </TableHead>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedServices.length === 0 ? (
-                    loading ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
-                          Loading Services ...
-                        </TableCell>
-                      </TableRow>
-                    ) : error ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
-                          No Service Found.
-                        </TableCell>
-                      </TableRow>
-                    ) : null
-                  ) : (
-                    paginatedServices.map((service, i) => {
-                      const options = [
-                        {
-                          label: "Edit",
-                          onClick: () => {
-                            if (service.uuid) {
-                              router.push(
-                                `/dashboard/services/create/${service.uuid}`
-                              );
-                            }
-                          },
-                        },
-                        {
-                          label: "Delete",
-                          onClick: () => handleDelete(service.uuid),
-                          confirm1: true,
-                        },
-                      ];
 
-                      return (
-                        <TableRow key={i}>
-                          <TableCell
-                            className={`text-[15px] flex justify-start gap-4 items-center font-[400] ${userType}-text pl-[20px]`}
-                          >
-                            <div
-                              onClick={() => {
-                                setSelectedImageUrl(service.thumbnail_url);
-                                setImagePopupOpen(true);
-                              }}
-                              className="cursor-pointer rounded-full border border-gray-300"
-                            >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={service.thumbnail_url}
-                                alt={service.name}
-                                className="w-[40px] h-[40px] object-cover rounded-full bg-gray-200"
-                              />
-                            </div>
-                            {service.name}
-                          </TableCell>
-                          <TableCell className="text-[15px] font-[400] pl-[20px] text-[#666666]">
-                            {service.category?.name}
-                          </TableCell>
-                          <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
-                            <div
-                              className="w-[20px] h-[20px] rounded-full"
-                              style={{
-                                backgroundColor: service.background_color,
-                                border: `1px solid ${service.border_color}`,
-                              }}
-                            ></div>
-                          </TableCell>
-
-                          {userType !== "vendor" && (
-                            <TableCell className="text-[15px] font-[400] text-[#7D7D7D] flex justify-between items-center gap-2 pr-[20px]">
-                              <Switch
-                                checked={!!service.status}
-                                onCheckedChange={async (checked) => {
-                                  const data = await handleUpdateStatus(
-                                    service.uuid || "",
-                                    checked
-                                  );
-                                  if (setServicesData && data?.data?.uuid) {
-                                    setServicesData((prev: Services[]) =>
-                                      prev.map((list: Services) =>
-                                        list.uuid === data.data.uuid
-                                          ? { ...list, status: checked }
-                                          : list
-                                      )
-                                    );
-                                  }
-                                }}
-                                className={`${service.status
-                                  ? "!bg-[#6BAE41]"
-                                  : "!bg-[#E06D5E]"
-                                  } data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500`}
-                              />
-                              <DropdownActions options={options} />
-                            </TableCell>
-                          )}
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-
-            <Pagination<Services>
-              data={data}
-              dataName="Services"
-              userType={userType}
-              onPageChange={(page, paginatedData) => setPaginatedServices(paginatedData)}
-            />
-          </AccordionContent>
-        </AccordionItem>
+        <Pagination<Services>
+          data={data}
+          dataName="Services"
+          userType={userType}
+          onPageChange={(page, paginatedData) => setPaginatedServices(paginatedData)}
+        />
 
         <AccordionItem value="packages">
           <AccordionTrigger

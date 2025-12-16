@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { X } from "lucide-react";
 
 export interface AreaData {
@@ -184,29 +185,14 @@ export default function AddAreaPopup({
             </div>
 
             {/* Status */}
-            <div className="flex flex-col">
-              <label className="text-[#424242] mb-2">Status</label>
+            <div className="flex gap-4 items-center">
+              <label className="text-[#424242]">Status</label>
               <div className="flex items-center space-x-4">
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="status"
-                    checked={status === true}
-                    onChange={() => setStatus(true)}
-                    className="mr-2"
-                  />
-                  Active
-                </label>
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="status"
-                    checked={status === false}
-                    onChange={() => setStatus(false)}
-                    className="mr-2"
-                  />
-                  Inactive
-                </label>
+                <Switch
+                  checked={status}
+                  onCheckedChange={setStatus}
+                  className="data-[state=checked]:bg-[#6BAE41] data-[state=unchecked]:bg-[#E06D5E]"
+                />
               </div>
             </div>
 

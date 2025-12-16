@@ -100,7 +100,7 @@ const GooglePlacesAutocomplete: React.FC<GooglePlacesAutocompleteProps> = ({
         const request: google.maps.places.AutocompletionRequest = {
             input: input,
             types: ['address'], // Restrict to addresses
-            componentRestrictions: { country: 'us' }, // Optional: restrict to specific country
+            componentRestrictions: { country: 'ca' }, // Optional: restrict to specific country
         };
 
         try {

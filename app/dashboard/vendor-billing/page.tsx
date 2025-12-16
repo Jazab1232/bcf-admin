@@ -15,7 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import BillingDialog from "@/components/BillingDialog";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { useAppContext } from "@/app/context/AppContext";
 import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Get } from "../orders/orders";
@@ -116,6 +116,13 @@ const Page = () => {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
     const [showAgain, setShowAgain] = useState(true);
+
+    useEffect(() => {
+        const stored = localStorage.getItem("confirmation_dialog_payment_show_again");
+        if (stored !== null) {
+            setShowAgain(JSON.parse(stored));
+        }
+    }, []);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<boolean>(false);
     const [orderData, setOrderData] = useState<Order[]>([]);
@@ -133,6 +140,15 @@ const Page = () => {
 
     const toggleRow = (i: number) => {
         setExpandedRow(expandedRow === i ? null : i);
+    };
+
+    const triggerPaymentAction = (action: () => void) => {
+        if (!showAgain) {
+            action();
+        } else {
+            setPendingAction(() => action);
+            setConfirmOpen(true);
+        }
     };
 
     useEffect(() => {
@@ -426,22 +442,25 @@ const Page = () => {
         return vendor ? vendor.totalUnpaidAmount : 0;
     };
 
-    console.log('vendorsGrouped', vendorsGrouped);
 
-    const handlePayVendor = async (paymentData: { order_service_uuid: string, vendor_uuid: string, amount: number }) => {
-        const paymentKey = `${paymentData.order_service_uuid}-${paymentData.vendor_uuid}`;
-
+    const handlePayVendor = async (paymentData: { order_service_uuids: string[], vendor_uuid: string, amount: number }) => {
+        const paymentKey = `${paymentData.order_service_uuids}-${paymentData.vendor_uuid}`;
+        const payload = {
+            order_service_uuids: paymentData.order_service_uuids,
+            vendor_uuid: paymentData.vendor_uuid,
+            amount: paymentData.amount
+        }
         try {
             setProcessingPayments(prev => new Set(prev).add(paymentKey));
 
             const token = localStorage.getItem("token") || "";
 
-            if (!paymentData?.vendor_uuid || !paymentData?.order_service_uuid) {
+            if (!paymentData?.vendor_uuid || !paymentData?.order_service_uuids) {
                 toast.error("Invalid payment data");
                 return;
             }
 
-            const result = await payVendor(paymentData, token);
+            const result = await payVendor(payload, token);
 
             if (result.status === "success") {
                 toast.success("Payment processed successfully");
@@ -449,12 +468,12 @@ const Page = () => {
                 setOrderData(prevOrderData => {
                     return prevOrderData.map(order => {
                         const hasPaidService = order.services?.some(service =>
-                            service.uuid === paymentData.order_service_uuid
+                            paymentData.order_service_uuids.includes(service.uuid ?? '')
                         );
 
                         if (hasPaidService) {
                             const updatedServices = order.services?.map(service => {
-                                if (service.uuid === paymentData.order_service_uuid) {
+                                if (paymentData.order_service_uuids.includes(service.uuid ?? '')) {
                                     return {
                                         ...service,
                                         vendor_payment: {
@@ -493,7 +512,6 @@ const Page = () => {
         }
     };
 
-    console.log('vendorsGrouped', vendorsGrouped);
 
 
     return (
@@ -612,7 +630,7 @@ const Page = () => {
                                                                         onClick={(e) => {
                                                                             if (hasUnpaidServices(vg.vendorId)) {
                                                                                 e.stopPropagation();
-                                                                                handlePayAllUnpaid(vg.vendor.uuid);
+                                                                                triggerPaymentAction(() => handlePayAllUnpaid(vg.vendor.uuid));
                                                                             }
                                                                         }}
                                                                         disabled={!hasUnpaidServices(vg.vendorId) || processingBulkPayments.has(`bulk-${vg.vendorId}`)}
@@ -621,7 +639,7 @@ const Page = () => {
                                                                                 ? 'bg-gray-400 cursor-not-allowed'
                                                                                 : processingBulkPayments.has(`bulk-${vg.vendorId}`)
                                                                                     ? 'bg-blue-400 cursor-not-allowed'
-                                                                                    : 'bg-green-500 hover:bg-green-600 cursor-pointer'
+                                                                                    : 'bg-[#6bae41] hover:bg-[#6bae41]/80 cursor-pointer'
                                                                             }`}
                                                                     >
                                                                         {processingBulkPayments.has(`bulk-${vg.vendorId}`) ? (
@@ -695,10 +713,12 @@ const Page = () => {
                                                                                                         disabled={svc.vendor_payment != null || processingPayments.has(`${svc.uuid}-${svc.slots[0].vendor.uuid}`)}
                                                                                                         onClick={(e) => {
                                                                                                             e.stopPropagation();
-                                                                                                            handlePayVendor({
-                                                                                                                vendor_uuid: svc.slots[0].vendor.uuid,
-                                                                                                                order_service_uuid: svc.uuid ?? '',
-                                                                                                                amount: Number(svc.amount ?? 0)
+                                                                                                            triggerPaymentAction(() => {
+                                                                                                                handlePayVendor({
+                                                                                                                    vendor_uuid: svc.slots[0].vendor.uuid,
+                                                                                                                    order_service_uuids: [svc.uuid ?? ''],
+                                                                                                                    amount: Number(svc.amount ?? 0)
+                                                                                                                });
                                                                                                             });
                                                                                                         }}
                                                                                                         className={`
@@ -828,12 +848,13 @@ const Page = () => {
                 )}
             </div>
 
-            <BillingDialog
+            <ConfirmationDialog
                 open={confirmOpen}
                 setOpen={setConfirmOpen}
                 onConfirm={confirmAndExecute}
                 showAgain={showAgain}
                 toggleShowAgain={() => setShowAgain(!showAgain)}
+                dialogType="payment"
             />
         </div>
     );

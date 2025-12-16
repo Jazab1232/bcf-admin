@@ -211,6 +211,24 @@ const OrderForm = () => {
         }
     };
 
+    const handleTabClick = (tabName: string) => {
+        const currentIndex = tabs.indexOf(active);
+        const targetIndex = tabs.indexOf(tabName);
+
+        // Allow moving backward freely
+        if (targetIndex < currentIndex) {
+            setActive(tabName);
+        }
+        // For moving forward, validate current tab
+        else if (targetIndex > currentIndex && isValid()) {
+            setActive(tabName);
+        }
+        // If on same tab, allow click
+        else if (targetIndex === currentIndex) {
+            setActive(tabName);
+        }
+    };
+
     const handleBack = () => {
         const currentIndex = tabs.indexOf(active);
         const prevIndex = currentIndex - 1;
@@ -292,35 +310,35 @@ const OrderForm = () => {
             <div className='flex justify-center items-center gap-x-2.5 px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] text-[#4290E9] text-[18px] font-[600]' >
                 <div className="flex gap-2">
                     <button
-                        //onClick={() => setActive("property")}
+                        onClick={() => handleTabClick("property")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "property" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         PROPERTY
                     </button>
                     <button
-                        //onClick={() => setActive("services")}
+                        onClick={() => handleTabClick("services")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
                 ${active === "services" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SERVICES
                     </button>
                     <button
-                        //onClick={() => setActive("schedule")}
+                        onClick={() => handleTabClick("schedule")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "schedule" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         SCHEDULE
                     </button>
                     <button
-                        //onClick={() => setActive("contact")}
+                        onClick={() => handleTabClick("contact")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[180px] h-[35px]
           ${active === "contact" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >
                         CONTACT
                     </button>
                     <button
-                        //onClick={() => setActive("order")}
+                        onClick={() => handleTabClick("order")}
                         className={`px-4 py-2 rounded-[6px] text-sm font-bold w-[110px] md:w-[230px] h-[35px]
           ${active === "order" ? `${userType}-bg text-white` : "bg-[#E4E4E4] text-[#666666]"}`}
                     >

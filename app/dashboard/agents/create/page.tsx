@@ -25,6 +25,8 @@ import useUnsavedChangesWarning from '@/app/hooks/useUnsavedChangesWarning'
 import AgentDiscount from '@/components/AgentDiscount'
 import { Discount } from '@/components/DiscountTable'
 import SubAccountsTable from '../components/SubAccountsTable'
+import { Listings } from '../../listings/page'
+import Link from 'next/link'
 // interface PaymentCard {
 //     uuid: string;
 //     type: 'visa' | 'mastercard' | 'amex';
@@ -75,6 +77,7 @@ type CurrentAgent = {
     certifications: string[];
     created_at: string;
     updated_at: string;
+    properties: Listings[]
 };
 
 const AgentForm = () => {
@@ -119,7 +122,7 @@ const AgentForm = () => {
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
     const [companyBannerFile, setCompanyBannerFile] = useState<File | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    //const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+    const [isTourMediaEnabled, setIsTourMediaEnabled] = useState<boolean>(false)
     //const [cards, setCards] = useState<PaymentCard[]>([]);
     const { isDirty, setIsDirty } = useUnsaved();
     const [activeTab, setActiveTab] = useState('details');
@@ -502,7 +505,7 @@ const AgentForm = () => {
                             }
                         }}
                     >
-                        <Accordion type="multiple" defaultValue={["profile", "branding", "payment", "account"]} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={["profile", "branding", "payment", "account", 'tours']} className="w-full space-y-4">
                             <AccordionItem value="profile">
                                 <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>PROFILE</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">
@@ -708,7 +711,300 @@ const AgentForm = () => {
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
+                            <AccordionItem value="tours">
+                                <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>
+                                    TOURS
+                                </AccordionTrigger>
+                                <AccordionContent className="p-0">
+                                    <div className="w-full flex flex-col items-center">
+                                        {/* Main Table Header */}
+                                        <div className='w-[440px] my-10 px-4'>
+                                            <Label className='text-[#666666]'>Music on tour</Label>
+                                            <Switch checked={isTourMediaEnabled}
+                                                onCheckedChange={setIsTourMediaEnabled} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
+                                        </div>
+                                        <div className="rounded-none border border-[#BBBBBB]">
+                                            <div className="grid grid-cols-12 gap-4 px-6 py-3 bg-[#E4E4E4] text-sm text-[#666666] font-bold h-[54px] items-center">
+                                                <div className="col-span-3">PROPERTY / TOUR</div>
+                                                <div className="col-span-2 text-nowrap">TOUR STATUS</div>
+                                                <div className="col-span-1">ORDERS</div>
+                                                <div className="col-span-2">PAYMENT STATUS</div>
+                                                <div className="col-span-2">ADDED</div>
+                                                <div className="col-span-1">ACTIONS</div>
+                                            </div>
 
+                                            {/* Properties List */}
+                                            <Accordion type="multiple" className="w-full">
+                                                {currentUser?.properties?.map((property) => {
+                                                    const hasOrders = property.orders && property.orders.length > 0;
+
+                                                    return (
+                                                        <AccordionItem
+                                                            key={property.id}
+                                                            value={`property-${property.id}`}
+                                                            className="border-b border-[#BBBBBB]"
+                                                        >
+                                                            {/* Property Row - Accordion Trigger */}
+                                                            <div className="px-6 py-4 hover:bg-[#F9F9F9]">
+                                                                <AccordionTrigger className="p-0 hover:no-underline">
+                                                                    <div className="grid grid-cols-12 gap-4 items-center w-full">
+
+                                                                        <div className="col-span-3">
+                                                                            <div className="text-xs text-[#666666]">
+                                                                                {property.address || "No address"}, {property.city || ""}, {property.province || ""}
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div className="col-span-2">
+                                                                            <div
+                                                                                className={`text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit ${property.tour_activated
+                                                                                    ? "bg-[#6BAE41]"
+                                                                                    : "bg-[#E06D5E]"
+                                                                                    }`}
+                                                                            >
+                                                                                {property.tour_activated ? "ACTIVE" : "INACTIVE"}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="col-span-1">
+                                                                            <div className="text-[#666666]">
+                                                                                {property.orders?.length || 0} order{property.orders?.length !== 1 ? "s" : ""}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="col-span-2">
+                                                                            <div className="flex flex-col gap-1">
+                                                                                {(() => {
+                                                                                    if (!property.orders || property.orders.length === 0) {
+                                                                                        return (
+                                                                                            <div className="text-[#999999] text-xs">No orders</div>
+                                                                                        );
+                                                                                    }
+
+                                                                                    const paidOrders = property.orders.filter(order => order.payment_status === "PAID").length;
+                                                                                    const unpaidOrders = property.orders.filter(order => order.payment_status === "UNPAID").length;
+                                                                                    const partialOrders = property.orders.filter(order => order.payment_status === "PARTIALLY_PAID").length;
+
+                                                                                    return (
+                                                                                        <div className="flex flex-col gap-1">
+                                                                                            {paidOrders > 0 && (
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    <div className="w-2 h-2 rounded-full bg-[#6BAE41]"></div>
+                                                                                                    <span className="text-xs text-[#666666]">
+                                                                                                        Paid: <span className="font-semibold">{paidOrders}</span>
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            )}
+                                                                                            {unpaidOrders > 0 && (
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    <div className="w-2 h-2 rounded-full bg-[#E06D5E]"></div>
+                                                                                                    <span className="text-xs text-[#666666]">
+                                                                                                        Unpaid: <span className="font-semibold">{unpaidOrders}</span>
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            )}
+                                                                                            {partialOrders > 0 && (
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    <div className="w-2 h-2 rounded-full bg-[#4290E9]"></div>
+                                                                                                    <span className="text-xs text-[#666666]">
+                                                                                                        Partial: <span className="font-semibold">{partialOrders}</span>
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    );
+                                                                                })()}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="col-span-2">
+                                                                            <div className="text-[#666666]">
+                                                                                {property.created_at
+                                                                                    ? new Date(property.created_at).toLocaleDateString("en-US", {
+                                                                                        year: "numeric",
+                                                                                        month: "short",
+                                                                                        day: "2-digit",
+                                                                                    })
+                                                                                    : "N/A"}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="col-span-2">
+                                                                            <div className="flex gap-2">
+                                                                                <Link
+                                                                                    href={`/dashboard/listings/create/${property.uuid}`}
+                                                                                    className={`w-[90px] h-[30px] justify-center rounded-[6px] border-[1px] ${userType}-border ${userType}-bg text-[12px] font-[400] text-white flex gap-[5px] items-center hover:opacity-95`}
+
+                                                                                >
+                                                                                    <span>View Tour</span>
+                                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                                                    </svg>
+                                                                                </Link>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </AccordionTrigger>
+                                                            </div>
+
+                                                            {/* Orders Content - Accordion Content */}
+                                                            <AccordionContent className="p-0">
+                                                                {hasOrders ? (
+                                                                    <div className="bg-gray-50 border-t border-gray-200">
+                                                                        {/* Order Table Header */}
+                                                                        <div className="px-6 py-3 bg-gray-100 border-b border-gray-200">
+                                                                            <div className="grid grid-cols-12 gap-4 text-xs font-semibold text-[#666666]">
+                                                                                <div className="col-span-3">ORDER DETAILS</div>
+                                                                                <div className="col-span-2 ">ORDER STATUS</div>
+                                                                                <div className="col-span-2">PAYMENT STATUS</div>
+                                                                                <div className="col-span-1">LOCKED</div>
+                                                                                <div className="col-span-2">DATE</div>
+                                                                                <div className="col-span-2">ACTIONS</div>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        {/* Individual Orders */}
+                                                                        <div className="divide-y divide-gray-200">
+                                                                            {property?.orders?.map((order) => (
+                                                                                <div key={order.id} className="px-6 py-4 hover:bg-gray-100">
+                                                                                    <div className="grid grid-cols-12 gap-4 items-center">
+                                                                                        <div className="col-span-3">
+                                                                                            <div className="text-sm text-[#424242] font-medium">
+                                                                                                Order #{order.id}
+                                                                                            </div>
+                                                                                            <div className="text-xs text-[#666666] mt-1">
+                                                                                                Amount: ${order.amount}
+                                                                                                {order.paid_amount && order.paid_amount !== "0.00" && (
+                                                                                                    <span className="ml-2 text-[#6BAE41]">
+                                                                                                        (Paid: ${order.paid_amount})
+                                                                                                    </span>
+                                                                                                )}
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <div className="col-span-2">
+                                                                                            <div
+                                                                                                className={`text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit ${order.order_status === "Processing"
+                                                                                                    ? "bg-[#4290E9]"
+                                                                                                    : order.order_status === "Completed"
+                                                                                                        ? "bg-[#6BAE41]"
+                                                                                                        : "bg-[#E06D5E]"
+                                                                                                    }`}
+                                                                                            >
+                                                                                                {order.order_status || "N/A"}
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="col-span-2">
+                                                                                            <div
+                                                                                                className={`text-white px-3 py-1 rounded-full text-[10px] font-medium w-fit ${order.payment_status === "PAID"
+                                                                                                    ? "bg-[#6BAE41]"
+                                                                                                    : order.payment_status === "PARTIALLY_PAID"
+                                                                                                        ? "bg-[#4290E9]"
+                                                                                                        : "bg-[#E06D5E]"
+                                                                                                    }`}
+                                                                                            >
+                                                                                                {order.payment_status === "PAID"
+                                                                                                    ? "PAID"
+                                                                                                    : order.payment_status === "PARTIALLY_PAID"
+                                                                                                        ? "PARTIAL"
+                                                                                                        : "UNPAID"}
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="col-span-1">
+                                                                                            {order?.lock_materials ? (
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    <div className="w-2 h-2 rounded-full bg-[#E06D5E]"></div>
+                                                                                                    <span className="text-xs text-[#E06D5E] font-medium">Yes</span>
+                                                                                                </div>
+                                                                                            ) : (
+                                                                                                <div className="flex items-center gap-1">
+                                                                                                    <div className="w-2 h-2 rounded-full bg-[#6BAE41]"></div>
+                                                                                                    <span className="text-xs text-[#6BAE41] font-medium">No</span>
+                                                                                                </div>
+                                                                                            )}
+                                                                                        </div>
+                                                                                        <div className="col-span-2">
+                                                                                            <div className="text-sm text-[#666666]">
+                                                                                                {new Date(order.created_at).toLocaleDateString("en-US", {
+                                                                                                    month: "short",
+                                                                                                    day: "numeric",
+                                                                                                    year: "numeric",
+                                                                                                })}
+                                                                                            </div>
+                                                                                            <div className="text-xs text-[#999999]">
+                                                                                                {new Date(order.created_at).toLocaleTimeString([], {
+                                                                                                    hour: '2-digit',
+                                                                                                    minute: '2-digit'
+                                                                                                })}
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="col-span-2">
+                                                                                            <div className="flex gap-3">
+                                                                                                <Link
+                                                                                                    href={`/dashboard/orders/${order.uuid}`}
+                                                                                                    className={`text-xs ${userType}-text hover:${userType}-text font-medium`}
+                                                                                                >
+                                                                                                    View
+                                                                                                </Link>
+                                                                                                <Link
+                                                                                                    href={`/dashboard/file-manager/${order.uuid}`}
+                                                                                                    className="text-xs text-[#666666] hover:text-[#424242] font-medium"
+                                                                                                >
+                                                                                                    Media
+                                                                                                </Link>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+
+                                                                        {/* Order Summary */}
+                                                                        <div className="px-6 py-3 bg-gray-100 border-t border-gray-200">
+                                                                            <div className="text-xs text-[#666666]">
+                                                                                Showing {property?.orders?.length} order{property?.orders?.length !== 1 ? "s" : ""} for this property
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                ) : (
+                                                                    // Show message when there are no orders
+                                                                    <div className="bg-gray-50 border-t border-gray-200 p-6">
+                                                                        <div className="text-center">
+                                                                            <div className="mx-auto h-12 w-12 text-gray-300 mb-3">
+                                                                                <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                                                </svg>
+                                                                            </div>
+                                                                            <h3 className="text-sm font-medium text-gray-900">No Orders</h3>
+                                                                            <p className="mt-1 text-sm text-gray-500">
+                                                                                There are no orders for this listing yet.
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </AccordionContent>
+                                                        </AccordionItem>
+                                                    );
+                                                })}
+                                            </Accordion>
+
+                                            {/* Empty State - No properties at all */}
+                                            {(!currentUser?.properties || currentUser.properties.length === 0) && (
+                                                <div className="text-center py-12 bg-white">
+                                                    <div className="mx-auto h-12 w-12 text-gray-400">
+                                                        <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                                        </svg>
+                                                    </div>
+                                                    <h3 className="mt-2 text-sm font-medium text-gray-900">No properties found</h3>
+                                                    <p className="mt-1 text-sm text-gray-500">
+                                                        This agent has no properties yet.
+                                                    </p>
+                                                </div>
+                                            )}
+
+
+                                        </div>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
                             <AccordionItem value="branding">
                                 <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>Branding Assets</AccordionTrigger>
                                 <AccordionContent className="grid gap-4">

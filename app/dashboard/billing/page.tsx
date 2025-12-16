@@ -112,6 +112,8 @@ const Page = () => {
     loadBillings();
   }, []);
 
+
+
   // Get unique values for filters
 
   const uniqueAgents = Array.from(
@@ -194,6 +196,7 @@ const Page = () => {
     }
   ) => {
     try {
+      
       const url = "/dashboard/billing";
       await createQuickBilling(
         order_uuid,
@@ -378,14 +381,15 @@ const Page = () => {
                       <TableCell className="text-[10px] py-[19px] px-[20px] text-center font-[400] text-[#7D7D7D]">
                         <label
                           className={`px-[7px] py-[1.5px] text-white rounded-[10px] leading-[100%] 
-                              ${billing.status === "paid"
-                              ? "!bg-[#6BAE41]" // green
-                              : billing.status === "unpaid"
-                                ? "!bg-[#E06D5E]" // red
-                                : billing.status === "partial"
+                              ${
+                                billing.status === "paid"
+                                  ? "!bg-[#6BAE41]" // green
+                                  : billing.status === "unpaid"
+                                  ? "!bg-[#E06D5E]" // red
+                                  : billing.status === "partial"
                                   ? "!bg-[#DC9600]" // orange (partial)
                                   : "!bg-[#E06D5E]"
-                            }`}
+                              }`}
                         >
                           {billing.status}
                         </label>
@@ -457,6 +461,35 @@ const Page = () => {
                                       </a>
                                     </div>
                                   )}
+                                  {!orderInvoiceUrl && (
+                                    <div>
+                                      <Button
+                                        onClick={() =>
+                                          handlePay(
+                                            billing.order_id,
+                                            billing.agent_uuid ?? "",
+                                            billing.remaining_amount,
+                                            {
+                                              paymentType: "full",
+                                            }
+                                          )
+                                        }
+                                        className={`px-16 py-5 text-white rounded-md text-sm shadow transition-colors flex items-center justify-center min-w-[100px] bg-blue-500 cursor-pointer hover:bg-blue-600`}
+                                      >
+                                        Pay All
+                                      </Button>
+                                      <p className="font-small">
+                                        unpaid Amount:{" "}
+                                        {billing.remaining_amount.toLocaleString(
+                                          "en-US",
+                                          {
+                                            style: "currency",
+                                            currency: "USD",
+                                          }
+                                        )}
+                                      </p>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
 
@@ -479,17 +512,18 @@ const Page = () => {
                                             </p>
                                             <span
                                               className={`px-2 py-1 text-xs rounded-full text-white
-                                              ${service.status ===
+                                              ${
+                                                service.status ===
                                                   "completed" ||
-                                                  service.status === "paid"
+                                                service.status === "paid"
                                                   ? "bg-green-500"
                                                   : service.status === "pending"
-                                                    ? "bg-yellow-500"
-                                                    : service.status ===
-                                                      "cancelled"
-                                                      ? "bg-red-500"
-                                                      : "bg-gray-500"
-                                                }`}
+                                                  ? "bg-yellow-500"
+                                                  : service.status ===
+                                                    "cancelled"
+                                                  ? "bg-red-500"
+                                                  : "bg-gray-500"
+                                              }`}
                                             >
                                               {service.status}
                                             </span>
@@ -539,7 +573,7 @@ const Page = () => {
                                         {/* Service-specific invoices */}
                                         {service.related_invoices &&
                                           service.related_invoices.length >
-                                          0 && (
+                                            0 && (
                                             <div className="mt-2 space-y-1">
                                               {service.related_invoices.map(
                                                 (invoice, invoiceIndex) => (
@@ -592,7 +626,8 @@ const Page = () => {
         {filteredBillings.length > 0 && (
           <div className="flex items-center justify-between px-4 py-3 border-t">
             <div className="text-sm text-[#666666]">
-              Showing {paginatedBillings.length} of {filteredBillings.length} Billings
+              Showing {paginatedBillings.length} of {filteredBillings.length}{" "}
+              Billings
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -612,10 +647,11 @@ const Page = () => {
                       variant={currentPage === page ? "default" : "outline"}
                       size="sm"
                       onClick={() => setCurrentPage(page)}
-                      className={`min-w-[40px] ${currentPage === page
-                        ? `${userType}-bg text-white`
-                        : "text-[#666666]"
-                        }`}
+                      className={`min-w-[40px] ${
+                        currentPage === page
+                          ? `${userType}-bg text-white`
+                          : "text-[#666666]"
+                      }`}
                     >
                       {page}
                     </Button>
@@ -636,7 +672,6 @@ const Page = () => {
             </div>
           </div>
         )}
-
       </div>
 
       <BillingDialog

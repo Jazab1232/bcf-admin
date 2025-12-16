@@ -39,6 +39,7 @@ interface Order {
   id: number;
   uuid: string;
   amount: string;
+  paid_amount: string | number
   distance: string;
   km_price: string;
   est_time: string;
@@ -49,7 +50,7 @@ interface Order {
   | "Completed"
   | "Cancelled"
   | "On Hold";
-  payment_status: "PAID" | "UNPAID";
+  payment_status: "PAID" | "UNPAID" | "PARTIALLY_PAID";
   property_address: string;
   property_location: string;
   vendor_address: string;
@@ -57,9 +58,12 @@ interface Order {
   created_at: string;
   updated_at: string;
   services: OrderService[];
+  lock_materials: boolean;
 }
 export interface Listings {
   uuid: string;
+  id?: number;
+  payment_status: string
   full_name?: string;
   company?: string;
   address: string;

@@ -52,6 +52,7 @@ import WorkAreaMap, { LatLng } from "@/components/WorkAreaMap";
 import useUnsavedChangesWarning from "@/app/hooks/useUnsavedChangesWarning";
 import { useUnsaved } from "@/app/context/UnsavedContext";
 import VendorWorkHours, { SelectedService, WorkHoursData } from "@/components/WorkHours";
+import { VendorsTourMedia } from "@/components/vendorWorkGallery";
 interface VendorCompany {
   company_name: string;
   company_website: string;
@@ -213,8 +214,8 @@ const VendorForm = () => {
   const [isStripeLoading, setIsStripeLoading] = useState(false);
   const [portfolioImages, setPortfolioImages] = useState<File[]>([]);
   const [portfolioImagesUrls, setPortfolioImagesUrl] = useState<VendorPortfolioImage[]>([]);
-  const [tourMediaSettings, setTourMediaSettings] = useState<VendorPortfolioImage[]>([]);
-  console.log('tourMediaSettings', tourMediaSettings);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [vendorTourMedia, setVendorTourMedia] = useState<VendorsTourMedia[]>([]);
 
   const { userType } = useAppContext();
   const { isDirty, setIsDirty } = useUnsaved();
@@ -332,7 +333,7 @@ const VendorForm = () => {
     if (idToUse) {
       VendorTourMedia(idToUse)
         .then((data) => {
-          setTourMediaSettings(data.data.media);
+          setVendorTourMedia(data.data.media);
         })
         .catch((err) => console.log(err.message));
     }
@@ -423,10 +424,10 @@ const VendorForm = () => {
           options: vs.options?.map(opt => ({
             option_uuid: opt.uuid ?? '',
             vendor_price: Number(opt.vendor_price) || 0,
-            adjustment_time: 'no adjustment'
+            adjustment_time: opt.adjustment_time || 'no adjustment'
           })) || []
         }));
-
+        console.log('transformedServices', transformedServices);
         setVendorServices(transformedServices);
       }
       if (currentUser?.work_hours?.work_days) {
@@ -614,7 +615,7 @@ const VendorForm = () => {
           enable_service_area: enableServiceArea ? 1 : 0,
           force_service_area: forceServiceArea ? 1 : 0,
         },
-        portfolio_images: portfolioImages.length > 0 ? portfolioImages : undefined,
+        portfolio_images: [...portfolioImages, ...galleryImages].length > 0 ? [...portfolioImages, ...galleryImages] : undefined,
       };
       let idToUse: string = "";
 
@@ -1737,8 +1738,7 @@ const VendorForm = () => {
               Array.isArray(currentUser) ? currentUser[0] : currentUser
             }
             servicesData={servicesData}
-            // services={services}
-            // setServices={setServices}
+            vendorTourMedia={vendorTourMedia}
             setPaymentPerKm={setPaymentPerKm}
             paymentPerKm={paymentPerKm}
             fieldErrors={fieldErrors}
@@ -1764,6 +1764,8 @@ const VendorForm = () => {
             portfolioImages={portfolioImages}
             setPortfolioImages={setPortfolioImages}
             portfolioImagesUrls={portfolioImagesUrls}
+            galleryImages={galleryImages}
+            setGalleryImages={setGalleryImages}
           />
         )}
       </div>

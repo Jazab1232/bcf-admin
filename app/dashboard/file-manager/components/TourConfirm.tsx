@@ -24,6 +24,7 @@ import {
   LotIcon,
   PriceTag,
   TypoeIcon,
+  UploadRightIcon,
 } from "@/components/Icons";
 import { Order } from "../../orders/page";
 import DynamicMap from "@/components/DYnamicMap";
@@ -38,7 +39,6 @@ interface TourConfimation {
 const TourConfirm = ({ orderData }: TourConfimation) => {
   const { selectedFiles, delay, transition, audioUrl, links, filesData } =
     useFileManagerContext();
-  console.log(orderData);
   const uploadedImages = selectedFiles?.filter((f) => f.upload) || [];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("Home");
@@ -51,7 +51,19 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
   const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
 
   const currentVideoFiles = filesData?.files?.filter(file => file.type === "video");
+  const currentPath = window.location.href;
 
+  function getMainURL(url: string) {
+    try {
+      const urlObj = new URL(url);
+      return `${urlObj.protocol}//${urlObj.host}`;
+    } catch (error) {
+      console.error('Invalid URL:', error);
+      return null;
+    }
+  }
+  const mainUrl = getMainURL(currentPath);
+  console.log('mainUrl', mainUrl);
 
   const handlePrev = () => {
     setCurrentImageIndex((prev) =>
@@ -93,12 +105,20 @@ const TourConfirm = ({ orderData }: TourConfimation) => {
       <div className="flex  items-center justify-center py-4">
         <div className="flex flex-col gap-4 ">
           <div className="">Tour Link</div>
-          <Input
-            type="text"
-            value="Tour.link@linkns.com/235263"
-            className=" w-[410px] border border-[#8E8E8E] text-[#666666]"
-            readOnly
-          />
+          <div className="flex justify-between">
+            <Input
+              type="text"
+              value={`${mainUrl}/tour/${orderData?.property_address}-${orderData?.property_location}/${orderData?.uuid}`}
+              className=" w-[410px] border border-[#8E8E8E] text-[#666666]"
+              readOnly
+            />
+            <a
+              target="_blank"
+              href={`${mainUrl}/tour/${orderData?.property_address}-${orderData?.property_location}/${orderData?.uuid}`}
+              className="w-fit px-3 bg-[#6BAE41] h-[35px] text-[14px] rounded-[8px] flex items-center justify-center gap-2 text-white ml-4">
+              <span>View Tour</span> <UploadRightIcon size={18} />
+            </a>
+          </div>
           <div className="flex items-center gap-x-3">
             <Button className="w-[185px] bg-[#6BAE41]">Post Tour</Button>
             <Button onClick={() => setOpen(true)} className="w-[100px] bg-[#4290E9]">Stats</Button>

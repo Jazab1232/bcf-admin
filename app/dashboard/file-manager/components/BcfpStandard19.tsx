@@ -1124,7 +1124,7 @@ const BcfpStandard = ({ orderData }: BcfpStandard) => {
                 <StyledInput
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className=" text-[20px] text-[#B3B394] h-[25px] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#B3B394] placeholder:font-[500]"
+                  className=" text-[20px] text-[#B3B394] bg-transparent text-left w-full focus:outline-none border-none placeholder-[#B3B394] placeholder:font-[500]"
                   placeholder="FIRSTNAME LASTNAME"
                 />
                 <StyledInput

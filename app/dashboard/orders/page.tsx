@@ -355,7 +355,10 @@ const Page = () => {
     const filteredOrderData = orderData.filter(order => {
         const property_address = order.property_address + ' ' + order.property_location;
         const agentName = order.agent?.first_name + ' ' + order.agent?.last_name;
-        return property_address.toLowerCase().includes(search.toLowerCase()) || agentName.toLowerCase().includes(search.toLowerCase())
+        const orderId = order.id.toString();
+        return property_address.toLowerCase().includes(search.toLowerCase()) || 
+               agentName.toLowerCase().includes(search.toLowerCase()) ||
+               orderId.includes(search)
     }
     ).filter(order => {
         if (agentIdFromUrl) {

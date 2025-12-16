@@ -711,6 +711,7 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                         endAccessor="end"
                                         onNavigate={handleNavigate}
                                         style={{ height: '120vh' }}
+                                        selectable
                                         components={{
                                             toolbar: CustomToolbar,
                                             event: MonthlyEvent,
@@ -735,6 +736,11 @@ const BigCalendar = ({ orderData, selectedservice, selectedVendors, vendorData, 
                                                 setSelectedOrder(event);
                                                 setSelectedBreakEvent(null);
                                             }
+                                        }}
+                                        onSelectSlot={(slotInfo) => {
+                                            // Switch to day view when clicking on a date cell
+                                            setDate(slotInfo.start);
+                                            setVisibleDays(['1']);
                                         }}
                                         popup
                                         showMultiDayTimes

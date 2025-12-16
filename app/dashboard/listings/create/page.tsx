@@ -34,6 +34,7 @@ import { useAppContext } from "@/app/context/AppContext";
 import { useUnsaved } from "@/app/context/UnsavedContext";
 import useUnsavedChangesWarning from "@/app/hooks/useUnsavedChangesWarning";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const ListingsFrom = () => {
   const { userType } = useAppContext();
@@ -128,7 +129,6 @@ const ListingsFrom = () => {
       GetOneListing(token, listingId)
         .then((res) => {
           const data = res.data;
-          console.log("data.province", data.province);
 
           if (data) {
 
@@ -267,7 +267,6 @@ const ListingsFrom = () => {
     } catch (error) {
       setIsLoading(false);
       setOpen(false);
-      console.log("Raw error:", error);
       setFieldErrors({});
       const apiError = error as {
         message?: string;
@@ -311,23 +310,17 @@ const ListingsFrom = () => {
     try {
       setIsLoading(true);
       const response = await fetchMlsData(token, mls);
-      console.log("MLS API Response:", response);
 
-      // Check if data is nested under 'mls' property
       const mls_data = response.mls || response;
-      console.log("Processed MLS data:", mls_data);
 
       if (mls_data && !mls_data.error) {
         isPopulatingData.current = true;
 
-        // Set all states from MLS data
 
-        // Basic property information
         setListingPrice(mls_data.listPrice?.toString() || "");
         setBedrooms(mls_data.details?.numBedrooms?.toString() || "");
         setBathrooms(mls_data.details?.numBathrooms?.toString() || "");
 
-        // Property type mapping
         const style = mls_data.details?.style || "";
         if (style.includes("Single Family Residence")) {
           setPropertyType("Detached Home");
@@ -341,19 +334,15 @@ const ListingsFrom = () => {
           setPropertyType("Commercial");
         }
 
-        // Square footage
         setSquareFootage(mls_data.details?.sqft?.toString() || "");
 
-        // Year constructed
         setYearConstructed(mls_data.details?.yearBuilt?.toString() || "");
 
-        // Parking spots
         const parkingSpots =
           mls_data.details?.numParkingSpaces ||
           mls_data.details?.numDrivewaySpaces;
         setParkingSpots(parkingSpots?.toString() || "");
 
-        // Property status mapping
         const standardStatus = mls_data.standardStatus || "";
         if (standardStatus.includes("Active Under Contract")) {
           setPropertyStatus("Under contract");
@@ -365,7 +354,6 @@ const ListingsFrom = () => {
           setPropertyStatus("Pending");
         }
 
-        // Address information
         const addressParts = [];
         if (mls_data.address?.streetNumber)
           addressParts.push(mls_data.address.streetNumber);
@@ -380,7 +368,6 @@ const ListingsFrom = () => {
         setCity(mls_data.address?.city || "");
         setPostalCode(mls_data.address?.zip || "");
 
-        // Country and province/state mapping
         if (mls_data.address?.state === "NC") {
           setCountry("US");
           setProvince("NC");
@@ -394,33 +381,27 @@ const ListingsFrom = () => {
           }
         }
 
-        // Lot size - use acres from lot.size
         if (mls_data.lot?.size) {
           setLotSize(mls_data.lot.size.toString());
         } else if (mls_data.lot?.squareFeet) {
-          // Convert square feet to acres
           const acres = mls_data.lot.squareFeet / 43560;
           setLotSize(acres.toFixed(2));
         } else if (mls_data.lot?.acres) {
           setLotSize(mls_data.lot.acres.toString());
         }
 
-        // Description
         setDescription(mls_data.details?.description || "");
 
-        // Heading/title
         if (!heading || heading.trim() === "") {
           const generatedHeading = `${mls_data.address?.streetNumber || ""} ${mls_data.address?.streetName || ""
             } ${mls_data.details?.style || "Property"}`;
           setHeading(generatedHeading.trim());
         }
 
-        // Suite/Apartment number
         if (mls_data.address?.unitNumber) {
           setSuite(mls_data.address.unitNumber);
         }
 
-        // Publish date from listDate
         if (mls_data.listDate) {
           try {
             const date = new Date(mls_data.listDate);
@@ -433,17 +414,14 @@ const ListingsFrom = () => {
           }
         }
 
-        // Virtual tour URL for property website
         if (mls_data.details?.virtualTourUrl) {
           setPropertyWebsite(mls_data.details.virtualTourUrl);
         } else if (mls_data.details?.alternateURLVideoLink) {
           setPropertyWebsite(mls_data.details.alternateURLVideoLink);
         }
 
-        // MLS Property
         setMlsProperty(`MLS#: ${mls_data.mlsNumber || mls}`);
 
-        // Occupancy
         if (mls_data.occupancy) {
           const occupancyLower = mls_data.occupancy.toLowerCase();
           if (occupancyLower.includes("owner")) {
@@ -455,7 +433,6 @@ const ListingsFrom = () => {
           }
         }
 
-        // Media Creator Access
         const extras = (mls_data.details?.extras || "").toLowerCase();
         const descriptionText = (
           mls_data.details?.description || ""
@@ -479,7 +456,6 @@ const ListingsFrom = () => {
           setMediaCreatorAccess("Appointment Only");
         }
 
-        // Instructions - include zoning and other details
         const additionalInstructions = [];
 
         if (mls_data.details?.zoning) {
@@ -603,29 +579,6 @@ const ListingsFrom = () => {
             }}
             className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-[#EEEEEE] flex gap-[5px] items-center hover:text-[#fff] hover-${userType}-bg ${userType}-button`}
           >
-            {/* {isLoading ? (
-                            <div role="status">
-                                <svg
-                                    aria-hidden="true"
-                                    className="w-[28px] h-[28px] text-gray-600 animate-spin fill-[#fff]"
-                                    viewBox="0 0 100 101"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                >
-                                    <path
-                                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                                        fill="currentFill"
-                                    />
-                                </svg>
-                                <span className="sr-only">Loading...</span>
-                            </div>
-                        ) : (
-                            ""
-                        )} */}
             Save Changes{" "}
           </Button>
           <ConfirmationDialog
@@ -1063,16 +1016,7 @@ const ListingsFrom = () => {
                     </div>
                   </div>
                   <div className="w-full h-[200px] md:h-[560px]">
-                    {/* <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d83357.52320128103!2d-123.04024198044628!3d49.23995664757976!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x548677a8219c8373%3A0xdd0a72738752b169!2sBurnaby%2C%20BC%2C%20Canada!5e0!3m2!1sen!2s!4v1748548645299!5m2!1sen!2s"
-                      width="100%"
-                      height="100%"
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="border-0"
-                      title="Google Map - Burnaby, BC"
-                    ></iframe> */}
+
                     <DynamicMap
                       address={address}
                       city={city}
@@ -1091,39 +1035,36 @@ const ListingsFrom = () => {
               <AccordionContent className="grid gap-4">
                 <div className="w-full flex flex-col items-center">
                   <div className="w-full md:w-[410px] py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
-                    {/* <div className='p-[8px] flex flex-col items-center justify-center border-[1px] border-dashed border-[#BBBBBB] rounded-[6px]'>
-                                            <Button className='bg-[#BBBBBB] text-[20px] text-[#F2F2F2] font-[600] w-[330px] h-[44px] ' disabled>Processing</Button>
-                                            <p className='text-[#7D7D7D] text-[14px]'>Orders are being processed. You will receive and email notification when file are uploaded for your to review.</p>
-                                        </div> */}
-                    {/* <div >
-                                            <Table className={` ${currentListing && currentListing?.orders ? 'flex' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap`}>
-                                                <TableHeader >
-                                                    <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]'>
-                                                        <TableHead className="pl-[20px] text-[14px] font-[700] text-[#666666]">Order</TableHead>
-                                                        <TableHead className="text-[14px] font-[700] text-[#666666]">Total</TableHead>
-                                                        <TableHead className="text-[14px] font-[700] text-[#666666]">Added</TableHead>
-                                                        <TableHead className="text-[14px] font-[700] text-[#666666]">Status</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    <TableRow className='text-[15px] text-[#666666]'>
-                                                        <TableCell className="pl-[20px] text-[15px] py-[19px] font-[400] text-[#4290E9]">0145</TableCell>
-                                                        <TableCell className="text-[15px] py-[19px] font-[400] ">$960.00</TableCell>
-                                                        <TableCell className="text-[15px] py-[19px] font-[400] ">Mar 14, 2025</TableCell>
-                                                        <TableCell className="text-[10px] py-[19px] font-[400] "><span className='uppercase bg-[#E06D5E] text-[#F2F2F2] rounded-[10px] px-[7px] py-[2px]'>unpaid</span></TableCell>
-                                                    </TableRow>
-                                                    <TableRow className='text-[15px] text-[#666666]'>
-                                                        <TableCell className="pl-[20px] text-[15px] py-[19px] font-[400] text-[#4290E9]">0134</TableCell>
-                                                        <TableCell className="text-[15px] py-[19px] font-[400] ">$60.00</TableCell>
-                                                        <TableCell className="text-[15px] py-[19px] font-[400] ">Mar 10, 2025</TableCell>
-                                                        <TableCell className="text-[10px] py-[19px] font-[400] "><span className='uppercase bg-[#E06D5E] text-[#F2F2F2] rounded-[10px] px-[7px] py-[2px]'>unpaid</span></TableCell>
-                                                    </TableRow>
+                    <div className='p-[8px] flex flex-col items-center justify-center border-[1px] border-dashed border-[#BBBBBB] rounded-[6px]'>
+                      <Button className='bg-[#BBBBBB] text-[20px] text-[#F2F2F2] font-[600] w-[330px] h-[44px] ' disabled>Processing</Button>
+                      <p className='text-[#7D7D7D] text-[14px]'>Orders are being processed. You will receive and email notification when file are uploaded for your to review.</p>
+                    </div>
+                    <div className="w-full py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
+                      <Table className={`${currentListing && (currentListing?.orders?.length ?? 0) > 0 ? 'block' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap table-auto w-full`}>
+                        <TableHeader>
+                          <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4] table-row'>
+                            <TableHead className="pl-[20px] text-[14px] font-[700] text-[#666666] table-cell">Order</TableHead>
+                            <TableHead className="text-[14px] font-[700] text-[#666666] table-cell">Total</TableHead>
+                            <TableHead className="text-[14px] font-[700] text-[#666666] table-cell">Added</TableHead>
+                            <TableHead className="text-[14px] font-[700] text-[#666666] table-cell">Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="table-row-group">
+                          {currentListing?.orders?.map((order, index) => {
 
-
-                                                </TableBody>
-                                            </Table>
-                                            <p className={`${currentListing && currentListing?.orders ? 'hidden' : 'flex'} text-[24px] flex justify-center items-center my-[20px]`}> No Order Found</p>
-                                        </div> */}
+                            return <TableRow key={index} className='text-[15px] text-[#666666] table-row'>
+                              <TableCell className="pl-[20px] text-[15px] py-[19px] font-[400] text-[#4290E9] table-cell">{order.id}</TableCell>
+                              <TableCell className="text-[15px] py-[19px] font-[400] table-cell">{order.amount}</TableCell>
+                              <TableCell className="text-[15px] py-[19px] font-[400] table-cell">{new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</TableCell>
+                              <TableCell className="text-[10px] py-[19px] font-[400] table-cell">
+                                <span className='uppercase bg-[#E06D5E] text-[#F2F2F2] rounded-[10px] px-[7px] py-[2px]'>{order.payment_status}</span>
+                              </TableCell>
+                            </TableRow>
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    <p className={`${currentListing && currentListing?.orders?.length === 0 ? 'flex' : 'hidden'} text-[24px] flex justify-center items-center my-[20px]`}> No Order Found</p>
                     {(userType === 'admin' || userType === 'agent') && (
                       <div className="flex items-center gap-[16px]">
                         <Switch
@@ -1137,18 +1078,6 @@ const ListingsFrom = () => {
                       </div>
                     )}
                     <div className="text-[#424242] w-full text-[14px] flex flex-col gap-[16px]">
-                      {/* <div className="w-full">
-                                                <Label>Schedule Publish Date</Label>
-                                                <div className='relative w-full '>
-                                                    <Input
-                                                        value={publishDate}
-                                                        onChange={(e) => setPublishDate(e.target.value)}
-                                                        type="date"
-                                                        className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]'
-                                                    />
-                                                    <Calendar className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#4290E9] h-[24px] w-[24px]" strokeWidth={1} />
-                                                </div>
-                                            </div> */}
                       {(userType === 'admin' || userType === 'agent') && (
                         <div className="w-full">
                           <Label>Schedule Publish Date</Label>

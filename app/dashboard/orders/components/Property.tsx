@@ -261,6 +261,12 @@ const Property = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        // Validate agent selection
+        if (!connectedAgent) {
+            toast.error('Agent field is required. Please select an agent.');
+            return;
+        }
+
         try {
             const token = localStorage.getItem('token') || '';
             const payload = {
@@ -369,7 +375,7 @@ const Property = () => {
         if (keyword === "") return agentData;
 
         return agentData.filter((agent) => {
-            const fullName = `${agent.first_name} ${agent.last_name} – ${agent.company_name}`.toLowerCase();
+            const fullName = `${agent?.first_name} ${agent?.last_name} – ${agent?.company_name}`.toLowerCase();
             return fullName.includes(keyword);
         });
     }, [searchValue, agentData]);
@@ -696,13 +702,13 @@ const Property = () => {
                                 {selectedListing.address}, {selectedListing.city}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>
-                                {selectedListing.agent.first_name} {selectedListing.agent.last_name}
+                                {selectedListing?.agent?.first_name} {selectedListing?.agent?.last_name}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>
-                                {selectedListing.agent.email}
+                                {selectedListing?.agent?.email}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>
-                                {selectedListing.agent.primary_phone}
+                                {selectedListing?.agent?.primary_phone}
                             </p>
                             <p className='text-[#666666] font-[400] text-[16px]'>
                                 Est. {selectedListing.square_footage}ft<sup>2</sup>

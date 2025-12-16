@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -6,11 +6,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { useAppContext } from "@/app/context/AppContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropDownArrow } from "./Icons";
-import { ChevronDownIcon, Plus, X } from "lucide-react";
+import { ChevronDownIcon, Plus, X, Eye, EyeOff } from "lucide-react";
 import ServiceItem from "./ServiceItem";
 import AddBreakPopup from "@/app/dashboard/calendar/components/AddBreakPopup";
+import { Pagination } from "./TablePagination";
 import { LatLng } from "./WorkAreaMap";
-import FileUploader from "@/app/dashboard/file-manager/components/FileUploader";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
 import Image from "next/image";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
@@ -18,6 +18,8 @@ import DropdownActions from "./DropdownActions";
 import { DeleteVendorBreak } from "@/app/dashboard/vendors/vendors";
 import { toast } from "sonner";
 import { VendorPortfolioImage } from "@/app/dashboard/vendors/create/page";
+import ImageSourceModal from "@/app/dashboard/file-manager/components/ImageSourceModal";
+import VendorWorkGallery, { VendorsTourMedia } from "./vendorWorkGallery";
 
 export interface DaySchedule {
     day: string;
@@ -160,6 +162,9 @@ interface WorkDetailProps {
     portfolioImages?: File[];
     setPortfolioImages?: React.Dispatch<React.SetStateAction<File[]>>;
     portfolioImagesUrls?: VendorPortfolioImage[];
+    vendorTourMedia?: VendorsTourMedia[];
+    galleryImages?: string[];
+    setGalleryImages?: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 export interface WorkHoursData {
@@ -254,6 +259,9 @@ const VendorWorkHours = ({
     portfolioImages = [],
     setPortfolioImages,
     portfolioImagesUrls = [],
+    vendorTourMedia = [],
+    galleryImages: propGalleryImages,
+    setGalleryImages: propSetGalleryImages
 }: WorkDetailProps) => {
     const [isAddingService, setIsAddingService] = useState(false);
     const [serviceId, setServiceId] = useState("");
@@ -261,11 +269,33 @@ const VendorWorkHours = ({
     const [isBreakPopupOpen, setIsBreakPopupOpen] = useState(false);
     const [breaks, setBreaks] = useState<Break[]>(currentUser?.additional_breaks || []);
     const [selectedBreak, setSelectedBreak] = useState<Break | undefined>(undefined);
+    const [showAllTimeOffs, setShowAllTimeOffs] = useState(false);
+    const [paginatedBreaks, setPaginatedBreaks] = useState<Break[]>([]);
     const { userType } = useAppContext()
     const [files, setFiles] = useState<File[]>([]);
     const [tempOptionPrices, setTempOptionPrices] = useState<{ [key: string]: number }>({});
     const [tempOptionTimes, setTempOptionTimes] = useState<{ [key: string]: string }>({});
 
+    // Initialize paginatedBreaks on mount and when breaks/showAllTimeOffs change
+    useEffect(() => {
+        const filteredBreaks = (showAllTimeOffs
+            ? breaks
+            : breaks.filter(brk => {
+                const endDate = new Date(`${brk.date}T${brk.end_time}`);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return endDate >= today;
+            })).sort((a, b) => {
+                // Sort by date descending (latest first)
+                const dateA = new Date(`${a.date}T${a.end_time}`);
+                const dateB = new Date(`${b.date}T${b.end_time}`);
+                return dateB.getTime() - dateA.getTime();
+            });
+
+        // Set initial page data (first 10 items or all if less than 10)
+        const itemsPerPage = 10;
+        setPaginatedBreaks(filteredBreaks.slice(0, itemsPerPage));
+    }, [breaks, showAllTimeOffs]);
 
     const handleDayToggle = (dayKey: string) => {
         setWorkHours(prev => ({
@@ -388,25 +418,6 @@ const VendorWorkHours = ({
         setSelectedBreak(undefined);
     };
 
-    const handleFilesChange = (selectedFiles: File[]) => {
-        const newFiles = [...files, ...selectedFiles];
-        setFiles(newFiles);
-
-        // Update parent if prop exists
-        if (setPortfolioImages) {
-            setPortfolioImages(newFiles);
-        }
-    };
-
-    const handleRemoveFile = (index: number) => {
-        const newFiles = files.filter((_, i) => i !== index);
-        setFiles(newFiles);
-
-        // Update parent if prop exists
-        if (setPortfolioImages) {
-            setPortfolioImages(newFiles);
-        }
-    };
 
     async function handleDelete(breakUuid: string) {
         try {
@@ -419,23 +430,87 @@ const VendorWorkHours = ({
         }
     }
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
+
+    const [galleryImages, setGalleryImages] = useState<string[]>(propGalleryImages || []);
+    const [showImageSourceModal, setShowImageSourceModal] = useState(false);
+    const [showGallery, setShowGallery] = useState(false);
+
+    const handleUploadClick = () => {
+        setShowImageSourceModal(true);
+    };
+
+    const handleImageSourceSelect = (source: "local" | "gallery") => {
+        setShowImageSourceModal(false);
+
+        if (source === "local") {
+            fileInputRef.current?.click();
+        } else {
+            setShowGallery(true);
+        }
+    };
+
+    const handleLocalFiles = (files: FileList | null) => {
+        if (!files || files.length === 0) return;
+
+        const newFiles = Array.from(files);
+        const updatedFiles = [...portfolioImages, ...newFiles];
+
+        setFiles(updatedFiles);
+
+        if (setPortfolioImages) {
+            setPortfolioImages(updatedFiles);
+        }
+    };
+
+    const handleSaveFromGallery = (urls: string[]) => {
+        setGalleryImages(prev => [...prev, ...urls]);
+        if (propSetGalleryImages) {
+            propSetGalleryImages(prev => [...prev, ...urls]);
+        }
+        setShowGallery(false);
+
+    };
+
     const allImagesForDisplay = [
-        // Existing images from API
         ...portfolioImagesUrls.map(img => ({
             id: `existing-${img.uuid}`,
             url: img.image_url,
             type: 'existing' as const,
             api: true
         })),
-        // New uploaded files
         ...portfolioImages.map((file, index) => ({
             id: `new-${index}-${file.name}`,
             url: URL.createObjectURL(file),
             type: 'new' as const,
             api: false
+        })),
+        ...galleryImages.map((path, index) => ({
+            id: `gallery-${index}`,
+            url: `${API_URL}/${path}`,
+            type: 'gallery' as const,
+            api: true
         }))
     ];
 
+    const handleRemoveFile = (index: number) => {
+        const newFiles = files.filter((_, i) => i !== index);
+        setFiles(newFiles);
+        if (setPortfolioImages) {
+            setPortfolioImages(newFiles);
+        }
+        // if (fileType === 'local') {
+        // } else {
+        //     const newGalleryImages = [...galleryImages];
+        //     newGalleryImages.splice(index, 1);
+        //     setGalleryImages(newGalleryImages);
+        //     if (propSetGalleryImages) {
+        //         propSetGalleryImages(newGalleryImages);
+        //     }
+        // }
+    };
 
     return (
         <div className="w-full flex justify-center font-alexandria">
@@ -823,88 +898,151 @@ const VendorWorkHours = ({
                     >
                         TIME OFF
 
-                        {/* Add button inside the trigger */}
+                        {/* Add button and Show All button inside the trigger */}
                         <div
-                            className="hidden capitalize group-data-[state=open]:flex  absolute right-[60px] items-right gap-x-[10px] cursor-pointer hover:underline hover:decoration-[#6BAE41]"
-                            onClick={(e) => {
-                                e.stopPropagation(); // stops accordion from toggling
-                                setIsBreakPopupOpen(true);
-                            }}
+                            className="hidden capitalize group-data-[state=open]:flex  absolute right-[60px] items-center gap-x-[20px] cursor-pointer"
                         >
-                            <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
-                            <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
+                            <div
+                                className="flex items-center gap-x-[8px] cursor-pointer hover:underline hover:decoration-[#4290E9]"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setShowAllTimeOffs(!showAllTimeOffs);
+                                }}
+                            >
+                                <p className="text-base font-semibold font-raleway text-[#4290E9]">
+                                    {showAllTimeOffs ? 'Hide Past' : 'Show All'}
+                                </p>
+                                {showAllTimeOffs ? (
+                                    <EyeOff className="w-[18px] h-[18px] text-[#4290E9]" />
+                                ) : (
+                                    <Eye className="w-[18px] h-[18px] text-[#4290E9]" />
+                                )}
+                            </div>
+                            <div
+                                className="flex items-center gap-x-[10px] cursor-pointer hover:underline hover:decoration-[#6BAE41]"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsBreakPopupOpen(true);
+                                }}
+                            >
+                                <p className="text-base font-semibold font-raleway text-[#6BAE41]">Add</p>
+                                <Plus className="w-[18px] h-[18px] bg-[#6BAE41] text-white rounded-sm" />
+                            </div>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent className="gap-4 flex flex-col items-center">
-                        <div className="space-y-6 mt-[20px] w-full text-[#666666]">
+                        <div className="space-y-6 w-full text-[#666666]">
 
 
                             <div className="">
-                                {breaks?.length === 0 ? (
-                                    <p className="text-sm text-[#666666] text-center py-8">No breaks scheduled</p>
-                                ) : (
-                                    <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
-                                        <TableHeader>
-                                            <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
-                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Time Off</TableHead>
-                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">From</TableHead>
-                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">To</TableHead>
-                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Address</TableHead>
-                                                <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {breaks?.map((brk) => {
-                                                const options = [
-                                                    {
-                                                        label: "Edit",
-                                                        onClick: () => {
-                                                            setSelectedBreak(brk);
-                                                            setIsBreakPopupOpen(true);
-                                                        },
-                                                    },
-                                                    {
-                                                        label: "Delete",
-                                                        onClick: () => handleDelete(brk.uuid ?? ''),
-                                                        confirm1: true,
-                                                    },
-                                                ];
-                                                return <TableRow key={brk.id} className="py-4">
-                                                    <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
-                                                        {brk.title}
-                                                    </TableCell>
-                                                    <TableCell className="text-[15px] font-[400] text-[#666666]">
+                                {(() => {
+                                    const filteredBreaks = (showAllTimeOffs
+                                        ? breaks
+                                        : breaks.filter(brk => {
+                                            const endDate = new Date(`${brk.date}T${brk.end_time}`);
+                                            const today = new Date();
+                                            today.setHours(0, 0, 0, 0);
+                                            return endDate >= today;
+                                        })).sort((a, b) => {
+                                            // Sort by date descending (latest first)
+                                            const dateA = new Date(`${a.date}T${a.end_time}`);
+                                            const dateB = new Date(`${b.date}T${b.end_time}`);
+                                            return dateB.getTime() - dateA.getTime();
+                                        });
 
-                                                        <div className="flex gap-2">
-                                                            <span>{brk.date}</span>
-                                                            <span className="text-sm text-muted-foreground">
-                                                                {brk.start_time.slice(0, 5)}
-                                                            </span>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell className="text-[15px] font-[400]  text-[#666666]">
-
-                                                        <div className="flex gap-2">
-                                                            <span>{brk.date}</span>
-                                                            <span className="text-sm text-muted-foreground">
-                                                                {brk.end_time.slice(0, 5)}
-                                                            </span>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell className="text-[15px] font-[400] text-[#666666]">
-
-                                                        {brk.address || "-"}
-                                                    </TableCell>
-                                                    <TableCell className="text-right">
-                                                        <DropdownActions options={options} />
-
-                                                    </TableCell>
+                                    return filteredBreaks?.length === 0 ? (
+                                        <p className="text-sm text-[#666666] text-center py-8">
+                                            {showAllTimeOffs ? 'No breaks scheduled' : 'No upcoming breaks'}
+                                        </p>
+                                    ) : (
+                                        <Table className="font-alexandria !overflow-x-auto whitespace-nowrap min-w-[800px]">
+                                            <TableHeader>
+                                                <TableRow className="bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4]">
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Time Off</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">From</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">To</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text[#7D7D7D]">Address</TableHead>
+                                                    <TableHead className="text-[14px] font-[700] text-[#7D7D7D]">Actions</TableHead>
                                                 </TableRow>
-                                            })}
-                                        </TableBody>
-                                    </Table>
-                                )}
+                                            </TableHeader>
+                                            <TableBody>
+                                                {paginatedBreaks?.map((brk) => {
+                                                    const options = [
+                                                        {
+                                                            label: "Edit",
+                                                            onClick: () => {
+                                                                setSelectedBreak(brk);
+                                                                setIsBreakPopupOpen(true);
+                                                            },
+                                                        },
+                                                        {
+                                                            label: "Delete",
+                                                            onClick: () => handleDelete(brk.uuid ?? ''),
+                                                            confirm1: true,
+                                                        },
+                                                    ];
+                                                    return <TableRow key={brk.id} className="py-4">
+                                                        <TableCell className="text-[15px] font-[400]  pl-[20px] text-[#666666]">
+                                                            {brk.title}
+                                                        </TableCell>
+                                                        <TableCell className="text-[15px] font-[400] text-[#666666]">
+
+                                                            <div className="flex gap-2">
+                                                                <span>{brk.date}</span>
+                                                                <span className="text-sm text-muted-foreground">
+                                                                    {brk.start_time.slice(0, 5)}
+                                                                </span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="text-[15px] font-[400]  text-[#666666]">
+
+                                                            <div className="flex gap-2">
+                                                                <span>{brk.date}</span>
+                                                                <span className="text-sm text-muted-foreground">
+                                                                    {brk.end_time.slice(0, 5)}
+                                                                </span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="text-[15px] font-[400] text-[#666666]">
+
+                                                            {brk.address || "-"}
+                                                        </TableCell>
+                                                        <TableCell className="text-right">
+                                                            <DropdownActions options={options} />
+
+                                                        </TableCell>
+                                                    </TableRow>
+                                                })}
+                                            </TableBody>
+                                        </Table>
+                                    );
+                                })()}
                             </div>
+                            {/* Pagination Component */}
+                            {(() => {
+                                const filteredBreaks = (showAllTimeOffs
+                                    ? breaks
+                                    : breaks.filter(brk => {
+                                        const endDate = new Date(`${brk.date}T${brk.end_time}`);
+                                        const today = new Date();
+                                        today.setHours(0, 0, 0, 0);
+                                        return endDate >= today;
+                                    })).sort((a, b) => {
+                                        // Sort by date descending (latest first)
+                                        const dateA = new Date(`${a.date}T${a.end_time}`);
+                                        const dateB = new Date(`${b.date}T${b.end_time}`);
+                                        return dateB.getTime() - dateA.getTime();
+                                    });
+
+                                return (
+                                    <Pagination<Break>
+                                        data={filteredBreaks}
+                                        dataName="Time Off"
+                                        userType={userType}
+                                        onPageChange={(page, paginatedData) => setPaginatedBreaks(paginatedData)}
+                                    />
+                                );
+                            })()}
 
                             <AddBreakPopup
                                 open={isBreakPopupOpen}
@@ -926,44 +1064,90 @@ const VendorWorkHours = ({
                     <AccordionTrigger className={`px-[14px] py-[19px] border-t-[1px] border-b-[1px] border-[#BBBBBB] h-[60px] bg-[#E4E4E4] ${userType}-text text-[18px] font-[600] uppercase ${userType}-text-svg  [&>svg]:w-6 [&>svg]:h-6  [&>svg]:stroke-[2] [&>svg]:stroke-current`}>Vendor Work</AccordionTrigger>
                     <AccordionContent className="grid gap-4">
                         <div className="w-full flex flex-col items-center">
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept="image/*"
+                                multiple
+                                onChange={(e) => handleLocalFiles(e.target.files)}
+                            />
+
+                            {/* Image Source Modal */}
+                            {showImageSourceModal && (
+                                <ImageSourceModal
+                                    onClose={() => setShowImageSourceModal(false)}
+                                    onSelectSource={handleImageSourceSelect}
+                                />
+                            )}
+
+                            {/* Gallery Popup */}
+                            {showGallery && (
+                                <VendorWorkGallery
+                                    files={vendorTourMedia}
+                                    selectedImages={galleryImages}
+                                    onSave={handleSaveFromGallery}
+                                    onClose={() => setShowGallery(false)}
+                                    isOpen={showGallery}
+                                />
+                            )}
+
                             <div className="w-full py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
                                 <p className="font-alexandria text-[#666666] px-[10px]">Add photos to gallery</p>
                                 <div className="flex flex-col items-center">
-                                    <FileUploader onFilesChange={handleFilesChange} />
+                                    {/* Modified FileUploader to trigger source selection modal */}
+                                    <div
+                                        className="w-full max-w-[450px] h-[200px] border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-[#4290E9] transition-colors"
+                                        onClick={handleUploadClick}
+                                    >
+                                        <Plus className="w-12 h-12 text-gray-400 mb-4" />
+                                        <p className="text-gray-600">Click to upload images</p>
+                                        <p className="text-gray-400 text-sm mt-2">or drag and drop</p>
+                                        <p className="text-gray-400 text-xs mt-1">PNG, JPG, GIF up to 10MB</p>
+                                    </div>
+
                                 </div>
                                 {allImagesForDisplay.length > 0 && (
                                     <div className="w-full mt-8 flex justify-center">
                                         <Carousel className="relative w-full max-w-[1100px]">
                                             <CarouselContent>
-                                                {allImagesForDisplay.map((file, index) => (
-                                                    <CarouselItem
-                                                        key={index}
-                                                        className="basis-1/6 flex justify-center items-center relative group"
-                                                    >
-                                                        <div className="relative w-[160px] h-[160px] rounded-lg overflow-hidden border border-gray-300">
-                                                            <Image
-                                                            unoptimized
-                                                                src={file.url}
-                                                                alt={`preview-${index}`}
-                                                                fill
-                                                                className="object-cover"
-                                                            />
-                                                            {!file.api &&
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => handleRemoveFile(index)}
-                                                                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                >
-                                                                    <X className="w-4 h-4" />
-                                                                </button>
-                                                            }
-                                                        </div>
-                                                    </CarouselItem>
-                                                ))}
+                                                {allImagesForDisplay.map((file, index) => {
+                                                    // const fileType = file.type === 'new' ? 'local' :
+                                                    //     file.type === 'gallery' ? 'gallery' :
+                                                    //         'existing';
+
+                                                    return (
+                                                        <CarouselItem
+                                                            key={file.id}
+                                                            className="basis-1/6 flex justify-center items-center relative group"
+                                                        >
+                                                            <div className="relative w-[160px] h-[160px] rounded-lg overflow-hidden border border-gray-300">
+                                                                <Image
+                                                                    unoptimized
+                                                                    src={file.url}
+                                                                    alt={`preview-${index}`}
+                                                                    fill
+                                                                    className="object-cover"
+                                                                />
+                                                                {/* Only show remove button for local and gallery images */}
+                                                                {(file.type === 'new' || file.type === 'gallery') && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleRemoveFile(index)}
+                                                                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                    >
+                                                                        <X className="w-4 h-4" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </CarouselItem>
+                                                    );
+                                                })}
                                             </CarouselContent>
                                             <CarouselPrevious className="absolute left-[-40px] top-1/2 -translate-y-1/2 z-10" />
                                             <CarouselNext className="absolute right-[-40px] top-1/2 -translate-y-1/2 z-10" />
                                         </Carousel>
+
                                     </div>
                                 )}
                             </div>
