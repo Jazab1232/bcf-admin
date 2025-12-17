@@ -169,7 +169,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ...group,
       title: userType === "agent" && group.title === "GENERAL" ? "SETTINGS" : group.title,
       items: group.items.filter(item => {
-        
+
         if (item.url === "/dashboard/matterport" && userType !== "admin") {
           return false;
         }
@@ -228,7 +228,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="bg-[#E4E4E4] pt-[20px] px-[25px] sidebar-scroll">
+      <SidebarContent className="bg-[#E4E4E4] pt-[20px] px-[25px] custom-scroll">
         <div >
           {showBackButton ? (
             <div

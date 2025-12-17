@@ -58,6 +58,8 @@ export interface Break {
     start_time: string;
     end_time: string;
     address?: string;
+    start_date?: string;
+    end_date?: string;
 
 }
 
@@ -130,6 +132,8 @@ export type CurrentUser = {
         start_time: string;
         end_time: string;
         address?: string;
+        start_date: string;
+        end_date: string;
 
     }[]
 };
@@ -404,6 +408,8 @@ const VendorWorkHours = ({
             start_time: newBreakData.start_time,
             end_time: newBreakData.end_time,
             address: newBreakData.address || '',
+            start_date: newBreakData.start_date,
+            end_date: newBreakData.end_date,
         };
 
         if (selectedBreak) {
@@ -988,7 +994,7 @@ const VendorWorkHours = ({
                                                         <TableCell className="text-[15px] font-[400] text-[#666666]">
 
                                                             <div className="flex gap-2">
-                                                                <span>{brk.date}</span>
+                                                                <span>{brk.start_date}</span>
                                                                 <span className="text-sm text-muted-foreground">
                                                                     {brk.start_time.slice(0, 5)}
                                                                 </span>
@@ -997,7 +1003,7 @@ const VendorWorkHours = ({
                                                         <TableCell className="text-[15px] font-[400]  text-[#666666]">
 
                                                             <div className="flex gap-2">
-                                                                <span>{brk.date}</span>
+                                                                <span>{brk.end_date}</span>
                                                                 <span className="text-sm text-muted-foreground">
                                                                     {brk.end_time.slice(0, 5)}
                                                                 </span>

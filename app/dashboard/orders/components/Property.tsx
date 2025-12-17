@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { CreateListings, EditListings } from '../orders';
 import { useAppContext } from '@/app/context/AppContext';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 interface Order {
     id: number;
     uuid: string;
@@ -87,7 +88,7 @@ const Property = () => {
         return listingData.find((listing) => listing.uuid === selectedListingId) || null;
     }, [listingData, selectedListingId]);
     const [openAddAgentDialog, setOpenAddAgentDialog] = useState(false);
-    const [openAddListingDialog, setOpenAddListingDialog] = useState(false);
+    const [openAddListingDialog, setOpenAddListingDialog] = useState(true);
     const [openListing, setOpenListing] = useState(false);
     const [openAgent, setOpenAgent] = useState(false);
     const fetchAgents = useCallback(() => {
@@ -202,6 +203,7 @@ const Property = () => {
             resetForm();
             setCurrentListing(null);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [openAddListingDialog, currentListing?.uuid]);
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -348,7 +350,7 @@ const Property = () => {
         }
     };
     const resetForm = () => {
-        setConnectedAgent('');
+        setConnectedAgent(selectedAgentId || '');
         setListingPrice('');
         setMls('');
         setBedrooms('');
@@ -393,7 +395,10 @@ const Property = () => {
         if (!input) return setGoogleSuggestions([]);
 
         const service = new window.google.maps.places.AutocompleteService();
-        service.getPlacePredictions({ input }, (predictions, status) => {
+        service.getPlacePredictions({
+            input,
+            componentRestrictions: { country: 'ca' } // Restrict to Canada only
+        }, (predictions, status) => {
             if (status === window.google.maps.places.PlacesServiceStatus.OK) {
                 setGoogleSuggestions(predictions || []);
             } else {
@@ -403,36 +408,63 @@ const Property = () => {
     };
 
     const handleGooglePlaceSelect = (placeId: string) => {
-        const geocoder = new window.google.maps.Geocoder();
-        geocoder.geocode({ placeId }, (results, status) => {
-            if (status === 'OK' && results && results.length > 0) {
-                const place = results[0];
-                const components = place.address_components;
-                console.log('components', components)
-                const getLong = (types: string[]) =>
-                    components.find((c) => types.some((t) => c.types.includes(t)))?.long_name || '';
-                const postalCode = components.find((c) =>
-                    c.types.includes('postal_code')
-                )?.long_name || '';
-                const getShort = (types: string[]) =>
-                    components.find((c) => types.some((t) => c.types.includes(t)))?.short_name || '';
-                const provinceComponent = components.find(c => c.types.includes('administrative_area_level_1'));
-                const provinceIsoCode = provinceComponent?.short_name || '';
+        const service = new window.google.maps.places.PlacesService(document.createElement('div'));
 
-                console.log('Province ISO code:', provinceIsoCode);
-                setProvince(provinceIsoCode)
-                setAddress(place.formatted_address);
-                setPostalCode(postalCode);
-                setCity(getLong(['locality']) || getLong(['sublocality']));
-                //setProvince(getShort(['administrative_area_level_1'])); // ✅ ISO CODE HERE
-                setCountry(getShort(['country']) || 'CA');
+        service.getDetails(
+            {
+                placeId: placeId,
+                fields: ['address_components', 'formatted_address', 'geometry']
+            },
+            (place, status) => {
+                if (status === window.google.maps.places.PlacesServiceStatus.OK && place && place.address_components) {
+                    const components = place.address_components;
+                    console.log('Place components:', components);
 
-                setOpenListing(false);
-                setListingSearchValue("");
-            } else {
-                console.error('Geocoder failed:', status);
+                    const getLong = (types: string[]) =>
+                        components.find((c) => types.some((t) => c.types.includes(t)))?.long_name || '';
+                    const getShort = (types: string[]) =>
+                        components.find((c) => types.some((t) => c.types.includes(t)))?.short_name || '';
+
+                    // Extract address components
+                    const streetNumber = getLong(['street_number']);
+                    const route = getLong(['route']);
+                    const streetAddress = streetNumber && route ? `${streetNumber} ${route}` : (streetNumber || route || '');
+
+                    const postalCode = getLong(['postal_code']);
+                    const city = getLong(['locality']) || getLong(['sublocality']) || getLong(['administrative_area_level_3']);
+                    const provinceIsoCode = getShort(['administrative_area_level_1']);
+                    const countryIsoCode = getShort(['country']) || 'CA';
+
+                    console.log('Extracted address data:', {
+                        streetAddress,
+                        city,
+                        province: provinceIsoCode,
+                        postalCode,
+                        country: countryIsoCode
+                    });
+
+                    // Set country first to ensure states are loaded
+                    setCountry(countryIsoCode);
+
+                    // Set all other fields immediately
+                    setAddress(streetAddress || place.formatted_address || '');
+                    setCity(city);
+                    setPostalCode(postalCode);
+
+                    // Set province after a short delay to ensure states are loaded
+                    setTimeout(() => {
+                        setProvince(provinceIsoCode);
+                    }, 100);
+
+                    // Close dropdowns
+                    setIsDropdownOpen(false);
+                    setOpenListing(false);
+                    setListingSearchValue("");
+                } else {
+                    console.error('PlacesService failed:', status);
+                }
             }
-        });
+        );
     };
     const wrapperRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -596,7 +628,7 @@ const Property = () => {
                                                 {selectedListing.address}, {selectedListing.city}
                                             </span>
                                         ) : (
-                                            "Select Listing"
+                                            "Select and Search Listings"
                                         )}
                                         <DropDownArrow />
                                     </button>
@@ -678,23 +710,7 @@ const Property = () => {
                             </div>
 
                         </div>
-                        <div className={`${userType == 'admin' ? 'flex' : 'hidden'} items-center gap-x-[3px] cursor-pointer`} onClick={() => {
-                            //setIsEditingListing(false);
-                            setOpenAddListingDialog(true);
-                            setSelectedListingId(null);
-                            setCurrentListing(null);
-                        }}>
-                            <Plus className='w-[12px] h-[12px] bg-[#1E6FCC] text-white' />
-                            <p className='text-[10px] font-semibold font-raleway text-[#1E6FCC]'>Create New Listing</p>
-                        </div>
-                        {/* <AddListingDialog
-                            open={openAddListingDialog}
-                            setOpen={setOpenAddListingDialog}
-                            uuid={isEditingListing ? selectedListing?.uuid : null}
-                            onSuccess={() => {
-                                fetchListings();
-                            }}
-                        /> */}
+
                     </div>
                     {selectedListing && !openAddListingDialog && (
                         <div className='flex flex-col'>
@@ -720,18 +736,18 @@ const Property = () => {
                             <h1 className='text-[#4290E9] font-[500] text-[25px] py-4'>{currentListing?.uuid ? "Edit Listing" : "Create New Listing"}</h1>
                             <div className='w-full  py-[16px] px-0 md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]'>
                                 <div className='grid grid-cols-4 gap-[16px]'>
-                                    <div className="col-span-2 grid grid-cols-5 gap-x-[16px]">
+                                    <div className="col-span-2 flex gap-[12px]">
                                         <div>
                                             <label htmlFor="">Suite</label>
                                             <Input
                                                 value={suite}
                                                 onChange={(e) => setSuite(e.target.value)}
                                                 placeholder=""
-                                                className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                className="h-[42px] w-[60px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px] text-center px-1"
                                                 type="text"
                                             />
                                         </div>
-                                        <div className="col-span-4 relative" ref={wrapperRef}>
+                                        <div className="relative flex-1" ref={wrapperRef}>
                                             <label htmlFor="">
                                                 Address <span className="text-red-500">*</span>
                                             </label>
@@ -773,8 +789,8 @@ const Property = () => {
                                                 <p className="text-red-500 text-[10px]">{fieldErrors.address[0]}</p>
                                             )}
                                         </div>
-
                                     </div>
+
                                     <div>
                                         <label htmlFor="">City <span className="text-red-500">*</span></label>
                                         <Input
@@ -830,26 +846,18 @@ const Property = () => {
                                             </p>
                                         )}
                                     </div>
+
                                     <div>
-                                        <label htmlFor="" className="whitespace-nowrap">
-                                            Country (default Canada)
-                                        </label>
-                                        <Select
-                                            value={country}
-                                            onValueChange={(val) => setCountry(val)}
-                                        >
-                                            <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
-                                                <SelectValue placeholder="Select Country" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {countries.map((c, i) => (
-                                                    <SelectItem key={i} value={c.isoCode}>
-                                                        {c.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>{" "}
+                                        <label htmlFor="">Square Footage</label>
+                                        <Input
+                                            value={squareFootage}
+                                            onChange={(e) => setSquareFootage(e.target.value)}
+                                            placeholder="e.g 2230 sq. ft."
+                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                            type="text"
+                                        />
                                     </div>
+
                                     <div className='col-span-2'>
                                         <label htmlFor="">Connected Agents</label>
                                         <Select value={connectedAgent} onValueChange={(val) => setConnectedAgent(val)}>
@@ -867,234 +875,257 @@ const Property = () => {
 
                                         {fieldErrors.agent_id && <p className='text-red-500 text-[10px] mt-1'>{fieldErrors.agent_id[0]}</p>}
                                     </div>
-                                    <div>
-                                        <label htmlFor="">Listing Price (CAD)</label>
-                                        <Input
-                                            value={listingPrice}
-                                            onChange={(e) => setListingPrice(e.target.value)}
-                                            placeholder="e.g 844,500"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">MLS#</label>
-                                        <Input
-                                            value={mls}
-                                            onChange={(e) => setMls(e.target.value)}
-                                            placeholder="e.g A2206608"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
+                                </div>
 
-                                        {fieldErrors.mls_number && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.mls_number[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="relative w-full">
-                                        <label htmlFor="bedroom" className="block text-sm font-normal">
-                                            Bedrooms
-                                        </label>
-                                        <Input
-                                            id="bedroom"
-                                            type="number"
-                                            placeholder="e.g 3"
-                                            min={0}
-                                            value={bedrooms === '' ? '' : bedrooms}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
+                                <Accordion type="single" collapsible className="w-full">
+                                    <AccordionItem value="extra-details" className='border-0'>
+                                        <AccordionTrigger className='text-[#4290E9] font-[500] text-[16px] hover:no-underline'>Extra Details</AccordionTrigger>
+                                        <AccordionContent>
+                                            <div className='grid grid-cols-4 gap-[16px]'>
 
-                                                if (value === '') {
-                                                    setBedrooms(''); // Allow clearing the input
-                                                    return;
-                                                }
+                                                <div>
+                                                    <label htmlFor="" className="whitespace-nowrap">
+                                                        Country (default Canada)
+                                                    </label>
+                                                    <Select
+                                                        value={country}
+                                                        onValueChange={(val) => setCountry(val)}
+                                                    >
+                                                        <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] mt-[12px] border border-[#BBBBBB]">
+                                                            <SelectValue placeholder="Select Country" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {countries.map((c, i) => (
+                                                                <SelectItem key={i} value={c.isoCode}>
+                                                                    {c.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>{" "}
+                                                </div>
 
-                                                const numeric = Number(value);
-                                                if (!isNaN(numeric) && numeric >= 0) {
-                                                    setBedrooms(numeric); // Only valid numbers >= 0
-                                                }
-                                            }}
-                                            className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                        />
+                                                <div>
+                                                    <label htmlFor="">Listing Price (CAD)</label>
+                                                    <Input
+                                                        value={listingPrice}
+                                                        onChange={(e) => setListingPrice(e.target.value)}
+                                                        placeholder="e.g 844,500"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">MLS#</label>
+                                                    <Input
+                                                        value={mls}
+                                                        onChange={(e) => setMls(e.target.value)}
+                                                        placeholder="e.g A2206608"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
 
-                                        <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                            <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
-                                            <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
-                                        </div>
-                                    </div>
-                                    <div className="relative w-full">
-                                        <label htmlFor="bathroom" className="block text-sm font-normal">
-                                            Bathrooms
-                                        </label>
-                                        <Input
-                                            id="bathroom"
-                                            type="number"
-                                            placeholder="e.g 2"
-                                            min={0}
-                                            value={bathrooms === '' ? '' : bathrooms}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
+                                                    {fieldErrors.mls_number && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.mls_number[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="relative w-full">
+                                                    <label htmlFor="bedroom" className="block text-sm font-normal">
+                                                        Bedrooms
+                                                    </label>
+                                                    <Input
+                                                        id="bedroom"
+                                                        type="number"
+                                                        placeholder="e.g 3"
+                                                        min={0}
+                                                        value={bedrooms === '' ? '' : bedrooms}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
 
-                                                if (value === '') {
-                                                    setBathrooms(''); // Allow clearing the input
-                                                    return;
-                                                }
+                                                            if (value === '') {
+                                                                setBedrooms(''); // Allow clearing the input
+                                                                return;
+                                                            }
 
-                                                const numeric = Number(value);
-                                                if (!isNaN(numeric) && numeric >= 0) {
-                                                    setBathrooms(numeric); // Only valid numbers >= 0
-                                                }
-                                            }}
-                                            className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                        />
+                                                            const numeric = Number(value);
+                                                            if (!isNaN(numeric) && numeric >= 0) {
+                                                                setBedrooms(numeric); // Only valid numbers >= 0
+                                                            }
+                                                        }}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                                    />
 
-                                        <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
-                                            <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
-                                            <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
-                                        </div>
-                                    </div>
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                                                        <button type="button" onClick={() => setBedrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                                                    </div>
+                                                </div>
+                                                <div className="relative w-full">
+                                                    <label htmlFor="bathroom" className="block text-sm font-normal">
+                                                        Bathrooms
+                                                    </label>
+                                                    <Input
+                                                        id="bathroom"
+                                                        type="number"
+                                                        placeholder="e.g 2"
+                                                        min={0}
+                                                        value={bathrooms === '' ? '' : bathrooms}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
 
-                                    <div>
-                                        <label htmlFor="">Square Footage</label>
-                                        <Input
-                                            value={squareFootage}
-                                            onChange={(e) => setSquareFootage(e.target.value)}
-                                            placeholder="e.g 2230 sq. ft."
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">Lot Size (Acres)</label>
-                                        <Input
-                                            value={lotSize}
-                                            onChange={(e) => setLotSize(e.target.value)}
-                                            placeholder="e.g 0-4,050 sq. ft."
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        {fieldErrors.lot_size && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.lot_size[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">Year Contstructed</label>
-                                        <Input
-                                            value={yearConstructed}
-                                            onChange={(e) => setYearConstructed(e.target.value)}
-                                            placeholder="e.g 2020"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        {fieldErrors.year_constructed && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.year_constructed[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label htmlFor="">Parking Spots</label>
-                                        <Input
-                                            value={parkingSpots}
-                                            onChange={(e) => setParkingSpots(e.target.value)}
-                                            placeholder="e.g 3"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label htmlFor="">Property Type</label>
-                                        <Select
-                                            value={propertyType}
-                                            onValueChange={(value) => setPropertyType(value)}
-                                        >
-                                            <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                <SelectValue placeholder="Select Property Type" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Detached Home">
-                                                    Detached Home
-                                                </SelectItem>
-                                                <SelectItem value="Semi-Detached">
-                                                    Semi-Detached
-                                                </SelectItem>
-                                                <SelectItem value="Townhouse">Townhouse</SelectItem>
-                                                <SelectItem value="Condo">Condo</SelectItem>
-                                                <SelectItem value="Apartment">Apartment</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        {fieldErrors.property_type && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.property_type[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label htmlFor="">Property Status</label>
-                                        <Select
-                                            value={propertyStatus}
-                                            onValueChange={(value) => setPropertyStatus(value)}
-                                        >
-                                            <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                                                <SelectValue placeholder="Select Property Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Just listed">
-                                                    Just listed
-                                                </SelectItem>
-                                                <SelectItem value="Under contract">
-                                                    Under contract
-                                                </SelectItem>
-                                                <SelectItem value="Sold">Sold</SelectItem>
-                                                <SelectItem value="Pending">Pending</SelectItem>
-                                                <SelectItem value="Withdrawn">Withdrawn</SelectItem>
-                                                <SelectItem value="Expired">
-                                                    ConExpireddo
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        {fieldErrors.property_status && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.property_status[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="col-span-4">
-                                        <label htmlFor="">Heading</label>
-                                        <Input
-                                            value={heading}
-                                            onChange={(e) => setHeading(e.target.value)}
-                                            placeholder="e.g Single Family Detached Starter Home"
-                                            className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                            type="text"
-                                        />
-                                        {fieldErrors.heading && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.heading[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="col-span-4">
-                                        <label htmlFor="">Description</label>
-                                        {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
-                                        <Textarea
-                                            value={description}
-                                            onChange={(e) => setDescription(e.target.value)}
-                                            placeholder="write some description of your listing"
-                                            className="w-full resize-none h-[100px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
-                                        />
-                                        {fieldErrors.description && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.description[0]}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="col-span-4 border-b border-[#BBBBBB]">
-                                    </div>
+                                                            if (value === '') {
+                                                                setBathrooms(''); // Allow clearing the input
+                                                                return;
+                                                            }
+
+                                                            const numeric = Number(value);
+                                                            if (!isNaN(numeric) && numeric >= 0) {
+                                                                setBathrooms(numeric); // Only valid numbers >= 0
+                                                            }
+                                                        }}
+                                                        className="h-[42px] w-full bg-[#EEEEEE] border text-[16px] border-[#BBBBBB] mt-[12px] appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                                    />
+
+                                                    <div className="absolute top-[42px] right-2 flex flex-col items-center gap-[3px]">
+                                                        <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) + 1))}><ArrowUp /></button>
+                                                        <button type="button" onClick={() => setBathrooms(prev => Math.max(0, parseFloat((prev || 0).toString()) - 1))}><ArrowDown /></button>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label htmlFor="">Lot Size (Acres)</label>
+                                                    <Input
+                                                        value={lotSize}
+                                                        onChange={(e) => setLotSize(e.target.value)}
+                                                        placeholder="e.g 0-4,050 sq. ft."
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
+                                                    {fieldErrors.lot_size && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.lot_size[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Year Contstructed</label>
+                                                    <Input
+                                                        value={yearConstructed}
+                                                        onChange={(e) => setYearConstructed(e.target.value)}
+                                                        placeholder="e.g 2020"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
+                                                    {fieldErrors.year_constructed && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.year_constructed[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="">Parking Spots</label>
+                                                    <Input
+                                                        value={parkingSpots}
+                                                        onChange={(e) => setParkingSpots(e.target.value)}
+                                                        placeholder="e.g 3"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
+                                                </div>
+                                                <div className="col-span-2">
+                                                    <label htmlFor="">Property Type</label>
+                                                    <Select
+                                                        value={propertyType}
+                                                        onValueChange={(value) => setPropertyType(value)}
+                                                    >
+                                                        <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                                                            <SelectValue placeholder="Select Property Type" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="Detached Home">
+                                                                Detached Home
+                                                            </SelectItem>
+                                                            <SelectItem value="Semi-Detached">
+                                                                Semi-Detached
+                                                            </SelectItem>
+                                                            <SelectItem value="Townhouse">Townhouse</SelectItem>
+                                                            <SelectItem value="Condo">Condo</SelectItem>
+                                                            <SelectItem value="Apartment">Apartment</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors.property_type && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.property_type[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="col-span-2">
+                                                    <label htmlFor="">Property Status</label>
+                                                    <Select
+                                                        value={propertyStatus}
+                                                        onValueChange={(value) => setPropertyStatus(value)}
+                                                    >
+                                                        <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
+                                                            <SelectValue placeholder="Select Property Status" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="Just listed">
+                                                                Just listed
+                                                            </SelectItem>
+                                                            <SelectItem value="Under contract">
+                                                                Under contract
+                                                            </SelectItem>
+                                                            <SelectItem value="Sold">Sold</SelectItem>
+                                                            <SelectItem value="Pending">Pending</SelectItem>
+                                                            <SelectItem value="Withdrawn">Withdrawn</SelectItem>
+                                                            <SelectItem value="Expired">
+                                                                ConExpireddo
+                                                            </SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                    {fieldErrors.property_status && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.property_status[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="col-span-4">
+                                                    <label htmlFor="">Heading</label>
+                                                    <Input
+                                                        value={heading}
+                                                        onChange={(e) => setHeading(e.target.value)}
+                                                        placeholder="e.g Single Family Detached Starter Home"
+                                                        className="h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                        type="text"
+                                                    />
+                                                    {fieldErrors.heading && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.heading[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="col-span-4">
+                                                    <label htmlFor="">Description</label>
+                                                    {/* <Input placeholder='Single Family Detached Starter Home' className='h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]' type="text" /> */}
+                                                    <Textarea
+                                                        value={description}
+                                                        onChange={(e) => setDescription(e.target.value)}
+                                                        placeholder="write some description of your listing"
+                                                        className="w-full resize-none h-[100px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]"
+                                                    />
+                                                    {fieldErrors.description && (
+                                                        <p className="text-red-500 text-[10px]">
+                                                            {fieldErrors.description[0]}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                </Accordion>
+
+                                <div className="col-span-4 border-b border-[#BBBBBB]">
                                 </div>
                                 <div className="flex flex-col md:flex-row md:justify-center gap-[5px]  mt-2 font-alexandria">
                                     <button onClick={() => { setOpenAddListingDialog(false) }}

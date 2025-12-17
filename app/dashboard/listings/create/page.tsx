@@ -1040,7 +1040,7 @@ const ListingsFrom = () => {
                       <p className='text-[#7D7D7D] text-[14px]'>Orders are being processed. You will receive and email notification when file are uploaded for your to review.</p>
                     </div>
                     <div className="w-full py-[32px] px-[10px] md:px-0 flex justify-center flex-col gap-[16px] text-[#424242] text-[14px] font-[400]">
-                      <Table className={`${currentListing && (currentListing?.orders?.length ?? 0) > 0 ? 'block' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap table-auto w-full`}>
+                      <Table className={`${currentListing && (currentListing?.orders?.length ?? 0) > 0 ? 'table' : 'hidden'} font-alexandria px-0 overflow-x-auto whitespace-nowrap table-auto w-full`}>
                         <TableHeader>
                           <TableRow className='bg-[#E4E4E4] font-alexandria h-[54px] hover:bg-[#E4E4E4] table-row'>
                             <TableHead className="pl-[20px] text-[14px] font-[700] text-[#666666] table-cell">Order</TableHead>

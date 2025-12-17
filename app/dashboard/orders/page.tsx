@@ -178,7 +178,8 @@ export type OrderService = {
     optionName: string;
     service_id: number;
     uuid: string;
-    payment_status?: string
+    payment_status?: string;
+    is_completed?: boolean | number;
     option: {
         id: number;
         uuid: string;
@@ -356,9 +357,9 @@ const Page = () => {
         const property_address = order.property_address + ' ' + order.property_location;
         const agentName = order.agent?.first_name + ' ' + order.agent?.last_name;
         const orderId = order.id.toString();
-        return property_address.toLowerCase().includes(search.toLowerCase()) || 
-               agentName.toLowerCase().includes(search.toLowerCase()) ||
-               orderId.includes(search)
+        return property_address.toLowerCase().includes(search.toLowerCase()) ||
+            agentName.toLowerCase().includes(search.toLowerCase()) ||
+            orderId.includes(search)
     }
     ).filter(order => {
         if (agentIdFromUrl) {

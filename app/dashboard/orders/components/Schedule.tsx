@@ -77,12 +77,9 @@ const Schedule = () => {
     const [selectedVendorForModal, setSelectedVendorForModal] = useState<VendorData | null>(null);
     const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
 
-    console.log('vendorDistances', vendorDistances);
-
     const {
         selectedCurrentListing,
     } = useOrderContext();
-    console.log('selectedCurrentListing', selectedCurrentListing);
 
     const { selectedServices } = useOrderContext();
     useEffect(() => {

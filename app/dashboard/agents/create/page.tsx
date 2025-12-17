@@ -723,7 +723,7 @@ const AgentForm = () => {
                                             <Switch checked={isTourMediaEnabled}
                                                 onCheckedChange={setIsTourMediaEnabled} className="data-[state=unchecked]:bg-[#E06D5E] data-[state=checked]:bg-[#6BAE41] float-end" />
                                         </div>
-                                        <div className="rounded-none border border-[#BBBBBB]">
+                                        <div className="rounded-none border border-[#BBBBBB] w-full">
                                             <div className="grid grid-cols-12 gap-4 px-6 py-3 bg-[#E4E4E4] text-sm text-[#666666] font-bold h-[54px] items-center">
                                                 <div className="col-span-3">PROPERTY / TOUR</div>
                                                 <div className="col-span-2 text-nowrap">TOUR STATUS</div>

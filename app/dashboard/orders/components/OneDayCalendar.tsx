@@ -508,7 +508,7 @@ export default function OneDayCalendar({ setSelectedDate, selectedVendors, vendo
 
 
   return (
-    <div className="mt-[20px] relative custom-scrollbar" style={{
+    <div className="mt-[20px] relative custom-scroll" style={{
       border: '2px solid #BBBBBB',
       borderRadius: '6px',
       maxHeight: 430,

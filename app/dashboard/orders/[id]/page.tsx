@@ -11,9 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from "@/components/ui/switch";
 import { TriangleAlert } from "lucide-react";
 //import Link from 'next/link';
-import React, { useEffect, useState } from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 import { EditOrderStatus, GetOneOrder, GetVendors } from "../orders";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Order } from "../page";
 import { Country } from "country-state-city";
 import { useAppContext } from "@/app/context/AppContext";
@@ -23,6 +24,8 @@ import { Agent } from "@/components/AgentTable";
 import { GetAgents } from "../../calendar/calendar";
 import { toast } from "sonner";
 import { VendorPortfolioImage } from "../../vendors/create/page";
+import { useEffect, useState } from "react";
+import { createPayment } from "../../file-manager/file-manager";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -70,29 +73,30 @@ export interface OrderData {
 }
 
 function Page() {
-  const [orderData, setOrderData] = React.useState<Order | null>(null);
-  const [order_status, setOrder_status] = React.useState('');
-  const [property_website, setProperty_website] = React.useState('');
-  const [mls_property, setMls_property] = React.useState('');
-  const [amount, setAmount] = React.useState("");
+  const [orderData, setOrderData] = useState<Order | null>(null);
+  const [order_status, setOrder_status] = useState('');
+  const [property_website, setProperty_website] = useState('');
+  const [mls_property, setMls_property] = useState('');
+  const [amount, setAmount] = useState("");
   const [country, setCountry] = useState("");
   const [countries, setCountries] = useState<
     { name: string; isoCode: string }[]
   >([]);
-  const [vendors, setVendors] = React.useState<VendorData[]>([]);
-  const [selectedVendors, setselectedVendors] = React.useState('');
-  const [openEditPopup, setOpenEditPopup] = React.useState<boolean>(false);
+  const [vendors, setVendors] = useState<VendorData[]>([]);
+  const [selectedVendors, setselectedVendors] = useState('');
+  const [openEditPopup, setOpenEditPopup] = useState<boolean>(false);
   const { userType } = useAppContext();
   const [openDetails, setOpenDetails] = useState(false);
   const [agentData, setAgentData] = useState<Agent[]>([]);
   const [isChecked, setIsChecked] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  // const [confirmOpen1, setConfirmOpen1] = useState(false);
-  // const [pendingAction1, setPendingAction1] = useState<(() => void) | null>(null);
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
+  const [paymentConfirm, setPaymentConfirm] = useState(false);
 
 
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const orderId = params?.id as string;
   useEffect(() => {
     setCountries(Country.getAllCountries());
@@ -222,7 +226,79 @@ function Page() {
       setIsLoading(false);
     }
   };
+  const handlePaymentClick = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("Token not found");
+      return;
+    }
 
+    if (!orderData) {
+      toast.error("Order data not available");
+      return;
+    }
+
+    setIsPaymentLoading(true);
+    try {
+      // Get the current page URL for the redirect
+      const currentUrl = typeof window !== "undefined" ? window.location.pathname.substring(1) : "";
+
+      // Call createPayment function which will redirect to Stripe
+      await createPayment(orderData, token, currentUrl, {
+        paymentType: "full"
+      });
+    } catch (error) {
+      console.error("Payment error:", error);
+      toast.error("Failed to initiate payment. Please try again.");
+    } finally {
+      setIsPaymentLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const sessionId = searchParams.get("session_id");
+    if (!sessionId) return; // no payment session to process
+
+    const processStripePayment = async () => {
+      toast.info("Processing your payment, please wait...");
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/stripe/session?session_id=${sessionId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+            },
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || result.error || "Payment processing failed"
+          );
+        }
+        setPaymentConfirm(true)
+        toast.success("Payment processed successfully! ");
+
+        // remove session_id from URL
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("session_id");
+        router.replace(`?${params.toString()}`);
+      } catch (error) {
+        console.error("Stripe session error:", error);
+        toast.error(
+          error instanceof Error
+            ? error.message || "Unable to verify payment session."
+            : "Unable to verify payment session."
+        );
+      }
+    };
+
+    processStripePayment();
+  }, [searchParams, router]);
 
 
   return (
@@ -324,25 +400,84 @@ function Page() {
 
                   <div className="col-span-2">
                     <label htmlFor="">Order Status <span className="text-red-500">*</span></label>
-                    <Select
-                      value={order_status}
-                      onValueChange={(value) => setOrder_status(value)}
-                    >
-                      <SelectTrigger className="w-full  h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB] mt-[12px]">
-                        <SelectValue placeholder="Select Order Status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Processing">Processing</SelectItem>
-                        <SelectItem value="Pending">Pending</SelectItem>
-                        <SelectItem value="Completed">Completed</SelectItem>
-                        <SelectItem value="On Hold">On Hold</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {/* {fieldErrors.property_type && (
-                                            <p className="text-red-500 text-[10px]">
-                                                {fieldErrors.property_type[0]}
-                                            </p>
-                                        )} */}
+                    <div className="flex items-center gap-2 mt-[12px]">
+                      <div className="flex-1">
+                        <Select
+                          value={order_status}
+                          onValueChange={(value) => setOrder_status(value)}
+                        >
+                          <SelectTrigger className="w-full h-[42px] bg-[#EEEEEE] border-[1px] border-[#BBBBBB]">
+                            <SelectValue placeholder="Select Order Status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Processing">Processing</SelectItem>
+                            <SelectItem value="Pending">Pending</SelectItem>
+                            <SelectItem value="Completed">Completed</SelectItem>
+                            <SelectItem value="On Hold">On Hold</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="cursor-pointer bg-[#EEEEEE] p-2 rounded-md border-[1px] border-[#BBBBBB] h-[42px] w-[42px] flex justify-center items-center hover:bg-gray-200 transition-colors">
+                              <Info className="h-5 w-5 text-[#666666]" />
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent className="w-80 p-0 bg-white text-[#424242] border-[#BBBBBB] shadow-[0px_4px_4px_#0000001F] rounded-[6px] font-alexandria overflow-hidden" sideOffset={5}>
+                            <div className="flex flex-col">
+                              <div className="bg-[#E4E4E4] px-4 py-3 border-b border-[#BBBBBB]">
+                                <h4 className="font-[600] text-[14px] uppercase text-[#424242]">Order Details</h4>
+                              </div>
+                              <div className="p-4 space-y-4">
+                                <div className="grid grid-cols-2 gap-2 text-[13px]">
+                                  <span className="text-[#666666]">Status:</span>
+                                  <span className="font-[500]">{orderData?.order_status || 'N/A'}</span>
+                                  <span className="text-[#666666]">Payment:</span>
+                                  <span className={`font-[500] px-2 py-0.5 rounded-full w-fit text-[11px] ${orderData?.payment_status === 'PAID' ? 'bg-green-500 text-white' :
+                                    orderData?.payment_status === 'UNPAID' ? 'bg-red-500 text-white text-nowrap' :
+                                      'bg-orange-100 text-orange-700'
+                                    }`}>
+                                    {orderData?.payment_status || 'N/A'}
+                                  </span>
+                                </div>
+
+                                <div>
+                                  <h4 className="font-[600] text-[13px] mb-2 text-[#424242] border-b border-[#EEEEEE] pb-1">Services</h4>
+                                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                    {orderData?.services?.map((service, index) => (
+                                      <div key={index} className="flex flex-col text-[12px] bg-[#EEEEEE] p-2 rounded-[4px] border border-[#E4E4E4] gap-2">
+                                        <span className="font-[600] text-[#424242]">
+                                          {service.service?.name || service.optionName || 'Unknown Service'}
+                                        </span>
+                                        <div className="flex justify-between items-center">
+                                          <span className="text-[#666666]">Payment:</span>
+                                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-[500] ${service.payment_status === 'PAID' ? 'bg-green-500 text-white' :
+                                            'bg-red-500 text-white'
+                                            }`}>
+                                            {service.payment_status || 'Pending'}
+                                          </span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                          <span className="text-[#666666]">Completion:</span>
+                                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-[500] ${service.is_completed ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700'
+                                            }`}>
+                                            {service.is_completed ? 'Completed' : 'Pending'}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    ))}
+                                    {(!orderData?.services || orderData.services.length === 0) && (
+                                      <p className="text-[#666666] text-[12px] italic">No services found</p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                   </div>
                   {/* <div className="col-span-2 flex flex-col gap-[16px]">
 
@@ -564,9 +699,14 @@ function Page() {
                     <span className="col-span-3">Grand Total</span>
                     <span className="col-span-1">${amount}</span>
                   </p>
-                  <Button className={`col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[1px] ${userType}-border bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] ${userType}-text flex gap-[5px] justify-center items-center hover:text-[#fff] hover-${userType}-bgfont-raleway`}>
-                    Awaiting Payment ${amount}
-                  </Button>
+                  {userType !== 'vendor' && (orderData?.payment_status !== 'PAID' || paymentConfirm) &&
+                    <Button
+                      onClick={handlePaymentClick}
+                      disabled={isPaymentLoading}
+                      className={`col-span-2 w-full rounded-[3px] md:w-full h-[32px] md:h-[32px]  border-[3px] ${userType}-border hover-${userType}-bg ${userType}-button bg-[#EEEEEE] text-[14px] md:text-[14px] font-[600] ${userType}-text flex gap-[5px] justify-center items-center hover:text-[#fff] hover-${userType}-bgfont-raleway`}>
+                      {isPaymentLoading ? "Processing..." : `Make Payment $${amount}`}
+                    </Button>
+                  }
                 </div>
                 <div>
                   <p className="text-[12px]">
