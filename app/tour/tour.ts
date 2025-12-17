@@ -97,8 +97,9 @@ export interface OrderData {
 }
 
 export const fetchPublicTourData = async (orderuuid: string): Promise<OrderData> => {
+    const API_URL = process.env.NEXT_PUBLIC_FILES_API_URL;
     try {
-        const response = await fetch(`http://192.168.100.10:8000/api/tour/public/${orderuuid}`);
+        const response = await fetch(`${API_URL}/api/tour/public/${orderuuid}`);
         if (!response.ok) {
             throw new Error('Failed to fetch order data');
         }
