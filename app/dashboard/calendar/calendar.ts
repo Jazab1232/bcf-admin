@@ -136,20 +136,17 @@ export async function EditOrder(
   payload: OrderPayload,
   token: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
 
-  const response = await fetch(`${API_URL}/orders/${orderId}`, {
-    method: "POST",
+  const response = await api.post(`/orders/${orderId}`, formData, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
-    body: formData,
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -173,22 +170,20 @@ export interface AddVendorBreakPayload {
 export async function addVendorBreak(payload: AddVendorBreakPayload, token: string) {
   try {
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
-    const res = await fetch(`${API_URL}/vendor-breaks/add`, {
-      method: 'POST',
+    const res = await api.post(`/vendor-breaks/add`, payload, {
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
     });
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Request failed: ${errText}`);
+    if (res.status !== 200) {
+      const error = await res.data;
+      throw new Error(
+        error.message || `Request failed with status ${res.status}`
+      );
     }
 
-    return await res.json();
+    return await res.data;
   } catch (err) {
     console.error('addVendorBreak error', err);
     throw err;
@@ -198,43 +193,36 @@ export async function addVendorBreak(payload: AddVendorBreakPayload, token: stri
 export async function updateVendorBreak(breakId: string, payload: AddVendorBreakPayload, token: string) {
   try {
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
-    const res = await fetch(`${API_URL}/vendor-breaks/edit/${breakId}`, {
-      method: 'POST',
+    const res = await api.post(`/vendor-breaks/edit/${breakId}`, { ...payload, _method: 'PUT' }, {
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ ...payload, _method: 'PUT' }),
     });
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Request failed: ${errText}`);
+    if (res.status !== 200) {
+      const error = await res.data;
+      throw new Error(
+        error.message || `Request failed with status ${res.status}`
+      );
     }
 
-    return await res.json();
+    return await res.data;
   } catch (err) {
-    console.error('addVendorBreak error', err);
+    console.error('update VendorBreak error', err);
     throw err;
   }
 }
 
 export async function DeleteVendorBreak(uuid: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-  const response = await fetch(`${API_URL}/vendor-breaks/${uuid}`, {
-    method: 'DELETE',
+  const response = await api.delete(`/vendor-breaks/${uuid}`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ _method: 'DELETE' }),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new Error(data.message || 'Failed to delete vendor break');
   }
 

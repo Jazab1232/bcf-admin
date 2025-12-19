@@ -15,7 +15,7 @@ import UpgradeServicePopup from './UpgradeServicePopup';
 import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import DownloadModal from './DownloadModal';
-import { DownloadFile } from '../fileManager';
+import { DownloadFile } from '../file-manager';
 
 export interface SelectedFiles {
     file: File;

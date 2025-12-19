@@ -46,10 +46,13 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
                 Created By
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#666666] w-auto">
-                Subject
+                Type
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#666666] w-[40%]">
                 Address
+              </TableHead>
+              <TableHead className="text-[14px] font-[700] text-[#666666] w-auto">
+                Diffrences
               </TableHead>
               <TableHead className="text-[14px] font-[700] text-[#666666] w-auto">
                 Added
@@ -79,7 +82,10 @@ const NotificationTable: React.FC<NotificationTableProps> = ({
                     {(notification.type || notification.Subject)?.replace(/_/g, ' ')?.replace(/\b\w/g, char => char.toUpperCase())}
                   </TableCell>
 
-                  <TableCell className="text-[15px] font-[400] text-[#7D7D7D] w-[50%]">
+                  <TableCell className="text-[15px] font-[400] text-[#7D7D7D] w-[30%]">
+                    {notification.order_details?.property_address}
+                  </TableCell>
+                  <TableCell className="text-[15px] font-[400] text-[#7D7D7D]">
                     {notification.order_details?.property_address}
                   </TableCell>
 

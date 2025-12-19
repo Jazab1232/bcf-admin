@@ -60,6 +60,8 @@ const FileManager = () => {
     setTransition,
     setSelectedAudioTrack,
     setDelay,
+    changedFileUuids,
+    setChangedFileUuids,
   } = useFileManagerContext();
 
   const params = useParams();
@@ -350,6 +352,11 @@ const FileManager = () => {
     try {
 
       if (filesData) {
+        // Filter only the files that have changed (featured status changed)
+        const changedFiles = filesData.files.filter(file =>
+          changedFileUuids.has(file.uuid)
+        );
+
         await UpdateFilesData(
           token,
           filesData?.uuid || "",
@@ -358,8 +365,12 @@ const FileManager = () => {
           droppedMarkers,
           delay,
           transition,
-          selectedAudioTrack || "none"
+          selectedAudioTrack || "none",
+          changedFiles // Pass only changed files
         );
+
+        // Clear the changed files set after successful save
+        setChangedFileUuids(new Set());
       } else {
         await UploadFilesData(
           token,
@@ -498,6 +509,16 @@ const FileManager = () => {
                   }`}
               >
                 Property details
+              </Link>
+              <Link
+                href={`/dashboard/orders/${orderId}`}
+
+                className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                  ? `${userType}-bg text-white font-[700] ${userType}-border`
+                  : `bg-[#fff] text-[#666666] font-[700] `
+                  }`}
+              >
+                Order details
               </Link>
             </div>
           </div>

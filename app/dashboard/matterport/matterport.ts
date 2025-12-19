@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 // --- API Types ---
 export interface SlideShowSettings {
   slide_delay: string;
@@ -52,7 +54,6 @@ export enum MatterportStatus {
 export enum MatterportRenewalAction {
   RENEW = "RENEW",
 }
-// --- Ad Type ---
 export interface MatterportAd {
   agentName: string;
   orderNumber: `#${string}`; // enforces #0001 format
@@ -66,39 +67,32 @@ export interface MatterportAd {
 }
 
 export async function GetMatterPort(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/matterport`, {
-      method: "GET",
+    const response = await api.get(`/matterport`, {
       headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(
-        error.message || `Request failed with status ${response.status}`
-      );
+    if (response.status !== 200) {
+      throw new Error(response.data.message || `Request failed with status ${response.status}`);
     }
 
-    const adminData = await response.json();
+    const adminData = await response.data;
     return adminData;
   } catch (error) {
     console.error("Failed to fetch admin data:", error);
     throw error;
   }
 }
-// --- Mapper ---
+
 export const mapMatterportApiToAd = (
   api: MatterportApiResponse
 ): MatterportAd => {
   return {
-    agentName: `${api.orders.agent?.first_name ?? "N/A"} ${
-      api.orders.agent?.last_name ?? ""
-    }`.trim(), // safe fallback
+    agentName: `${api.orders.agent?.first_name ?? "N/A"} ${api.orders.agent?.last_name ?? ""
+      }`.trim(),
     orderNumber: `#${api.orders.id}`,
     orderuud: api.orders.uuid,
     propertyuuid: api.orders.property.uuid,

@@ -9,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { DownloadFile } from '../fileManager';
+import { DownloadFile } from '../file-manager';
 
 type LocalFile = {
   file: File;

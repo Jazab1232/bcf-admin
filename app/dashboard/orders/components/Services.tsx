@@ -11,7 +11,8 @@ import { GetListing } from '../../listings/listing'
 export interface SelectedService {
     title?: string;
     id?: string;
-    uuid?: string;
+    uuid?: string; // Service template UUID
+    service_uuid?: string; // Order service UUID (for updates)
     price?: number;
     custom?: string;
     quantity?: number;

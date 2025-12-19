@@ -28,6 +28,7 @@ type CalendarServices = {
 };
 type Slot = {
     id?: number;
+    uuid?: string;
     vendor?: {
         uuid?: string;
     }

@@ -1,3 +1,4 @@
+import { api } from "@/lib/api";
 
 export interface ListingsPayload {
     address?: string | null;
@@ -15,23 +16,19 @@ export interface UpdateListingPayload {
 }
 
 export async function GetListing(token: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     try {
-        const response = await fetch(`${API_URL}/properties`, {
-            method: 'GET',
+        const response = await api.get(`/properties`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
             },
         });
 
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({}));
-            throw new Error(error.message || `Request failed with status ${response.status}`);
+        if (response.status !== 200) {
+            throw new Error(response.data.message || `Request failed with status ${response.status}`);
         }
 
-        const adminData = await response.json();
+        const adminData = await response.data;
         return adminData;
     } catch (error) {
         console.error("Failed to fetch admin data:", error);
@@ -39,10 +36,8 @@ export async function GetListing(token: string) {
     }
 }
 export async function CreateListings(payload: ListingsPayload, token: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-    const response = await fetch(`${API_URL}/properties`, {
-        method: 'POST',
+    const response = await api.post(`/properties`, {
         headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
@@ -50,9 +45,9 @@ export async function CreateListings(payload: ListingsPayload, token: string) {
         body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    const data = await response.data;
 
-    if (!response.ok) {
+    if (response.status !== 200) {
         const error = new Error(data.message || 'Request failed');
         (error as FetchErrors).errors = data.errors;
         throw error;
@@ -61,15 +56,13 @@ export async function CreateListings(payload: ListingsPayload, token: string) {
     return data;
 }
 export async function EditListings(userId: string, payload: ListingsPayload, token: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     const updatedPayload = {
         ...payload,
         _method: 'PUT',
     };
 
-    const response = await fetch(`${API_URL}/properties/${userId}`, {
-        method: 'POST',
+    const response = await api.post(`/properties/${userId}`, {
         headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
@@ -77,9 +70,9 @@ export async function EditListings(userId: string, payload: ListingsPayload, tok
         body: JSON.stringify(updatedPayload),
     });
 
-    const data = await response.json();
+    const data = await response.data;
 
-    if (!response.ok) {
+    if (response.status !== 200) {
         const error = new Error(data.message || 'Request failed');
         (error as FetchErrors).errors = data.errors;
         throw error;
@@ -89,23 +82,19 @@ export async function EditListings(userId: string, payload: ListingsPayload, tok
     return data;
 }
 export async function GetOneListing(token: string, userId: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
     try {
-        const response = await fetch(`${API_URL}/properties/${userId}`, {
-            method: 'GET',
+        const response = await api.get(`/properties/${userId}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
             },
         });
 
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({}));
-            throw new Error(error.message || `Request failed with status ${response.status}`);
+        if (response.status !== 200) {
+            throw new Error(response.data.message || `Request failed with status ${response.status}`);
         }
 
-        const adminData = await response.json();
+        const adminData = await response.data;
         return adminData;
     } catch (error) {
         console.error("Failed to fetch admin data:", error);
@@ -114,20 +103,17 @@ export async function GetOneListing(token: string, userId: string) {
 }
 
 export async function UpdateListingStatus(listingId: string, payload: UpdateListingPayload, token: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-    const response = await fetch(`${API_URL}/properties/${listingId}/status`, {
-        method: 'PUT',
+    const response = await api.put(`/properties/${listingId}/status`, {
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
         },
         body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    const data = await response.data;
 
-    if (!response.ok) {
+    if (response.status !== 200) {
         throw new Error(data.message || 'Failed to update user');
     }
 
@@ -135,49 +121,39 @@ export async function UpdateListingStatus(listingId: string, payload: UpdateList
 }
 
 export async function DeleteListing(listingId: string, token: string) {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-    const response = await fetch(`${API_URL}/properties/${listingId}`, {
-        method: 'POST',
+    const response = await api.post(`/properties/${listingId}`, {
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
         },
         body: JSON.stringify({ _method: 'DELETE' }),
     });
 
-    const data = await response.json();
+    const data = await response.data;
 
-    if (!response.ok) {
+    if (response.status !== 200) {
         throw new Error(data.message || 'Failed to delete user');
     }
 
     return data;
 }
 export async function fetchMlsData(token: string, mls_id: string) {
- const API_URL = process.env.NEXT_PUBLIC_API_URL;
- try {
-  const response = await fetch(
-   `${API_URL}/vendor/fetch-mls-data/?mls_number=${mls_id}`,
-   {
-    method: "GET",
-    headers: {
-     Authorization: `Bearer ${token}`,
-     "Content-Type": "application/json",
-    },
-   }
-  );
-  if (!response.ok) {
-   const error = await response.json().catch(() => ({}));
-   throw new Error(
-    error.message || `Request failed with status ${response.status}`
-   );
-  }
-  const mlsData = await response.json();
-  return mlsData;
-  // return response;
- } catch (error) {
-  console.error("Failed to fetch MLS data:", error);
-  return error;
- }
+    try {
+        const response = await api.get(`/vendor/fetch-mls-data/?mls_number=${mls_id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+        }
+        );
+        if (response.status !== 200) {
+            throw new Error(response.data.message || `Request failed with status ${response.status}`);
+        }
+        const mlsData = await response.data;
+        return mlsData;
+        // return response;
+    } catch (error) {
+        console.error("Failed to fetch MLS data:", error);
+        return error;
+    }
 }

@@ -74,7 +74,7 @@ export async function EditOrder(
 
 import { toast } from "sonner";
 import { SelectedFiles } from "./components/HDRStill";
-import { DroppedMarker } from "./FileManagerContext ";
+import { DroppedMarker, Files } from "./FileManagerContext ";
 import { Order } from "../orders/page";
 
 export async function GetFilesData(token: string, orderUuid: string) {
@@ -105,7 +105,7 @@ export async function UploadFilesData(
   token: string,
   orderUuid: string,
   files: SelectedFiles[],
-  links: { type: string; service_id: string; link: string }[],
+  links: { type: string; service_id: string; link: string; expiry_date?: string; uuid?: string }[],
   snapshots: DroppedMarker[],
   delay: number,
   transition: string,
@@ -131,6 +131,10 @@ export async function UploadFilesData(
       `files[${index}][service_id]`,
       String(fileObj.service_id || "")
     );
+    formData.append(
+      `files[${index}][is_featured]`,
+      String(fileObj.is_featured ? 1 : 0)
+    );
   });
 
   links.forEach((linkObj, index) => {
@@ -140,6 +144,12 @@ export async function UploadFilesData(
       String(linkObj.service_id || "")
     );
     formData.append(`links[${index}][link]`, linkObj.link);
+    if (linkObj.expiry_date) {
+      formData.append(`links[${index}][expiry_date]`, linkObj.expiry_date);
+    }
+    if (linkObj.uuid) {
+      formData.append(`links[${index}][uuid]`, linkObj.uuid);
+    }
   });
 
   snapshots.forEach((snap, index) => {
@@ -185,17 +195,19 @@ export async function UpdateFilesData(
   token: string,
   tourUuid: string,
   files: SelectedFiles[],
-  links: { type: string; service_id: string; link: string }[],
+  links: { type: string; service_id: string; link: string; expiry_date?: string; uuid?: string }[],
   snapshots: DroppedMarker[],
   delay: number,
   transition: string,
-  selectedAudioTrack: string
+  selectedAudioTrack: string,
+  existingFiles?: Files[]
 ) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = new FormData();
 
   // formData.append("order_id", orderUuid);
 
+  // Handle new files (with actual File objects)
   files.forEach((fileObj, index) => {
     const file = fileObj.file;
     const fileType = file.type;
@@ -211,6 +223,28 @@ export async function UpdateFilesData(
       `files[${index}][service_id]`,
       String(fileObj.service_id || "")
     );
+    formData.append(
+      `files[${index}][is_featured]`,
+      String(fileObj.is_featured ? 1 : 0)
+    );
+  });
+
+  // Handle existing files (already uploaded, send UUID and file_path)
+  existingFiles?.forEach((fileObj, index) => {
+    const fileIndex = files.length + index;
+    formData.append(`files[${fileIndex}][uuid]`, fileObj.uuid);
+    formData.append(`files[${fileIndex}][file_path]`, fileObj.file_path);
+    formData.append(`files[${fileIndex}][name]`, fileObj.name || "");
+    formData.append(`files[${fileIndex}][type]`, fileObj.type || "photo");
+    formData.append(`files[${fileIndex}][group]`, fileObj.group || "");
+    formData.append(
+      `files[${fileIndex}][service_id]`,
+      String(fileObj.service_id || "")
+    );
+    formData.append(
+      `files[${fileIndex}][is_featured]`,
+      String(fileObj.is_featured ? 1 : 0)
+    );
   });
 
   links.forEach((linkObj, index) => {
@@ -220,6 +254,12 @@ export async function UpdateFilesData(
       String(linkObj.service_id || "")
     );
     formData.append(`links[${index}][link]`, linkObj.link);
+    if (linkObj.expiry_date) {
+      formData.append(`links[${index}][expiry_date]`, linkObj.expiry_date);
+    }
+    if (linkObj.uuid) {
+      formData.append(`links[${index}][uuid]`, linkObj.uuid);
+    }
   });
 
   snapshots.forEach((snap, index) => {
@@ -287,6 +327,10 @@ export async function UpdatePhotosData(
       `files[${index}][service_id]`,
       String(fileObj.service_id || "")
     );
+    formData.append(
+      `files[${index}][is_featured]`,
+      String(fileObj.is_featured ? 1 : 0)
+    );
   });
 
   formData.append("_method", "PUT");
@@ -332,6 +376,10 @@ export async function UpdateFloorPhotosData(
     formData.append(
       `files[${index}][service_id]`,
       String(fileObj.service_id || "")
+    );
+    formData.append(
+      `files[${index}][is_featured]`,
+      String(fileObj.is_featured ? 1 : 0)
     );
   });
 
@@ -415,4 +463,56 @@ export async function createPayment(
     console.error("Payment Error:", error);
     alert("Something went wrong while creating payment. Please try again.");
   }
+}
+
+export async function DownloadFile(
+  token: string,
+  fileUuid: string
+) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/tours/files/${fileUuid}/download`,
+    {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || `Upload failed with status ${response.status}`);
+  }
+
+  return response
+}
+export async function ServiceCompletion(
+  token: string,
+  serviceUUid: string,
+  seviceStatus: boolean,
+  OrderUuid: string
+) {
+  const params = new URLSearchParams();
+  params.append('order_uuid', OrderUuid);
+  params.append('orderservice_uuid', serviceUUid);
+  params.append('is_completed', `${seviceStatus ? 1 : 0}`);
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  const response = await fetch(`${API_URL}/orders/completion-status/update`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: params.toString(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || `Upload failed with status ${response.status}`);
+  }
+
+  return response
 }

@@ -14,6 +14,7 @@ export interface OrderPayload {
   }[];
   notes: AgentNote[];
   services: {
+    uuid?: string; // Order service UUID (for updates)
     service_id: string;
     option_id?: string;
     amount: number;

@@ -622,6 +622,16 @@ const ListingsFrom = () => {
             >
               Property details
             </div>
+            <Link
+              href={`/dashboard/orders/${currentListing?.orders?.[0]?.uuid}`}
+
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Order details
+            </Link>
           </div>
         </div>
       </div>

@@ -92,11 +92,57 @@ export interface SubAccountData {
   secondary_phone?: string;
   avatar_url?: string;
 }
+
+export interface Slot {
+  id: number;
+  uuid: string;
+  order_id: number;
+  service_id: number;
+  vendor_id: number;
+  start_time: string;
+  end_time: string;
+  date: string;
+  show_all_vendors?: boolean;
+  schedule_override?: boolean;
+  recommend_time?: boolean;
+  travel?: string;
+  created_at?: string;
+  updated_at?: string;
+  est_time?: string;
+  distance?: string;
+  km_price?: string;
+  address?: string;
+  location?: string;
+}
+
 export interface NotificationData {
   type: string;
+  source?: string;
   created_by_name: string;
   Subject: string;
   created_at: string;
+  updated_at?: string;
+  diff_data?: {
+    amount?: {
+      before: string | number;
+      after: string | number;
+    };
+    updated_at?: {
+      before: string;
+      after: string;
+    };
+    slots?: Record<string, {
+      before: Slot | null;
+      after: Slot | null;
+    }>;
+  };
+  meta_data?: {
+    order_id: number;
+    order_uuid: string;
+    changes_summary: string[];
+    details: string;
+    updated_by: string;
+  };
   order_details: {
     id: string | number;
     created_at: string;
@@ -160,7 +206,7 @@ export default function QuickViewCard({
     <>
       <Card
         style={{ maxHeight: "calc(100vh)", minHeight: "calc(100vh)" }}
-        className="w-full sm:w-[405px] overflow-y-scroll  flex flex-col justify-between   font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE]"
+        className="w-full sm:w-[405px] overflow-y-scroll custom-scroll  flex flex-col justify-between   font-alexandria p-4 border-[1px] border-[#BBBBBB] rounded-none space-y-4 fixed top-[0px] right-0 z-50 bg-[#EEEEEE]"
       >
         <CardContent className="flex flex-col gap-[12px] p-0">
           <div className="flex justify-between items-center mb-2">
@@ -355,7 +401,7 @@ export default function QuickViewCard({
                 <p
                   className={`hover:underline text-[15px] font-[400] ${userType}-text leading-[25px] text-[#4290E9]`}
                 >
-                  #{data?.order_details?.id}
+                  #{data?.meta_data?.order_id}
                 </p>
               </div>
             )}
@@ -625,14 +671,212 @@ export default function QuickViewCard({
                 </div>
               </div>
             )}
+
             {type === "notification" && (
+              <>
+                {(data as NotificationData).source === "Order" ? (
+                  <div className="grid grid-cols-1 gap-y-[12px]">
+                    <div className="flex flex-col gap-[4px] mb-2">
+                      <span className="text-[15px] font-[400] text-[#666666]">
+                        <span className="font-bold">Updated by:</span> {data.meta_data?.updated_by || data.created_by_name}
+                      </span>
+                      <span className="text-[15px] font-[400] text-[#666666]">
+                        <span className="font-bold">Date:</span> {data.updated_at ? format(new Date(data.updated_at), "MMM dd, yyyy h:mm a") : "N/A"}
+                      </span>
+                    </div>
+
+                    {data.diff_data?.amount && (
+                      <div className="bg-white p-3 border rounded-md">
+                        <div className="text-[12px] text-[#8E8E8E] uppercase font-[700] mb-1">
+                          Amount Changed
+                        </div>
+                        <div className="flex items-center gap-2 text-[15px]">
+                          <span className="text-[#666666] line-through">${Number(data.diff_data.amount.before).toFixed(2)}</span>
+                          <span>→</span>
+                          <span className={`${userType}-text font-medium`}>${Number(data.diff_data.amount.after).toFixed(2)}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {(data.meta_data?.changes_summary || data.Subject) && (
+                      <div className="mb-4">
+                        <div className="text-[10px] text-[#8E8E8E] uppercase font-[700] mb-1">
+                          Description
+                        </div>
+                        <p className="text-[15px] text-[#666666]">
+                          {Array.isArray(data.meta_data?.changes_summary)
+                            ? data.meta_data.changes_summary.join(", ")
+                            : data.Subject}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* {data.diff_data?.slots && (() => {
+                      const groupedSlots = Object.entries(data.diff_data.slots).reduce((acc, [uuid, change]: [string, any]) => {
+                        const serviceId = change.after?.service_id || change.before?.service_id;
+                        if (!serviceId) return acc;
+                        if (!acc[serviceId]) acc[serviceId] = [];
+                        acc[serviceId].push({ uuid, change });
+                        return acc;
+                      }, {} as Record<string, { uuid: string; change: any }[]>);
+
+                      return Object.entries(groupedSlots).map(([serviceId, slots]) => {
+                        const serviceName = (data as NotificationData).order_details?.services?.find(s => s.service_id == serviceId)?.service?.name || "Service";
+                        const addedSlots = slots.filter(s => !s.change.before && s.change.after);
+                        const modifiedSlots = slots.filter(s => s.change.before && s.change.after);
+                        const removedSlots = slots.filter(s => s.change.before && !s.change.after);
+
+                        const safeFormatTime = (start: string, end: string) => {
+                          try {
+                            return formatTimeRange(start, end);
+                          } catch {
+                            return `${start} - ${end}`;
+                          }
+                        };
+
+                        return (
+                          <div key={serviceId} className="mb-4">
+                            <div className="text-[10px] text-[#8E8E8E] uppercase font-[700] mb-1">
+                              {serviceName}
+                            </div>
+
+                            {addedSlots.length > 0 && (
+                              <div className="mb-2">
+                                <div className="text-[15px] font-[500] text-[#666666]">
+                                  Slots: {addedSlots.length} Added
+                                </div>
+                                <div className="pl-0 text-[15px] text-[#666666] leading-relaxed">
+                                  {addedSlots.map(({ uuid, change }) => (
+                                    <div key={uuid}>
+                                      {safeFormatTime(change.after.start_time, change.after.end_time)}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {modifiedSlots.length > 0 && (
+                              <div className="mb-2">
+                                <div className="text-[15px] font-[500] text-[#666666]">
+                                  Slots: {modifiedSlots.length} Changed
+                                </div>
+                                <div className="pl-0 text-[15px] text-[#666666] leading-relaxed">
+                                  {modifiedSlots.map(({ uuid, change }) => (
+                                    <div key={uuid} className="flex gap-2">
+                                      <span className="line-through text-gray-400">
+                                        {safeFormatTime(change.before.start_time, change.before.end_time)}
+                                      </span>
+                                      <span>→</span>
+                                      <span className={`${userType}-text`}>
+                                        {safeFormatTime(change.after.start_time, change.after.end_time)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {removedSlots.length > 0 && (
+                              <div className="mb-2">
+                                <div className="text-[15px] font-[500] text-[#666666]">
+                                  Slots: {removedSlots.length} Removed
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      });
+                    })()
+                    } */}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-y-[12px]">
+                    <div className="flex items-center space-x-[18px]">
+                      <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
+                      <span
+                        className={`text-[15px] font-[400] ${userType}-text leading-[32px]`}
+                      >
+                        {data?.order_details?.agent?.email}
+                      </span>
+                    </div>
+                    <div className="flex items-center space-x-[18px]">
+                      <Smartphone
+                        className="w-[24px] text-[#666666]"
+                        strokeWidth={1}
+                      />
+                      <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
+                        {data?.order_details?.agent?.primary_phone}
+                      </span>
+                    </div>
+                    <div className="flex items-center space-x-[18px]">
+                      <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
+                      <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
+                        {data?.order_details?.agent?.secondary_phone}
+                      </span>
+                    </div>
+                    {data?.order_details?.services?.map((service, idx) => {
+                      const currentserviceSlot = data?.order_details.slots.find(
+                        (slot) => slot.service_id == service.service_id
+                      );
+
+                      return (
+                        <div key={idx}>
+                          <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                            {service.service.name}
+                          </div>
+                          <p className="text-[15px] font-[400] text-[#666666]">
+                            Vender:{" "}
+                            <span className={`${userType}-text`}>
+                              {currentserviceSlot?.vendor.first_name}{" "}
+                              {currentserviceSlot?.vendor.last_name}
+                            </span>
+                          </p>
+                          <p className="grid grid-cols-[auto_1fr] gap-x-2 text-[15px] font-[400] text-[#6666666]">
+                            Appointment:{" "}
+                            <span>
+                              {currentserviceSlot?.date}
+                              <br />
+                              {formatTimeRange(
+                                currentserviceSlot?.start_time ?? "",
+                                currentserviceSlot?.end_time ?? ""
+                              )}
+                            </span>
+                          </p>
+                          <p className="text-[15px] font-[400] text-[#666666]">
+                            Price: <span>${service.amount}</span>
+                          </p>
+                        </div>
+                      );
+                    })}
+                    <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                      Total
+                    </div>
+                    <p className="text-[15px] font-[400] text-[#666666]">
+                      Price:{" "}
+                      <span className={`${userType}-text`}>
+                        $
+                        {data?.order_details?.services
+                          ?.reduce(
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                            (total: number, service: any) =>
+                              total + Number(service.amount || 0),
+                            0
+                          )
+                          .toFixed(2)}
+                      </span>
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+            {type === "subaccount" && (
               <div className="grid grid-cols-1 gap-y-[12px]">
                 <div className="flex items-center space-x-[18px]">
                   <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
                   <span
                     className={`text-[15px] font-[400] ${userType}-text leading-[32px]`}
                   >
-                    {data?.order_details?.agent?.email}
+                    {data.primary_email}
                   </span>
                 </div>
                 <div className="flex items-center space-x-[18px]">
@@ -641,129 +885,51 @@ export default function QuickViewCard({
                     strokeWidth={1}
                   />
                   <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
-                    {data?.order_details?.agent?.primary_phone}
+                    {data.primary_phone}
                   </span>
                 </div>
                 <div className="flex items-center space-x-[18px]">
                   <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
                   <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
-                    {data?.order_details?.agent?.secondary_phone}
+                    {data.secondary_phone || "N/A"}
                   </span>
                 </div>
-                {data?.order_details?.services?.map((service, idx) => {
-                  const currentserviceSlot = data?.order_details.slots.find(
-                    (slot) => slot.service_id == service.service_id
-                  );
+                {/* <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                                Notes (Hidden from Agent)
+                            </div>
+                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p> */}
+              </div>
+            )}
 
-                  return (
-                    <div key={idx}>
-                      <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
-                        {service.service.name}
-                      </div>
-                      <p className="text-[15px] font-[400] text-[#666666]">
-                        Vender:{" "}
-                        <span className={`${userType}-text`}>
-                          {currentserviceSlot?.vendor.first_name}{" "}
-                          {currentserviceSlot?.vendor.last_name}
-                        </span>
-                      </p>
-                      <p className="grid grid-cols-[auto_1fr] gap-x-2 text-[15px] font-[400] text-[#666666]">
-                        Appointment:{" "}
-                        <span>
-                          {currentserviceSlot?.date}
-                          <br />
-                          {formatTimeRange(
-                            currentserviceSlot?.start_time ?? "",
-                            currentserviceSlot?.end_time ?? ""
-                          )}
-                        </span>
-                      </p>
-                      <p className="text-[15px] font-[400] text-[#666666]">
-                        Price: <span>${service.amount}</span>
-                      </p>
-                    </div>
-                  );
-                })}
+            {(type === "agent" || type === "listing") && (
+              <div>
                 <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
-                  Total
+                  Recent Activity
+                </div>
+                <p className="text-[15px] mt-[12px] font-[400] text-[#666666]">
+                  {data.activity || "No records"}
+                </p>
+              </div>
+            )}
+
+            {type === "admin" && (
+              <div>
+                <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
+                  Access
                 </div>
                 <p className="text-[15px] font-[400] text-[#666666]">
-                  Price:{" "}
-                  <span className={`${userType}-text`}>
-                    $
-                    {data?.order_details?.services
-                      ?.reduce(
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        (total: number, service: any) =>
-                          total + Number(service.amount || 0),
-                        0
-                      )
-                      .toFixed(2)}
-                  </span>
+                  {data.permissions?.length === 7
+                    ? "FULL"
+                    : data.permissions?.map((perm, index) => (
+                      <span key={index}>
+                        {perm.name}
+                        {index !== (data.permissions?.length ?? 0) - 1 && ", "}
+                      </span>
+                    ))}
                 </p>
               </div>
             )}
           </div>
-          {type === "subaccount" && (
-            <div className="grid grid-cols-1 gap-y-[12px]">
-              <div className="flex items-center space-x-[18px]">
-                <Mail className="w-[24px] text-[#666666]" strokeWidth={1} />
-                <span
-                  className={`text-[15px] font-[400] ${userType}-text leading-[32px]`}
-                >
-                  {data.primary_email}
-                </span>
-              </div>
-              <div className="flex items-center space-x-[18px]">
-                <Smartphone
-                  className="w-[24px] text-[#666666]"
-                  strokeWidth={1}
-                />
-                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
-                  {data.primary_phone}
-                </span>
-              </div>
-              <div className="flex items-center space-x-[18px]">
-                <Phone className="w-[24px] text-[#666666]" strokeWidth={1} />
-                <span className="text-[15px] font-[400] text-[#666666] leading-[32px]">
-                  {data.secondary_phone || "N/A"}
-                </span>
-              </div>
-              {/* <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
-                                Notes (Hidden from Agent)
-                            </div>
-                            <p className="text-[15px] font-[400] text-[#666666]">{data.notes || "No Notes"}</p> */}
-            </div>
-          )}
-
-          {(type === "agent" || type === "listing") && (
-            <div>
-              <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
-                Recent Activity
-              </div>
-              <p className="text-[15px] mt-[12px] font-[400] text-[#666666]">
-                {data.activity || "No records"}
-              </p>
-            </div>
-          )}
-
-          {type === "admin" && (
-            <div>
-              <div className="text-[10px] text-[#8E8E8E] uppercase font-[700]">
-                Access
-              </div>
-              <p className="text-[15px] font-[400] text-[#666666]">
-                {data.permissions?.length === 7
-                  ? "FULL"
-                  : data.permissions?.map((perm, index) => (
-                    <span key={index}>
-                      {perm.name}
-                      {index !== (data.permissions?.length ?? 0) - 1 && ", "}
-                    </span>
-                  ))}
-              </p>
-            </div>
-          )}
           {/* Actions */}
         </CardContent>
         {userType !== "vendor" && (

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import HouseSheetModal from './HouseSheetModal';
 import { Order } from '../../orders/page';
 import { Check, CheckCircle2, X } from 'lucide-react';
-import { Area } from '../file-manager';
+import { Area, DownloadFile, ServiceCompletion } from '../file-manager';
 import FileUploader from './FileUploader';
 import FilePreviewModal from './FilePreviewModal';
 import { Services } from '../../services/page';
@@ -18,7 +18,6 @@ import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import ImagePopup from '@/components/ImagePopup';
 import DownloadModal from './DownloadModal';
-import { DownloadFile, ServiceCompletion } from '../fileManager';
 import { toast } from 'sonner';
 type Props = {
     orderData: Order | null;

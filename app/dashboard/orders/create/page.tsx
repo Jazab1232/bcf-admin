@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Loader2 } from 'lucide-react';
 import { GetOne } from '../orders';
 import { useParams, useRouter } from 'next/navigation';
 import Property from '@/app/dashboard/orders/components/Property';
@@ -69,7 +70,7 @@ const OrderForm = () => {
         setAppliedCodeDiscount,
         setAppliedQuantityDiscounts,
         setInitComplete,
-        //isLoading
+        isLoading
     } = useOrderContext();
     const handleDoneClick = () => {
         router.push('/dashboard/orders');
@@ -97,7 +98,8 @@ const OrderForm = () => {
             setSelectedServices(() => {
                 return (currentUser.services || []).map((s) => ({
                     title: s.service.name,
-                    uuid: s.service.uuid,
+                    uuid: s.service.uuid, // Service template UUID
+                    service_uuid: s.uuid, // Order service UUID for updates
                     price: Number(s.amount),
                     quantity: s.option?.quantity ?? 1,
                     option_id: s.option?.uuid,
@@ -320,14 +322,14 @@ const OrderForm = () => {
                         </Button>
                     ) : (
                         <Button
-                            //disabled={isLoading}
+                            disabled={isLoading}
                             onClick={async (e) => {
                                 await confirmationRef.current?.handleSubmitOrder(e);
                                 setIsSubmitted(true);
                             }}
-                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-white flex gap-[5px] items-center hover:bg-[#4290E9]`}
+                            className={`w-[110px] md:w-[143px] h-[35px] md:h-[44px] border-[1px] ${userType}-border ${userType}-bg text-[14px] md:text-[16px] font-[400] text-white flex gap-[5px] items-center justify-center hover:bg-[#4290E9]`}
                         >
-                            Submit
+                            {isLoading ? <Loader2 className='w-4 h-4 animate-spin' /> : "Submit"}
                         </Button>
                     )}
                 </div>

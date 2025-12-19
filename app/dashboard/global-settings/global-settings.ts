@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 export interface DiscountEditStatusPayload {
   status: boolean;
 }
@@ -60,20 +62,17 @@ export interface PaymentCard {
 }
 
 export async function CreateDiscount(payload: DiscountPayload, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts`, {
-    method: "POST",
+  const response = await api.post(`/discounts`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -83,20 +82,17 @@ export async function CreateDiscount(payload: DiscountPayload, token: string) {
 }
 
 export async function CreateCode(payload: CodePayload, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts`, {
-    method: "POST",
+  const response = await api.post(`/discounts`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -109,20 +105,17 @@ export async function EditCode(
   token: string,
   uuid: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts/${uuid}`, {
-    method: "PUT",
+  const response = await api.put(`/discounts/${uuid}`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -136,20 +129,17 @@ export async function EditDiscount(
   token: string,
   uuid: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts/${uuid}`, {
-    method: "PUT",
+  const response = await api.put(`/discounts/${uuid}`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -159,26 +149,22 @@ export async function EditDiscount(
 }
 
 export async function GetDiscount(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/discounts`, {
-      method: "GET",
+    const response = await api.get(`/discounts`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const discounts = await response.json();
-    console.log("Discounts", discounts);
+    const discounts = await response.data;
 
     return discounts;
   } catch (error) {
@@ -188,26 +174,22 @@ export async function GetDiscount(token: string) {
 }
 
 export async function GetServices(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/services`, {
-      method: "GET",
+    const response = await api.get(`/services`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const services = await response.json();
-    console.log("Services", services);
+    const services = await response.data;
 
     return services;
   } catch (error) {
@@ -217,25 +199,22 @@ export async function GetServices(token: string) {
 }
 
 export async function GetOne(token: string, uuid: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/discounts/${uuid}`, {
-      method: "GET",
+    const response = await api.get(`/discounts/${uuid}`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const discount = await response.json();
+    const discount = await response.data;
     return discount;
   } catch (error) {
     console.error("Failed to fetch discount data:", error);
@@ -247,66 +226,56 @@ export async function EditDiscountStatus(
   token: string,
   uuid: string
 ) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts/${uuid}/status`, {
-    method: "PUT",
+  const response = await api.put(`/discounts/${uuid}/status`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new Error(data.message || "Failed to edit discount status");
   }
 
   return data;
 }
 export async function Delete(uuid: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/discounts/${uuid}`, {
-    method: "POST",
+  const response = await api.post(`/discounts/${uuid}`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify({ _method: "DELETE" }),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new Error(data.message || "Failed to delete user");
   }
 
   return data;
 }
 export async function GetCompany(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/companies/by_user`, {
-      method: "GET",
+    const response = await api.get(`/companies/by_user`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const company = await response.json();
-    console.log("company", company);
+    const company = await response.data;
 
     return company;
   } catch (error) {
@@ -338,7 +307,6 @@ function payloadToFormData(payload: CompanyData): FormData {
 }
 
 export async function CreateCompany(payload: CompanyData, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   console.log("Raw Payload:", payload);
   const formData = payloadToFormData(payload);
   console.log("formdata");
@@ -358,17 +326,16 @@ export async function CreateCompany(payload: CompanyData, token: string) {
 
     console.log(`${key}:`, value, `| Type: ${valueType}`);
   }
-  const response = await fetch(`${API_URL}/companies`, {
-    method: "POST",
+  const response = await api.post(`/companies`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
     body: formData,
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -382,11 +349,8 @@ export async function UpdateCompany(
   token: string,
   uuid: string
 ) {
-  console.log("Raw Payload:", payload);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const formData = payloadToFormData(payload);
-  console.log("dcdcdcdcdcdcdcd");
   for (const [key, value] of formData.entries()) {
     let valueType: string;
 
@@ -404,17 +368,16 @@ export async function UpdateCompany(
     console.log(`${key}:`, value, `| Type: ${valueType}`);
   }
 
-  const response = await fetch(`${API_URL}/companies/${uuid}`, {
-    method: "POST",
+  const response = await api.post(`/companies/${uuid}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
     body: formData,
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -424,20 +387,17 @@ export async function UpdateCompany(
 }
 
 export async function AddCard(payload: PaymentCard, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/payment-methods`, {
-    method: "POST",
+  const response = await api.post(`/payment-methods`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -446,10 +406,8 @@ export async function AddCard(payload: PaymentCard, token: string) {
   return data;
 }
 export async function DeleteCard(uuid: string, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const response = await fetch(`${API_URL}/payment-methods/${uuid}`, {
-    method: "POST",
+  const response = await api.post(`/payment-methods/${uuid}`, {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
@@ -457,9 +415,9 @@ export async function DeleteCard(uuid: string, token: string) {
     body: JSON.stringify({ _method: "DELETE" }),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new Error(data.message || "Failed to delete payment method");
   }
 
@@ -467,26 +425,22 @@ export async function DeleteCard(uuid: string, token: string) {
 }
 
 export async function GetPaymentMethod(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/payment-methods`, {
-      method: "GET",
+    const response = await api.get(`/payment-methods`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const paymentMethod = await response.json();
-    console.log("paymentMethod", paymentMethod);
+    const paymentMethod = await response.data;
 
     return paymentMethod;
   } catch (error) {
@@ -496,25 +450,22 @@ export async function GetPaymentMethod(token: string) {
 }
 
 export async function GetQuickBookStatus() {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/quickbooks/status`, {
-      method: "GET",
+    const response = await api.get(`/quickbooks/status`, {
       headers: {
         "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const paymentMethod = await response.json();
-    console.log("paymentMethod", paymentMethod);
+    const paymentMethod = await response.data;
 
     return paymentMethod;
   } catch (error) {
@@ -523,25 +474,22 @@ export async function GetQuickBookStatus() {
   }
 }
 export async function QuickBookConnection() {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${API_URL}/quickbooks/connect`, {
-      method: "GET",
+    const response = await api.get(`/quickbooks/connect`, {
       headers: {
         "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const paymentMethod = await response.json();
-    console.log("paymentMethod", paymentMethod);
+    const paymentMethod = await response.data;
 
     return paymentMethod;
   } catch (error) {
@@ -551,65 +499,68 @@ export async function QuickBookConnection() {
 }
 
 
-export async function GetTourSetting(token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export async function GetMediaSettings(token: string) {
 
   try {
-    const response = await fetch(`${API_URL}/global-settings`, {
-      method: "GET",
+    const response = await api.get(`/settings/media_settings`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
       throw new Error(
         error.message || `Request failed with status ${response.status}`
       );
     }
 
-    const data = await response.json();
+    const data = await response.data;
+
     return data;
   } catch (error) {
-    console.error("Failed to fetch Payment Method:", error);
+    console.error("Failed to fetch Media Settings:", error);
     throw error;
   }
 }
 
+export async function GetTourSettings(token: string) {
 
-export async function CreateTourSettings(payload: {
-  area: string;
-  type: string;
-  charge: number;
-  discount: number;
-  status: boolean;
-  is_percentage?: boolean;
-}, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  try {
+    const response = await api.get(`/settings/tour_settings`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-  const response = await fetch(`${API_URL}/global-settings`, {
-    method: "POST",
+    if (response.status !== 200) {
+      const error = await response.data.catch(() => ({}));
+      throw new Error(
+        error.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    const data = await response.data;
+
+    return data;
+  } catch (error) {
+    console.error("Failed to fetch Tour Settings:", error);
+    throw error;
+  }
+}
+
+export async function SaveTourSettings(payload: { value: TourSettingPayload[] }, token: string) {
+
+  const response = await api.post(`/settings/tour_settings`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      tour_settings: [{
-        area: payload.area,
-        type: payload.type,
-        charge: payload.charge,
-        discount: payload.discount,
-        status: payload.status,
-        is_percentage: payload.is_percentage
-      }]
-    }),
+    body: JSON.stringify(payload),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;
@@ -619,7 +570,6 @@ export async function CreateTourSettings(payload: {
 }
 
 export interface TourSettingPayload {
-  uuid?: string;
   area: string;
   type: string;
   charge: number;
@@ -628,33 +578,56 @@ export interface TourSettingPayload {
   is_percentage?: boolean;
 }
 
-export async function EditTourSettings(payload: TourSettingPayload, token: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export interface MediaSettingsPayload {
+  photos: {
+    original: { width: number; height: number };
+    small: { width: number; height: number };
+    large: { width: number; height: number };
+    mls: { width: number; height: number };
+  };
+  videos: {
+    original: { width: number; height: number };
+    small: { width: number; height: number };
+    large: { width: number; height: number };
+    mls: { width: number; height: number };
+  };
+}
+export async function CreateMediaSettings(payload: MediaSettingsPayload, token: string) {
 
-  const method = payload.uuid ? "PATCH" : "POST";
-
-  const response = await fetch(`${API_URL}/global-settings/${payload.uuid}`, {
-    method: method,
+  const response = await api.post(`/settings/media_settings`, {
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      tour_settings: [{
-        uuid: payload.uuid,
-        area: payload.area,
-        type: payload.type,
-        charge: payload.charge,
-        discount: payload.discount,
-        status: payload.status,
-        is_percentage: payload.is_percentage || true
-      }]
+      value: payload
     }),
   });
 
-  const data = await response.json();
+  const data = await response.data;
 
-  if (!response.ok) {
+  if (response.status !== 200) {
+    const error = new Error(data.message || "Request failed");
+    (error as FetchErrors).errors = data.errors;
+    throw error;
+  }
+
+  return data;
+}
+
+export async function UpdateMediaSettings(payload: MediaSettingsPayload, token: string) {
+
+  const response = await api.put(`/settings/media_settings`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      value: payload
+    }),
+  });
+
+  const data = await response.data;
+
+  if (response.status !== 200) {
     const error = new Error(data.message || "Request failed");
     (error as FetchErrors).errors = data.errors;
     throw error;

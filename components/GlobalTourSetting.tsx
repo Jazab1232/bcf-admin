@@ -11,7 +11,7 @@ import { useAppContext } from "@/app/context/AppContext";
 import TourSettingTable from "./TourSettingTable";
 import AddAreaPopup, { AreaData } from "./AddAreaPopup";
 import { Input } from "./ui/input";
-import { CreateTourSettings, EditTourSettings, GetTourSetting } from "@/app/dashboard/global-settings/global-settings";
+import { CreateMediaSettings, SaveTourSettings, GetMediaSettings, GetTourSettings } from "@/app/dashboard/global-settings/global-settings";
 import { toast } from "sonner";
 
 type SizeType = {
@@ -39,143 +39,101 @@ export default function GlobalTourSetting() {
     const [popupOpen, setPopupOpen] = useState(false);
     const [editingArea, setEditingArea] = useState<null | AreaData>(null);
     const [videoSizes, setVideoSizes] = useState<VideoSizesType>({
-        original: { width: 1920, height: 1080 },
-        small: { width: 1920, height: 1080 },
-        large: { width: 1920, height: 1080 },
-        mls: { width: 1920, height: 1080 }
+        original: { width: 0, height: 0 },
+        small: { width: 0, height: 0 },
+        large: { width: 0, height: 0 },
+        mls: { width: 0, height: 0 }
     });
     const [photoSizes, setPhotoSizes] = useState<PhotoSizesType>({
-        original: { width: 1920, height: 1080 },
-        small: { width: 1920, height: 1080 },
-        large: { width: 1920, height: 1080 },
-        mls: { width: 1920, height: 1080 }
+        original: { width: 0, height: 0 },
+        small: { width: 0, height: 0 },
+        large: { width: 0, height: 0 },
+        mls: { width: 0, height: 0 }
     });
 
-    // Fetch areas from API on component mount
-    useEffect(() => {
-        fetchAreas();
-    }, []);
+    const [loading, setLoading] = useState(true);
 
     const fetchAreas = async () => {
         const token = localStorage.getItem('token');
         if (!token) return;
 
+        setLoading(true);
         try {
-            const data = await GetTourSetting(token);
+            const mediaData = await GetMediaSettings(token);
+            if (mediaData && mediaData.value) {
+                const mediaSettings = mediaData.value
+                if (mediaSettings.photos) setPhotoSizes(mediaSettings.photos);
+                if (mediaSettings.videos) setVideoSizes(mediaSettings.videos);
+            }
 
-            // Now data is the parsed JSON response
-            if (data && data.data.tour_settings) {
-                setAreas(data.data.tour_settings);
-                console.log('Fetched tour settings:', data.data.tour_settings);
-            } else {
-                console.log('No tour settings found in response:', data);
+            const tourData = await GetTourSettings(token);
+            if (tourData && tourData.value) {
+                const mappedAreas = tourData.value.map((item: AreaData, index: number) => ({
+                    ...item,
+                    uuid: item.uuid || `temp-${index}-${Date.now()}`
+                }));
+                setAreas(mappedAreas);
             }
 
         } catch (error) {
-            console.error('Failed to fetch areas:', error);
+            console.error('Failed to fetch settings:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchAreas();
+    }, []);
+
+    const saveAllAreas = async (newAreas: AreaData[]) => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            toast.error('Please login to save changes');
+            return;
+        }
+
+        try {
+            const payload = {
+                value: newAreas.map(({ area, type, charge, discount, status, is_percentage }) => ({
+                    area,
+                    type,
+                    charge,
+                    discount,
+                    status,
+                    is_percentage
+                }))
+            };
+
+            const response = await SaveTourSettings(payload, token);
+            await fetchAreas();
+
+            return response;
+        } catch (error) {
+            console.error('Failed to save areas:', error);
+            toast.error('Failed to save changes. Please try again.');
+            throw error;
         }
     };
 
     const handleAddArea = async (newArea: Omit<AreaData, 'id' | 'uuid'>) => {
-        const token = localStorage.getItem('token');
-
-        if (!token) {
-            toast.error('Please login to add areas');
-            return;
-        }
-
-        try {
-            const response = await CreateTourSettings({
-                area: newArea.area,
-                type: newArea.type,
-                charge: newArea.charge,
-                discount: newArea.discount,
-                status: newArea.status,
-                is_percentage: newArea.is_percentage
-            }, token);
-
-            // Refresh the areas list
-            await fetchAreas();
-
-            return response;
-
-        } catch (error) {
-            console.error('Failed to save area:', error);
-            toast.error('Failed to save area. Please try again.');
-            throw error;
-        }
+        const tempArea = { ...newArea, uuid: `temp-${Date.now()}` };
+        const updatedAreas = [...areas, tempArea];
+        await saveAllAreas(updatedAreas);
+        toast.success('Area added successfully');
     };
 
     const handleEditArea = async (updatedArea: AreaData) => {
-        const token = localStorage.getItem('token');
-
-        if (!token) {
-            toast.error('Please login to edit areas');
-            return;
-        }
-
-        // Ensure we have a uuid for editing
-        if (!updatedArea.uuid) {
-            toast.error('Cannot edit area without ID');
-            return;
-        }
-
-        try {
-            const response = await EditTourSettings({
-                uuid: updatedArea.uuid,
-                area: updatedArea.area,
-                type: updatedArea.type,
-                charge: updatedArea.charge,
-                discount: updatedArea.discount,
-                status: updatedArea.status,
-                is_percentage: updatedArea.is_percentage
-            }, token);
-
-            setAreas(prev =>
-                prev.map(area =>
-                    area.uuid === updatedArea.uuid ? updatedArea : area
-                )
-            );
-
-            return response;
-
-        } catch (error) {
-            console.error('Failed to update area:', error);
-            toast.error('Failed to update area. Please try again.');
-            throw error;
-        }
+        const updatedAreas = areas.map(area =>
+            area.uuid === updatedArea.uuid ? updatedArea : area
+        );
+        await saveAllAreas(updatedAreas);
+        toast.success('Area updated successfully');
     };
 
     const handleDeleteArea = async (uuid: string) => {
-        const token = localStorage.getItem('token');
-
-        if (!token) {
-            toast.error('Please login to delete areas');
-            return;
-        }
-
-
-        try {
-            const API_URL = process.env.NEXT_PUBLIC_API_URL;
-            const response = await fetch(`${API_URL}/global-settings/${uuid}`, {
-                method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                },
-            });
-
-            if (response.ok) {
-                setAreas(prev => prev.filter(area => area.uuid !== uuid));
-                toast.success('Area deleted successfully');
-            } else {
-                const data = await response.json();
-                console.error(data.message || 'Failed to delete area');
-            }
-        } catch (error) {
-            console.error('Failed to delete area:', error);
-            toast.error('Failed to delete area. Please try again.');
-        }
+        const updatedAreas = areas.filter(area => area.uuid !== uuid);
+        await saveAllAreas(updatedAreas);
     };
 
     const handleVideoSizeChange = (type: keyof VideoSizesType, dimension: keyof SizeType, value: number) => {
@@ -211,6 +169,36 @@ export default function GlobalTourSetting() {
     const handlePopupClose = () => {
         setPopupOpen(false);
         setEditingArea(null);
+    };
+
+    const handleSaveMediaSettings = async () => {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            toast.error('Please login to save settings');
+            return;
+        }
+
+        try {
+            await CreateMediaSettings({
+                photos: photoSizes,
+                videos: videoSizes
+            }, token);
+
+            toast.success('Media settings saved successfully');
+        } catch (error) {
+            console.error('Failed to save media settings:', error);
+            toast.error('Failed to save media settings. Please try again.');
+        }
+    };
+
+    const handleStatusChange = async (area: AreaData, status: boolean) => {
+        const updatedAreas = areas.map(a =>
+            a.uuid === area.uuid ? { ...a, status } : a
+        );
+        await saveAllAreas(updatedAreas);
+        setAreas(updatedAreas);
+        toast.success('Status updated successfully');
     };
 
     return (
@@ -249,6 +237,8 @@ export default function GlobalTourSetting() {
                                 data={areas}
                                 onEdit={handleEditClick}
                                 onDelete={(area) => area.uuid && handleDeleteArea(area.uuid)}
+                                onStatusChange={handleStatusChange}
+                                loading={loading}
                             />
                         </AccordionContent>
                     </AccordionItem>
@@ -339,6 +329,17 @@ export default function GlobalTourSetting() {
                                     ))}
                                 </div>
                             </div>
+                        </div>
+
+                        {/* Save Button */}
+                        <div className="w-full flex justify-end mt-6 mb-4 px-4">
+                            <button
+                                type="button"
+                                onClick={handleSaveMediaSettings}
+                                className={`w-[200px] h-[44px] ${userType}-bg text-white rounded-[6px] font-[600] text-[16px] hover:opacity-90 transition-opacity`}
+                            >
+                                Save Changes
+                            </button>
                         </div>
                     </AccordionContent>
                 </AccordionItem>

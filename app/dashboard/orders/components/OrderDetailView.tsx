@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/components/ui/dialog";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Order } from "../../orders/page";
 import EditAppointmentTab from "./EditAppointmentTab";
@@ -127,7 +127,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
         }
     };
 
-    const { calendarServices, selectedSlots, OrderServices, setOrderServices, setSelectedSlots, setCalendarServices } = useOrderContext();
+    const { calendarServices, selectedSlots, OrderServices, setOrderServices, setSelectedSlots, setCalendarServices, isLoading, setIsLoading } = useOrderContext();
 
 
     useEffect(() => {
@@ -144,6 +144,7 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             .catch((err) => console.log(err.message));
     }, []);
     const handleSubmitOrder = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        setIsLoading(true);
         e.preventDefault()
         const calendarServicesPayload = calendarServices
             .map(service => {
@@ -266,6 +267,8 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
             } else {
                 toast.error('Failed to submit order data');
             }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -332,30 +335,30 @@ export default function OrderDetailView({ open, onClose, orderId, serviceId, ord
                     {activeTab === 'history' && (
                         <HistoryTab currentOrder={currentOrder} servicesData={servicesData} />
                     )}
-                        <div className="w-full flex justify-end gap-[10px] mt-[40px]">
-                            <Button
-                                onClick={() => {
-                                    onClose()
-                                }}
-                                className={`bg-transparent border-[1px] text-[14px] flex justify-center items-center ${userType}-border ${userType}-text  w-[132px] h-[42px] ${userType}-button hover-${userType}-bg`}
+                    <div className="w-full flex justify-end gap-[10px] mt-[40px]">
+                        <Button
+                            onClick={() => {
+                                onClose()
+                            }}
+                            className={`bg-transparent border-[1px] text-[14px] flex justify-center items-center ${userType}-border ${userType}-text  w-[132px] h-[42px] ${userType}-button hover-${userType}-bg`}
 
-                            >
+                        >
 
-                                Close
-                            </Button>
-                            <Button
-                                onClick={(e) => {
-                                    handleSubmitOrder(e)
-                                    setShowConfirmation(true)
-                                }}
-                                className={`${userType}-bg ${userType}-border text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover-${userType}-bg hover:opacity-95`}
+                            Close
+                        </Button>
+                        <Button
+                            onClick={(e) => {
+                                handleSubmitOrder(e)
+                                setShowConfirmation(true)
+                            }}
+                            className={`${userType}-bg ${userType}-border text-[14px] flex justify-center items-center border-[#4290E9] text-[#fff]  w-[132px] h-[42px] hover:text-white hover-${userType}-bg hover:opacity-95`}
 
-                            >
-                                Save Changes
-                            </Button>
-                        </div>
-                    
-                   
+                        >
+                            {isLoading ? <Loader2 className='w-4 h-4 animate-spin' /> : "Save Changes"}
+                        </Button>
+                    </div>
+
+
                 </div>
             </DialogContent>
             <AlertDialog open={showConfirmation} onOpenChange={setShowConfirmation}>

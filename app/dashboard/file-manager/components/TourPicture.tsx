@@ -20,7 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import CustomSlideshow from "./CustomPreview";
 import { Label } from "@/components/ui/label";
 import { Order } from "../../orders/page";
-import { DownloadFile } from "../fileManager";
+import { DownloadFile } from "../file-manager";
 
 function TourPicture({ orderData }: { orderData: Order | null }) {
   const {

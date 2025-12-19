@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import FilePreviewModal from './FilePreviewModal';
-import { Check, CheckCircle2, X } from 'lucide-react';
+import { Check, CheckCircle2, X, Star } from 'lucide-react';
 import { DownloadIcon } from '@/components/Icons';
 import { Button } from '@/components/ui/button';
 import FileUploader from './FileUploader';
@@ -9,7 +9,7 @@ import { Services } from '../../services/page';
 import { Files, useFileManagerContext } from '../FileManagerContext ';
 import { toast } from 'sonner';
 import { Order } from '../../orders/page';
-import { UpdatePhotosData } from '../file-manager';
+import { DownloadFile, ServiceCompletion, UpdatePhotosData } from '../file-manager';
 import ManualPayment from './ManualPayment';
 import { useAppContext } from '@/app/context/AppContext';
 import UpgradeServicePopup from './UpgradeServicePopup';
@@ -17,14 +17,14 @@ import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
 import ImagePopup from '@/components/ImagePopup';
 import DownloadModal from './DownloadModal';
-import { DownloadFile, ServiceCompletion } from '../fileManager';
 
 export interface SelectedFiles {
     file: File;
     type: string;
     group?: string;
     upload?: boolean;
-    service_id?: string
+    service_id?: string;
+    is_featured?: boolean;
 
 }
 
@@ -42,7 +42,7 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
     const [mediaUploaded, setMediaUploaded] = useState<boolean>(false);
     const [open, setOpen] = useState(false);
     const [openUpgrade, setOpenUpgrade] = useState(false);
-    const { selectedFiles, setSelectedFiles, filesData } = useFileManagerContext();
+    const { selectedFiles, setSelectedFiles, filesData, setFilesData, setChangedFileUuids } = useFileManagerContext();
     const [openPayment, setOpenPayment] = useState(false);
     const [success, setSuccess] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -60,6 +60,9 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
         setFiles([])
         fileInputRef.current?.click();
     };
+    console.log('filesData', filesData);
+    console.log('selectedFiles', selectedFiles);
+
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newFiles = Array.from(e.target.files || []);
@@ -192,10 +195,34 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
     };
 
 
+
     const handleImageClick = (imageUrl: string) => {
         setSelectedImageUrl(imageUrl);
         setImagePopupOpen(true);
     };
+
+    // Handler to toggle featured status - only one file can be featured at a time
+    const handleToggleFeatured = (fileUuid: string, currentFeaturedStatus: boolean) => {
+        // Update selectedFiles to mark/unmark featured
+        setSelectedFiles(prev =>
+            prev.map(f => {
+                // If this is the clicked file, toggle its featured status
+                if (f.service_id === currentService?.uuid) {
+                    const fileKey = `${f.file.name}-${f.file.size}`;
+                    const clickedFileKey = fileUuid;
+
+                    if (fileKey === clickedFileKey) {
+                        return { ...f, is_featured: !currentFeaturedStatus };
+                    } else {
+                        // Unmark all other files in this service
+                        return { ...f, is_featured: false };
+                    }
+                }
+                return f;
+            })
+        );
+    };
+
 
     useEffect(() => {
         const checkServiceCompletion = async () => {
@@ -354,6 +381,51 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
                                         alt="preview"
                                         className="w-full h-full object-cover"
                                     />
+                                    {/* Star icon for featured status - top left */}
+                                    <span
+                                        className="cursor-pointer absolute top-2 left-2 z-10"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Toggle featured status for API files
+                                            setFilesData(prev => {
+                                                if (!prev) return prev;
+                                                return {
+                                                    ...prev,
+                                                    files: prev.files.map(f => {
+                                                        // If this is the clicked file, toggle its featured status
+                                                        if (f.uuid === file.uuid) {
+                                                            // Track this file as changed
+                                                            setChangedFileUuids(prevSet => {
+                                                                const newSet = new Set(prevSet);
+                                                                newSet.add(f.uuid);
+                                                                return newSet;
+                                                            });
+                                                            return { ...f, is_featured: !f.is_featured };
+                                                        }
+                                                        // Unmark all other files in this service
+                                                        if (f.service?.uuid === currentService?.uuid) {
+                                                            // If this file was featured, track it as changed
+                                                            if (f.is_featured) {
+                                                                setChangedFileUuids(prevSet => {
+                                                                    const newSet = new Set(prevSet);
+                                                                    newSet.add(f.uuid);
+                                                                    return newSet;
+                                                                });
+                                                            }
+                                                            return { ...f, is_featured: false };
+                                                        }
+                                                        return f;
+                                                    })
+                                                };
+                                            });
+                                        }}
+                                    >
+                                        {file.is_featured ? (
+                                            <Star className="w-6 h-6 fill-yellow-400 text-yellow-400" />
+                                        ) : (
+                                            <Star className="w-6 h-6 text-gray-400 hover:text-yellow-400" />
+                                        )}
+                                    </span>
                                     <span
                                         className={`cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]`}
                                         style={{
@@ -369,7 +441,7 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
                                 <div className='grid grid-cols-4 gap-2 justify-between items-center px-2 py-1 bg-[#BBBBBB] text-[9px]'>
                                     <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.name}</p>
                                     <div className='col-span-2 flex items-center justify-between'>
-                                        <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
+                                        <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {currentServiceFiles.length})</p>
                                         {userType === 'agent' && currentBookedService?.payment_status === "PAID" &&
                                             <span
 
@@ -394,6 +466,21 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
                                         alt="preview"
                                         className="w-full h-full object-cover"
                                     />
+                                    {/* Star icon for featured status - top left */}
+                                    <span
+                                        className="cursor-pointer absolute top-2 left-2 z-10"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            const fileKey = `${file.file.name}-${file.file.size}`;
+                                            handleToggleFeatured(fileKey, file.is_featured || false);
+                                        }}
+                                    >
+                                        {file.is_featured ? (
+                                            <Star className="w-6 h-6 fill-yellow-400 text-yellow-400" />
+                                        ) : (
+                                            <Star className="w-6 h-6 text-gray-400 hover:text-yellow-400" />
+                                        )}
+                                    </span>
                                     <span
                                         className={`cursor-pointer absolute top-0 right-0 w-[60px] h-[60px] flex justify-end items-start p-[10px]`}
                                         style={{
@@ -419,7 +506,7 @@ function FileTab1({ currentService, orderData, isListing }: { currentService?: S
                                 <div className='grid grid-cols-4 gap-2 justify-between items-center px-2 py-1 bg-[#BBBBBB] text-[9px]'>
                                     <p className="col-span-2 text-[#8E8E8E] mt-1 truncate">{file.file.name}</p>
                                     <div className='col-span-2 flex items-center justify-between'>
-                                        <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1} of {filesForService.length})</p>
+                                        <p className='text-[#8E8E8E] mt-1'>Exterior ({idx + 1})</p>
                                         <span
                                             className='flex w-[24px] h-[24px] cursor-not-allowed opacity-50'>
                                             <DownloadIcon width='24px' height='24px' fill='#6BAE41' />

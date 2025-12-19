@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Agent } from '../../../../components/AgentTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
 import { ArrowDown, ArrowUp, DropDownArrow, EditIcon3 } from '../../../../components/Icons';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, Loader2 } from 'lucide-react';
 import AddAgentDialog from './AddAgentDialog';
 import { Listings } from '@/app/dashboard/listings/page';
 import { GetListing } from '@/app/dashboard/listings/listing';
@@ -80,6 +80,7 @@ const Property = () => {
     const [searchValue, setSearchValue] = useState("");
     const [listingSearchValue, setListingSearchValue] = useState("");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     //const [isEditingListing, setIsEditingListing] = useState(false);
     const selectedAgent = useMemo(() => {
         return agentData.find((agent) => agent.uuid === selectedAgentId) || null;
@@ -269,6 +270,8 @@ const Property = () => {
             return;
         }
 
+        setIsLoading(true);
+
         try {
             const token = localStorage.getItem('token') || '';
             const payload = {
@@ -347,6 +350,8 @@ const Property = () => {
             } else {
                 toast.error('Failed to submit listing data');
             }
+        } finally {
+            setIsLoading(false);
         }
     };
     const resetForm = () => {
@@ -1134,9 +1139,9 @@ const Property = () => {
                                     </button>
                                     <button
                                         onClick={(e) => { handleSubmit(e) }}
-                                        className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full rounded-sm md:w-[176px] h-[40px] font-[400] text-[20px]"
+                                        className="bg-[#4290E9] text-white hover:bg-[#005fb8] w-full rounded-sm md:w-[176px] h-[40px] font-[400] text-[20px] flex items-center justify-center gap-2"
                                     >
-                                        Save
+                                        {isLoading ? <Loader2 className='w-4 h-4 animate-spin' /> : "Save"}
                                     </button>
                                 </div>
                             </div>

@@ -13,8 +13,16 @@ import { Order } from '../../orders/page';
 import UpgradeServicePopup from './UpgradeServicePopup';
 import PayInvoiceModal from './PayInvoiceModal';
 import AgentNotificationModal from './AgentNotificationModal';
-import { ServiceCompletion } from '../fileManager';
-// import FileUploader from './FileUploader';
+import { CalendarIcon } from "lucide-react"
+import { format } from "date-fns"
+import { cn } from "@/lib/utils"
+import { Calendar } from "@/components/ui/calendar"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import { ServiceCompletion } from '../file-manager';
 
 function FileTab2({ currentService, orderData, isListing }: { currentService?: Services, orderData: Order | null, isListing?: boolean }) {
     const { links, setLinks, setPreviewFiles, filesData } = useFileManagerContext();
@@ -39,16 +47,29 @@ function FileTab2({ currentService, orderData, isListing }: { currentService?: S
     };
 
 
-    const brandedLink = links.find(l => l.type === "branded" && l.service_id === currentService?.uuid)?.link || "";
-    const unbrandedLink = links.find(l => l.type === "unbranded" && l.service_id === currentService?.uuid)?.link || "";
+    const brandedLinkObj = links.find(l => l.type === "branded" && l.service_id === currentService?.uuid);
+    const brandedLink = brandedLinkObj?.link || "";
+    const brandedExpiry = brandedLinkObj?.expiry_date || "";
 
-    const brandedApiLink = filesData?.links.find(
+    const unbrandedLinkObj = links.find(l => l.type === "unbranded" && l.service_id === currentService?.uuid);
+    const unbrandedLink = unbrandedLinkObj?.link || "";
+    const unbrandedExpiry = unbrandedLinkObj?.expiry_date || "";
+
+    // API data lookups (for sync)
+    const brandedApiLinkObj = filesData?.links.find(
         (link) => link.type === "branded" && link.service?.uuid === currentService?.uuid
-    )?.link;
+    );
+    const brandedApiLink = brandedApiLinkObj?.link;
+    const brandedApiExpiry = brandedApiLinkObj?.expiry_date;
+    const brandedApiUuid = brandedApiLinkObj?.uuid;
 
-    const unbrandedApiLink = filesData?.links.find(
+    const unbrandedApiLinkObj = filesData?.links.find(
         (link) => link.type === "unbranded" && link.service?.uuid === currentService?.uuid
-    )?.link;
+    );
+    const unbrandedApiLink = unbrandedApiLinkObj?.link;
+    const unbrandedApiExpiry = unbrandedApiLinkObj?.expiry_date;
+    const unbrandedApiUuid = unbrandedApiLinkObj?.uuid;
+
     const currentBookedService = orderData?.services.find((service) => service.service.uuid === currentService?.uuid)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -56,40 +77,61 @@ function FileTab2({ currentService, orderData, isListing }: { currentService?: S
         console.log("Payment Added:", paymentData);
         setSuccess(true);
     };
-
     useEffect(() => {
         if (currentService?.uuid) {
-            if (brandedApiLink) {
+            if (brandedApiLink || brandedApiExpiry) {
                 setLinks((prev) => {
                     const existingIndex = prev.findIndex(
                         l => l.type === "branded" && l.service_id === currentService.uuid
                     );
                     if (existingIndex >= 0) {
                         const updated = [...prev];
-                        updated[existingIndex] = { ...updated[existingIndex], link: brandedApiLink };
+                        updated[existingIndex] = {
+                            ...updated[existingIndex],
+                            link: brandedApiLink || updated[existingIndex].link,
+                            expiry_date: brandedApiExpiry || updated[existingIndex].expiry_date,
+                            uuid: brandedApiUuid || updated[existingIndex].uuid
+                        };
                         return updated;
                     } else {
-                        return [...prev, { type: "branded", service_id: currentService.uuid, link: brandedApiLink }];
+                        return [...prev, {
+                            type: "branded",
+                            service_id: currentService.uuid,
+                            link: brandedApiLink || "",
+                            expiry_date: brandedApiExpiry || "",
+                            uuid: brandedApiUuid
+                        }];
                     }
                 });
             }
 
-            if (unbrandedApiLink) {
+            if (unbrandedApiLink || unbrandedApiExpiry) {
                 setLinks((prev) => {
                     const existingIndex = prev.findIndex(
                         l => l.type === "unbranded" && l.service_id === currentService.uuid
                     );
                     if (existingIndex >= 0) {
                         const updated = [...prev];
-                        updated[existingIndex] = { ...updated[existingIndex], link: unbrandedApiLink };
+                        updated[existingIndex] = {
+                            ...updated[existingIndex],
+                            link: unbrandedApiLink || updated[existingIndex].link,
+                            expiry_date: unbrandedApiExpiry || updated[existingIndex].expiry_date,
+                            uuid: unbrandedApiUuid || updated[existingIndex].uuid
+                        };
                         return updated;
                     } else {
-                        return [...prev, { type: "unbranded", service_id: currentService.uuid, link: unbrandedApiLink }];
+                        return [...prev, {
+                            type: "unbranded",
+                            service_id: currentService.uuid,
+                            link: unbrandedApiLink || "",
+                            expiry_date: unbrandedApiExpiry || "",
+                            uuid: unbrandedApiUuid
+                        }];
                     }
                 });
             }
         }
-    }, [brandedApiLink, unbrandedApiLink, currentService?.uuid, setLinks]);
+    }, [brandedApiLink, brandedApiExpiry, brandedApiUuid, unbrandedApiLink, unbrandedApiExpiry, unbrandedApiUuid, currentService?.uuid, setLinks]);
 
 
 
@@ -104,6 +146,20 @@ function FileTab2({ currentService, orderData, isListing }: { currentService?: S
                 return updated;
             } else {
                 return [...prev, { type, service_id: currentService?.uuid ?? '', link: value }];
+            }
+        });
+    };
+
+    const handleDateChange = (type: "branded" | "unbranded", value: string) => {
+        setLinks(prev => {
+            const existingIndex = prev.findIndex(l => l.type === type && l.service_id === currentService?.uuid);
+
+            if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = { ...updated[existingIndex], expiry_date: value };
+                return updated;
+            } else {
+                return [...prev, { type, service_id: currentService?.uuid ?? '', link: '', expiry_date: value }];
             }
         });
     };
@@ -262,24 +318,78 @@ function FileTab2({ currentService, orderData, isListing }: { currentService?: S
                     <UpgradeServicePopup open={openUpgrade} setOpen={setOpenUpgrade} currentService={currentService} currentOption={currentBookedService?.option} />
                 </div>}
             <div className='flex flex-col items-center justify-center my-4'>
-                <div className='w-[410px]'>
+                <div className='w-[650px]'>
                     <Label className='text-[14px] text-[#424242]'>3D Tour Link - Branded</Label>
-                    <Input
-                        className='w-full h-[42px] text-[#666666]'
-                        value={brandedLink}
-                        readOnly={userType === 'agent'}
-                        onChange={(e) => handleLinkChange("branded", e.target.value)}
-                    />
+                    <div className="flex gap-2">
+
+                        <Input
+                            className='w-full h-[42px] text-[#666666]'
+                            value={brandedLink}
+                            readOnly={userType === 'agent'}
+                            onChange={(e) => handleLinkChange("branded", e.target.value)}
+                            placeholder="Enter branded link"
+                        />
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "min-w-[220px] w-fit justify-start text-left font-normal bg-white h-[42px] border-[#BBBBBB]",
+                                        !brandedExpiry && "text-muted-foreground"
+                                    )}
+                                    disabled={userType === 'agent'}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {brandedExpiry ? format(new Date(brandedExpiry), "PPP") : <span>Expiry date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={brandedExpiry ? new Date(brandedExpiry) : undefined}
+                                    onSelect={(date) => handleDateChange("branded", date ? format(date, "yyyy-MM-dd") : "")}
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
                 </div>
 
-                <div className='w-[410px] mt-[10px]'>
+                <div className='w-[650px] mt-[10px]'>
                     <Label className='text-[14px] text-[#424242]'>3D Tour Link - Unbranded</Label>
-                    <Input
-                        className='w-full h-[42px] text-[#666]'
-                        value={unbrandedLink}
-                        readOnly={userType === 'agent'}
-                        onChange={(e) => handleLinkChange("unbranded", e.target.value)}
-                    />
+                    <div className="flex gap-2">
+
+                        <Input
+                            className='w-full h-[42px] text-[#666]'
+                            value={unbrandedLink}
+                            readOnly={userType === 'agent'}
+                            onChange={(e) => handleLinkChange("unbranded", e.target.value)}
+                            placeholder="Enter unbranded link"
+                        />
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "min-w-[220px] w-fit justify-start text-left font-normal bg-white h-[42px] border-[#BBBBBB]",
+                                        !unbrandedExpiry && "text-muted-foreground"
+                                    )}
+                                    disabled={userType === 'agent'}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {unbrandedExpiry ? format(new Date(unbrandedExpiry), "PPP") : <span>Expiry date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={unbrandedExpiry ? new Date(unbrandedExpiry) : undefined}
+                                    onSelect={(date) => handleDateChange("unbranded", date ? format(date, "yyyy-MM-dd") : "")}
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
                 </div>
 
             </div>

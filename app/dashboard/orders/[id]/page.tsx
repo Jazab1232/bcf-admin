@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { VendorPortfolioImage } from "../../vendors/create/page";
 import { useEffect, useState } from "react";
 import { createPayment } from "../../file-manager/file-manager";
+import Link from "next/link";
 export interface VendorAddress {
   type: "company" | "billing" | string;
   address_line_1: string;
@@ -382,6 +383,42 @@ function Page() {
         {/*<p className="text-[12px] md:text-[16px] font-[500] text-[#F2F2F2ff] z-20">
                     Photographer
                 </p>*/}
+      </div>
+      <div className="w-full h-[60px] bg-[#E4E4E4] font-alexandria pr-5 z-10 flex items-center border-b border-[#BBBBBB]">
+        <div className="flex items-center justify-center w-full">
+          <div className="flex items-center justify-center gap-x-6 w-full">
+            <Link
+              href={`/dashboard/file-manager/${orderId}?listingId=${orderData?.property?.uuid}`}
+
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Media
+            </Link>
+            <Link
+              href={`/dashboard/listings/create/${orderData?.property?.uuid}`}
+
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${false
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Property details
+            </Link>
+            <Link
+              href={`/dashboard/orders/${orderData?.uuid}`}
+
+              className={`h-[30px] w-[150px] cursor-pointer flex items-center uppercase justify-center font-medium text-[11px] border px-1 text-center rounded-[4px] transition-all duration-200 min-w-[95px] ${true
+                ? `${userType}-bg text-white font-[700] ${userType}-border`
+                : `bg-[#fff] text-[#666666] font-[700] `
+                }`}
+            >
+              Order details
+            </Link>
+          </div>
+        </div>
       </div>
       <Accordion
         type="multiple"
